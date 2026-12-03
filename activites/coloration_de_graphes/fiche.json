@@ -2,6 +2,7 @@
   "id": "coloration_de_graphes",
   "file": "coloration_de_graphes.html",
   "theme": "algorithmique",
+  "emoji": "🎨",
   "title": {
     "fr": "Coloration de graphes",
     "en": "Graph colouring"

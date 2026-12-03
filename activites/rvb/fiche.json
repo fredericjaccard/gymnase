@@ -2,6 +2,7 @@
   "id": "rvb",
   "file": "rvb.html",
   "theme": "representation_information",
+  "emoji": "🎨",
   "title": {
     "fr": "Synthèse additive RVB",
     "en": "RGB additive synthesis"

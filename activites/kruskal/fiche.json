@@ -2,6 +2,7 @@
   "id": "kruskal",
   "file": "kruskal.html",
   "theme": "algorithmique",
+  "emoji": "🌐",
   "title": {
     "fr": "Kruskal",
     "en": "Kruskal"

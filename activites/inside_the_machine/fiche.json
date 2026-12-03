@@ -2,6 +2,7 @@
   "id": "inside_the_machine",
   "file": "inside_the_machine.html",
   "theme": "architecture_ordinateurs",
+  "emoji": "🖥️",
   "title": {
     "fr": "Dans l'ordinateur",
     "en": "Inside the Machine"

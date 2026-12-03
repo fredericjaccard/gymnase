@@ -2,6 +2,7 @@
   "id": "revision_quiz",
   "file": "revision_quiz.html",
   "theme": "representation_information",
+  "emoji": "📝",
   "title": {
     "fr": "Quiz de révision",
     "en": "Revision quiz"

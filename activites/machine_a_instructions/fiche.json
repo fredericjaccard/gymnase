@@ -2,6 +2,7 @@
   "id": "machine_a_instructions",
   "file": "machine_a_instructions.html",
   "theme": "algorithmique",
+  "emoji": "🤖",
   "title": {
     "fr": "Machine à instructions",
     "en": "Instruction machine"

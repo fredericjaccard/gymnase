@@ -2,6 +2,7 @@
   "id": "le_bon_composant",
   "file": "le_bon_composant.html",
   "theme": "architecture_ordinateurs",
+  "emoji": "🧩",
   "title": {
     "fr": "Le bon composant",
     "en": "The right component"

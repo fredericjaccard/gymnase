@@ -2,6 +2,7 @@
   "id": "questions_architecture",
   "file": "questions_architecture.html",
   "theme": "architecture_ordinateurs",
+  "emoji": "❓",
   "title": {
     "fr": "Questions pour aller plus loin",
     "en": "Questions to go further"

@@ -2,6 +2,7 @@
   "id": "voyage_donnee",
   "file": "voyage_donnee.html",
   "theme": "architecture_ordinateurs",
+  "emoji": "⌨️",
   "title": {
     "fr": "Le voyage d'une donnée",
     "en": "The journey of a piece of data"

@@ -2,6 +2,7 @@
   "id": "portes_logiques",
   "file": "portes_logiques.html",
   "theme": "architecture_ordinateurs",
+  "emoji": "🚪",
   "title": {
     "fr": "Portes logiques",
     "en": "Logic gates"

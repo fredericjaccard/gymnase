@@ -2,6 +2,7 @@
   "id": "sac_a_dos",
   "file": "sac_a_dos.html",
   "theme": "algorithmique",
+  "emoji": "🎒",
   "title": {
     "fr": "Sac à dos glouton",
     "en": "Greedy knapsack"

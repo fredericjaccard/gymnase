@@ -2,6 +2,7 @@
   "id": "vote_electronique_ou_papier",
   "file": "vote_electronique_ou_papier.html",
   "theme": "enjeux_sociaux",
+  "emoji": "🗳️",
   "title": {
     "fr": "Vote électronique ou papier ?",
     "en": "Electronic or paper voting?"
