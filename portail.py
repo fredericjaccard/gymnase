@@ -9,6 +9,7 @@ import re
 import shutil
 import sys
 import tempfile
+import unicodedata
 import webbrowser
 from urllib.parse import urlsplit
 
@@ -20,7 +21,7 @@ CAT = ROOT / "portail" / "catalogue"
 ACTIVITES = ROOT / "activites"
 UI = ROOT / "portail" / "interface"
 SLUG = re.compile(r"[a-z0-9]+(?:[_-][a-z0-9]+)*")
-FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='white'%3EFJ%3C/text%3E%3C/svg%3E"
+FAVICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E"
 
 
 def read_json(path):
@@ -52,6 +53,8 @@ def validate_card(card, themes, program):
     check(name not in {"index.html","404.html"} | {t+".html" for t in themes}, f"{ident} : adresse réservée au portail")
     theme = card.get("theme")
     check(theme in themes and card.get("sub") in themes[theme]["subthemes"],f"{ident} : thème ou sous-thème inconnu")
+    if "emoji" in card:
+        check(isinstance(card["emoji"], str) and card["emoji"].strip(), f"{ident} : émoji vide ou invalide")
     for field in ("title","description","goal","success"):
         localized(card.get(field),f"{ident} / {field}")
     codes=card.get("objectives")
@@ -70,6 +73,15 @@ def load_data():
     for k,t in themes.items():
         check(SLUG.fullmatch(k),f"Thème non valide : {k}")
         localized(t.get("title"),k)
+        if "emoji" in t:
+            check(isinstance(t["emoji"], str) and t["emoji"].strip(), f"{k} : émoji de thème vide ou invalide")
+        if "colors" in t:
+            colors = t["colors"]
+            valid = isinstance(colors, dict) and all(
+                isinstance(colors.get(key), str) and re.fullmatch(r"#[0-9a-fA-F]{6}", colors[key])
+                for key in ("background", "border", "text")
+            )
+            check(valid, f"{k} : trois couleurs #RRGGBB attendues (background, border, text)")
         for sub,label in t["subthemes"].items():
             check(SLUG.fullmatch(sub),f"Sous-thème non valide : {sub}")
             localized(label,sub)
@@ -108,9 +120,10 @@ def load_data():
             courses={c for k in card["objectives"] for c in program["objectives"][k]["courses"]}
         check(courses and all(c in program["courses"] for c in courses), f"{ident} : parcours inconnu")
         card["courses"]=[c for c in program["courses"] if c in courses]
+        card.setdefault("emoji", themes[card["theme"]].get("emoji", "📘"))
         ids.add(ident); files.add(filename); cards.append(card)
     check(set(program["course_overrides"])<=ids,"Une affectation de cours vise une activité inconnue")
-    check(config["featured"] in ids and set(config["highlights"])<=ids,"Sélection de l’accueil inconnue")
+    check(set(config["highlights"])<=ids,"La sélection du catalogue contient une activité inconnue")
     # Les rubriques et les activités du registre doivent toujours produire une page.
     public=files|{t+".html" for t in themes}|{"index.html","404.html"}
     historical=set((CAT/"routes-v46.txt").read_text(encoding="utf-8").splitlines())
@@ -152,7 +165,11 @@ def catalog_html(theme,all_data,template,styles,common,script):
     head+='<title>'+escape(title)+' · Gymnase — Frédéric Jaccard</title>\n<link rel="icon" href="'+FAVICON+'">\n'
     head+='<meta name="description" content="Activités interactives d’informatique et de mathématiques pour le gymnase. Recherche par cours, thème et objectif.">\n'
     head+='<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&amp;display=swap">\n<style>'+styles+'</style>'
-    links=''.join('<li><a href="'+escape(a["file"])+'">'+escape(a["title"]["fr"])+'</a></li>' for a in cards if not theme or a["theme"]==theme)
+    def french_title(card):
+        title = card["title"]["fr"].casefold().replace("œ", "oe").replace("æ", "ae")
+        return ''.join(ch for ch in unicodedata.normalize("NFD", title) if not unicodedata.combining(ch))
+    listed = sorted((a for a in cards if not theme or a["theme"] == theme), key=french_title)
+    links=''.join('<li><a href="'+escape(a["file"])+'"><span aria-hidden="true">'+escape(a["emoji"])+'</span> '+escape(a["title"]["fr"])+'</a></li>' for a in listed)
     noscript='<noscript><h2>Activités</h2><ul>'+links+'</ul></noscript>'
     data={"activities":cards,"themes":themes,"program":program,"config":config}
     script='<script>\n(()=>{\nconst catalogue='+js_data(data)+';\n'+common+'\n'+script+'\n})();\n</script>'
@@ -248,6 +265,8 @@ def import_activity(src, sidecar):
         if embedded is not None: card=embedded
         elif previous: card=previous
         else: raise ValueError("Ajoutez la fiche JSON embarquée au HTML ou indiquez --fiche. Exemple et consigne pour votre agent dans le README.")
+    if previous and "emoji" in previous:
+        card.setdefault("emoji", previous["emoji"])
     validate_card(card,themes,program)
     check(card["file"]==src.name,"Le champ file doit correspondre au nom du HTML")
     check(not any(c["id"]==card["id"] and c["file"]!=src.name for c in registered.values()),"Cet identifiant possède déjà une autre adresse")

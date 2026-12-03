@@ -2,6 +2,7 @@
   "id": "conversions_bases",
   "file": "conversions_bases.html",
   "theme": "representation_information",
+  "emoji": "🔢",
   "title": {
     "fr": "D'une base à l'autre",
     "en": "From one base to another"

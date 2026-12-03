@@ -2,6 +2,7 @@
   "id": "humain_ou_machine",
   "file": "humain_ou_machine.html",
   "theme": "enjeux_sociaux",
+  "emoji": "🤖",
   "title": {
     "fr": "Humain ou machine ?",
     "en": "Human or machine?"

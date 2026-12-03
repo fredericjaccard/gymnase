@@ -2,6 +2,7 @@
   "id": "dijkstra",
   "file": "dijkstra.html",
   "theme": "algorithmique",
+  "emoji": "🗺️",
   "title": {
     "fr": "Dijkstra : trouver le plus court chemin",
     "en": "Dijkstra: finding the shortest path"

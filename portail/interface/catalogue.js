@@ -1,9 +1,9 @@
 const {activities, themes, program, config}=catalogue;
-const byId=new Map(activities.map(a=>[a.id,a]));
+const activityIds=activities.map(a=>a.id);
 const $=id=>document.getElementById(id);
 const strings={
- fr:{skip:'Aller au contenu',brand:'Gymnase',catalogue:'Catalogue',objectifs:'Objectifs',heroTitle:'Activités interactives',heroIntro:'Construisez des circuits, comparez des algorithmes et explorez les usages du numérique dans des activités pour le gymnase.',featuredTopic:'Algorithmique',featuredDescription:'Reliez les sommets d’un graphe au moindre coût.',openActivity:'Ouvrir l’activité',searchLabel:'Rechercher une activité',searchPlaceholder:'Un mot-clé, une notion, une activité…',courseLabel:'Cours',themeLabel:'Thème',subthemeLabel:'Sous-thème',objectiveLabel:'Objectif',reset:'Effacer les filtres',sortLabel:'Trier par',emptyTitle:'Aucune activité trouvée',emptyHelp:'Essayez un autre mot-clé ou effacez un filtre.',objectivesTitle:'Objectifs d’apprentissage',objectivesIntro:'Choisissez un objectif pour retrouver ses activités. Les cours sont des propositions pédagogiques. Les liens renvoient aux plans d’études vaudois, édition '+program.edition+'.',navLabel:'Navigation principale',switchLanguage:'Switch to English',fullscreen:'Plein écran',exitScreen:'Quitter le plein écran',allCourses:'Tous les cours',allThemes:'Tous les thèmes',allSubs:'Tous les sous-thèmes',allObjectives:'Tous les objectifs',selection:'Sélection du catalogue',alpha:'Titre de A à Z',starts:'Utilisations sur 30 jours',rating:'Avis des participants',localStarts:'Utilisations sur cet appareil',localRating:'Mes étoiles',goals:'Objectif et réussite',check:'Réussite',oneLaunch:'lancement',launch:'lancements',oneOpinion:'avis',opinions:'avis',local:'cet appareil',loadFailed:'Statistiques momentanément indisponibles.',voteThreshold:'Moyenne dès cinq avis',enrichment:'Enrichissement en mathématiques',noActivity:'À couvrir',activity:'activité',pluralActivity:'activités',myVote:'Mon avis'},
- en:{skip:'Skip to content',brand:'Gymnase',catalogue:'Catalogue',objectifs:'Learning goals',heroTitle:'Interactive activities',heroIntro:'Build circuits, compare algorithms and explore digital society through activities for upper secondary school.',featuredTopic:'Algorithms',featuredDescription:'Connect the vertices of a graph at the lowest total cost.',openActivity:'Open activity',searchLabel:'Find an activity',searchPlaceholder:'A keyword, topic or activity…',courseLabel:'Course',themeLabel:'Topic',subthemeLabel:'Subtopic',objectiveLabel:'Learning goal',reset:'Clear filters',sortLabel:'Sort by',emptyTitle:'No activities found',emptyHelp:'Try a different keyword or clear a filter.',objectivesTitle:'Learning goals',objectivesIntro:'Select a goal to find its activities. Course labels are teaching suggestions. The links lead to the Vaud curricula, '+program.edition+' edition.',navLabel:'Main navigation',switchLanguage:'Passer au français',fullscreen:'Full screen',exitScreen:'Exit full screen',allCourses:'All courses',allThemes:'All topics',allSubs:'All subtopics',allObjectives:'All learning goals',selection:'Catalogue selection',alpha:'Title A–Z',starts:'Starts in the last 30 days',rating:'Participant ratings',localStarts:'Starts on this device',localRating:'My star ratings',goals:'Goal and success criterion',check:'Success criterion',oneLaunch:'start',launch:'starts',oneOpinion:'rating',opinions:'ratings',local:'this device',loadFailed:'Statistics are temporarily unavailable.',voteThreshold:'Average from five ratings',enrichment:'Mathematics enrichment',noActivity:'Not covered yet',activity:'activity',pluralActivity:'activities',myVote:'My rating'}
+ fr:{skip:'Aller au contenu',brand:'Gymnase',catalogue:'Catalogue',objectifs:'Objectifs',heroTitle:'Activités interactives',heroIntro:'Construisez des circuits, comparez des algorithmes et explorez les usages du numérique dans des activités pour le gymnase.',searchLabel:'Rechercher une activité',searchPlaceholder:'Un mot-clé, une notion, une activité…',courseLabel:'Cours',themeLabel:'Thème',subthemeLabel:'Sous-thème',objectiveLabel:'Objectif',reset:'Effacer les filtres',sortLabel:'Trier par',emptyTitle:'Aucune activité trouvée',emptyHelp:'Essayez un autre mot-clé ou effacez un filtre.',objectivesTitle:'Objectifs d’apprentissage',objectivesIntro:'Choisissez un objectif pour retrouver ses activités. Les cours sont des propositions pédagogiques. Les liens renvoient aux plans d’études vaudois, édition '+program.edition+'.',navLabel:'Navigation principale',switchLanguage:'Switch to English',fullscreen:'Plein écran',exitScreen:'Quitter le plein écran',allCourses:'Tous les cours',allThemes:'Tous les thèmes',allSubs:'Tous les sous-thèmes',allObjectives:'Tous les objectifs',selection:'Sélection du catalogue',alpha:'Titre de A à Z',starts:'Utilisations sur 30 jours',rating:'Avis des participants',localStarts:'Utilisations sur cet appareil',localRating:'Mes étoiles',goals:'Objectif et réussite',check:'Réussite',oneLaunch:'lancement',launch:'lancements',oneOpinion:'avis',opinions:'avis',local:'cet appareil',loadFailed:'Statistiques momentanément indisponibles.',voteThreshold:'Moyenne dès cinq avis',enrichment:'Enrichissement en mathématiques',noActivity:'À couvrir',activity:'activité',pluralActivity:'activités',myVote:'Mon avis'},
+ en:{skip:'Skip to content',brand:'Gymnase',catalogue:'Catalogue',objectifs:'Learning goals',heroTitle:'Interactive activities',heroIntro:'Build circuits, compare algorithms and explore digital society through activities for upper secondary school.',searchLabel:'Find an activity',searchPlaceholder:'A keyword, topic or activity…',courseLabel:'Course',themeLabel:'Topic',subthemeLabel:'Subtopic',objectiveLabel:'Learning goal',reset:'Clear filters',sortLabel:'Sort by',emptyTitle:'No activities found',emptyHelp:'Try a different keyword or clear a filter.',objectivesTitle:'Learning goals',objectivesIntro:'Select a goal to find its activities. Course labels are teaching suggestions. The links lead to the Vaud curricula, '+program.edition+' edition.',navLabel:'Main navigation',switchLanguage:'Passer au français',fullscreen:'Full screen',exitScreen:'Exit full screen',allCourses:'All courses',allThemes:'All topics',allSubs:'All subtopics',allObjectives:'All learning goals',selection:'Catalogue selection',alpha:'Title A–Z',starts:'Starts in the last 30 days',rating:'Participant ratings',localStarts:'Starts on this device',localRating:'My star ratings',goals:'Goal and success criterion',check:'Success criterion',oneLaunch:'start',launch:'starts',oneOpinion:'rating',opinions:'ratings',local:'this device',loadFailed:'Statistics are temporarily unavailable.',voteThreshold:'Average from five ratings',enrichment:'Mathematics enrichment',noActivity:'Not covered yet',activity:'activity',pluralActivity:'activities',myVote:'My rating'}
 };
 const fold=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,' ').trim();
 const compact=s=>fold(s).replace(/ /g,'');
@@ -19,7 +19,8 @@ for(const a of activities){
   searchIndex.set(a.id,{words,joined:values.map(compact)});
 }
 const initialTheme=document.body.dataset.initialTheme||'';
-const clean=()=>({q:'',cours:'',theme:'',sous:'',objectif:'',tri:'selection',vue:'catalogue'});
+const defaultSort='alpha';
+const clean=()=>({q:'',cours:'',theme:'',sous:'',objectif:'',tri:defaultSort,vue:'catalogue'});
 function readState(){
   const params=new URLSearchParams(location.search), s=clean();
   s.q=params.get('q')||'';
@@ -29,7 +30,8 @@ function readState(){
   const subs=s.theme?themes[s.theme].subthemes:allSubs;
   s.sous=Object.hasOwn(subs,params.get('sous'))?params.get('sous'):'';
   s.objectif=Object.hasOwn(program.objectives,params.get('objectif'))?params.get('objectif'):'';
-  s.tri=['selection','alpha','starts','rating'].includes(params.get('tri'))?params.get('tri'):'selection';
+  const sort=params.get('tri');
+  if(['alpha','selection','starts','rating'].includes(sort))s.tri=sort;
   s.vue=params.get('vue')==='objectifs'?'objectifs':'catalogue';
   return s;
 }
@@ -58,10 +60,10 @@ function filters(){
   choices('theme',[['',t('allThemes')],...labelled(Object.fromEntries(Object.entries(themes).map(([k,v])=>[k,v.title])))],state.theme);
   choices('sous-theme',[['',t('allSubs')],...labelled(state.theme?themes[state.theme].subthemes:allSubs)],state.sous);
   choices('objectif',[['',t('allObjectives')],...labelled(Object.fromEntries(Object.entries(program.objectives).map(([k,v])=>[k,v.title])))],state.objectif);
-  choices('tri',[['selection',t('selection')],['alpha',t('alpha')],['starts',t(url?'starts':'localStarts')],['rating',t(url?'rating':'localRating')]],state.tri);
+  choices('tri',[['alpha',t('alpha')],['selection',t('selection')],['starts',t(url?'starts':'localStarts')],['rating',t(url?'rating':'localRating')]],state.tri);
   $('recherche').value=state.q;
 }
-const featuredOrder=new Map(config.highlights.map((v,i)=>[v,i]));
+const selectionOrder=new Map(config.highlights.map((v,i)=>[v,i]));
 function matches(a,tokens){
   if((state.cours&&!a.courses.includes(state.cours))||(state.theme&&a.theme!==state.theme)||(state.sous&&a.sub!==state.sous)||(state.objectif&&!a.objectives.includes(state.objectif)))return false;
   const data=searchIndex.get(a.id);
@@ -75,12 +77,22 @@ function compare(a,b) {
     if(delta)return delta;
     if(x.average!=null&&x.votes!==y.votes)return y.votes-x.votes;
   }
-  if(state.tri==='selection'){const position=(featuredOrder.get(a.id)??999)-(featuredOrder.get(b.id)??999);if(position)return position}
+  if(state.tri==='selection'){const position=(selectionOrder.get(a.id)??999)-(selectionOrder.get(b.id)??999);if(position)return position}
   return tr(a.title).localeCompare(tr(b.title),lang);
 }
 function activityCard(a){
   const article=element('article','activity-card');
-  article.append(element('p','card-topic',tr(themes[a.theme].title)+' / '+tr(allSubs[a.sub])));
+  const theme=themes[a.theme];
+  if(theme.colors){
+    article.style.setProperty('--topic-paper',theme.colors.background);
+    article.style.setProperty('--topic-edge',theme.colors.border);
+    article.style.setProperty('--topic-ink',theme.colors.text);
+  }
+  const head=element('div','card-head');
+  const icon=element('span','card-emoji',a.emoji);
+  icon.setAttribute('aria-hidden','true');
+  head.append(icon,element('p','card-topic',tr(theme.title)+' / '+tr(theme.subthemes[a.sub])));
+  article.append(head);
   const h=element('h2'), anchor=element('a','card-title',tr(a.title));anchor.href=a.file;h.append(anchor);article.append(h);
   article.append(element('p','card-desc',tr(a.description)));
   const more=element('details');more.append(element('summary','',t('goals')),element('p','',tr(a.goal)),element('p','',t('check')+' · '+tr(a.success)));article.append(more);
@@ -101,7 +113,7 @@ function results(){
   const found=activities.filter(a=>matches(a,fold(state.q).split(' ').filter(Boolean))).sort(compare);
   $('resultat-compte').textContent=found.length+' '+t(found.length===1?'activity':'pluralActivity');
   $('vide').hidden=!!found.length;$('cartes').replaceChildren(...found.map(activityCard));
-  $('reset').disabled=!(state.q||state.theme||state.cours||state.objectif||state.sous||state.tri!=='selection');
+  $('reset').disabled=!(state.q||state.theme||state.cours||state.objectif||state.sous||state.tri!==defaultSort);
 }
 function coverage(){
   const frag=document.createDocumentFragment();
@@ -138,13 +150,6 @@ function render(){
   $('catalogue-tab').setAttribute('aria-pressed',String(cat));$('objectifs-tab').setAttribute('aria-pressed',String(!cat));
   $('catalogue-title').textContent=state.theme?tr(themes[state.theme].title):t('heroTitle');
   document.title=(cat?$('catalogue-title').textContent:t('objectivesTitle'))+' · Gymnase — Frédéric Jaccard';
-  const star=byId.get(config.featured),feature=document.querySelector('.featured-activity');
-  feature.href=star.file;
-  feature.querySelector('h2').textContent=tr(star.title);
-  feature.querySelector('.featured-topic').textContent=tr(themes[star.theme].title);
-  feature.querySelector('.graph-area').hidden=star.id!=='kruskal';
-  if(star.id!=='kruskal')feature.querySelector('.featured-copy p').textContent=tr(star.goal);
-  feature.hidden=!!state.theme&&state.theme!==star.theme;
   filters();if(cat)results();else coverage();
 }
 $('recherche').addEventListener('input',e=>{state.q=e.target.value;updateURL();results()});
@@ -160,7 +165,7 @@ $('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenEle
 document.addEventListener('fullscreenchange',syncFullscreen);document.addEventListener('webkitfullscreenchange',syncFullscreen);
 window.addEventListener('popstate',()=>{state=readState();render()});
 async function refreshStats(){
-  try{stats=await FJ.summary(url,[...byId.keys()]);unavailable=false}catch{unavailable=true}
+  try{stats=await FJ.summary(url,activityIds);unavailable=false}catch{unavailable=true}
   if(state.vue==='catalogue'&&['rating','starts'].includes(state.tri)) results();
 }
 render();refreshStats();

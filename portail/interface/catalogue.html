@@ -26,38 +26,10 @@
 
   <main id="contenu" tabindex="-1" class="main-shell">
     <section id="catalogue-view" aria-labelledby="catalogue-title">
-      <div class="catalogue-hero">
-        <div class="intro">
-          <h1 id="catalogue-title" data-i18n="heroTitle">Activités interactives</h1>
-          <p data-i18n="heroIntro">Construisez des circuits, comparez des algorithmes et explorez les usages du numérique dans des activités pour le gymnase.</p>
-        </div>
-        <a class="featured-activity" href="kruskal.html">
-          <div class="featured-copy">
-            <span class="featured-topic" data-i18n="featuredTopic">Algorithmique</span>
-            <h2>Kruskal</h2>
-            <p data-i18n="featuredDescription">Reliez les sommets d’un graphe au moindre coût.</p>
-            <span class="featured-action" data-i18n="openActivity">Ouvrir l’activité</span>
-          </div>
-          <div class="graph-area" aria-hidden="true">
-            <svg class="kruskal-graph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 147" focusable="false">
-              <g class="graph-unused"><path d="M151 30 33 116 151 116"/></g>
-              <g class="graph-kept"><path d="M33 116V30h118v86"/></g>
-              <g class="graph-weights">
-                <text x="92" y="30">1</text><text x="33" y="73">2</text><text x="93" y="73">3</text>
-                <text x="151" y="73">4</text><text x="92" y="116">5</text>
-              </g>
-              <g class="graph-nodes">
-                <circle cx="33" cy="30" r="12"/><circle cx="151" cy="30" r="12"/>
-                <circle cx="151" cy="116" r="12"/><circle cx="33" cy="116" r="12"/>
-              </g>
-              <g class="graph-letters">
-                <text x="33" y="30">A</text><text x="151" y="30">B</text>
-                <text x="151" y="116">C</text><text x="33" y="116">D</text>
-              </g>
-            </svg>
-          </div>
-        </a>
-      </div>
+      <header class="catalogue-hero intro">
+        <h1 id="catalogue-title" data-i18n="heroTitle">Activités interactives</h1>
+        <p data-i18n="heroIntro">Construisez des circuits, comparez des algorithmes et explorez les usages du numérique dans des activités pour le gymnase.</p>
+      </header>
 
       <div class="catalogue-filters" role="search" aria-labelledby="search-label">
         <label for="recherche" id="search-label" data-i18n="searchLabel">Rechercher une activité</label>
@@ -76,7 +48,7 @@
 
       <div class="results-bar">
         <p id="resultat-compte" role="status" aria-live="polite" aria-atomic="true"></p>
-        <label class="sort-field"><span data-i18n="sortLabel">Trier par</span><select id="tri"><option value="">Ordre du catalogue</option></select></label>
+        <label class="sort-field"><span data-i18n="sortLabel">Trier par</span><select id="tri"><option value="alpha">Titre de A à Z</option></select></label>
       </div>
       <div id="cartes" class="activity-grid"></div>
       <div id="vide" class="empty-results" hidden>

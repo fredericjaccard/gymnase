@@ -2,6 +2,7 @@
   "id": "addition_binaire",
   "file": "addition_binaire.html",
   "theme": "architecture_ordinateurs",
+  "emoji": "➕",
   "title": {
     "fr": "Addition binaire",
     "en": "Binary addition"

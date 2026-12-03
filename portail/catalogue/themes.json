@@ -4,6 +4,12 @@
       "fr": "Représentation de l’information",
       "en": "Data representation"
     },
+    "emoji": "🔢",
+    "colors": {
+      "background": "#FFF3E9",
+      "border": "#EBD9CA",
+      "text": "#79513B"
+    },
     "subthemes": {
       "bases": {
         "fr": "Bases numériques",
@@ -23,6 +29,12 @@
     "title": {
       "fr": "Algorithmique",
       "en": "Algorithms"
+    },
+    "emoji": "⚙️",
+    "colors": {
+      "background": "#F5F2FB",
+      "border": "#DFD8EC",
+      "text": "#635278"
     },
     "subthemes": {
       "instructions": {
@@ -56,6 +68,12 @@
       "fr": "Architecture des ordinateurs",
       "en": "Computer architecture"
     },
+    "emoji": "🖥️",
+    "colors": {
+      "background": "#F1F6FC",
+      "border": "#D4E1EC",
+      "text": "#405D73"
+    },
     "subthemes": {
       "composants": {
         "fr": "Composants",
@@ -80,6 +98,12 @@
       "fr": "Programmation",
       "en": "Programming"
     },
+    "emoji": "📝",
+    "colors": {
+      "background": "#EEF8F8",
+      "border": "#CCE2E1",
+      "text": "#346361"
+    },
     "subthemes": {
       "python": {
         "fr": "Python",
@@ -91,6 +115,12 @@
     "title": {
       "fr": "Enjeux sociaux",
       "en": "Digital society"
+    },
+    "emoji": "🌍",
+    "colors": {
+      "background": "#FDF2F4",
+      "border": "#E9D8DD",
+      "text": "#784D60"
     },
     "subthemes": {
       "traces": {
@@ -132,6 +162,12 @@
       "fr": "Bureautique",
       "en": "Office tools"
     },
+    "emoji": "📊",
+    "colors": {
+      "background": "#EFF7F1",
+      "border": "#D2E2D6",
+      "text": "#365E48"
+    },
     "subthemes": {
       "tableur": {
         "fr": "Tableur",
@@ -143,6 +179,12 @@
     "title": {
       "fr": "Mathématiques",
       "en": "Mathematics"
+    },
+    "emoji": "📐",
+    "colors": {
+      "background": "#FFF9E9",
+      "border": "#E8DEC4",
+      "text": "#705D31"
     },
     "subthemes": {
       "geometrie": {

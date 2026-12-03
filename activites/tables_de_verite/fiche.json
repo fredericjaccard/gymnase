@@ -2,6 +2,7 @@
   "id": "tables_de_verite",
   "file": "tables_de_verite.html",
   "theme": "architecture_ordinateurs",
+  "emoji": "☑️",
   "title": {
     "fr": "Tables de vérité",
     "en": "Truth tables"

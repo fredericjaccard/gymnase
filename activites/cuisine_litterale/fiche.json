@@ -2,6 +2,7 @@
   "id": "cuisine_litterale",
   "file": "cuisine_litterale.html",
   "theme": "algorithmique",
+  "emoji": "🍳",
   "title": {
     "fr": "Cuisine littérale",
     "en": "Literal cooking"

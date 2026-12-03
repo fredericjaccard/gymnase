@@ -2,6 +2,7 @@
   "id": "jeu_de_la_vie",
   "file": "jeu_de_la_vie.html",
   "theme": "algorithmique",
+  "emoji": "🧬",
   "title": {
     "fr": "Le jeu de la vie",
     "en": "The Game of Life"

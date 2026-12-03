@@ -22,18 +22,22 @@ portail = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(portail)
 
 
-class Scripts(HTMLParser):
+class PageHTML(HTMLParser):
     def __init__(self, html):
         super().__init__(convert_charrefs=False)
         self.blocks = []
         self.current = None
+        self.icon = None
         self.feed(html)
         self.close()
 
     def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
         if tag == "script":
             self.current = []
-            self.blocks.append((dict(attrs), self.current))
+            self.blocks.append((attrs, self.current))
+        if tag == "link" and "icon" in attrs.get("rel", "").split():
+            self.icon = attrs.get("href")
 
     def handle_data(self, data):
         if self.current is not None:
@@ -52,11 +56,16 @@ class Pages(unittest.TestCase):
             routes = (portail.CAT / "routes-v46.txt").read_text(encoding="utf-8").splitlines()
             self.assertTrue(all((out / route).is_file() for route in routes))
             self.assertEqual((out / "CNAME").read_bytes(), (ROOT / "CNAME").read_bytes())
+            expected_icon = PageHTML((out / "humain_ou_machine.html").read_text(encoding="utf-8")).icon
+            self.assertTrue(expected_icon)
+            for page in ["index", "404", *portail.read_json(portail.CAT / "themes.json")]:
+                with self.subTest(favicon=page):
+                    self.assertEqual(PageHTML((out / (page + ".html")).read_text(encoding="utf-8")).icon, expected_icon)
             for card in cards:
                 with self.subTest(card=card["id"]):
                     source = portail.source_path(card).read_text(encoding="utf-8-sig")
                     built = (out / card["file"]).read_text(encoding="utf-8")
-                    old, new = Scripts(source).blocks, Scripts(built).blocks
+                    old, new = PageHTML(source).blocks, PageHTML(built).blocks
                     self.assertEqual(new[:-1], old)
                     self.assertIn("window.FJ_ACTIVITY=", "".join(new[-1][1]))
                     self.assertEqual(built.count("<style data-fj-theme>"), 1)
@@ -80,6 +89,7 @@ class DepotUnique(unittest.TestCase):
             shutil.copytree(ROOT, repo, ignore=shutil.ignore_patterns(".git", "dist", ".local", ".apercu", "__pycache__"))
             card = json.loads((repo / "activites/kruskal/fiche.json").read_text(encoding="utf-8"))
             card.update(id="test_integration_octet", file="test_integration_octet.html")
+            card["emoji"] = "🧩"
             fiche = work / "fiche.json"
             fiche.write_text(json.dumps(card), encoding="utf-8")
             embedded = '<script id="fiche-portail" type="application/json">' + json.dumps(card) + '</script>'
@@ -106,7 +116,10 @@ class DepotUnique(unittest.TestCase):
             updated.write_text(plain.replace("Version 1", "Version 2"), encoding="utf-8")
             run("ajouter", updated)
             self.assertIn("Version 2", (group / "activite.html").read_text(encoding="utf-8"))
+            card.pop("emoji")
+            fiche.write_text(json.dumps(card), encoding="utf-8")
             run("ajouter", updated, "--fiche", fiche)
+            self.assertEqual(json.loads((group / "fiche.json").read_text(encoding="utf-8"))["emoji"], "🧩")
             exported = work / "exercice.html"
             run("exporter", card["id"], "--sortie", exported)
             self.assertIn('data-fj-theme', exported.read_text(encoding="utf-8"))

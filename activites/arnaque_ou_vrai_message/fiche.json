@@ -2,6 +2,7 @@
   "id": "arnaque_ou_vrai_message",
   "file": "arnaque_ou_vrai_message.html",
   "theme": "enjeux_sociaux",
+  "emoji": "💬",
   "title": {
     "fr": "Arnaque ou vrai message ?",
     "en": "Scam or genuine message?"

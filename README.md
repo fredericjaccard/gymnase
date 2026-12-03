@@ -36,6 +36,7 @@ Ce bloc, inclus à l’intérieur du HTML, suffirait à référencer une nouvell
   "id": "atelier_octet",
   "file": "atelier_octet.html",
   "theme": "representation_information",
+  "emoji": "🔢",
   "sub": "bases",
   "objectives": ["rep-binaire"],
   "title": {"fr": "Atelier de l’octet", "en": "Byte workshop"},
@@ -60,11 +61,13 @@ Pour **mettre à jour une activité existante**, modifiez son `activite.html` da
 | Modification souhaitée | Fichier à ouvrir |
 | --- | --- |
 | Objectif à annoncer à l’élève, critère de réussite, description, mots-clés | `activites/<id>/fiche.json` ou fiche embarquée dans le HTML |
-| Sous-thème « Graphes », thème « Algorithmique », traductions | `portail/catalogue/themes.json` |
+| Noms des thèmes et sous-thèmes, traductions, émoji et palette par thème | `portail/catalogue/themes.json` |
 | Années, objectifs de recherche, rattachements au programme et liens officiels | `portail/catalogue/programme.json` |
 | Couleurs, police, arrondis et présentation du bloc Objectif | `portail/interface/charte.css` |
 | Mise en page de l’accueil et des cartes | `portail/interface/catalogue.css` et `catalogue.html` |
-| Activité mise en avant, ordre de la sélection, service d’avis | `portail/catalogue/site.json` |
+| Ordre du tri facultatif « Sélection du catalogue », service d’avis | `portail/catalogue/site.json` |
+
+Les cartes sont classées par titre de A à Z dans la langue affichée. Dans `themes.json`, `colors.background` règle le fond pastel, `colors.border` la bordure et `colors.text` le libellé du thème. Le champ facultatif `emoji` de chaque fiche personnalise sa carte. Si vous l’omettez pour une nouvelle activité, la carte reprend l’émoji de son thème.
 
 Les regroupements **1M, 2M, 1C et 2C** constituent une progression pédagogique modifiable. « Mathématiques » rassemble les prolongements. Les liens EM et ECG renvoient aux plans vaudois indiqués dans `programme.json`. Les objectifs en tête des activités sont formulés pour les exercices. Pour déplacer toutes les activités liées à un objectif, éditez son champ `courses`. Pour affecter une activité à des cours précis, renseignez par exemple `"course_overrides": {"kruskal": ["1M", "2M"]}`. L’onglet **Objectifs** affiche le nombre d’activités associées à chaque objectif du catalogue.
 

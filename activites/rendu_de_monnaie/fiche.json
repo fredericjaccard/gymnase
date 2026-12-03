@@ -2,6 +2,7 @@
   "id": "rendu_de_monnaie",
   "file": "rendu_de_monnaie.html",
   "theme": "algorithmique",
+  "emoji": "🪙",
   "title": {
     "fr": "Le rendu de monnaie",
     "en": "Making change"

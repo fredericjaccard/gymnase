@@ -2,6 +2,7 @@
   "id": "transistor_porte",
   "file": "transistor_porte.html",
   "theme": "architecture_ordinateurs",
+  "emoji": "🔌",
   "title": {
     "fr": "Du transistor à la porte",
     "en": "From the transistor to the gate"

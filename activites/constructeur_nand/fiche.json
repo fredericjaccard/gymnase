@@ -2,6 +2,7 @@
   "id": "constructeur_nand",
   "file": "constructeur_nand.html",
   "theme": "architecture_ordinateurs",
+  "emoji": "🧱",
   "title": {
     "fr": "Constructeur NON-ET",
     "en": "NAND-only builder"

@@ -2,6 +2,7 @@
   "id": "course_des_tris",
   "file": "course_des_tris.html",
   "theme": "algorithmique",
+  "emoji": "🏁",
   "title": {
     "fr": "Course des tris",
     "en": "Sorting race"
