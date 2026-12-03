@@ -4,7 +4,15 @@ Ce dépôt alimente **gymnase.fredericjaccard.com**. Chaque activité a une adre
 
 ## Ouvrir le site sur son ordinateur
 
-Le projet utilise Python 3.9 ou plus récent et sa bibliothèque standard. Sous Windows, double-cliquez sur **Apercu_Windows.cmd**. Sur macOS ou Linux, ouvrez un terminal dans ce dossier et lancez la commande suivante.
+**Pour utiliser les activités**, extrayez le ZIP avec **Extraire tout**. Dans le dossier extrait, ouvrez `site/index.html` dans votre navigateur. Le catalogue et les activités s’ouvrent directement, sans installation.
+
+**Pour prévisualiser vos modifications**, utilisez Python 3.9 ou plus récent. Sous Windows, ouvrez le dossier qui contient `portail.py` (le dossier `projet` dans l’archive), faites un clic droit dans un espace vide et choisissez **Ouvrir dans le Terminal**. Lancez la commande suivante.
+
+```powershell
+py -3 portail.py apercu
+```
+
+Si votre installation de Python utilise la commande `python`, lancez `python portail.py apercu`. Sur macOS ou Linux, ouvrez le terminal dans le même dossier et lancez la commande suivante.
 
 ```sh
 python3 portail.py apercu
