@@ -1,0 +1,47 @@
+{
+  "id": "jeu_de_la_vie",
+  "file": "jeu_de_la_vie.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Le jeu de la vie",
+    "en": "The Game of Life"
+  },
+  "description": {
+    "fr": "Simulateur interactif du jeu de la vie de Conway : motifs célèbres, comptage des voisins et règles personnalisables.",
+    "en": "Interactive simulator of Conway's Game of Life: famous patterns, neighbour counting and customisable rules."
+  },
+  "sub": "simulation",
+  "objectives": [
+    "algo-simulation"
+  ],
+  "goal": {
+    "fr": "Prédire l’état d’une cellule à la génération suivante à partir de ses huit voisines et des règles de Conway.",
+    "en": "Predict whether a cell will be alive in the next generation using its eight neighbours and Conway’s rules."
+  },
+  "success": {
+    "fr": "Pour une cellule choisie, vous comptez les voisines vivantes, annoncez son prochain état et vérifiez votre prédiction en avançant d’une génération.",
+    "en": "For a chosen cell, you count its live neighbours, predict its next state and check it by advancing one generation."
+  },
+  "keywords": {
+    "fr": [
+      "Conway",
+      "automate cellulaire",
+      "cellules",
+      "voisins",
+      "génération",
+      "simulation",
+      "oscillateur",
+      "planeur"
+    ],
+    "en": [
+      "Conway",
+      "cellular automaton",
+      "cells",
+      "neighbours",
+      "generation",
+      "simulation",
+      "oscillator",
+      "glider"
+    ]
+  }
+}

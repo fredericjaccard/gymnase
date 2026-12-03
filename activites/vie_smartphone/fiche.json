@@ -1,0 +1,43 @@
+{
+  "id": "vie_smartphone",
+  "file": "vie_smartphone.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "La vie d'un smartphone",
+    "en": "The life of a smartphone"
+  },
+  "description": {
+    "fr": "Répartissez 100 % de l'empreinte carbone d'un smartphone entre les cinq étapes de sa vie, à l'intuition — puis comparez avec la réalité.",
+    "en": "Allocate 100% of a smartphone's carbon footprint across the five stages of its life, on gut feeling — then compare with reality."
+  },
+  "sub": "environnement",
+  "objectives": [
+    "soc-environnement"
+  ],
+  "goal": {
+    "fr": "Comparer l’impact des étapes de la vie d’un smartphone et l’effet de la durée d’utilisation.",
+    "en": "Compare the impacts of the stages in a smartphone’s life and explore the effect of keeping it longer."
+  },
+  "success": {
+    "fr": "Vous répartissez 100 % entre les cinq étapes, relevez un écart avec le modèle et utilisez le curseur pour comparer deux durées de vie.",
+    "en": "You distribute 100% across five stages, identify one difference from the model and use the slider to compare two lifespans."
+  },
+  "keywords": {
+    "fr": [
+      "cycle de vie",
+      "smartphone",
+      "fabrication",
+      "obsolescence",
+      "réparabilité",
+      "empreinte carbone"
+    ],
+    "en": [
+      "life cycle",
+      "smartphone",
+      "manufacturing",
+      "obsolescence",
+      "repairability",
+      "carbon footprint"
+    ]
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "id": "theoremes_du_cercle",
+  "file": "theoremes_du_cercle.html",
+  "theme": "mathematiques",
+  "title": {
+    "fr": "Théorèmes du cercle",
+    "en": "Circle theorems"
+  },
+  "description": {
+    "fr": "Explorez les angles, les tangentes et les cordes sur des figures interactives, puis appliquez les propriétés du cercle dans des exercices corrigés.",
+    "en": "Explore angles, tangents and chords on interactive diagrams, then apply the properties of circles in exercises with worked solutions."
+  },
+  "sub": "geometrie",
+  "objectives": [
+    "math-geo"
+  ],
+  "goal": {
+    "fr": "Choisir une propriété du cercle pour calculer et justifier un angle ou une longueur.",
+    "en": "Choose a circle theorem to find an angle or length and justify the result."
+  },
+  "success": {
+    "fr": "Dans un exercice, vous donnez la valeur demandée et sélectionnez le théorème qui justifie votre calcul.",
+    "en": "In a problem, you give the requested value and select the theorem that justifies your calculation."
+  },
+  "keywords": {
+    "fr": [
+      "cercle",
+      "angle inscrit",
+      "angle au centre",
+      "tangente",
+      "corde",
+      "diamètre",
+      "demi-cercle",
+      "IGCSE"
+    ],
+    "en": [
+      "circle",
+      "inscribed angle",
+      "central angle",
+      "tangent",
+      "chord",
+      "diameter",
+      "semicircle",
+      "IGCSE"
+    ]
+  }
+}

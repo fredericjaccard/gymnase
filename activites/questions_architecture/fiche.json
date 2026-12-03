@@ -1,0 +1,46 @@
+{
+  "id": "questions_architecture",
+  "file": "questions_architecture.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Questions pour aller plus loin",
+    "en": "Questions to go further"
+  },
+  "description": {
+    "fr": "Questions d'architecture des ordinateurs : mémoires, processeur, voyages des données, programmes. Choisissez une question pour afficher sa réponse.",
+    "en": "Computer architecture questions: memory, processor, data journeys, programs. Pick a question to reveal its answer."
+  },
+  "sub": "fonctionnement",
+  "objectives": [
+    "arch-fonctionnement",
+    "arch-composants"
+  ],
+  "goal": {
+    "fr": "Expliquer un phénomène du quotidien en reliant ce que l’on observe au fonctionnement de l’ordinateur.",
+    "en": "Explain an everyday observation by connecting it to how a computer works."
+  },
+  "success": {
+    "fr": "Vous formulez une réponse à la question sur la RAM pleine, puis consultez l’explication pour vérifier pourquoi fermer une application peut libérer de la mémoire.",
+    "en": "You answer the question about full RAM, then read the explanation to check why closing an application can free up memory."
+  },
+  "keywords": {
+    "fr": [
+      "questions et réponses",
+      "approfondissement",
+      "mémoire vive",
+      "RAM pleine",
+      "stockage",
+      "programmes",
+      "matériel"
+    ],
+    "en": [
+      "questions and answers",
+      "further reading",
+      "working memory",
+      "full RAM",
+      "storage",
+      "programs",
+      "hardware"
+    ]
+  }
+}

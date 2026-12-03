@@ -1,0 +1,45 @@
+{
+  "id": "course_des_tris",
+  "file": "course_des_tris.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Course des tris",
+    "en": "Sorting race"
+  },
+  "description": {
+    "fr": "Cinq algorithmes de tri s'affrontent en direct sur la même liste. Qui gagnera : bulles, sélection, insertion, fusion ou rapide ?",
+    "en": "Five sorting algorithms compete live on the same list. Who wins: bubble, selection, insertion, merge or quicksort?"
+  },
+  "sub": "tris",
+  "objectives": [
+    "algo-complexite"
+  ],
+  "goal": {
+    "fr": "Comparer le nombre de comparaisons effectuées par plusieurs algorithmes de tri selon l’ordre initial des données.",
+    "en": "Compare how many comparisons different sorting algorithms make for different starting orders."
+  },
+  "success": {
+    "fr": "Pour une même taille de liste, vous relevez les compteurs de deux tris sur une liste déjà triée puis sur une liste inversée.",
+    "en": "For a fixed list size, you record the comparison counts for two algorithms on a sorted list and then on a reversed list."
+  },
+  "keywords": {
+    "fr": [
+      "tri à bulles",
+      "tri par sélection",
+      "tri par insertion",
+      "tri fusion",
+      "tri rapide",
+      "comparaisons",
+      "complexité"
+    ],
+    "en": [
+      "bubble sort",
+      "selection sort",
+      "insertion sort",
+      "merge sort",
+      "quicksort",
+      "comparisons",
+      "complexity"
+    ]
+  }
+}

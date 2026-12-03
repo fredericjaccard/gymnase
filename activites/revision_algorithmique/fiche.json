@@ -1,0 +1,46 @@
+{
+  "id": "revision_algorithmique",
+  "file": "revision_algorithmique.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Révision — Algorithmique II",
+    "en": "Revision — Algorithmics II"
+  },
+  "description": {
+    "fr": "Questions générées à l'infini sur les 7 leçons : algorithmes, tris, complexité, recherche et algorithmes gloutons.",
+    "en": "Infinitely generated questions on the 7 lessons: algorithms, sorts, complexity, search and greedy algorithms."
+  },
+  "sub": "revision-algo",
+  "objectives": [
+    "algo-complexite",
+    "algo-instructions"
+  ],
+  "goal": {
+    "fr": "Exécuter mentalement les étapes d’un algorithme et analyser ses décisions ou son nombre de comparaisons.",
+    "en": "Trace an algorithm by hand and analyse its decisions or the number of comparisons it makes."
+  },
+  "success": {
+    "fr": "Sur une question de tri à bulles, vous prédisez la liste obtenue après une passe et justifiez les échanges à l’aide du corrigé.",
+    "en": "On a bubble sort question, you predict the list after one pass and use the explanation to justify the swaps."
+  },
+  "keywords": {
+    "fr": [
+      "révision",
+      "logigramme",
+      "recherche",
+      "complexité",
+      "tri",
+      "algorithme glouton",
+      "tri à bulles"
+    ],
+    "en": [
+      "revision",
+      "flowchart",
+      "search",
+      "complexity",
+      "sorting",
+      "greedy algorithm",
+      "bubble sort"
+    ]
+  }
+}

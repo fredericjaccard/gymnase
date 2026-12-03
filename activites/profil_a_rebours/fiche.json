@@ -1,0 +1,42 @@
+{
+  "id": "profil_a_rebours",
+  "file": "profil_a_rebours.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Le profil à rebours",
+    "en": "The reverse profile"
+  },
+  "description": {
+    "fr": "Vivez une journée ordinaire en ligne en faisant des choix à chaque étape : à la fin, découvrez le profil publicitaire que vos traces ont construit.",
+    "en": "Live an ordinary day online, making a choice at each step: at the end, see the advertising profile your traces have built."
+  },
+  "sub": "traces",
+  "objectives": [
+    "soc-vieprivee",
+    "soc-economie"
+  ],
+  "goal": {
+    "fr": "Relier des choix de navigation aux déductions d’un profil publicitaire.",
+    "en": "Connect browsing choices to the inferences in an advertising profile."
+  },
+  "success": {
+    "fr": "Vous comparez le profil proposé à vos réponses et donnez un exemple de déduction plausible ou erronée.",
+    "en": "You compare the suggested profile with your answers and give an example of a plausible or mistaken inference."
+  },
+  "keywords": {
+    "fr": [
+      "profilage",
+      "publicité ciblée",
+      "inférence",
+      "données personnelles",
+      "traces numériques"
+    ],
+    "en": [
+      "profiling",
+      "targeted advertising",
+      "inference",
+      "personal data",
+      "digital footprint"
+    ]
+  }
+}

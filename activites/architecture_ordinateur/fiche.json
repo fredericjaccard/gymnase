@@ -1,0 +1,48 @@
+{
+  "id": "architecture_ordinateur",
+  "file": "architecture_ordinateur.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Dans l'ordinateur en 3D",
+    "en": "Inside the computer"
+  },
+  "description": {
+    "fr": "Explorez une tour d'ordinateur en 3D, cliquez sur les composants et suivez le trajet d'une donnée, de l'entrée à la sortie.",
+    "en": "Explore a desktop tower in 3D, click the components and follow the path of data, from input to output."
+  },
+  "sub": "fonctionnement",
+  "objectives": [
+    "arch-fonctionnement",
+    "arch-composants"
+  ],
+  "goal": {
+    "fr": "Distinguer la mémoire de travail du stockage en suivant un document dans l’ordinateur.",
+    "en": "Distinguish working memory from storage by following a document through a computer."
+  },
+  "success": {
+    "fr": "Vous enregistrez un texte, le modifiez, puis coupez le courant dans la simulation. Vous prédisez et vérifiez quelle version vous retrouverez sur le SSD.",
+    "en": "You save a text, edit it and switch off the simulated computer. You predict and check which version you can reopen from the SSD."
+  },
+  "keywords": {
+    "fr": [
+      "ordinateur en 3D",
+      "RAM",
+      "SSD",
+      "mémoire volatile",
+      "sauvegarde",
+      "processeur",
+      "cycle d’instruction",
+      "vue éclatée"
+    ],
+    "en": [
+      "3D computer",
+      "RAM",
+      "SSD",
+      "volatile memory",
+      "saving files",
+      "CPU",
+      "instruction cycle",
+      "exploded view"
+    ]
+  }
+}

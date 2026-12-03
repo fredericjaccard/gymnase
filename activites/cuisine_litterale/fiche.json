@@ -1,0 +1,43 @@
+{
+  "id": "cuisine_litterale",
+  "file": "cuisine_litterale.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Cuisine littérale",
+    "en": "Literal cooking"
+  },
+  "description": {
+    "fr": "Remettez les étapes d'une recette dans le bon ordre : tartine, œuf à la coque, pâtes et fondue au fromage.",
+    "en": "Put the steps of a recipe back in the right order: toast, boiled egg, pasta and cheese fondue."
+  },
+  "sub": "instructions",
+  "objectives": [
+    "algo-instructions"
+  ],
+  "goal": {
+    "fr": "Ordonner les étapes d’une recette pour qu’une machine puisse les exécuter dans le bon ordre.",
+    "en": "Put the steps of a recipe in an order that a machine can follow to make the dish."
+  },
+  "success": {
+    "fr": "Votre recette aboutit au plat attendu et vous pouvez citer deux étapes dont l’ordre est indispensable.",
+    "en": "Your recipe produces the intended dish, and you can name two steps that must happen in a particular order."
+  },
+  "keywords": {
+    "fr": [
+      "recette",
+      "ordre",
+      "instructions",
+      "séquence",
+      "algorithme",
+      "décomposition"
+    ],
+    "en": [
+      "recipe",
+      "ordering",
+      "instructions",
+      "sequence",
+      "algorithm",
+      "decomposition"
+    ]
+  }
+}

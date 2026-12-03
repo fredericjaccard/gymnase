@@ -1,0 +1,46 @@
+{
+  "id": "addition_binaire",
+  "file": "addition_binaire.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Addition binaire",
+    "en": "Binary addition"
+  },
+  "description": {
+    "fr": "Additionnez à la main et regardez le circuit en direct : demi-additionneur, additionneur complet et dépassement de capacité.",
+    "en": "Add by hand and watch the circuit live: half adder, full adder and overflow."
+  },
+  "sub": "circuits",
+  "objectives": [
+    "arch-circuits",
+    "rep-binaire"
+  ],
+  "goal": {
+    "fr": "Suivre la propagation d’une retenue dans un additionneur binaire et repérer un dépassement sur quatre bits.",
+    "en": "Trace a carry through a binary adder and recognise overflow in four-bit unsigned addition."
+  },
+  "success": {
+    "fr": "Dans le montage à quatre bits avec dépassement, vous réglez 1111 + 0001 et retrouvez 0000 en sortie avec une retenue finale de 1.",
+    "en": "In the four-bit overflow circuit, you set 1111 + 0001 and get 0000 on the output with a final carry of 1."
+  },
+  "keywords": {
+    "fr": [
+      "addition binaire",
+      "demi-additionneur",
+      "additionneur complet",
+      "retenue",
+      "dépassement de capacité",
+      "quatre bits",
+      "XOR"
+    ],
+    "en": [
+      "binary addition",
+      "half adder",
+      "full adder",
+      "carry bit",
+      "overflow",
+      "four bits",
+      "XOR"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "machine_a_instructions",
+  "file": "machine_a_instructions.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Machine à instructions",
+    "en": "Instruction machine"
+  },
+  "description": {
+    "fr": "Programmez un robot case par case : la machine fait exactement ce que vous demandez, pas ce que vous pensez !",
+    "en": "Program a robot cell by cell: the machine does exactly what you ask, not what you think!"
+  },
+  "sub": "instructions",
+  "objectives": [
+    "algo-instructions"
+  ],
+  "goal": {
+    "fr": "Écrire une suite d’instructions qui conduit le robot jusqu’à l’étoile en tenant compte de son orientation.",
+    "en": "Write a sequence of instructions that guides the robot to the star, taking its direction into account."
+  },
+  "success": {
+    "fr": "À l’exécution, le robot atteint l’étoile sans heurter de mur ni sortir de la grille.",
+    "en": "When the program runs, the robot reaches the star without hitting a wall or leaving the grid."
+  },
+  "keywords": {
+    "fr": [
+      "robot",
+      "instruction",
+      "séquence",
+      "orientation",
+      "déplacement",
+      "débogage"
+    ],
+    "en": [
+      "robot",
+      "instruction",
+      "sequence",
+      "direction",
+      "movement",
+      "debugging"
+    ]
+  }
+}

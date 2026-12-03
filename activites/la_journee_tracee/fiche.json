@@ -1,0 +1,43 @@
+{
+  "id": "la_journee_tracee",
+  "file": "la_journee_tracee.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "La journée tracée",
+    "en": "The tracked day"
+  },
+  "description": {
+    "fr": "Avancez pas à pas dans une journée en ligne et observez, site après site, quels traceurs tiers vous suivent et ce qu'ils rapportent.",
+    "en": "Step through a day online and watch, site after site, which third-party trackers follow you and what they report."
+  },
+  "sub": "traces",
+  "objectives": [
+    "soc-vieprivee"
+  ],
+  "goal": {
+    "fr": "Comparer les traces laissées par une même journée de navigation avec trois réglages de confidentialité.",
+    "en": "Compare the traces left by the same day of browsing under three privacy settings."
+  },
+  "success": {
+    "fr": "Vous relevez un traceur présent sur plusieurs sites et comparez son activité avec un bloqueur et en navigation privée.",
+    "en": "You identify a tracker that appears on several sites and compare its activity with an ad blocker and in private browsing."
+  },
+  "keywords": {
+    "fr": [
+      "traceur",
+      "pistage",
+      "navigation privée",
+      "publicité",
+      "bloqueur",
+      "profil"
+    ],
+    "en": [
+      "tracker",
+      "tracking",
+      "private browsing",
+      "advertising",
+      "ad blocker",
+      "profile"
+    ]
+  }
+}

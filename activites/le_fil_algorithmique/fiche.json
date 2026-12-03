@@ -1,0 +1,44 @@
+{
+  "id": "le_fil_algorithmique",
+  "file": "le_fil_algorithmique.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Le fil algorithmique",
+    "en": "The algorithmic feed"
+  },
+  "description": {
+    "fr": "Réglez les trois pondérations de l'algorithme, observez votre fil se recomposer en direct et mesurez l'ampleur de votre bulle de filtres.",
+    "en": "Tune the algorithm's three weights, watch your feed rebuild itself live and measure how deep your filter bubble goes."
+  },
+  "sub": "medias",
+  "objectives": [
+    "soc-medias",
+    "soc-ia"
+  ],
+  "goal": {
+    "fr": "Relier les réglages d’un fil de recommandation à l’ordre et à la diversité des publications.",
+    "en": "Relate the settings of a recommendation feed to the order and variety of its posts."
+  },
+  "success": {
+    "fr": "Vous changez une pondération, repérez une publication qui remonte ou descend et interprétez l’indicateur de bulle de filtres.",
+    "en": "You change one weight, identify a post that moves up or down and interpret the filter bubble indicator."
+  },
+  "keywords": {
+    "fr": [
+      "algorithme de recommandation",
+      "fil d’actualité",
+      "bulle de filtres",
+      "pondération",
+      "engagement",
+      "réseau social"
+    ],
+    "en": [
+      "recommendation algorithm",
+      "news feed",
+      "filter bubble",
+      "weighting",
+      "engagement",
+      "social media"
+    ]
+  }
+}

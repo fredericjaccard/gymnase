@@ -1,0 +1,44 @@
+{
+  "id": "quel_metier_demain",
+  "file": "quel_metier_demain.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Quel métier demain ?",
+    "en": "Which job tomorrow?"
+  },
+  "description": {
+    "fr": "Choisissez un métier et classez chaque tâche entre « plutôt IA » et « plutôt humain », puis comparez votre intuition à l'automatisation réelle.",
+    "en": "Pick a profession and sort each task into “rather AI” or “rather human”, then compare your intuition with actual automation."
+  },
+  "sub": "ia",
+  "objectives": [
+    "soc-ia",
+    "soc-economie"
+  ],
+  "goal": {
+    "fr": "Distinguer, au sein d’un métier, les tâches automatisables de celles qui sollicitent le jugement humain.",
+    "en": "Distinguish tasks that can be automated from tasks that call for human judgement within one occupation."
+  },
+  "success": {
+    "fr": "Vous classez les tâches d’un métier dans les deux colonnes et défendez au moins un classement qui pourrait faire débat.",
+    "en": "You sort the tasks for one occupation into the two columns and defend at least one choice that others might challenge."
+  },
+  "keywords": {
+    "fr": [
+      "métiers",
+      "travail",
+      "automatisation",
+      "emploi",
+      "IA",
+      "jugement humain"
+    ],
+    "en": [
+      "occupations",
+      "work",
+      "automation",
+      "employment",
+      "AI",
+      "human judgement"
+    ]
+  }
+}

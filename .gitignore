@@ -1,0 +1,4 @@
+dist/
+.apercu/
+.local/
+__pycache__/

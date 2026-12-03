@@ -1,0 +1,46 @@
+{
+  "id": "le_bon_composant",
+  "file": "le_bon_composant.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Le bon composant",
+    "en": "The right component"
+  },
+  "description": {
+    "fr": "Quiz progressif en trois niveaux : identifiez les composants, comprenez leur rôle et reconstituez le trajet d'une donnée.",
+    "en": "A three-level progressive quiz: identify the components, understand their roles and reconstruct the path of data."
+  },
+  "sub": "composants",
+  "objectives": [
+    "arch-composants",
+    "arch-fonctionnement"
+  ],
+  "goal": {
+    "fr": "Associer chaque composant à sa fonction pour reconstituer le déroulement d’un enregistrement.",
+    "en": "Match each component to its job and put the steps for saving a document in order."
+  },
+  "success": {
+    "fr": "Vous ordonnez les quatre étapes du dernier défi, de la commande au clavier au message de confirmation, en plaçant le processeur et le SSD au bon moment.",
+    "en": "You put the four steps in the final challenge in order, from the keyboard command to the confirmation message, placing the CPU and SSD at the right points."
+  },
+  "keywords": {
+    "fr": [
+      "quiz composants",
+      "rôle des composants",
+      "RAM",
+      "SSD",
+      "enregistrement",
+      "périphérique",
+      "processeur"
+    ],
+    "en": [
+      "hardware quiz",
+      "component roles",
+      "RAM",
+      "SSD",
+      "saving a file",
+      "peripheral",
+      "processor"
+    ]
+  }
+}

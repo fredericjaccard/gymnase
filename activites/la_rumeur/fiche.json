@@ -1,0 +1,44 @@
+{
+  "id": "la_rumeur",
+  "file": "la_rumeur.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "La rumeur",
+    "en": "The rumor"
+  },
+  "description": {
+    "fr": "Faites naître une rumeur dans un réseau social simulé, puis testez corrections et éducation pour en mesurer la propagation sur 20 simulations.",
+    "en": "Seed a rumor in a simulated social network, then test corrections and education to measure its spread over 20 simulations."
+  },
+  "sub": "medias",
+  "objectives": [
+    "soc-medias",
+    "soc-reseaux"
+  ],
+  "goal": {
+    "fr": "Évaluer l’effet d’une intervention sur la propagation d’une rumeur dans un réseau simulé.",
+    "en": "Evaluate how an intervention affects the spread of a rumour in a simulated network."
+  },
+  "success": {
+    "fr": "Vous comparez le nombre de personnes atteintes avec et sans intervention et indiquez la stratégie testée.",
+    "en": "You compare how many people are reached with and without an intervention and identify the strategy you tested."
+  },
+  "keywords": {
+    "fr": [
+      "rumeur",
+      "désinformation",
+      "propagation",
+      "réseau social",
+      "correction",
+      "simulation"
+    ],
+    "en": [
+      "rumour",
+      "misinformation",
+      "spread",
+      "social network",
+      "correction",
+      "simulation"
+    ]
+  }
+}

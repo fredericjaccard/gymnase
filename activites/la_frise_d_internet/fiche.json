@@ -1,0 +1,43 @@
+{
+  "id": "la_frise_d_internet",
+  "file": "la_frise_d_internet.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "La frise d'Internet",
+    "en": "The Internet timeline"
+  },
+  "description": {
+    "fr": "Remettez les grandes étapes d'Internet dans l'ordre chronologique : chaque carte correctement placée révèle son année et l'anecdote qui l'accompagne.",
+    "en": "Put the major milestones of the Internet back in chronological order: each correctly placed card reveals its year and the anecdote behind it."
+  },
+  "sub": "reseaux",
+  "objectives": [
+    "soc-reseaux"
+  ],
+  "goal": {
+    "fr": "Reconstituer la chronologie de dix événements qui ont marqué Internet.",
+    "en": "Put ten milestones in the history of the Internet in chronological order."
+  },
+  "success": {
+    "fr": "Vous placez les dix cartes sur la frise et situez ARPANET par rapport à la naissance du Web.",
+    "en": "You place all ten cards on the timeline and show where ARPANET fits in relation to the birth of the Web."
+  },
+  "keywords": {
+    "fr": [
+      "histoire",
+      "chronologie",
+      "réseau",
+      "ARPANET",
+      "Web",
+      "RGPD"
+    ],
+    "en": [
+      "history",
+      "timeline",
+      "network",
+      "ARPANET",
+      "Web",
+      "GDPR"
+    ]
+  }
+}

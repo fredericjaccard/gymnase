@@ -1,0 +1,47 @@
+{
+  "id": "coloration_de_graphes",
+  "file": "coloration_de_graphes.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Coloration de graphes",
+    "en": "Graph colouring"
+  },
+  "description": {
+    "fr": "Comprenez les contraintes de coloration, appliquez un algorithme glouton et organisez des examens sans conflit.",
+    "en": "Understand colouring constraints, apply a greedy algorithm and schedule exams without conflicts."
+  },
+  "sub": "graphes",
+  "objectives": [
+    "algo-graphes",
+    "algo-glouton"
+  ],
+  "goal": {
+    "fr": "Colorier un graphe sans conflit et examiner l’effet de l’ordre des sommets sur une coloration gloutonne.",
+    "en": "Colour a graph without conflicts and investigate how vertex order affects greedy colouring."
+  },
+  "success": {
+    "fr": "Vous obtenez une coloration où les extrémités de chaque arête ont des couleurs différentes, puis comparez le nombre de couleurs pour deux ordres.",
+    "en": "You produce a colouring with different colours at both ends of every edge, then compare the number of colours for two vertex orders."
+  },
+  "keywords": {
+    "fr": [
+      "coloration",
+      "graphes",
+      "glouton",
+      "Welsh–Powell",
+      "sommets",
+      "incompatibilité",
+      "examens"
+    ],
+    "en": [
+      "colouring",
+      "coloring",
+      "graphs",
+      "greedy",
+      "Welsh–Powell",
+      "vertices",
+      "conflict",
+      "exams"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "vote_electronique_ou_papier",
+  "file": "vote_electronique_ou_papier.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Vote électronique ou papier ?",
+    "en": "Electronic or paper voting?"
+  },
+  "description": {
+    "fr": "Vivez deux scrutins simulés — papier puis électronique —, affrontez incidents et piratages, puis complétez le tableau comparatif.",
+    "en": "Experience two simulated ballots — paper then electronic — face incidents and hacking, then complete the comparison table."
+  },
+  "sub": "citoyennete",
+  "objectives": [
+    "soc-citoyennete",
+    "soc-securite"
+  ],
+  "goal": {
+    "fr": "Comparer le vote papier et le vote électronique face à des incidents de scrutin.",
+    "en": "Compare paper and electronic voting when incidents arise during an election."
+  },
+  "success": {
+    "fr": "Vous complétez le tableau des deux modes de vote et illustrez un critère, comme le secret ou la vérifiabilité, par un incident observé.",
+    "en": "You complete the comparison table and use an incident you observed to illustrate a criterion such as secrecy or verifiability."
+  },
+  "keywords": {
+    "fr": [
+      "vote électronique",
+      "vote papier",
+      "scrutin",
+      "démocratie",
+      "vérifiabilité",
+      "secret du vote"
+    ],
+    "en": [
+      "electronic voting",
+      "paper ballots",
+      "election",
+      "democracy",
+      "verifiability",
+      "ballot secrecy"
+    ]
+  }
+}

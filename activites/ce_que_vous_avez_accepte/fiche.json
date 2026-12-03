@@ -1,0 +1,43 @@
+{
+  "id": "ce_que_vous_avez_accepte",
+  "file": "ce_que_vous_avez_accepte.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Ce que vous avez accepté",
+    "en": "What you agreed to"
+  },
+  "description": {
+    "fr": "Huit clauses bien réelles tirées de conditions générales : devinez à quelle application chacune appartient, puis découvrez vos droits selon la loi suisse.",
+    "en": "Eight genuine clauses from terms of service: guess which app each comes from, then learn what Swiss law lets you do about it."
+  },
+  "sub": "traces",
+  "objectives": [
+    "soc-vieprivee",
+    "soc-citoyennete"
+  ],
+  "goal": {
+    "fr": "Interpréter une clause de conditions d’utilisation en identifiant ce qu’elle permet au service de faire.",
+    "en": "Interpret a clause in terms of service by identifying what it allows the service to do."
+  },
+  "success": {
+    "fr": "Après le quiz, vous reformulez une clause en donnant un exemple de donnée ou de contenu concerné.",
+    "en": "After the quiz, you explain a clause in your own words and give an example of the data or content it affects."
+  },
+  "keywords": {
+    "fr": [
+      "conditions générales",
+      "CGU",
+      "consentement",
+      "droit d’accès",
+      "données personnelles",
+      "nLPD"
+    ],
+    "en": [
+      "terms of service",
+      "consent",
+      "right of access",
+      "personal data",
+      "Swiss data protection"
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "id": "le_budget_du_stand",
+  "file": "le_budget_du_stand.html",
+  "theme": "bureautique",
+  "title": {
+    "fr": "Le budget du stand",
+    "en": "The stand budget"
+  },
+  "description": {
+    "fr": "Révisez les cellules, les formats, les formules et le recalcul en complétant un budget dans un mini-tableur.",
+    "en": "Practise cell references, number formats, formulas and recalculation by completing a budget in a mini spreadsheet."
+  },
+  "sub": "tableur",
+  "objectives": [
+    "bur-tableur"
+  ],
+  "goal": {
+    "fr": "Construire des formules de budget à partir de références de cellules et prévoir les effets d’un changement de quantité.",
+    "en": "Build budget formulas using cell references and predict what changes when a quantity is edited."
+  },
+  "success": {
+    "fr": "Vous recopiez la formule de sous-total, calculez le total et identifiez les résultats recalculés lorsque la quantité de serviettes augmente.",
+    "en": "You copy the subtotal formula, calculate the total and identify the results that change when the number of napkins increases."
+  },
+  "keywords": {
+    "fr": [
+      "tableur",
+      "Excel",
+      "cellule",
+      "formule",
+      "référence",
+      "budget",
+      "somme",
+      "maximum",
+      "recopie"
+    ],
+    "en": [
+      "spreadsheet",
+      "Excel",
+      "cell",
+      "formula",
+      "reference",
+      "budget",
+      "sum",
+      "maximum",
+      "fill down"
+    ]
+  }
+}

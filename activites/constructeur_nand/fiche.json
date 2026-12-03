@@ -1,0 +1,50 @@
+{
+  "id": "constructeur_nand",
+  "file": "constructeur_nand.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Constructeur NON-ET",
+    "en": "NAND-only builder"
+  },
+  "description": {
+    "fr": "Reliez des portes NON-ET pour fabriquer NON, ET, OU et OU exclusif — comme un vrai processeur.",
+    "en": "Wire NAND gates to build NOT, AND, OR and XOR — just like a real processor."
+  },
+  "sub": "circuits",
+  "objectives": [
+    "arch-circuits",
+    "arch-logique"
+  ],
+  "goal": {
+    "fr": "Réaliser les fonctions NON, ET, OU et OU exclusif en reliant uniquement des portes NON-ET.",
+    "en": "Build NOT, AND, OR and XOR functions using only NAND gates."
+  },
+  "success": {
+    "fr": "Au défi ET, votre circuit à deux NAND donne 0 pour les entrées 00, 01 et 10, puis 1 pour 11.",
+    "en": "In the AND challenge, your two-NAND circuit outputs 0 for inputs 00, 01 and 10, then 1 for 11."
+  },
+  "keywords": {
+    "fr": [
+      "constructeur",
+      "câblage",
+      "porte universelle",
+      "NAND",
+      "NON-ET",
+      "ET",
+      "OU",
+      "XOR",
+      "table de vérité"
+    ],
+    "en": [
+      "circuit builder",
+      "wiring",
+      "universal gate",
+      "NAND",
+      "NOT",
+      "AND",
+      "OR",
+      "XOR",
+      "truth table"
+    ]
+  }
+}

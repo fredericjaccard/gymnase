@@ -1,0 +1,43 @@
+{
+  "id": "vrai_ou_fabrique",
+  "file": "vrai_ou_fabrique.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Vrai ou fabriqué ?",
+    "en": "Real or fabricated?"
+  },
+  "description": {
+    "fr": "Examinez chaque contenu — titre, image, source — et repérez les indices : certains sont authentiques, d'autres entièrement fabriqués.",
+    "en": "Examine each piece of content — headline, image, source — and spot the clues: some are genuine, others entirely fabricated."
+  },
+  "sub": "medias",
+  "objectives": [
+    "soc-medias"
+  ],
+  "goal": {
+    "fr": "Évaluer la fiabilité d’un contenu avant de le partager en examinant les indices disponibles.",
+    "en": "Assess the reliability of a piece of content before sharing it by checking the evidence."
+  },
+  "success": {
+    "fr": "Pour un titre, une image ou une capture, vous rendez un verdict et l’appuyez sur une vérification de la source, de la date ou d’une autre publication.",
+    "en": "For a headline, image or screenshot, you give a verdict and support it by checking the source, date or another publication."
+  },
+  "keywords": {
+    "fr": [
+      "vérification des faits",
+      "infox",
+      "désinformation",
+      "source",
+      "image inversée",
+      "corroboration"
+    ],
+    "en": [
+      "fact-checking",
+      "fake news",
+      "misinformation",
+      "source",
+      "reverse image search",
+      "corroboration"
+    ]
+  }
+}

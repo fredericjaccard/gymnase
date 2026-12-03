@@ -1,0 +1,41 @@
+{
+  "id": "humain_ou_machine",
+  "file": "humain_ou_machine.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Humain ou machine ?",
+    "en": "Human or machine?"
+  },
+  "description": {
+    "fr": "Le test de Turing : dialoguez par écrit avec quelqu'un — ou quelque chose — puis pariez : personne ou programme ?",
+    "en": "The Turing test: chat in writing with someone — or something — then place your bet: person or program?"
+  },
+  "sub": "ia",
+  "objectives": [
+    "soc-ia"
+  ],
+  "goal": {
+    "fr": "Justifier une hypothèse sur l’identité d’un interlocuteur à partir d’un dialogue écrit simulé.",
+    "en": "Use a simulated text conversation to justify a guess about who or what is replying."
+  },
+  "success": {
+    "fr": "Vous choisissez « personne » ou « programme », citez un indice du dialogue et confrontez votre raisonnement à la révélation.",
+    "en": "You choose “person” or “program”, cite a clue from the conversation and revisit your reasoning after the reveal."
+  },
+  "keywords": {
+    "fr": [
+      "test de Turing",
+      "conversation",
+      "agent conversationnel",
+      "chatbot",
+      "intelligence artificielle"
+    ],
+    "en": [
+      "Turing test",
+      "conversation",
+      "chatbot",
+      "artificial intelligence",
+      "AI"
+    ]
+  }
+}

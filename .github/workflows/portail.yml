@@ -1,0 +1,47 @@
+name: Catalogue du gymnase
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python portail.py verifier
+      - run: python -m unittest discover -s portail/tests
+      - run: python portail.py construire
+      - name: Archive du site prêt à ouvrir
+        uses: actions/upload-artifact@v4
+        with:
+          name: portail-gymnase
+          path: dist/
+      - name: Préparer le site pour Pages
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  publier:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    needs: catalogue
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: gymnase-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployer.outputs.page_url }}
+    steps:
+      - id: deployer
+        uses: actions/deploy-pages@v4

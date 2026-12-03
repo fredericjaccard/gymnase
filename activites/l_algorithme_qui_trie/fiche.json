@@ -1,0 +1,44 @@
+{
+  "id": "l_algorithme_qui_trie",
+  "file": "l_algorithme_qui_trie.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "L'algorithme qui trie",
+    "en": "The sorting algorithm"
+  },
+  "description": {
+    "fr": "Un algorithme trie 40 CV, mais il a appris sur des décisions humaines biaisées : rééquilibrez les données, puis choisissez les variables autorisées.",
+    "en": "An algorithm ranks 40 CVs, but it learned from biased human decisions: rebalance the data, then choose which variables it may use."
+  },
+  "sub": "ia",
+  "objectives": [
+    "soc-ia",
+    "soc-citoyennete"
+  ],
+  "goal": {
+    "fr": "Mesurer les effets des données d’entraînement et du choix des variables sur l’équité d’un tri de candidatures.",
+    "en": "Measure how training data and feature selection affect fairness when sorting job applications."
+  },
+  "success": {
+    "fr": "Dans chaque étape, votre réglage ramène l’écart entre groupes à 10 points au plus et maintient la pertinence à 80 % au moins.",
+    "en": "In each stage, your settings bring the gap between groups to 10 percentage points or less while keeping relevance at 80% or above."
+  },
+  "keywords": {
+    "fr": [
+      "biais algorithmique",
+      "discrimination",
+      "équité",
+      "données d’entraînement",
+      "recrutement",
+      "variables"
+    ],
+    "en": [
+      "algorithmic bias",
+      "discrimination",
+      "fairness",
+      "training data",
+      "hiring",
+      "features"
+    ]
+  }
+}
