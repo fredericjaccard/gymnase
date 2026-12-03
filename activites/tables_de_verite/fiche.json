@@ -1,0 +1,46 @@
+{
+  "id": "tables_de_verite",
+  "file": "tables_de_verite.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Tables de vérité",
+    "en": "Truth tables"
+  },
+  "description": {
+    "fr": "Complétez les signaux intermédiaires et la sortie de circuits logiques, puis construisez ET, OU et OU exclusif avec des portes NAND ou NOR.",
+    "en": "Fill in intermediate signals and outputs for logic circuits, then build AND, OR and XOR using only NAND or NOR gates."
+  },
+  "sub": "circuits",
+  "objectives": [
+    "arch-circuits",
+    "arch-logique"
+  ],
+  "goal": {
+    "fr": "Déduire la sortie d’un circuit de plusieurs portes en calculant les signaux intermédiaires dans l’ordre.",
+    "en": "Work out the output of a multi-gate circuit by calculating the intermediate signals in order."
+  },
+  "success": {
+    "fr": "Dans le circuit de l’alarme, vous complétez les colonnes intermédiaires et celle de la sirène pour chaque combinaison, puis vérifiez votre table.",
+    "en": "In the alarm circuit, you fill in the intermediate columns and the siren output for every input combination, then check your table."
+  },
+  "keywords": {
+    "fr": [
+      "table de vérité",
+      "logique combinatoire",
+      "signaux intermédiaires",
+      "alarme",
+      "NAND",
+      "NOR",
+      "OU exclusif"
+    ],
+    "en": [
+      "truth table",
+      "combinational logic",
+      "intermediate signals",
+      "alarm",
+      "NAND",
+      "NOR",
+      "exclusive OR"
+    ]
+  }
+}

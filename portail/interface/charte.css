@@ -1,0 +1,34 @@
+/* Modifier ces valeurs puis reconstruire le site. */
+:root:root {
+  --fj-bg: #fbfaf6;
+  --fj-card: #ffffff;
+  --fj-ink: #20241f;
+  --fj-muted: #526258;
+  --fj-primary: #155e4c;
+  --fj-soft: #e3f0ea;
+  --fj-accent: #d96a08;
+  --fj-accent-soft: #fdebd8;
+  --fj-line: #d8d5cb;
+  --fj-font: 'Quattrocento Sans', 'Segoe UI', system-ui, sans-serif;
+  --fj-radius: 14px;
+  --bg: var(--fj-bg); --card: var(--fj-card); --ink: var(--fj-ink);
+  --muted: var(--fj-muted); --primary: var(--fj-primary);
+  --primaryLight: var(--fj-soft); --primary-light: var(--fj-soft);
+  --accent: var(--fj-accent); --accentLight: var(--fj-accent-soft);
+  --accent-light: var(--fj-accent-soft); --line: var(--fj-line);
+}
+body {font-family:var(--fj-font)}
+:focus-visible {outline:3px solid var(--fj-primary);outline-offset:3px}
+.fj-objectifs, .fj-avis {box-sizing:border-box; width:100%; max-width: min(100%, 1080px); color:var(--fj-ink); text-align:left; font:400 1rem/1.45 var(--fj-font); clear:both}
+.fj-objectifs {margin:12px auto 16px; border:1px solid var(--fj-line); border-left:4px solid var(--fj-primary); border-radius:var(--fj-radius); background:var(--fj-card); padding:0 15px}
+.fj-objectifs summary {display:list-item; padding:10px 0; min-height:44px; box-sizing:border-box; cursor:pointer; color:var(--fj-primary); font-weight:700}
+.fj-objectifs summary span {margin-left:4px}
+.fj-objectifs p, .fj-avis p {margin:4px 0 9px; font:inherit}
+.fj-objectifs .fj-repere, .fj-avis small {color:var(--fj-muted); font-size:.90rem}
+.fj-objectifs a {color:var(--fj-primary); text-decoration:underline; font-weight:400}
+.fj-avis {margin:22px auto 12px; padding:12px 16px; border-top:1px solid var(--fj-line)}
+.fj-avis .fj-stars {display:flex; flex-wrap:wrap; gap:2px; align-items:center}
+.fj-avis .fj-stars button {width:44px; min-height:44px; padding:0; display:grid; place-items:center; font:26px/1 Arial,sans-serif; color:var(--fj-primary); background:transparent; border:1px solid transparent; border-radius:8px; cursor:pointer}
+.fj-avis .fj-stars button:hover,.fj-avis .fj-stars button:focus-visible{background:var(--fj-soft)}
+.fj-avis .fj-stars button:disabled{opacity:.55; cursor:wait}
+@media print {.fj-avis {display:none!important} .fj-objectifs {break-inside:avoid}}

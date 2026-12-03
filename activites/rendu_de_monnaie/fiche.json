@@ -1,0 +1,43 @@
+{
+  "id": "rendu_de_monnaie",
+  "file": "rendu_de_monnaie.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Le rendu de monnaie",
+    "en": "Making change"
+  },
+  "description": {
+    "fr": "Rendez la monnaie avec le moins de pièces possible : le glouton gagne avec les francs suisses… mais se trompe dans d'autres systèmes !",
+    "en": "Give change with as few coins as possible: greedy wins with Swiss francs… but fails in other coin systems!"
+  },
+  "sub": "gloutons",
+  "objectives": [
+    "algo-glouton"
+  ],
+  "goal": {
+    "fr": "Comparer le rendu glouton, qui prend toujours la plus grande pièce possible, à un rendu utilisant le minimum de pièces.",
+    "en": "Compare greedy change-making, which always takes the largest coin that fits, with a solution using the fewest coins."
+  },
+  "success": {
+    "fr": "Dans le système à pièces de 1, 3 et 4, vous rendez 6 avec moins de pièces que la stratégie gloutonne.",
+    "en": "Using coins worth 1, 3 and 4, you make 6 with fewer coins than the greedy algorithm."
+  },
+  "keywords": {
+    "fr": [
+      "monnaie",
+      "pièces",
+      "glouton",
+      "optimisation",
+      "minimum",
+      "contre-exemple"
+    ],
+    "en": [
+      "change",
+      "coins",
+      "greedy",
+      "optimisation",
+      "minimum",
+      "counterexample"
+    ]
+  }
+}

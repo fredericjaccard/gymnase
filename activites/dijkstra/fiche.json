@@ -1,0 +1,46 @@
+{
+  "id": "dijkstra",
+  "file": "dijkstra.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Dijkstra : trouver le plus court chemin",
+    "en": "Dijkstra: finding the shortest path"
+  },
+  "description": {
+    "fr": "Suivez deux démonstrations de l'algorithme de Dijkstra et entraînez-vous à trouver le plus court chemin dans cinq exercices progressifs.",
+    "en": "Follow two demonstrations of Dijkstra's algorithm and practise finding shortest paths in five exercises."
+  },
+  "sub": "graphes",
+  "objectives": [
+    "algo-graphes",
+    "algo-glouton"
+  ],
+  "goal": {
+    "fr": "Déterminer un chemin de coût minimal dans un graphe à poids positifs ou nuls en appliquant l’algorithme de Dijkstra.",
+    "en": "Find a minimum-cost path in a graph with non-negative weights using Dijkstra’s algorithm."
+  },
+  "success": {
+    "fr": "Vous mettez à jour les distances provisoires, remontez les prédécesseurs et obtenez un chemin dont le coût correspond à la distance finale.",
+    "en": "You update tentative distances and trace the predecessors back to obtain a path whose cost matches the final distance."
+  },
+  "keywords": {
+    "fr": [
+      "Dijkstra",
+      "plus court chemin",
+      "graphe pondéré",
+      "distance",
+      "prédécesseur",
+      "poids",
+      "GPS"
+    ],
+    "en": [
+      "Dijkstra",
+      "shortest path",
+      "weighted graph",
+      "distance",
+      "predecessor",
+      "weights",
+      "GPS"
+    ]
+  }
+}

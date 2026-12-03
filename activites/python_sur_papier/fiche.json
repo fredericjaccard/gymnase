@@ -1,0 +1,48 @@
+{
+  "id": "python_sur_papier",
+  "file": "python_sur_papier.html",
+  "theme": "programmation",
+  "title": {
+    "fr": "Python sur papier",
+    "en": "Python on paper"
+  },
+  "description": {
+    "fr": "Préparez votre test de Python sur papier en mode débutant ou expert. Retrouvez les séries A à D, les challenges et la correction automatique.",
+    "en": "Prepare for a paper-based Python test in beginner or expert mode. Work through series A to D and the challenges with automatic feedback."
+  },
+  "sub": "python",
+  "objectives": [
+    "prog-python",
+    "algo-instructions"
+  ],
+  "goal": {
+    "fr": "Suivre à la main l’exécution d’un programme Python pour en prévoir l’affichage, les valeurs ou le tracé.",
+    "en": "Trace a Python program by hand to predict its output, variable values or drawing."
+  },
+  "success": {
+    "fr": "Vous notez une prédiction sur papier, la comparez à la correction et repérez l’instruction qui explique toute différence.",
+    "en": "You write down a prediction, check it against the solution and identify the instruction that explains any difference."
+  },
+  "keywords": {
+    "fr": [
+      "Python",
+      "sur papier",
+      "console",
+      "boucle",
+      "fonction",
+      "tracé",
+      "variables",
+      "Algopython"
+    ],
+    "en": [
+      "Python",
+      "on paper",
+      "console",
+      "loop",
+      "function",
+      "drawing",
+      "variables",
+      "Algopython"
+    ]
+  }
+}

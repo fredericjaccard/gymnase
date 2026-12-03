@@ -1,0 +1,47 @@
+{
+  "id": "circuit_mystere",
+  "file": "circuit_mystere.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Circuit mystère",
+    "en": "Mystery circuit"
+  },
+  "description": {
+    "fr": "Une porte se cache dans la boîte noire : observez ses entrées et ses sorties pour l'identifier sans vous tromper.",
+    "en": "A gate hides in the black box: observe its inputs and outputs to identify it without a mistake."
+  },
+  "sub": "logique",
+  "objectives": [
+    "arch-logique"
+  ],
+  "goal": {
+    "fr": "Identifier une porte inconnue à partir des entrées testées et des sorties observées.",
+    "en": "Identify a hidden logic gate from the inputs you test and the outputs you observe."
+  },
+  "success": {
+    "fr": "Vous nommez la porte cachée et utilisez au moins une ligne du tableau pour écarter une autre porte possible.",
+    "en": "You name the hidden gate and use at least one row of observations to rule out another possible gate."
+  },
+  "keywords": {
+    "fr": [
+      "boîte noire",
+      "déduction",
+      "porte mystère",
+      "table de vérité",
+      "XOR",
+      "NAND",
+      "NOR",
+      "hypothèse"
+    ],
+    "en": [
+      "black box",
+      "deduction",
+      "mystery gate",
+      "truth table",
+      "XOR",
+      "NAND",
+      "NOR",
+      "hypothesis"
+    ]
+  }
+}

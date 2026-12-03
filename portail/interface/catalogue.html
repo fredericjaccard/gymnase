@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  {{HEAD}}
+</head>
+<body class="catalogue-page" data-initial-theme="{{INITIAL_THEME}}">
+  <a class="skip-link" href="#contenu" data-i18n="skip">Aller au contenu</a>
+  <header class="site-head">
+    <div class="site-head-inner">
+      <a class="site-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">FJ</span>
+        <span class="brand-text"><strong data-i18n="brand">Gymnase</strong><span>Frédéric Jaccard</span></span>
+      </a>
+      <nav class="view-nav" aria-label="Navigation principale" data-i18n-aria="navLabel">
+        <button type="button" id="catalogue-tab" aria-controls="catalogue-view" aria-pressed="true" data-i18n="catalogue">Catalogue</button>
+        <button type="button" id="objectifs-tab" aria-controls="objectifs-view" aria-pressed="false" data-i18n="objectifs">Objectifs</button>
+      </nav>
+      <div class="head-tools">
+        <button type="button" id="language" class="language-tool" aria-label="English" data-i18n-aria="switchLanguage">EN</button>
+        <button type="button" id="fullscreen" class="fullscreen-tool" aria-label="Plein écran" data-i18n-aria="fullscreen" title="Plein écran">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu" tabindex="-1" class="main-shell">
+    <section id="catalogue-view" aria-labelledby="catalogue-title">
+      <div class="catalogue-hero">
+        <div class="intro">
+          <h1 id="catalogue-title" data-i18n="heroTitle">Activités interactives</h1>
+          <p data-i18n="heroIntro">Construisez des circuits, comparez des algorithmes et explorez les usages du numérique dans des activités pour le gymnase.</p>
+        </div>
+        <a class="featured-activity" href="kruskal.html">
+          <div class="featured-copy">
+            <span class="featured-topic" data-i18n="featuredTopic">Algorithmique</span>
+            <h2>Kruskal</h2>
+            <p data-i18n="featuredDescription">Reliez les sommets d’un graphe au moindre coût.</p>
+            <span class="featured-action" data-i18n="openActivity">Ouvrir l’activité</span>
+          </div>
+          <div class="graph-area" aria-hidden="true">
+            <svg class="kruskal-graph" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 147" focusable="false">
+              <g class="graph-unused"><path d="M151 30 33 116 151 116"/></g>
+              <g class="graph-kept"><path d="M33 116V30h118v86"/></g>
+              <g class="graph-weights">
+                <text x="92" y="30">1</text><text x="33" y="73">2</text><text x="93" y="73">3</text>
+                <text x="151" y="73">4</text><text x="92" y="116">5</text>
+              </g>
+              <g class="graph-nodes">
+                <circle cx="33" cy="30" r="12"/><circle cx="151" cy="30" r="12"/>
+                <circle cx="151" cy="116" r="12"/><circle cx="33" cy="116" r="12"/>
+              </g>
+              <g class="graph-letters">
+                <text x="33" y="30">A</text><text x="151" y="30">B</text>
+                <text x="151" y="116">C</text><text x="33" y="116">D</text>
+              </g>
+            </svg>
+          </div>
+        </a>
+      </div>
+
+      <div class="catalogue-filters" role="search" aria-labelledby="search-label">
+        <label for="recherche" id="search-label" data-i18n="searchLabel">Rechercher une activité</label>
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 5 5"/></svg>
+          <input id="recherche" type="search" autocomplete="off" placeholder="Un mot-clé, une notion, une activité…" data-i18n-placeholder="searchPlaceholder">
+        </div>
+        <div class="filter-row">
+          <label><span data-i18n="courseLabel">Cours</span><select id="cours"><option value="">Tous les cours</option></select></label>
+          <label><span data-i18n="themeLabel">Thème</span><select id="theme"><option value="">Tous les thèmes</option></select></label>
+          <label><span data-i18n="subthemeLabel">Sous-thème</span><select id="sous-theme"><option value="">Tous les sous-thèmes</option></select></label>
+          <label><span data-i18n="objectiveLabel">Objectif</span><select id="objectif"><option value="">Tous les objectifs</option></select></label>
+          <button type="button" id="reset" data-i18n="reset">Effacer les filtres</button>
+        </div>
+      </div>
+
+      <div class="results-bar">
+        <p id="resultat-compte" role="status" aria-live="polite" aria-atomic="true"></p>
+        <label class="sort-field"><span data-i18n="sortLabel">Trier par</span><select id="tri"><option value="">Ordre du catalogue</option></select></label>
+      </div>
+      <div id="cartes" class="activity-grid"></div>
+      <div id="vide" class="empty-results" hidden>
+        <h2 data-i18n="emptyTitle">Aucune activité trouvée</h2>
+        <p data-i18n="emptyHelp">Essayez un autre mot-clé ou effacez un filtre.</p>
+      </div>
+    </section>
+
+    <section id="objectifs-view" hidden aria-labelledby="objectifs-title">
+      <div class="objectives-head">
+        <div class="intro">
+          <h1 id="objectifs-title" data-i18n="objectivesTitle">Objectifs d’apprentissage</h1>
+          <p data-i18n="objectivesIntro">Choisissez un objectif pour retrouver les activités qui permettent de le travailler.</p>
+        </div>
+        <label class="objective-course"><span data-i18n="courseLabel">Cours</span><select id="cours-objectifs"><option value="">Tous les cours</option></select></label>
+      </div>
+      <div id="liste-objectifs" class="objectives-list"></div>
+    </section>
+    {{NOSCRIPT}}
+  </main>
+
+  <footer class="site-foot"><a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+  {{SCRIPT}}
+</body>
+</html>

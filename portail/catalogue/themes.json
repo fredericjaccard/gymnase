@@ -1,0 +1,154 @@
+{
+  "representation_information": {
+    "title": {
+      "fr": "Représentation de l’information",
+      "en": "Data representation"
+    },
+    "subthemes": {
+      "bases": {
+        "fr": "Bases numériques",
+        "en": "Number bases"
+      },
+      "couleurs": {
+        "fr": "Images et couleurs",
+        "en": "Images and colours"
+      },
+      "revision-donnees": {
+        "fr": "Révision du codage",
+        "en": "Data representation review"
+      }
+    }
+  },
+  "algorithmique": {
+    "title": {
+      "fr": "Algorithmique",
+      "en": "Algorithms"
+    },
+    "subthemes": {
+      "instructions": {
+        "fr": "Instructions et procédures",
+        "en": "Instructions and procedures"
+      },
+      "tris": {
+        "fr": "Tris et complexité",
+        "en": "Sorting and complexity"
+      },
+      "gloutons": {
+        "fr": "Stratégies gloutonnes",
+        "en": "Greedy algorithms"
+      },
+      "graphes": {
+        "fr": "Graphes et réseaux",
+        "en": "Graphs and networks"
+      },
+      "simulation": {
+        "fr": "Modélisation et simulation",
+        "en": "Modelling and simulation"
+      },
+      "revision-algo": {
+        "fr": "Révision des algorithmes",
+        "en": "Algorithms review"
+      }
+    }
+  },
+  "architecture_ordinateurs": {
+    "title": {
+      "fr": "Architecture des ordinateurs",
+      "en": "Computer architecture"
+    },
+    "subthemes": {
+      "composants": {
+        "fr": "Composants",
+        "en": "Components"
+      },
+      "fonctionnement": {
+        "fr": "Fonctionnement de la machine",
+        "en": "How computers work"
+      },
+      "logique": {
+        "fr": "Portes et tables de vérité",
+        "en": "Gates and truth tables"
+      },
+      "circuits": {
+        "fr": "Construction de circuits",
+        "en": "Building circuits"
+      }
+    }
+  },
+  "programmation": {
+    "title": {
+      "fr": "Programmation",
+      "en": "Programming"
+    },
+    "subthemes": {
+      "python": {
+        "fr": "Python",
+        "en": "Python"
+      }
+    }
+  },
+  "enjeux_sociaux": {
+    "title": {
+      "fr": "Enjeux sociaux",
+      "en": "Digital society"
+    },
+    "subthemes": {
+      "traces": {
+        "fr": "Vie privée et traces",
+        "en": "Privacy and digital traces"
+      },
+      "securite": {
+        "fr": "Sécurité numérique",
+        "en": "Digital safety"
+      },
+      "ia": {
+        "fr": "Intelligence artificielle",
+        "en": "Artificial intelligence"
+      },
+      "medias": {
+        "fr": "Information et médias",
+        "en": "Information and media"
+      },
+      "economie": {
+        "fr": "Économie et plateformes",
+        "en": "Platforms and economics"
+      },
+      "environnement": {
+        "fr": "Environnement",
+        "en": "Environment"
+      },
+      "citoyennete": {
+        "fr": "Citoyenneté numérique",
+        "en": "Digital citizenship"
+      },
+      "reseaux": {
+        "fr": "Internet et réseaux",
+        "en": "Internet and networks"
+      }
+    }
+  },
+  "bureautique": {
+    "title": {
+      "fr": "Bureautique",
+      "en": "Office tools"
+    },
+    "subthemes": {
+      "tableur": {
+        "fr": "Tableur",
+        "en": "Spreadsheets"
+      }
+    }
+  },
+  "mathematiques": {
+    "title": {
+      "fr": "Mathématiques",
+      "en": "Mathematics"
+    },
+    "subthemes": {
+      "geometrie": {
+        "fr": "Géométrie",
+        "en": "Geometry"
+      }
+    }
+  }
+}

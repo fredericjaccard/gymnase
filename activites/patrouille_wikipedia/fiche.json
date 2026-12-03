@@ -1,0 +1,44 @@
+{
+  "id": "patrouille_wikipedia",
+  "file": "patrouille_wikipedia.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Patrouille Wikipédia",
+    "en": "Wikipedia patrol"
+  },
+  "description": {
+    "fr": "Rejoignez la patrouille des modifications récentes : pour chaque changement, examinez la différence et décidez de garder ou de révoquer.",
+    "en": "Join the recent-changes patrol: for each edit, inspect the diff and decide whether to keep or revert it."
+  },
+  "sub": "citoyennete",
+  "objectives": [
+    "soc-citoyennete",
+    "soc-medias"
+  ],
+  "goal": {
+    "fr": "Évaluer une modification de Wikipédia en examinant le changement apporté et les éléments qui le justifient.",
+    "en": "Evaluate a Wikipedia edit by examining what changed and the evidence offered for it."
+  },
+  "success": {
+    "fr": "Vous décidez de conserver ou d’annuler une modification et appuyez votre décision sur le passage modifié, sa source ou le contexte.",
+    "en": "You decide whether to keep or revert an edit and support your decision with the changed passage, its source or the context."
+  },
+  "keywords": {
+    "fr": [
+      "Wikipédia",
+      "encyclopédie collaborative",
+      "vandalisme",
+      "source",
+      "historique",
+      "diff"
+    ],
+    "en": [
+      "Wikipedia",
+      "collaborative encyclopedia",
+      "vandalism",
+      "source",
+      "edit history",
+      "diff"
+    ]
+  }
+}

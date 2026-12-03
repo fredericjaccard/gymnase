@@ -1,0 +1,48 @@
+{
+  "id": "transistor_porte",
+  "file": "transistor_porte.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Du transistor à la porte",
+    "en": "From the transistor to the gate"
+  },
+  "description": {
+    "fr": "Ouvrez et fermez des transistors pour comprendre comment on construit les portes NON, ET et OU.",
+    "en": "Open and close transistors to understand how NOT, AND and OR gates are built."
+  },
+  "sub": "logique",
+  "objectives": [
+    "arch-logique",
+    "arch-circuits"
+  ],
+  "goal": {
+    "fr": "Relier le passage du courant dans des transistors en série ou en parallèle aux portes ET et OU.",
+    "en": "Relate current flow through transistors in series or in parallel to AND and OR gates."
+  },
+  "success": {
+    "fr": "Avec une seule entrée à 1, vous prévoyez dans quel montage la lampe s’allume, puis vous vérifiez en actionnant les deux circuits.",
+    "en": "With just one input set to 1, you predict which circuit will light the bulb and test your prediction on both circuits."
+  },
+  "keywords": {
+    "fr": [
+      "transistor",
+      "interrupteur",
+      "courant électrique",
+      "série",
+      "parallèle",
+      "porte ET",
+      "porte OU",
+      "inverseur"
+    ],
+    "en": [
+      "transistor",
+      "switch",
+      "electric current",
+      "series",
+      "parallel",
+      "AND gate",
+      "OR gate",
+      "inverter"
+    ]
+  }
+}

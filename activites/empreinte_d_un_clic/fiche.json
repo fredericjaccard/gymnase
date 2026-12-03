@@ -1,0 +1,45 @@
+{
+  "id": "empreinte_d_un_clic",
+  "file": "empreinte_d_un_clic.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "L'empreinte d'un clic",
+    "en": "The footprint of a click"
+  },
+  "description": {
+    "fr": "Réglez les curseurs selon vos usages numériques, découvrez votre empreinte annuelle en équivalents concrets, puis testez-vous en quiz.",
+    "en": "Set the sliders to match your digital habits, see your yearly footprint in concrete equivalents, then take the quiz."
+  },
+  "sub": "environnement",
+  "objectives": [
+    "soc-environnement"
+  ],
+  "goal": {
+    "fr": "Comparer l’incidence du streaming, du stockage en ligne et du renouvellement du téléphone sur une estimation annuelle de CO₂e.",
+    "en": "Compare the effects of streaming, cloud storage and phone replacement on an annual CO₂e estimate."
+  },
+  "success": {
+    "fr": "Vous modifiez un seul usage à la fois et utilisez la variation en kilogrammes de CO₂e par an pour comparer deux scénarios.",
+    "en": "You change one habit at a time and compare two scenarios using the difference in kilograms of CO₂e per year."
+  },
+  "keywords": {
+    "fr": [
+      "empreinte carbone",
+      "CO₂",
+      "CO2",
+      "streaming",
+      "cloud",
+      "sobriété numérique",
+      "stockage"
+    ],
+    "en": [
+      "carbon footprint",
+      "CO₂",
+      "CO2",
+      "streaming",
+      "cloud",
+      "digital sustainability",
+      "storage"
+    ]
+  }
+}

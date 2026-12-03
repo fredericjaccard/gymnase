@@ -1,0 +1,45 @@
+{
+  "id": "inside_the_machine",
+  "file": "inside_the_machine.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Dans l'ordinateur",
+    "en": "Inside the Machine"
+  },
+  "description": {
+    "fr": "Explorez les composants d'un ordinateur — CPU, RAM, disque, périphériques — et testez vos connaissances en mode quiz.",
+    "en": "Explore the components of a computer — CPU, RAM, drive, peripherals — and test your knowledge in quiz mode."
+  },
+  "sub": "composants",
+  "objectives": [
+    "arch-composants"
+  ],
+  "goal": {
+    "fr": "Identifier le composant chargé d’une tâche, de la saisie au clavier jusqu’à l’affichage à l’écran.",
+    "en": "Identify which component handles a task, from keyboard input to screen output."
+  },
+  "success": {
+    "fr": "Dans le quiz, vous désignez le processeur pour un calcul, la carte graphique pour la préparation de l’image et l’écran pour son affichage.",
+    "en": "In the quiz, you select the CPU for a calculation, the graphics card to prepare an image and the screen to display it."
+  },
+  "keywords": {
+    "fr": [
+      "processeur",
+      "CPU",
+      "mémoire vive",
+      "RAM",
+      "carte graphique",
+      "périphériques",
+      "stockage"
+    ],
+    "en": [
+      "processor",
+      "CPU",
+      "RAM",
+      "graphics card",
+      "peripherals",
+      "storage",
+      "input and output"
+    ]
+  }
+}

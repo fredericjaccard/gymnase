@@ -1,0 +1,437 @@
+{
+  "edition": "2024",
+  "sources": {
+    "EM": {
+      "title": {
+        "fr": "Plan vaudois de maturité, informatique",
+        "en": "Vaud academic baccalaureate curriculum, computer science"
+      },
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfj/dgep/dgep_fichiers_pdf/DGEP_brochure_EM_web.pdf#page=202"
+    },
+    "ECG": {
+      "title": {
+        "fr": "Plan vaudois de culture générale, informatique",
+        "en": "Vaud specialised school curriculum, computer science"
+      },
+      "url": "https://www.vd.ch/fileadmin/user_upload/organisation/dfj/dgep/dgep_fichiers_pdf/DGEP_brochure_ECG_WEB.pdf#page=59"
+    }
+  },
+  "courses": {
+    "1M": {
+      "fr": "1M",
+      "en": "1M"
+    },
+    "2M": {
+      "fr": "2M",
+      "en": "2M"
+    },
+    "1C": {
+      "fr": "1C",
+      "en": "1C"
+    },
+    "2C": {
+      "fr": "2C",
+      "en": "2C"
+    },
+    "MATH": {
+      "fr": "Mathématiques",
+      "en": "Mathematics"
+    }
+  },
+  "references": {
+    "em1-donnees": {
+      "title": {
+        "fr": "1M · Représentation de l’information",
+        "en": "1M · Data representation"
+      },
+      "source": "EM"
+    },
+    "em1-algo": {
+      "title": {
+        "fr": "1M · Introduction à l’algorithmique",
+        "en": "1M · Introduction to algorithms"
+      },
+      "source": "EM"
+    },
+    "em1-prog": {
+      "title": {
+        "fr": "1M · Introduction à la programmation",
+        "en": "1M · Introduction to programming"
+      },
+      "source": "EM"
+    },
+    "em1-arch": {
+      "title": {
+        "fr": "1M · Architecture et logique",
+        "en": "1M · Architecture and logic"
+      },
+      "source": "EM"
+    },
+    "em2-algo": {
+      "title": {
+        "fr": "2M · Algorithmes classiques et complexité",
+        "en": "2M · Algorithms and complexity"
+      },
+      "source": "EM"
+    },
+    "em2-prog": {
+      "title": {
+        "fr": "2M · Programmation et débogage",
+        "en": "2M · Programming and debugging"
+      },
+      "source": "EM"
+    },
+    "em2-reseaux": {
+      "title": {
+        "fr": "2M · Architectures et protocoles réseau",
+        "en": "2M · Network architecture and protocols"
+      },
+      "source": "EM"
+    },
+    "em-soc": {
+      "title": {
+        "fr": "1M et 2M · Enjeux de société",
+        "en": "1M and 2M · Social issues"
+      },
+      "source": "EM"
+    },
+    "ecg1-tableur": {
+      "title": {
+        "fr": "1C · Outils de bureautique et tableur",
+        "en": "1C · Office tools and spreadsheets"
+      },
+      "source": "ECG"
+    },
+    "ecg1-web": {
+      "title": {
+        "fr": "1C · Web, information et sécurité",
+        "en": "1C · Web, information and safety"
+      },
+      "source": "ECG"
+    },
+    "ecg2-info": {
+      "title": {
+        "fr": "2C · Science informatique",
+        "en": "2C · Computer science"
+      },
+      "source": "ECG"
+    }
+  },
+  "objectives": {
+    "rep-binaire": {
+      "title": {
+        "fr": "Représenter un nombre et changer de base",
+        "en": "Represent numbers in different bases"
+      },
+      "references": [
+        "em1-donnees"
+      ],
+      "courses": [
+        "1M"
+      ]
+    },
+    "rep-couleur": {
+      "title": {
+        "fr": "Coder les composantes d’une couleur",
+        "en": "Encode a colour using its components"
+      },
+      "references": [
+        "em1-donnees"
+      ],
+      "courses": [
+        "1M"
+      ]
+    },
+    "rep-donnees": {
+      "title": {
+        "fr": "Expliquer le codage des données",
+        "en": "Explain how data are encoded"
+      },
+      "references": [
+        "em1-donnees"
+      ],
+      "courses": [
+        "1M"
+      ]
+    },
+    "arch-composants": {
+      "title": {
+        "fr": "Identifier les composants et leur rôle",
+        "en": "Identify computer components and their roles"
+      },
+      "references": [
+        "em1-arch",
+        "ecg2-info"
+      ],
+      "courses": [
+        "1M",
+        "2C"
+      ]
+    },
+    "arch-fonctionnement": {
+      "title": {
+        "fr": "Suivre une instruction ou une donnée dans la machine",
+        "en": "Trace an instruction or data through a computer"
+      },
+      "references": [
+        "em1-arch",
+        "ecg2-info"
+      ],
+      "courses": [
+        "1M",
+        "2C"
+      ]
+    },
+    "arch-logique": {
+      "title": {
+        "fr": "Déduire les sorties d’une porte logique",
+        "en": "Determine a logic gate’s outputs"
+      },
+      "references": [
+        "em1-arch"
+      ],
+      "courses": [
+        "1M"
+      ]
+    },
+    "arch-circuits": {
+      "title": {
+        "fr": "Construire ou vérifier un circuit logique",
+        "en": "Build or check a logic circuit"
+      },
+      "references": [
+        "em1-arch"
+      ],
+      "courses": [
+        "1M"
+      ]
+    },
+    "algo-instructions": {
+      "title": {
+        "fr": "Décomposer une tâche en instructions",
+        "en": "Break a task into instructions"
+      },
+      "references": [
+        "em1-algo",
+        "ecg2-info"
+      ],
+      "courses": [
+        "1M",
+        "2C"
+      ]
+    },
+    "algo-complexite": {
+      "title": {
+        "fr": "Comparer le coût de plusieurs algorithmes",
+        "en": "Compare the cost of algorithms"
+      },
+      "references": [
+        "em2-algo"
+      ],
+      "courses": [
+        "2M"
+      ]
+    },
+    "algo-glouton": {
+      "title": {
+        "fr": "Appliquer et évaluer une stratégie gloutonne",
+        "en": "Apply and evaluate a greedy strategy"
+      },
+      "references": [
+        "em2-algo"
+      ],
+      "courses": [
+        "1M",
+        "2M"
+      ]
+    },
+    "algo-graphes": {
+      "title": {
+        "fr": "Résoudre un problème à l’aide d’un graphe",
+        "en": "Solve a problem using a graph"
+      },
+      "references": [
+        "em2-algo"
+      ],
+      "courses": [
+        "1M",
+        "2M"
+      ]
+    },
+    "algo-simulation": {
+      "title": {
+        "fr": "Étudier un modèle en faisant varier ses règles",
+        "en": "Explore a model by changing its rules"
+      },
+      "references": [
+        "em1-algo",
+        "em2-prog"
+      ],
+      "courses": [
+        "1M",
+        "2M"
+      ]
+    },
+    "prog-python": {
+      "title": {
+        "fr": "Lire, écrire et corriger du code Python",
+        "en": "Read, write and debug Python code"
+      },
+      "references": [
+        "em1-prog",
+        "em2-prog",
+        "ecg2-info"
+      ],
+      "courses": [
+        "1M",
+        "2M",
+        "2C"
+      ]
+    },
+    "bur-tableur": {
+      "title": {
+        "fr": "Utiliser des références et des formules dans un tableur",
+        "en": "Use cell references and formulas in a spreadsheet"
+      },
+      "references": [
+        "ecg1-tableur"
+      ],
+      "courses": [
+        "1C"
+      ]
+    },
+    "math-geo": {
+      "title": {
+        "fr": "Conjecturer puis justifier une propriété géométrique",
+        "en": "Conjecture and justify a geometric property"
+      },
+      "references": [],
+      "courses": [
+        "MATH"
+      ]
+    },
+    "soc-vieprivee": {
+      "title": {
+        "fr": "Analyser les traces et les usages des données personnelles",
+        "en": "Analyse digital traces and uses of personal data"
+      },
+      "references": [
+        "em-soc",
+        "ecg1-web"
+      ],
+      "courses": [
+        "1M",
+        "2M",
+        "1C"
+      ]
+    },
+    "soc-securite": {
+      "title": {
+        "fr": "Évaluer une situation de sécurité numérique",
+        "en": "Assess a digital safety situation"
+      },
+      "references": [
+        "em-soc",
+        "ecg1-web"
+      ],
+      "courses": [
+        "1M",
+        "2M",
+        "1C"
+      ]
+    },
+    "soc-ia": {
+      "title": {
+        "fr": "Analyser l’influence des systèmes automatisés",
+        "en": "Analyse the influence of automated systems"
+      },
+      "references": [
+        "em-soc"
+      ],
+      "courses": [
+        "1M",
+        "2M"
+      ]
+    },
+    "soc-medias": {
+      "title": {
+        "fr": "Examiner la fiabilité et la diffusion d’une information",
+        "en": "Examine the reliability and spread of information"
+      },
+      "references": [
+        "em-soc",
+        "ecg1-web"
+      ],
+      "courses": [
+        "1M",
+        "2M",
+        "1C"
+      ]
+    },
+    "soc-economie": {
+      "title": {
+        "fr": "Expliquer le fonctionnement économique des plateformes",
+        "en": "Explain how digital platforms make money"
+      },
+      "references": [
+        "em-soc"
+      ],
+      "courses": [
+        "1M",
+        "2M"
+      ]
+    },
+    "soc-environnement": {
+      "title": {
+        "fr": "Comparer les impacts environnementaux du numérique",
+        "en": "Compare the environmental effects of digital technology"
+      },
+      "references": [
+        "em-soc"
+      ],
+      "courses": [
+        "1M",
+        "2M"
+      ]
+    },
+    "soc-citoyennete": {
+      "title": {
+        "fr": "Argumenter une décision sur un enjeu numérique",
+        "en": "Support a decision on a digital issue"
+      },
+      "references": [
+        "em-soc"
+      ],
+      "courses": [
+        "1M",
+        "2M"
+      ]
+    },
+    "soc-reseaux": {
+      "title": {
+        "fr": "Relier les choix d’infrastructure à leurs effets sociaux",
+        "en": "Connect infrastructure choices to their social effects"
+      },
+      "references": [
+        "em-soc"
+      ],
+      "courses": [
+        "1M",
+        "2M"
+      ]
+    },
+    "reseau-protocoles": {
+      "title": {
+        "fr": "Expliquer le rôle des protocoles dans un échange réseau",
+        "en": "Explain the role of protocols in a network exchange"
+      },
+      "references": [
+        "em2-reseaux"
+      ],
+      "courses": [
+        "2M"
+      ]
+    }
+  },
+  "course_overrides": {}
+}

@@ -1,0 +1,47 @@
+{
+  "id": "billard_et_depliage",
+  "file": "billard_et_depliage.html",
+  "theme": "mathematiques",
+  "title": {
+    "fr": "Billard et dépliage",
+    "en": "Billiard and unfolding"
+  },
+  "description": {
+    "fr": "Une bille rebondit dans un rectangle quadrillé m × n : comptez les carreaux traversés, puis dépliez les rebonds pour comprendre pourquoi ce nombre vaut ppmc(m, n).",
+    "en": "A ball bounces inside an m × n grid rectangle: count the squares crossed, then unfold the bounces to see why the count equals lcm(m, n)."
+  },
+  "sub": "geometrie",
+  "objectives": [
+    "math-geo"
+  ],
+  "goal": {
+    "fr": "Relier le nombre de carreaux traversés par une bille au plus petit multiple commun des dimensions du rectangle.",
+    "en": "Relate the number of squares crossed by a billiard ball to the least common multiple of the rectangle’s side lengths."
+  },
+  "success": {
+    "fr": "Pour un rectangle de 6 sur 4, vous prédisez le nombre de carreaux traversés et expliquez votre résultat sur la diagonale du billard déplié.",
+    "en": "For a 6-by-4 rectangle, you predict how many squares the ball crosses and explain your result using the diagonal of the unfolded table."
+  },
+  "keywords": {
+    "fr": [
+      "billard",
+      "dépliage",
+      "symétrie",
+      "diagonale",
+      "ppmc",
+      "ppcm",
+      "pgdc",
+      "pgcd",
+      "multiple commun"
+    ],
+    "en": [
+      "billiards",
+      "unfolding",
+      "reflection",
+      "diagonal",
+      "lcm",
+      "gcd",
+      "least common multiple"
+    ]
+  }
+}

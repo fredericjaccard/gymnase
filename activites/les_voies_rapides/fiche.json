@@ -1,0 +1,43 @@
+{
+  "id": "les_voies_rapides",
+  "file": "les_voies_rapides.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Les voies rapides",
+    "en": "Fast lanes"
+  },
+  "description": {
+    "fr": "Devenez fournisseur d'accès : répartissez le trafic de votre quartier, puis comparez un réseau neutre à des voies rapides payantes en trois missions.",
+    "en": "Become an Internet service provider: manage your neighbourhood's traffic, then compare a neutral network with paid fast lanes across three missions."
+  },
+  "sub": "reseaux",
+  "objectives": [
+    "soc-reseaux",
+    "soc-economie"
+  ],
+  "goal": {
+    "fr": "Expliquer comment les priorités de trafic d’un fournisseur d’accès affectent les abonnés et les sites.",
+    "en": "Explain how an internet provider’s traffic priorities affect subscribers and websites."
+  },
+  "success": {
+    "fr": "Vous trouvez une politique qui atteint les trois seuils du débat public et décrivez le compromis pour le petit blog.",
+    "en": "You find a policy that meets all three targets in the public debate and explain the trade-off for the small blog."
+  },
+  "keywords": {
+    "fr": [
+      "neutralité du net",
+      "fournisseur d’accès",
+      "FAI",
+      "débit",
+      "bande passante",
+      "voie rapide"
+    ],
+    "en": [
+      "net neutrality",
+      "internet service provider",
+      "ISP",
+      "bandwidth",
+      "fast lane"
+    ]
+  }
+}

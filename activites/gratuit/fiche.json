@@ -1,0 +1,44 @@
+{
+  "id": "gratuit",
+  "file": "gratuit.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Gratuit ?",
+    "en": "Free?"
+  },
+  "description": {
+    "fr": "Dirigez une application gratuite : 10 000 utilisateurs, un budget serré. Chaque mois, arbitragez publicité, données et abonnements pour rester à flot.",
+    "en": "Run a free app: 10,000 users and a tight budget. Each month, balance ads, data collection and subscriptions to stay afloat."
+  },
+  "sub": "economie",
+  "objectives": [
+    "soc-economie",
+    "soc-vieprivee"
+  ],
+  "goal": {
+    "fr": "Évaluer les compromis entre recettes, collecte de données et fidélité des utilisateurs d’une application gratuite.",
+    "en": "Evaluate the trade-offs between revenue, data collection and user retention in a free app."
+  },
+  "success": {
+    "fr": "À la fin d’une partie, vous expliquez l’évolution de la trésorerie et du nombre d’utilisateurs à partir d’une de vos décisions.",
+    "en": "At the end of a game, you use one decision you made to explain a change in cash or user numbers."
+  },
+  "keywords": {
+    "fr": [
+      "modèle économique",
+      "publicité",
+      "abonnement",
+      "collecte de données",
+      "freemium",
+      "revenus"
+    ],
+    "en": [
+      "business model",
+      "advertising",
+      "subscription",
+      "data collection",
+      "freemium",
+      "revenue"
+    ]
+  }
+}

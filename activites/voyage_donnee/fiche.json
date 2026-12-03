@@ -1,0 +1,47 @@
+{
+  "id": "voyage_donnee",
+  "file": "voyage_donnee.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Le voyage d'une donnée",
+    "en": "The journey of a piece of data"
+  },
+  "description": {
+    "fr": "Suivez le signal d'une touche pressée à travers le clavier, le CPU, la RAM et la carte graphique jusqu'à l'écran.",
+    "en": "Follow the signal of a keystroke through the keyboard, CPU, RAM and graphics card all the way to the screen."
+  },
+  "sub": "fonctionnement",
+  "objectives": [
+    "arch-fonctionnement",
+    "rep-binaire"
+  ],
+  "goal": {
+    "fr": "Expliquer comment une pression sur une touche devient un caractère affiché à l’écran.",
+    "en": "Explain how pressing a key produces a character on the screen."
+  },
+  "success": {
+    "fr": "Vous distinguez le code de la touche de la lettre affichée et situez le rôle de la RAM et de la carte graphique sur le parcours animé.",
+    "en": "You distinguish the key code from the displayed letter and identify what RAM and the graphics card do along the animated route."
+  },
+  "keywords": {
+    "fr": [
+      "trajet des données",
+      "clavier",
+      "code binaire",
+      "mémoire vive",
+      "processeur",
+      "carte graphique",
+      "écran"
+    ],
+    "en": [
+      "data flow",
+      "keyboard",
+      "key code",
+      "binary",
+      "RAM",
+      "CPU",
+      "graphics card",
+      "screen"
+    ]
+  }
+}

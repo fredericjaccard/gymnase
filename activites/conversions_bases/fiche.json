@@ -1,0 +1,45 @@
+{
+  "id": "conversions_bases",
+  "file": "conversions_bases.html",
+  "theme": "representation_information",
+  "title": {
+    "fr": "D'une base à l'autre",
+    "en": "From one base to another"
+  },
+  "description": {
+    "fr": "Entraînez-vous aux conversions binaire, décimal et hexadécimal, avec soustractions et divisions successives guidées.",
+    "en": "Practise binary, decimal and hexadecimal conversions, with guided successive subtraction and division methods."
+  },
+  "sub": "bases",
+  "objectives": [
+    "rep-binaire"
+  ],
+  "goal": {
+    "fr": "Représenter un même entier en binaire, en décimal et en hexadécimal.",
+    "en": "Represent the same whole number in binary, decimal and hexadecimal."
+  },
+  "success": {
+    "fr": "À partir d’un nombre décimal, vous obtenez son écriture binaire ou hexadécimale par divisions ou soustractions successives et vérifiez votre résultat.",
+    "en": "Starting with a decimal number, you find its binary or hexadecimal form by repeated division or subtraction and check your answer."
+  },
+  "keywords": {
+    "fr": [
+      "binaire",
+      "décimal",
+      "hexadécimal",
+      "base 2",
+      "base 16",
+      "conversion",
+      "divisions successives"
+    ],
+    "en": [
+      "binary",
+      "decimal",
+      "hexadecimal",
+      "base 2",
+      "base 16",
+      "conversion",
+      "repeated division"
+    ]
+  }
+}

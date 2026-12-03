@@ -1,0 +1,44 @@
+{
+  "id": "moderateur_d_un_jour",
+  "file": "moderateur_d_un_jour.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Modérateur·rice d'un jour",
+    "en": "Moderator for a day"
+  },
+  "description": {
+    "fr": "Huit messages signalés sur un réseau social scolaire : pour chacun, décidez de publier, limiter ou supprimer. Il n'y a pas de réponse unique…",
+    "en": "Eight reported posts on a school social network: for each one, decide to publish, restrict or remove. There is no single right answer…"
+  },
+  "sub": "citoyennete",
+  "objectives": [
+    "soc-citoyennete",
+    "soc-medias"
+  ],
+  "goal": {
+    "fr": "Argumenter une décision de modération en considérant la liberté d’expression et la protection des personnes.",
+    "en": "Justify a moderation decision by considering freedom of expression and the protection of individuals."
+  },
+  "success": {
+    "fr": "Vous expliquez pourquoi vous avez publié, limité ou supprimé un message et discutez une conséquence révélée par la simulation.",
+    "en": "You explain why you published, limited or removed a post and discuss one consequence revealed by the simulation."
+  },
+  "keywords": {
+    "fr": [
+      "modération",
+      "liberté d’expression",
+      "signalement",
+      "réseau social",
+      "protection",
+      "débat"
+    ],
+    "en": [
+      "moderation",
+      "free speech",
+      "reporting",
+      "social network",
+      "protection",
+      "debate"
+    ]
+  }
+}

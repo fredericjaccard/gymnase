@@ -1,0 +1,47 @@
+{
+  "id": "portes_logiques",
+  "file": "portes_logiques.html",
+  "theme": "architecture_ordinateurs",
+  "title": {
+    "fr": "Portes logiques",
+    "en": "Logic gates"
+  },
+  "description": {
+    "fr": "Testez les quatre portes à l'aide d'interrupteurs, puis reconstruisez leur table de vérité.",
+    "en": "Test the four gates with switches, then rebuild their truth tables."
+  },
+  "sub": "logique",
+  "objectives": [
+    "arch-logique"
+  ],
+  "goal": {
+    "fr": "Construire la table de vérité des portes NON, ET, OU et OU exclusif en testant leurs entrées.",
+    "en": "Build truth tables for NOT, AND, OR and XOR by testing their inputs."
+  },
+  "success": {
+    "fr": "Vous complétez la colonne de sortie des quatre portes. Pour deux entrées à 1, vous obtenez 1 avec OU et 0 avec OU exclusif.",
+    "en": "You complete the output column for all four gates. With both inputs at 1, you get 1 for OR and 0 for XOR."
+  },
+  "keywords": {
+    "fr": [
+      "portes logiques",
+      "table de vérité",
+      "NON",
+      "ET",
+      "OU",
+      "OU exclusif",
+      "XOR",
+      "interrupteur"
+    ],
+    "en": [
+      "logic gates",
+      "truth table",
+      "NOT",
+      "AND",
+      "OR",
+      "exclusive OR",
+      "XOR",
+      "switch"
+    ]
+  }
+}

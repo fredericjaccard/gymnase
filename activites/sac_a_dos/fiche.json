@@ -1,0 +1,45 @@
+{
+  "id": "sac_a_dos",
+  "file": "sac_a_dos.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Sac à dos glouton",
+    "en": "Greedy knapsack"
+  },
+  "description": {
+    "fr": "Remplissez votre sac à dos avec la meilleure valeur possible… et découvrez quand la stratégie gloutonne se trompe.",
+    "en": "Fill your knapsack with the best possible value… and discover when the greedy strategy gets it wrong."
+  },
+  "sub": "gloutons",
+  "objectives": [
+    "algo-glouton"
+  ],
+  "goal": {
+    "fr": "Comparer un choix d’objets fondé sur le rapport valeur/poids à d’autres combinaisons qui respectent la capacité du sac.",
+    "en": "Compare a choice based on value per unit of weight with other combinations that fit in the knapsack."
+  },
+  "success": {
+    "fr": "Vous trouvez un défi où votre sac respecte le poids maximal et vaut davantage que celui de la stratégie gloutonne.",
+    "en": "You find a challenge where your bag stays within the weight limit and is worth more than the greedy selection."
+  },
+  "keywords": {
+    "fr": [
+      "sac à dos",
+      "glouton",
+      "optimisation",
+      "valeur",
+      "poids",
+      "rapport",
+      "contre-exemple"
+    ],
+    "en": [
+      "knapsack",
+      "greedy",
+      "optimisation",
+      "value",
+      "weight",
+      "ratio",
+      "counterexample"
+    ]
+  }
+}

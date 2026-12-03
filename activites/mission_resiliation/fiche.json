@@ -1,0 +1,44 @@
+{
+  "id": "mission_resiliation",
+  "file": "mission_resiliation.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Mission : résiliation",
+    "en": "Mission: Cancellation"
+  },
+  "description": {
+    "fr": "Résiliez votre abonnement à Streamly+, le service de streaming le plus collant du Web : chaque écran cache un piège à désamorcer.",
+    "en": "Cancel your Streamly+ subscription, the clingiest streaming service on the Web: every screen hides a trap to disarm."
+  },
+  "sub": "economie",
+  "objectives": [
+    "soc-economie",
+    "soc-citoyennete"
+  ],
+  "goal": {
+    "fr": "Reconnaître les choix d’interface qui cherchent à empêcher la résiliation d’un abonnement.",
+    "en": "Recognise interface choices designed to discourage subscription cancellation."
+  },
+  "success": {
+    "fr": "Vous obtenez la confirmation de résiliation et expliquez comment un piège rencontré tentait d’influencer votre décision.",
+    "en": "You reach the cancellation confirmation and explain how one of the designs you encountered tried to influence your decision."
+  },
+  "keywords": {
+    "fr": [
+      "résiliation",
+      "abonnement",
+      "interface trompeuse",
+      "dark patterns",
+      "fausse urgence",
+      "consommation"
+    ],
+    "en": [
+      "cancellation",
+      "subscription",
+      "deceptive design",
+      "dark patterns",
+      "false urgency",
+      "consumer choices"
+    ]
+  }
+}

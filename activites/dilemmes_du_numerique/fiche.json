@@ -1,0 +1,41 @@
+{
+  "id": "dilemmes_du_numerique",
+  "file": "dilemmes_du_numerique.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Dilemmes du numérique",
+    "en": "Digital dilemmas"
+  },
+  "description": {
+    "fr": "Piochez une carte, choisissez l'option la mieux défendable, puis confrontez vos arguments : huit dilemmes numériques pour débattre en classe.",
+    "en": "Draw a card, pick the most defensible option, then compare arguments: eight digital dilemmas to debate in class."
+  },
+  "sub": "citoyennete",
+  "objectives": [
+    "soc-citoyennete"
+  ],
+  "goal": {
+    "fr": "Défendre une décision sur un dilemme numérique en prenant en compte un argument opposé.",
+    "en": "Defend a decision on a digital dilemma while taking an opposing argument into account."
+  },
+  "success": {
+    "fr": "À partir d’une carte jouée, vous formulez votre choix, un argument en sa faveur et une objection soulevée par l’autre option.",
+    "en": "Using a card you played, you state your choice, give a reason for it and address an objection raised by the other option."
+  },
+  "keywords": {
+    "fr": [
+      "éthique numérique",
+      "dilemme",
+      "débat",
+      "argumentation",
+      "citoyenneté numérique"
+    ],
+    "en": [
+      "digital ethics",
+      "dilemma",
+      "debate",
+      "argumentation",
+      "digital citizenship"
+    ]
+  }
+}

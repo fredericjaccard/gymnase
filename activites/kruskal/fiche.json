@@ -1,0 +1,46 @@
+{
+  "id": "kruskal",
+  "file": "kruskal.html",
+  "theme": "algorithmique",
+  "title": {
+    "fr": "Kruskal",
+    "en": "Kruskal"
+  },
+  "description": {
+    "fr": "Reliez tous les sommets au moindre coût, repérez les cycles et découvrez pourquoi cet algorithme glouton garantit un réseau optimal.",
+    "en": "Connect every vertex at minimum cost, recognise cycles and discover why this greedy algorithm guarantees an optimal network."
+  },
+  "sub": "graphes",
+  "objectives": [
+    "algo-graphes",
+    "algo-glouton"
+  ],
+  "goal": {
+    "fr": "Construire un arbre couvrant de coût minimal en examinant les arêtes par poids croissant et en évitant les cycles.",
+    "en": "Build a minimum spanning tree by considering edges in order of increasing weight and avoiding cycles."
+  },
+  "success": {
+    "fr": "Votre sélection relie les n sommets avec n − 1 arêtes, et vous savez montrer le chemin qui explique pourquoi une arête a été écartée.",
+    "en": "Your selection connects all n vertices with n − 1 edges, and you can point out the path that explains why an edge was rejected."
+  },
+  "keywords": {
+    "fr": [
+      "Kruskal",
+      "arbre couvrant minimal",
+      "réseau",
+      "poids",
+      "graphe",
+      "cycle",
+      "glouton"
+    ],
+    "en": [
+      "Kruskal",
+      "minimum spanning tree",
+      "network",
+      "weight",
+      "graph",
+      "cycle",
+      "greedy"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "forteresse_mot_de_passe",
+  "file": "forteresse_mot_de_passe.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Forteresse mot de passe",
+    "en": "Password Fortress"
+  },
+  "description": {
+    "fr": "Tapez un mot de passe et regardez la forteresse se défendre : combien de temps un attaquant mettrait-il à le casser par force brute ?",
+    "en": "Type a password and watch the fortress hold: how long would an attacker need to crack it by brute force?"
+  },
+  "sub": "securite",
+  "objectives": [
+    "soc-securite"
+  ],
+  "goal": {
+    "fr": "Comparer l’effet de la longueur et de l’alphabet sur la robustesse estimée d’un mot de passe fictif.",
+    "en": "Compare how length and character set affect the estimated strength of a fictional password."
+  },
+  "success": {
+    "fr": "Vous modifiez un exemple fictif et utilisez le nombre de combinaisons affiché pour expliquer l’effet de votre changement.",
+    "en": "You change a fictional example and use the displayed number of combinations to explain the effect."
+  },
+  "keywords": {
+    "fr": [
+      "mot de passe",
+      "phrase de passe",
+      "entropie",
+      "longueur",
+      "alphabet",
+      "authentification"
+    ],
+    "en": [
+      "password",
+      "passphrase",
+      "entropy",
+      "length",
+      "character set",
+      "authentication"
+    ]
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "rvb",
+  "file": "rvb.html",
+  "theme": "representation_information",
+  "title": {
+    "fr": "Synthèse additive RVB",
+    "en": "RGB additive synthesis"
+  },
+  "description": {
+    "fr": "Réglez l'intensité des trois projecteurs rouge, vert et bleu : la couleur résultante et ses codes décimal, hexadécimal et binaire se mettent à jour en direct.",
+    "en": "Adjust the intensity of the red, green and blue spotlights: the resulting color and its decimal, hexadecimal and binary codes update live."
+  },
+  "sub": "couleurs",
+  "objectives": [
+    "rep-couleur",
+    "rep-binaire"
+  ],
+  "goal": {
+    "fr": "Relier l’intensité des trois canaux rouge, vert et bleu à la couleur obtenue et à son codage numérique.",
+    "en": "Relate the intensity of the red, green and blue channels to the resulting colour and its numerical representation."
+  },
+  "success": {
+    "fr": "Vous obtenez du cyan en associant vert et bleu au maximum, rouge à zéro, et retrouvez le code hexadécimal correspondant.",
+    "en": "You make cyan by setting green and blue to their maximum and red to zero, then identify the matching hexadecimal code."
+  },
+  "keywords": {
+    "fr": [
+      "RVB",
+      "RGB",
+      "couleur",
+      "synthèse additive",
+      "hexadécimal",
+      "binaire",
+      "canal",
+      "cyan"
+    ],
+    "en": [
+      "RGB",
+      "colour",
+      "color",
+      "additive mixing",
+      "hexadecimal",
+      "binary",
+      "channel",
+      "cyan"
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "boite_mail_piegee",
+  "file": "boite_mail_piegee.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "La boîte mail piégée",
+    "en": "The booby-trapped inbox"
+  },
+  "description": {
+    "fr": "Ouvrez chaque message, examinez l'expéditeur, les liens et le ton, puis décidez : légitime ou hameçonnage ?",
+    "en": "Open each message, inspect the sender, the links and the tone, then decide: legitimate or phishing?"
+  },
+  "sub": "securite",
+  "objectives": [
+    "soc-securite"
+  ],
+  "goal": {
+    "fr": "Distinguer les courriels légitimes des tentatives d’hameçonnage en examinant leurs indices.",
+    "en": "Distinguish genuine emails from phishing attempts by examining evidence in each message."
+  },
+  "success": {
+    "fr": "Vous classez correctement au moins quatre messages dans un niveau et savez citer un indice lié à l’expéditeur, au lien ou au ton.",
+    "en": "You classify at least four messages correctly in one level and can point to a clue in the sender, link or tone."
+  },
+  "keywords": {
+    "fr": [
+      "hameçonnage",
+      "phishing",
+      "courriel",
+      "e-mail",
+      "expéditeur",
+      "lien",
+      "arnaque"
+    ],
+    "en": [
+      "phishing",
+      "email",
+      "scam",
+      "sender",
+      "link",
+      "social engineering"
+    ]
+  }
+}

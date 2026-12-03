@@ -1,0 +1,42 @@
+{
+  "id": "anonyme_vraiment",
+  "file": "anonyme_vraiment.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Anonyme, vraiment ?",
+    "en": "Anonymous, really?"
+  },
+  "description": {
+    "fr": "Une entreprise publie un fichier « anonymisé » : recoupez les attributs pour réidentifier les personnes et mesurez les limites de l'anonymat.",
+    "en": "A company releases an “anonymized” dataset: cross-reference the attributes to re-identify people and see how fragile anonymity is."
+  },
+  "sub": "traces",
+  "objectives": [
+    "soc-vieprivee"
+  ],
+  "goal": {
+    "fr": "Expliquer comment le croisement de plusieurs attributs peut révéler une identité dans un jeu de données.",
+    "en": "Explain how combining several attributes can identify someone in a dataset."
+  },
+  "success": {
+    "fr": "Vous repérez une combinaison unique, puis regroupez les attributs jusqu’à obtenir au moins trois personnes par groupe.",
+    "en": "You identify a unique combination, then group the attributes until every group contains at least three people."
+  },
+  "keywords": {
+    "fr": [
+      "anonymisation",
+      "réidentification",
+      "k-anonymat",
+      "k-anonymité",
+      "données personnelles",
+      "attributs"
+    ],
+    "en": [
+      "anonymisation",
+      "re-identification",
+      "k-anonymity",
+      "personal data",
+      "attributes"
+    ]
+  }
+}

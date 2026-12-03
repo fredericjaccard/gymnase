@@ -1,0 +1,50 @@
+{
+  "id": "revision_quiz",
+  "file": "revision_quiz.html",
+  "theme": "representation_information",
+  "title": {
+    "fr": "Quiz de révision",
+    "en": "Revision quiz"
+  },
+  "description": {
+    "fr": "Questions générées à l'infini sur le binaire, l'hexadécimal, les couleurs, les tailles, les images, les caractères et AlgoPython.",
+    "en": "Infinitely generated questions on binary, hexadecimal, colors, file sizes, images, characters and AlgoPython."
+  },
+  "sub": "revision-donnees",
+  "objectives": [
+    "rep-donnees",
+    "rep-binaire"
+  ],
+  "goal": {
+    "fr": "Interpréter le codage de nombres, d’images et de caractères et calculer des tailles de fichiers.",
+    "en": "Interpret how numbers, images and characters are encoded and calculate file sizes."
+  },
+  "success": {
+    "fr": "Pour une question de taille de fichier, vous pouvez reproduire le calcul et expliquer le passage des bits aux octets.",
+    "en": "For a file-size question, you can reproduce the calculation and explain how to convert bits to bytes."
+  },
+  "keywords": {
+    "fr": [
+      "quiz",
+      "binaire",
+      "hexadécimal",
+      "RVB",
+      "taille de fichier",
+      "ASCII",
+      "Unicode",
+      "compression",
+      "AlgoPython"
+    ],
+    "en": [
+      "quiz",
+      "binary",
+      "hexadecimal",
+      "RGB",
+      "file size",
+      "ASCII",
+      "Unicode",
+      "compression",
+      "AlgoPython"
+    ]
+  }
+}

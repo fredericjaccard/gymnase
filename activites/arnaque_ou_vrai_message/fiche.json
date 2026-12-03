@@ -1,0 +1,45 @@
+{
+  "id": "arnaque_ou_vrai_message",
+  "file": "arnaque_ou_vrai_message.html",
+  "theme": "enjeux_sociaux",
+  "title": {
+    "fr": "Arnaque ou vrai message ?",
+    "en": "Scam or genuine message?"
+  },
+  "description": {
+    "fr": "Un SMS de banque réel anonymisé : repérez les indices de fraude, choisissez la bonne réaction et faites le point en quatre étapes.",
+    "en": "An anonymised real bank text message: spot the signs of fraud, choose the right response and debrief in four steps."
+  },
+  "sub": "securite",
+  "objectives": [
+    "soc-securite"
+  ],
+  "goal": {
+    "fr": "Repérer les indices d’une fraude dans un message bancaire et choisir une vérification indépendante.",
+    "en": "Identify signs of fraud in a banking message and choose an independent way to check it."
+  },
+  "success": {
+    "fr": "Vous relevez deux indices dans le message et choisissez de contacter la banque par un canal officiel vérifié.",
+    "en": "You identify two clues in the message and choose a verified official channel to contact the bank."
+  },
+  "keywords": {
+    "fr": [
+      "SMS",
+      "smishing",
+      "fraude bancaire",
+      "arnaque",
+      "hameçonnage",
+      "urgence",
+      "vérification"
+    ],
+    "en": [
+      "SMS",
+      "smishing",
+      "banking scam",
+      "fraud",
+      "phishing",
+      "urgency",
+      "verification"
+    ]
+  }
+}
