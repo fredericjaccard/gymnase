@@ -192,12 +192,14 @@ footer a:hover{text-decoration:underline}
 <footer><a href="architecture_ordinateurs.html" id="backLink"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
 
 <script>
-const GATES = ["NON","ET","OU","XOR"];
+const GATES = ["NON","ET","OU","XOR","NAND","NOR"];
 const FN = {
   NON: a => a ? 0 : 1,
   ET:  (a,b) => a && b ? 1 : 0,
   OU:  (a,b) => a || b ? 1 : 0,
   XOR: (a,b) => (a !== b) ? 1 : 0,
+  NAND: (a,b) => 1 - FN.ET(a,b),
+  NOR:  (a,b) => 1 - FN.OU(a,b),
 };
 const ROWS = gate => gate === "NON" ? [[0],[1]] : [[0,0],[0,1],[1,0],[1,1]];
 
@@ -213,11 +215,11 @@ const I18N = {
     good:"Table correcte, bravo !",
     bad:(n)=>`${n} erreur${n>1?"s":""}… retourne tester la porte avec les interrupteurs !`,
     doneGate:(g)=>`Porte ${gateName(g)} maîtrisée !`,
-    finalTitle:"Les quatre portes sont maîtrisées !",
+    finalTitle:"Toutes les portes sont maîtrisées !",
     finalText:(ok,tot)=>`Tables reconstruites correctement : ${ok} / ${tot}. Tu peux recommencer pour t'entraîner avant le test !`,
     restart:"Recommencer",
     out:"S",
-    gates:{NON:"NON", ET:"ET", OU:"OU", XOR:"OU exclusif"},
+    gates:{NON:"NON", ET:"ET", OU:"OU", XOR:"OU exclusif", NAND:"NON-ET", NOR:"NON-OU"},
     combos:["A = 0","A = 1"],
     combos2:["A = 0, B = 0","A = 0, B = 1","A = 1, B = 0","A = 1, B = 1"],
   },
@@ -232,11 +234,11 @@ const I18N = {
     good:"Table correct, well done!",
     bad:(n)=>`${n} error${n>1?"s":""}… go back and test the gate with the switches!`,
     doneGate:(g)=>`Gate ${gateName(g)} mastered!`,
-    finalTitle:"All four gates mastered!",
+    finalTitle:"All gates mastered!",
     finalText:(ok,tot)=>`Tables rebuilt correctly: ${ok} / ${tot}. You can start over to practice!`,
     restart:"Start over",
     out:"Q",
-    gates:{NON:"NOT", ET:"AND", OU:"OR", XOR:"XOR"},
+    gates:{NON:"NOT", ET:"AND", OU:"OR", XOR:"XOR", NAND:"NAND", NOR:"NOR"},
     combos:["A = 0","A = 1"],
     combos2:["A = 0, B = 0","A = 0, B = 1","A = 1, B = 0","A = 1, B = 1"],
   }
@@ -262,15 +264,21 @@ const SHAPES = {
   // XOR : OU + courbe supplémentaire à l'entrée
   XOR: `<path d="M 315 120 Q 365 120 430 170 Q 365 220 315 220 Q 345 170 315 120 Z" fill="#fff" stroke="#155E4C" stroke-width="3.5"/>
         <path d="M 290 120 Q 320 170 290 220" fill="none" stroke="#155E4C" stroke-width="3.5"/>`,
-  // NON : triangle + bulle d'inversion
-  NON: `<path d="M 300 120 L 300 220 L 420 170 Z" fill="#fff" stroke="#155E4C" stroke-width="3.5"/>
-        <circle cx="429" cy="170" r="8" fill="#fff" stroke="#155E4C" stroke-width="3"/>`,
+  // NON : triangle
+  NON: `<path d="M 300 120 L 300 220 L 420 170 Z" fill="#fff" stroke="#155E4C" stroke-width="3.5"/>`,
 };
-const OUTX = { ET: 420, OU: 415, XOR: 430, NON: 437 };
+const OUTX = { ET: 420, OU: 415, XOR: 430, NON: 420 };
+const INVERTED_BASE = { NON: "NON", NAND: "ET", NOR: "OU" };
 
 function drawGate(g){
   const el = $("gateShape");
-  el.innerHTML = SHAPES[g] +
+  const inverted = Object.hasOwn(INVERTED_BASE, g);
+  const base = INVERTED_BASE[g] ?? g;
+  const tip = OUTX[base];
+  const bubble = inverted
+    ? `<circle cx="${tip + 9}" cy="170" r="8" fill="#fff" stroke="#155E4C" stroke-width="3"/>`
+    : "";
+  el.innerHTML = SHAPES[base] + bubble +
     `<text x="360" y="104" text-anchor="middle" font-size="17" font-weight="700" fill="#D96A08">${gateName(g)}</text>`;
   // cacher l'entrée B pour NON, et recentrer A verticalement au milieu de la porte
   const non = g === "NON";
@@ -286,7 +294,7 @@ function drawGate(g){
   if(g === "XOR")      wB.setAttribute("d","M 190 230 L 250 230 L 250 200 L 290 200");
   else                 wB.setAttribute("d","M 190 230 L 260 230 L 260 200 L 300 200");
   // fil de sortie
-  $("wS").setAttribute("d", `M ${OUTX[g]} 170 L 560 170`);
+  $("wS").setAttribute("d", `M ${tip + (inverted ? 17 : 0)} 170 L 560 170`);
 }
 
 function output(){
