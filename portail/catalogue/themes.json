@@ -187,6 +187,10 @@
       "text": "#705D31"
     },
     "subthemes": {
+      "analyse": {
+        "fr": "Analyse",
+        "en": "Calculus"
+      },
       "geometrie": {
         "fr": "Géométrie",
         "en": "Geometry"
