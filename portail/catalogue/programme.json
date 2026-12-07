@@ -300,6 +300,16 @@
         "1C"
       ]
     },
+    "math-derivation": {
+      "title": {
+        "fr": "Calculer la dérivée d’un polynôme et la pente de sa tangente",
+        "en": "Find the derivative of a polynomial and its tangent slope"
+      },
+      "references": [],
+      "courses": [
+        "MATH"
+      ]
+    },
     "math-geo": {
       "title": {
         "fr": "Conjecturer puis justifier une propriété géométrique",
