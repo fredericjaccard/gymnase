@@ -263,6 +263,8 @@ body.proj #bottom{padding:10px 16px 12px}
 }
 @media(max-width:400px){.hdrBtns{gap:3px}.head .ico{min-width:37px}#turn{margin:0}.map select{font-size:.94rem}.hdrBtns button{padding:6px}.brand{gap:2px}.pname{font-size:.83rem}#modes button{font-size:.91rem;padding:8px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+@media(max-width:910px){body.watching #bottom{order:-1;border-bottom:1px solid var(--line);padding-top:9px;padding-bottom:10px}body.watching #watch{padding-bottom:12px}body.watching #timeline{margin-bottom:3px} #fieldTools .ico{min-width:44px}.stat{overflow-wrap:anywhere}.stat .plain{padding:4px 0;font-size:.88rem}}
 </style>
 </head>
 <body>
@@ -742,11 +744,11 @@ for (const pair of [
 ['before','Avant le tour','Before turn'],
 ['after','Action choisie','Chosen action'],
 ['pred','Quelle action prévoyez-vous pour le prochain tour ?','Which action do you predict for the next turn?'],
-['origin','Grenat, Volt et Nova jouent avec des stratégies différentes. Essayez d’abord le code proposé, puis changez une condition.','Your three opponents use different strategies. Try the starter code, then change one condition.'],
+['origin','Grenat, Volt et Azur jouent avec des stratégies différentes. Essayez d’abord le code proposé, puis changez une condition.','Your three opponents use different strategies. Try the starter code, then change one condition.'],
 ['guideIntro','Chaque tour, le jeu relit votre programme depuis le début. La première action appelée termine votre tour. Toutes les décisions sont prises en même temps.','The game runs your program from the top each turn. The first action called ends your turn. All robots decide simultaneously.'],
 ['guideArena','Chaque robot commence avec 100 points de vie et 10 d’énergie sur une grille de 12 × 12. La distance est la somme des déplacements horizontaux et verticaux. Le robot vise automatiquement l’adversaire le plus proche.','Each robot starts with 100 health and 10 energy on a 12 × 12 grid. Distance counts horizontal and vertical steps. Each robot automatically targets the nearest opponent.'],
 ['guideActions','Une attaque touche si les robots sont voisins au début du tour, même si la cible recule. Si deux robots visent la même case libre, le jeu les départage au hasard. Une action impossible fait perdre le tour.','An attack hits if the robots start the turn next to each other, even if the target retreats. When two robots choose the same free tile, one is picked at random. An impossible action costs a turn.'],
-['guideBonus','Les éclairs donnent jusqu’à 3 points d’énergie et 10 de vie. Dès le tour 41, la zone dangereuse réduit l’arène toutes les 7 manches. Terminer le tour dans la zone coûte 15 points de vie.','Lightning bolts restore up to 3 energy and 10 health. From turn 41 the danger zone expands every 7 turns. Ending a turn inside it costs 15 health.'],
+['guideBonus','Les éclairs donnent jusqu’à 3 points d’énergie et 10 de vie. Dès le tour 41, la zone dangereuse réduit l’arène tous les 7 tours. Terminer le tour dans la zone coûte 15 points de vie.','Lightning bolts restore up to 3 energy and 10 health. From turn 41 the danger zone expands every 7 turns. Ending a turn inside it costs 15 health.'],
 ['guideWin','Le dernier robot en jeu gagne. Au tour 100, la vie restante départage les robots, puis les dégâts infligés. Une élimination simultanée de tous les robots donne un match nul.','The last robot standing wins. At turn 100, remaining health decides, then damage dealt. If all remaining robots fall together, the game is a draw.'],
 ['pythonInfo','Le jeu interprète un sous-ensemble de Python. Utilisez if, elif, else, and, or, not, les comparaisons et les calculs. La touche Tab insère quatre espaces. Les commentaires commencent par #.','The game interprets a subset of Python. Use if, elif, else, and, or, not, comparisons and arithmetic. Tab inserts four spaces. Comments start with #.'],
 ['pythonMore','Vous pouvez affecter des nombres à des variables. Seule memory conserve sa valeur au tour suivant. Les fonctions min, max, abs, len et randint(a, b) sont disponibles. Utilisez for avec range(…) ou les listes du jeu. Les imports, while et les fonctions personnalisées ne sont pas pris en charge.','You can assign numbers to variables. Only memory keeps its value across turns. Use min, max, abs, len and randint(a, b). Use for with range(…) or the built-in lists. Imports, while and custom functions are not supported.'],
@@ -1061,9 +1063,9 @@ dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clie
 dlg.oncancel=()=>{activeDialog=''};
 const code=$('code'), panel=$('work');
 let draft=safeRead('pybattle-v1')??sample[0],undoText=null,valid=true;
-let room=null,auth=null,roster=[],frames=[],turn=0,watching=false,finished=false,replaying=false,selected=0,shownGame='',sessionScores={},tallied='',resultKey='',play=null,mapID=0;
+let room=null,auth=null,roster=[],frames=[],turn=0,watching=false,finished=false,replaying=false,selected=0,shownGame='',sessionScores={},tallied='',play=null,mapID=0;
 let speed=1,atChange=0,tab=0,muted=safeRead('pybattle-sound')!=='on',audio=null,projected=false;
-let pending=false,netDown=false,clockOffset=0,lastSync=0,poller=null;
+let pending=false,netDown=false,clockOffset=0,poller=null;
 const current=()=>frames[turn]||frames[0];
 const indexMe=()=>room?room.players.findIndex(p=>p.id===room.id):0;
 const self=()=>room?.players[indexMe()];
@@ -1101,8 +1103,8 @@ function project(on){projected=on;document.body.classList.toggle('proj',on);labe
 $('project').onclick=()=>project(!projected);
 document.addEventListener('keydown',e=>{if(dlg.open)return;if(e.key==='Escape'&&projected)project(false);
  if(watching&&!['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName)&&e.code==='Space'&&canDrive()){e.preventDefault();$('pause').click()}});
-$('map').onchange=e=>{mapID=+e.target.value;drawArena()};
-const iconHTML=(color,size)=>{const node=Art.icon(color,size);return node};
+$('map').onchange=e=>{mapID=+e.target.value;label('arena',tr('maps')[mapID]);label('map',tr('maps')[mapID]);drawArena()};
+
 function guide(which='rules'){
   modal('guide',tr('guide'),'<div id="guideTabs" class="seg"></div><div id="guidePage"></div>');
   for(const k of ['rules','actions','vars','Python']){
@@ -1344,6 +1346,7 @@ function hint(){
   $('hint').textContent=tr(finished?'endHint':watching?'playHint':teacher()?'teacherHint':room?'roomHint':'intro');
 }
 function render(){
+  document.body.classList.toggle('watching',watching);
   people();
   $('practice').classList.toggle('on',!room);$('multi').classList.toggle('on',!!room);
   $('practice').setAttribute('aria-pressed',String(!room));$('multi').setAttribute('aria-pressed',String(!!room));
@@ -1564,7 +1567,7 @@ function applyRoom(data){
   const prev=room;
   const changed=!prev||prev.revision!==data.revision||prev.over!==data.over;
   if(data.frames){frames=data.frames;delete data.frames}
-  if(!changed&&prev){if(!watching&&$('roomNote').textContent===tr('retry'))render();return}
+  if(!changed&&prev){if($('roomNote').textContent===tr('retry'))render();return}
   const wasLive=!!prev?.clock;
   room=data;roster=data.players;
   if(self()?.src&&self().src!==draft){draft=self().src;save('pybattle-v1',draft)}
@@ -1594,7 +1597,7 @@ function applyLang(){
   $('backLink').textContent=tr('backList');
   options($('map'),tr('maps'),mapID);label('map',tr('maps')[mapID]);
   options($('examples'),[tr('choose'),...tr('examples')]);label('examples',tr('choose'));
-  for(const [id,k] of Object.entries({speed:'speed',scrub:'turn',copy:'copy',reset:undoText!==null?'undo':'reset',inspect:'rank',project:projected?'normal':'project',arena:'maps'}))label(id,k==='maps'?tr('maps')[mapID]:tr(k));
+  for(const [id,k] of Object.entries({close:'close',next:'step',rewind:'back',speed:'speed',scrub:'turn',copy:'copy',reset:undoText!==null?'undo':'reset',inspect:'rank',project:projected?'normal':'project',arena:'maps'}))label(id,k==='maps'?tr('maps')[mapID]:tr(k));
   fsLabel();soundLabel();render();
 }
 $('langBtn').onclick=()=>{
