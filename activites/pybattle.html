@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Programmez un robot en Python et affrontez jusqu’à trois adversaires. Rejouez le combat pour comprendre les décisions de votre robot.">
+<meta name="description" content="Programmez un robot en Python. Entraînez-vous, défiez trois adversaires ou participez à un tournoi de classe avec 24 joueurs au maximum.">
 <title>PyBattle · Gymnase — Frédéric Jaccard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&amp;display=swap">
@@ -12,10 +12,10 @@
   "id":"pybattle","file":"pybattle.html","theme":"programmation","sub":"python","emoji":"🤖",
   "objectives":["prog-python","algo-instructions"],
   "title":{"fr":"PyBattle","en":"PyBattle"},
-  "description":{"fr":"Programmez un robot en Python et affrontez jusqu’à trois adversaires. Rejouez le combat pour comprendre les décisions de votre robot.","en":"Program a robot in Python and take on up to three opponents. Replay the battle to understand your robot’s choices."},
+  "description":{"fr":"Programmez un robot en Python. Entraînez-vous, défiez trois adversaires ou participez à un tournoi de classe avec 24 joueurs au maximum.","en":"Program a robot in Python. Practise, face up to three opponents or join a class tournament with up to 24 players."},
   "goal":{"fr":"Écrire et tester des conditions en Python pour guider un robot.","en":"Write and test Python conditions to control a robot."},
   "success":{"fr":"Vous prédisez une action à partir de la distance et de l’énergie, vérifiez la ligne exécutée et ajustez votre stratégie.","en":"Predict a move from distance and energy, check the line that ran and adjust your strategy."},
-  "keywords":{"fr":["jeu","Python","robot","condition","if","elif","else","multijoueur","combat","énergie"],"en":["game","Python","robot","condition","if","elif","else","multiplayer","battle","energy"]}
+  "keywords":{"fr":["jeu","Python","robot","condition","if","elif","else","multijoueur","tournoi","combat","énergie"],"en":["game","Python","robot","condition","if","elif","else","multiplayer","tournament","battle","energy"]}
 }
 </script>
 <style>:root{--bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;--accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#59675f;--error:#C84B31;--paper:var(--fj-card,#fff);--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;--lineH:1.65rem;--edit:1rem;--panel:16px;--space:clamp(14px,1.4vw,22px)}
@@ -265,6 +265,134 @@ body.proj #bottom{padding:10px 16px 12px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 
 @media(max-width:910px){body.watching #bottom{order:-1;border-bottom:1px solid var(--line);padding-top:9px;padding-bottom:10px}body.watching #watch{padding-bottom:12px}body.watching #timeline{margin-bottom:3px} #fieldTools .ico{min-width:44px}.stat{overflow-wrap:anywhere}.stat .plain{padding:4px 0;font-size:.88rem}}
+
+/* Class tournament */
+.cupIntro,.cupFlex,#cupTop,#cupTools,#stages,#cupTop h2,.hallHead,.member,.miniBot,.placing,.champ,.emptyCup{display:flex;align-items:center;gap:10px}
+.cupIntro{justify-content:center;background:var(--primaryLight);color:var(--primary);border-radius:12px;padding:16px 8px;gap:6px;flex-wrap:wrap}
+.cupIntro strong{font-size:1.3rem}
+.cupIntro i{width:1px;height:18px;background:#155e4c42;margin:0 7px}
+.cupIntro svg{margin-right:6px;width:26px;height:26px}
+#cupJoinHere{margin-bottom:20px}
+#cupJoinHere svg,.cupMake svg{fill:none}
+.cupMake{width:100%;border-color:var(--primary);font-size:1.05rem}
+.cupInfo,.cupHistory{border-block:1px solid var(--line);margin:12px 0}
+.cupInfo summary,.cupHistory summary{padding:13px 0;color:var(--primary);font-weight:bold;cursor:pointer}
+#cupTop,.hallHead{justify-content:space-between;flex-wrap:wrap;padding:4px 0 14px}
+#cupTop h2{font-size:1.5rem}
+#cupTop h2 svg{width:24px;height:24px;color:var(--accent)}
+.cupFlex,#cupTools,#stages{flex-wrap:wrap}
+#cupTools,.cupFlex{gap:12px}
+#cupTools .primary svg{width:17px;height:17px}
+#cupTools #cupSpeed{min-width:52px}
+.cupTimer{color:var(--primary);font-weight:700;font-variant-numeric:tabular-nums}
+.stage{padding:5px 9px;border-radius:8px;font-weight:700;color:var(--muted);font-size:.92rem}
+.currentStage{background:var(--primaryLight);color:var(--primary)}
+#hall{padding:20px;align-self:start;gap:13px}
+#hall.isHost{grid-column:1/-1}
+.hallHead{border-bottom:1px solid var(--line);padding:0 0 13px}
+.hallHead h2{margin-bottom:4px}
+#hallGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:10px}
+.member{min-width:0;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.member.ready{background:var(--primaryLight);border-color:#155e4c25}
+.member .ico{margin-left:auto;width:36px;min-width:36px;color:var(--muted)}
+.member .ico:hover{background:var(--accentLight)}
+.member>div,.miniBot span,.rankName{min-width:0}
+.memberName,.member .muted,.miniBot span,.rankName{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.memberName{font-weight:700}
+.member.ready .muted{color:var(--primary)}
+.emptyCup{min-height:226px;flex-direction:column;justify-content:center;grid-column:1/-1;text-align:center;font-weight:700;font-size:1.15rem;color:var(--primary)}
+.emptyCup .muted{font-weight:400}
+.matches{display:grid;gap:14px;grid-template-columns:repeat(var(--columns),minmax(0,1fr))}
+.matches:has(>.matchCard:only-child){max-width:610px;margin:auto}
+.matchCard.own{outline:2px solid var(--primary);outline-offset:-1px}
+.matchCard .row{padding:10px 14px}
+.matchCard .row span{font-size:.93rem}
+.matchCard .plain{margin-top:auto;border-top:1px solid var(--line);border-radius:0}
+.arenaLink{padding:0;border:0;border-radius:0;position:relative;overflow:hidden}
+.arenaLink canvas{width:100%;height:auto;image-rendering:auto}
+.arenaLink:focus-visible{outline-offset:-4px}
+.arenaLink:hover canvas{filter:brightness(1.08)}
+.miniScore{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 15px;padding:9px 14px 12px}
+.miniBot,.placing{font-weight:700;min-width:0;gap:6px}
+.miniBot{font-size:.92rem}
+.miniHP{font:600 .79rem var(--mono);color:var(--primary);margin-left:auto;white-space:pre;flex-shrink:0}
+.knocked{filter:grayscale(1);opacity:.52}
+.placing{padding:9px 13px;border-top:1px solid var(--line);gap:8px;font-weight:400}
+.place{color:var(--muted);font-variant-numeric:tabular-nums}
+.through{background:var(--primaryLight);color:var(--primary);font-weight:700}
+.qual{display:inline-flex}
+.qual svg{width:17px;height:17px}
+.lottery{display:block;padding:6px 10px;font-size:.85rem}
+.champ{max-width:610px;margin:0 auto 15px;background:var(--primaryLight);border-radius:14px;padding:15px;justify-content:center;gap:15px;font-size:1.5rem;font-weight:bold;color:var(--primary);overflow-wrap:anywhere}
+.cupHistory h3{margin:9px 0}
+.cupHistory .matches{margin-bottom:20px!important}
+.archiveName{font-weight:bold;color:var(--primary);padding:10px}
+body.proj #cupTop,body.proj.tournament #roombar{display:none}
+@media(max-width:1100px){
+ #modes button{padding:9px 10px}
+ #modes{gap:2px}
+ .matches{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+ .member{padding:7px 9px}
+}
+@media(min-width:911px) and (max-width:1010px){
+ #modes button svg{display:none}
+ header{gap:14px}
+}
+@media(max-width:910px){
+ body.tournament:not(.watching) #work{order:-1}
+ #hall{padding:14px}
+ #hallGrid{grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+ #hallAction,.hallHead button{width:100%}
+ .member .ico{width:44px;min-width:44px}
+}
+@media(max-width:590px){
+ #modes button{font-size:.9rem;padding:7px 4px;gap:4px;min-height:44px}
+ #modes button svg{width:17px;height:17px}
+ .cupIntro{font-size:.92rem;gap:4px}
+ .cupIntro i{margin:0 3px}
+ .cupIntro svg{margin-right:2px;width:21px}
+ #cupTools{gap:6px;margin-right:auto}
+ #cupTools button{padding:6px 8px;font-size:.9rem}
+ #cupTop h2{font-size:1.25rem}
+ .cupFlex,#cupTop,#stages{gap:6px}
+ .stage{font-size:.88rem;padding:5px 7px}
+ #stages{flex-wrap:nowrap}
+ #cupTop{margin-bottom:3px}
+ #hall:not(.isHost) #hallGrid{max-height:240px;overflow:auto}
+ .matches{grid-template-columns:1fr}
+ .champ{font-size:1.22rem}
+ .miniHP{font-size:.75rem}
+}
+@media(max-width:450px){
+ #modes button{font-size:.88rem;letter-spacing:-.02em}
+ #modes button svg{display:none}
+ #modes button:nth-child(3){flex:.7}
+ #cupTools .primary{flex:auto}
+ .cupTimer{font-size:.94rem}
+}
+
+/* Keep the live boards and playback controls together on a projector. */
+@media(min-width:911px){
+ .liveWall .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:20px;padding:8px 0}
+ .liveWall .wrap>*{grid-column:1/-1}
+ .liveWall .wrap>header{grid-column:1;margin:0;gap:18px}
+ .liveWall #roombar{grid-column:2;grid-row:1;padding:5px 9px;margin:0;flex-wrap:nowrap}
+ .liveWall #roomNote{font-size:.94rem}
+ .liveWall #modes,.liveWall #tip,.liveWall .fj-objectifs,.liveWall footer,.liveWall .fj-avis{display:none}
+ .liveWall #cupTop{padding:8px 0}
+ .liveWall #arenaWall>.matches{grid-template-columns:repeat(var(--columns),minmax(0,1fr));margin:auto;gap:10px}
+ .liveWall #arenaWall>.twoRows{max-width:clamp(830px,232svh - 710px,100%)}
+ .liveWall .matchCard .row{padding:4px 12px}
+ .liveWall .miniScore{padding:5px 9px 6px;gap:2px 12px}
+ .liveWall .miniBot{gap:4px}
+ .liveWall #leave{white-space:nowrap}
+}
+@media(min-width:911px) and (max-width:1130px){
+ .liveWall .hdrBtns button:not(.ico){font-size:0;gap:0;padding:10px}
+ .liveWall .cupFlex,.liveWall #cupTools,.liveWall #stages{gap:6px}
+ .liveWall #cupTop h2{font-size:1.25rem}
+ .liveWall .miniHP{font-size:.74rem}
+}
 </style>
 </head>
 <body>
@@ -274,6 +402,7 @@ body.proj #bottom{padding:10px 16px 12px}
  <nav id="modes" class="seg">
   <button id="practice" class="on" data-i="game" data-t="practice"></button>
   <button id="multi" data-i="people" data-t="multi"></button>
+  <button id="tournament" data-i="trophy" data-t="cup"></button>
  </nav>
  <div class="hdrBtns">
   <button id="guide" data-i="book" data-t="guide"></button>
@@ -287,7 +416,10 @@ body.proj #bottom{padding:10px 16px 12px}
  <button id="share" data-t="invite" data-i="link"></button>
  <button id="leave" data-t="leave" data-i="exit"></button>
 </div>
-<main>
+<section id="cupTop" hidden></section>
+<section id="arenaWall" hidden></section>
+<main id="gameLayout">
+<section id="hall" class="panel" hidden></section>
 <section id="field" class="panel">
  <div class="head">
   <div class="flex"><span data-i="map"></span><label class="sel map"><select id="map"></select></label></div>
@@ -775,6 +907,66 @@ let lang=(()=>{try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(fr|en)\b/);
 const T=()=>I18N[lang];
 const tr=k=>T()[k]||k;
 
+const cupText=[
+ ['cup','Tournoi','Tournament'],
+ ['cupTitle','Tournoi de classe','Class tournament'],
+ ['cupStart','Créer un tournoi','Create tournament'],
+ ['cupJoin','Rejoindre le tournoi','Join tournament'],
+ ['cupInvite','Partagez le code ou le lien avec vos élèves. Vous décidez quand lancer la première manche.','Share the code or invite link with your students. You decide when to start the first round.'],
+ ['cupHost','Vous animez le tournoi sans prendre de place. De 2 à 24 élèves peuvent participer avec un seul code.','Host without taking a seat. Between 2 and 24 students can join using one code.'],
+ ['cupPlayer','Préparez votre programme et cliquez sur « Je suis prêt ». Vous garderez ce programme pendant tout le tournoi.','Write your program and click “I’m ready”. You’ll keep the same program throughout the tournament.'],
+ ['cupWait','Votre programme est enregistré. Vous pouvez le modifier jusqu’au lancement du tournoi.','Your strategy is saved. You can still change it until the host starts the tournament.'],
+ ['cupRules','Format et départage','Format and tie-breaks'],
+ ['cupFlow','À 24, six arènes de quatre robots se disputent les qualifications. Les six vainqueurs se retrouvent dans deux demi-finales. Les deux premiers de chaque demi-finale accèdent à la finale.','With 24 players, six groups of four compete in the heats. The six winners meet in two semifinals. The top two in each semifinal advance to the final.'],
+ ['cupFewer','Avec un effectif réduit, les groupes sont équilibrés et les manches inutiles sont supprimées. Les places sont tirées au sort. Chaque programme reste identique pendant tout le tournoi.','With fewer players, the game balances groups and skips unnecessary rounds. Players are drawn at random. Each strategy stays the same throughout the tournament.'],
+ ['cupTie','Le classement tient compte, dans l’ordre, des points de vie restants, du tour d’élimination, des dégâts infligés et des blocages. Une égalité persistante est tranchée par tirage au sort.','Robots are ranked by remaining health, then how long they survived, damage dealt and attacks blocked. A random draw resolves any remaining ties.'],
+ ['cupPrivacy','Utilisez un pseudo. Les programmes seront visibles par les participants après la finale. Le tournoi expire après 90 minutes d’inactivité.','Use a nickname. Participants can see the programs after the final. The tournament expires after 90 minutes of inactivity.'],
+ ['cupLocked','Les autres stratégies seront dévoilées après la finale.','Other strategies will be revealed after the final.'],
+ ['cupBalance','La couleur du robot peut changer selon son groupe.','Robot colours may change between groups.'],
+ ['cupPending','Les élèves pourront rejoindre le tournoi tant que vous n’aurez pas démarré.','Students can join until you start the tournament.'],
+ ['cupLeave','Si vous quittez la salle, votre robot continuera à jouer avec le programme soumis.','If you leave the room, your robot will continue with its submitted program.'],
+ ['lobby','Salle d’attente','Lobby'],
+ ['heats','Qualifications','Heats'],
+ ['semis','Demi-finales','Semifinals'],
+ ['final','Finale','Final'],
+ ['arena','Arène','Arena'],
+ ['arenas','arènes','arenas'],
+ ['robotCount','robots','robots'],
+ ['playersHere','Participants','Players'],
+ ['cupReady','Prêts','Ready'],
+ ['noPlayers','Les joueurs inscrits apparaîtront ici.','Players will appear here as they join.'],
+ ['cupLaunch','Lancer le tournoi','Start tournament'],
+ ['cupMin','Il faut au moins deux joueurs.','At least two players are needed.'],
+ ['cupStartSemis','Lancer les demi-finales','Start semifinals'],
+ ['cupStartFinal','Lancer la finale','Start final'],
+ ['cupCurrent','Manche en cours','Round in progress'],
+ ['cupEnded','Tournoi terminé','Tournament complete'],
+ ['cupFinished','Manche terminée','Round complete'],
+ ['cupAdvance','Qualifiés','Advancing'],
+ ['cupQualified','Votre robot est qualifié !','Your robot advances!'],
+ ['cupEliminated','Votre robot est éliminé. Vous pouvez suivre les autres arènes.','Your robot is out. You can watch the remaining matches.'],
+ ['cupObserve','Choisissez une arène pour suivre le combat.','Select an arena to watch its battle.'],
+ ['cupAll','Toutes les arènes','All arenas'],
+ ['cupChamp','Victoire de','Champion ·'],
+ ['cupNew','Nouveau tournoi','New tournament'],
+ ['cupRestart','Les joueurs restent dans la salle. Les résultats seront effacés et chacun pourra soumettre un nouveau programme.','Players stay in the lobby. Results will be cleared and everyone can submit a new strategy.'],
+ ['cupArchive','Manches précédentes','Previous rounds'],
+ ['cupSeeCode','Voir les programmes','View strategies'],
+ ['cupRoundReady','La prochaine manche démarrera sur le signal de l’hôte.','The next round starts when the host is ready.'],
+ ['cupDone','Sélectionnez une arène pour revoir le combat.','Select an arena to replay the match.'],
+ ['cupLive','Toutes les arènes jouent simultanément. Cliquez sur une arène pour la voir en détail.','All arenas run at the same time. Select an arena for a closer look.'],
+ ['cupWon','Votre robot remporte le tournoi !','Your robot wins the tournament!'],
+ ['cupDraw','Départage par tirage au sort','Tie settled by draw'],
+ ['cupTop1','Le premier se qualifie','Top 1 advances'],
+ ['cupTop2','Les deux premiers se qualifient','Top 2 advance'],
+ ['cupSkip','Fin de manche','Finish round'],
+ ['cupRemoving','Cette place sera libérée et le programme retiré.','This frees the player’s spot and removes their strategy.'],
+ ['cupOverview','Classement','Standings'],
+ ['cupRound','Manche','Round'],
+ ['upgrade','Actualisez la page pour rejoindre ce tournoi.','Refresh this page to join the tournament.']
+];
+for(const [key,fr,en] of cupText){I18N.fr[key]=fr;I18N.en[key]=en}
+
 // Original pixel sprites and terrain. The twelve rows are foreshortened.
 const Art=(()=>{
 const palettes=[
@@ -1001,6 +1193,8 @@ const bots=[
 'if energy < 3:\n    recharge()\nelif distance == 1:\n    attack()\nelif bonus_distance <= 4:\n    collect()\nelif energy < 6:\n    recharge()\nelse:\n    approach()'
 ];
 const paths={
+ trophy:'M6 3h12v5a6 6 0 0 1-12 0zM6 5H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 14v5m-5 2h10M9 19h6',
+ grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
  game:'M7 6h10q3 0 4 5l1 6q0 4-4 2l-3-3H9l-3 3q-4 2-4-2l1-6q1-5 4-5z M6 11h4m-2-2v4m7-1h.1m2-2h.1',
  people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12 7a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0 M16 4a3.5 3.5 0 0 1 0 7m1 3a5 5 0 0 1 5 5v2',
  book:'M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14',
@@ -1066,17 +1260,17 @@ let draft=safeRead('pybattle-v1')??sample[0],undoText=null,valid=true;
 let room=null,auth=null,roster=[],frames=[],turn=0,watching=false,finished=false,replaying=false,selected=0,shownGame='',sessionScores={},tallied='',play=null,mapID=0;
 let speed=1,atChange=0,tab=0,muted=safeRead('pybattle-sound')!=='on',audio=null,projected=false;
 let pending=false,netDown=false,clockOffset=0,poller=null;
-const current=()=>frames[turn]||frames[0];
-const indexMe=()=>room?room.players.findIndex(p=>p.id===room.id):0;
-const self=()=>room?.players[indexMe()];
+const current=()=>frames[turn]||frames.at(-1);
+const indexMe=()=>room?roster.findIndex(p=>p.id===room.id):0;
+const self=()=>room?.players.find(p=>p.id===room.id);
 const teacher=()=>!!room&&room.id==='teacher';
 const canDrive=()=>!room||room.host||replaying;
 const live=()=>room&&room.clock&&!replaying&&!room.over;
-const srcFor=i=>room?room.players[i]?.src||'':i===0?draft:bots[i-1];
+const srcFor=i=>room?roster[i]?.src||'':i===0?draft:bots[i-1];
 const localRoster=()=>[tr('me'),...tr('botNames')].map((name,i)=>({name,color:i,id:'bot'+i}));
 function people(){
-  roster=room?room.players:localRoster();
-  if(!watching)frames=[Engine.initial(room?room.size:4)];
+  roster=cup()&&watching?teamFor(cup().groups[focusArena]):room?room.players:localRoster();
+  if(!watching)frames=[Engine.initial(room&&!cup()?room.size:4)];
 }
 function audioInit(){
   if(muted)return;
@@ -1229,8 +1423,9 @@ function score(){
   });
 }
 function drawArena(ms=performance.now()){
+  if(cup()&&(!watching||overview)){if(watching&&!finished)paintWall(ms);return}
   if(!frames.length)return;
-  Art.draw($('arena'),current(),frames[Math.max(0,turn-1)],roster,ms,watching?Math.max(0,ms-atChange):900,mapID,watching?selected:indexMe());
+  Art.draw($('arena'),current(),frames[Math.max(0,groupTurn()-1)],roster,ms,watching&&groupTurn()===turn?Math.max(0,ms-atChange):900,mapID,watching?selected:indexMe());
 }
 function actionLabel(p){
   if(!turn)return tr('start');
@@ -1248,23 +1443,27 @@ function timerNow(){
 }
 function position(){
   if(!play)return 0;
-  return Math.min(frames.length-1,play.pos+(timerNow()-play.at)*play.rate/900);
+  return Math.min(totalTurns(),play.pos+(timerNow()-play.at)*play.rate/900);
 }
 function controls(){
   if(!watching)return;
-  const end=turn>=frames.length-1,enabled=canDrive()&&!finished;
+  const end=turn>=totalTurns(),enabled=canDrive()&&!finished;
   show('rewind',!room||replaying);
   show('stop',!room||room.over||replaying);
   $('rewind').disabled=turn===0;
   $('pause').disabled=!!live()&&!room.host;
   $('next').disabled=!enabled||end;
   $('speed').disabled=!enabled;
-  $('scrub').max=frames.length-1;$('scrub').value=turn;
+  $('scrub').max=totalTurns();$('scrub').value=turn;
   $('scrub').disabled=!!room&&!replaying;
   $('counter').textContent=tr('turn')+' '+turn;
   caption('pause',finished?tr('results'):tr(play?.rate?'pause':'resume'),finished?'check':play?.rate?'pause':'play');
   caption('stop',room?tr(room.host?'again':'results'):tr('edit'),room?'reset':'edit');
   $('speed').textContent=String(play?.rate||speed).replace('.',lang==='fr'?',':'.')+'×';
+  if(cup()){
+    if(replaying||room.over)caption('stop',tr('cupOverview'),'grid');
+    updateWall();
+  }
 }
 function events(){
   $('events').replaceChildren();
@@ -1279,29 +1478,30 @@ function events(){
     const text=turn===0?tr('start'):p.line?tr('line')+' '+p.line+' · '+actionLabel(p):actionLabel(p);
     status(text,!p.problem,'code');
   }else{
-    glow(0);status(tr(teacher()?'controller':'hidden'),true,'lock');
+    glow(0);status(tr(teacher()?'controller':cup()?'cupLocked':'hidden'),true,'lock');
   }
-  $('why').disabled=!turn||!p||!code.value||!frames[turn-1]?.players[selected]?.h;
+  $('why').disabled=!turn||!p||!code.value||!frames[groupTurn()-1]?.players[selected]?.h;
 }
 $('why').onclick=()=>{
   if(!turn)return;
-  const old=frames[turn-1];
-  const info=Engine.state(old,old.players[selected],turn);
+  const old=frames[groupTurn()-1];
+  const info=Engine.state(old,old.players[selected],groupTurn());
   if(!info)return;
   const p=current().players[selected];
-  const html='<h3>'+tr('before')+' '+turn+' · '+esc(roster[selected].name)+'</h3><table>'+
+  const html='<h3>'+tr('before')+' '+groupTurn()+' · '+esc(roster[selected].name)+'</h3><table>'+
     Object.entries(info).filter(([k])=>['health','energy','distance','enemy_energy','enemy_health'].includes(k)||new RegExp('\\b'+k+'\\b').test(code.value)).map(([k,v])=>'<tr><td><code>'+k+'</code></td><td>'+esc(Array.isArray(v)?'['+v.join(', ')+']':v)+'</td></tr>').join('')+'</table><h3>'+tr('after')+'</h3>'+
     (p.line?'<pre>'+p.line+'   '+esc(code.value.split('\n')[p.line-1]?.trim()||'')+'</pre>':'')+'<p>'+esc(actionLabel(p))+'</p>';
   if(canDrive()&&play?.rate&&!finished)drive(0);
   modal('why',tr('why'),html);
 };
 function showTurn(sound=true){
-  $('turn').innerHTML=tr('turn')+' <b>'+turn+'</b> / 100';
+  if(cup()&&!watching)return;
+  $('turn').innerHTML=tr('turn')+' <b>'+groupTurn()+'</b> / 100';
   score();drawArena();
   if(watching){
     const ps=current().players;
     show('flag',current().zone>0&&!finished);$('flag').textContent=tr('zone');
-    if(sound&&turn){
+    if(sound&&turn&&groupTurn()===turn){
       if(ps.some(p=>p.lost))beep(121,.17,0,.055);
       else if(ps.some(p=>p.pick||p.heal)){beep(554,.1);beep(824,.14,.1)}
       else beep(302,.05,0,.013);
@@ -1310,15 +1510,15 @@ function showTurn(sound=true){
   }
 }
 function fillWork(){
-  const hasCode=!teacher()||room?.over;
+  const hasCode=cup()?watching?!!srcFor(selected):!teacher():!teacher()||room?.over;
   const locked=!!self()?.ready||watching||teacher();
-  const choose=watching&&(!room||room.over);
+  const choose=watching&&(cup()?cupFinal():!room||room.over);
   show('locked',!hasCode);
-  $('locked').innerHTML=svg('lock')+tr('hidden');
+  $('locked').innerHTML=svg('lock')+tr(cup()?'cupLocked':'hidden');
   code.readOnly=locked;code.disabled=!hasCode;
   show('chooseBox',choose);
   show('exampleBox',!locked);
-  caption('editorTitle',tr(teacher()&&!room.over?'teacherMode':'myCode'),'code');
+  caption('editorTitle',tr(!hasCode?'teacherMode':'myCode'),'code');
   if(choose){
     caption('editorTitle',tr('rank'),'code');
     options($('inspect'),roster.map(p=>p.name),selected);
@@ -1343,13 +1543,13 @@ function fillWork(){
 }
 function renderWork(){fillWork();glow(highlight);requestAnimationFrame(syncEditor)}
 function hint(){
-  $('hint').textContent=tr(finished?'endHint':watching?'playHint':teacher()?'teacherHint':room?'roomHint':'intro');
+  $('hint').textContent=cup()?cupHint():tr(finished?'endHint':watching?'playHint':teacher()?'teacherHint':room?'roomHint':'intro');
 }
 function render(){
   document.body.classList.toggle('watching',watching);
   people();
-  $('practice').classList.toggle('on',!room);$('multi').classList.toggle('on',!!room);
-  $('practice').setAttribute('aria-pressed',String(!room));$('multi').setAttribute('aria-pressed',String(!!room));
+  $('practice').classList.toggle('on',!room);$('multi').classList.toggle('on',!!room&&!cup());
+  $('practice').setAttribute('aria-pressed',String(!room));$('multi').setAttribute('aria-pressed',String(!!room&&!cup()));
   show('roombar',!!room);show('extras',false);
   if(room){
     caption('roomID',tr('room')+' '+room.code,'copy');
@@ -1360,11 +1560,12 @@ function render(){
       show('extras',true);$('extras').replaceChildren(button(tr('startNow')+' '+roster.length,()=>send({op:'start'}),'primary','play'));
     }
   }
-  hint();renderWork();showTurn(false);
+  show('share',!!room);renderTournament();hint();renderWork();showTurn(false);
   if(!watching){show('flag',false);show('countdown',false)}
 }
 function reset(){
   if(dlg.open)closeDialog();
+  tracks=[];overview=false;focusArena=0;
   watching=false;finished=false;replaying=false;turn=0;play=null;shownGame='';selected=Math.max(0,indexMe());
   $('countdown').textContent='';render();
 }
@@ -1377,7 +1578,7 @@ function playGame(){
   play={pos:0,at:Date.now()+1450,rate:speed};
   render();audioInit();centreArena();
 }
-function centreArena(){if(innerWidth<=910||$('field').getBoundingClientRect().bottom>innerHeight+100)$('field').scrollIntoView({block:'start'})}
+function centreArena(){if(cup()&&overview){if(innerWidth>910&&!finished)window.scrollTo(0,0);else $('cupTop').scrollIntoView({block:'start'});return}if(innerWidth<=910||$('field').getBoundingClientRect().bottom>innerHeight+100)$('field').scrollIntoView({block:'start'})}
 function replay(){
   closeDialog();replaying=true;watching=true;finished=false;turn=0;play={pos:0,at:Date.now()+200,rate:speed};
   render();centreArena();
@@ -1386,6 +1587,12 @@ function complete(){
   if(finished||!watching)return;
   if(room&&!room.over&&!replaying){refresh(0);return}
   finished=true;
+  if(cup()){
+    if(dlg.open)closeDialog();
+    allArenas();
+    beep(523,.18);beep(659,.16,.14);beep(784,.3,.28);
+    return;
+  }
   if(tallied!==shownGame){
     const winners=Engine.winners(frames.at(-1));
     for(const i of winners)sessionScores[roster[i].id]=(sessionScores[roster[i].id]||0)+1;
@@ -1395,6 +1602,7 @@ function complete(){
   if(!dlg.open)results();
 }
 function results(){
+  if(cup())return allArenas();
   const last=frames.at(-1),win=Engine.winners(last);
   const title=!win.length?tr('draw'):win.length>1?tr('shared')+' · '+win.map(i=>esc(roster[i].name)).join(' &amp; '):win[0]===indexMe()?tr('victory'):tr('win')+' '+esc(roster[win[0]].name);
   modal('result',tr('results')+' · '+tr('turn')+' '+last.turn,
@@ -1407,6 +1615,7 @@ function results(){
   else $('resultBtns').after(Object.assign(document.createElement('p'),{textContent:tr('hostAgain'),className:'muted'}));
 }
 function editAgain(){
+  if(cup())return allArenas();
   if(room){if(room.host){closeDialog();send({op:'rematch'})}else results()}
   else{reset();if(projected)project(false);code.focus({preventScroll:true});if(innerWidth<=910)panel.scrollIntoView({block:'start'})}
 }
@@ -1429,7 +1638,7 @@ $('scrub').oninput=()=>drive(0,0,+$('scrub').value);
 $('stop').onclick=editAgain;
 $('run').onclick=()=>{
   if(!room)return playGame();
-  if(teacher())send({op:'start'});
+  if(teacher())send({op:'start',roster:room.players.length});
   else if(self()?.ready||validate())send({op:'ready',src:self()?.ready?null:draft});
 };
 let nextFrame=0,waitOver=0;
@@ -1438,12 +1647,13 @@ function tick(){
   const v=position();
   const left=(play.at-timerNow())/1000;
   const str=v<0?String(Math.max(1,Math.min(3,Math.ceil(left*(room?1:2))))):'';
+  if(cup()&&overview&&$('cupTimer')&&str)$('cupTimer').textContent=str;
   if($('countdown').textContent!==str){
     $('countdown').textContent=str;show('countdown',!!str);if(str)beep(392,.092);
   }else if(!str)show('countdown',false);
   const t=Math.max(0,Math.floor(v));
   if(t!==turn){turn=t;atChange=performance.now();showTurn()}
-  if(t===frames.length-1){
+  if(t===totalTurns()){
     if(room&&!room.over&&!replaying){
       if(Date.now()-waitOver>600){waitOver=Date.now();refresh(0)}
     }else if(performance.now()-atChange>540)complete();
@@ -1453,18 +1663,24 @@ function animation(ms){
   if(ms>=nextFrame){tick();drawArena(ms);nextFrame=ms+(watching&&!finished&&ms-atChange<650?24:90)}
   requestAnimationFrame(animation);
 }
-function joinDialog(join=false,roomCode=''){
+function joinDialog(join=false,roomCode='',fromCup=false){
   if(room)return;
   const typed=$('nickname')?.value??safeRead('pybattle-name','sessionStorage')??'';
   const pref=Number($('avatars')?.dataset.color||safeRead('pybattle-color','sessionStorage')||0);
-  modal('room',tr('multi'),'<div class="seg" id="roomTabs"></div><form id="lobbyForm">'+
+  modal('room',tr(fromCup?'cupTitle':'multi'),'<div class="seg" id="roomTabs"></div><form id="lobbyForm">'+
     (join?'<label class="field">'+tr('code')+'<input id="roomCode" placeholder="0000" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required autocomplete="off"/></label>':'')+
     '<div id="profile"><label class="field">'+tr('name')+'<input id="nickname" placeholder="Pixel" autocomplete="off" maxlength="14" required/></label>'+
     '<div class="field">'+tr('color')+'<div class="avatars" id="avatars"></div></div></div>'+
     (join?'':'<div class="field">'+tr('players')+'<div class="flex" id="size"></div></div><label class="flex"><input type="checkbox" id="teacher">'+tr('teacher')+'</label><p id="teacherInfo" class="muted" hidden>'+tr('teacherInfo')+'</p>')+
-    '<p class="muted" style="margin-top:12px">'+tr('privacy')+'</p><div role="alert" class="error" id="roomError"></div>'+
+    '<p class="muted" style="margin-top:12px">'+tr(fromCup?'cupPrivacy':'privacy')+'</p><div role="alert" class="error" id="roomError"></div>'+
     '<button type="submit" id="enter" class="primary big">'+svg(join?'people':'game')+tr(join?'join':'create')+'</button></form>');
-  $('roomTabs').append(button(tr('create'),()=>joinDialog(false),join?'':'on'),button(tr('join'),()=>joinDialog(true),join?'on':''));
+  if(!fromCup)$('roomTabs').append(button(tr('create'),()=>joinDialog(false),join?'':'on'),button(tr('join'),()=>joinDialog(true),join?'on':''));
+  if(fromCup){
+    $('roomTabs').replaceChildren();
+    $('roomTabs').hidden=true;
+    const info=document.createElement('p');info.className='note';info.textContent=tr('cupPlayer');
+    $('lobbyForm').prepend(info);
+  }
   const nick=$('nickname'),avatars=$('avatars');
   nick.value=typed;
   function pick(color){avatars.dataset.color=color;[...avatars.children].forEach((b,i)=>{b.classList.toggle('on',i===color);b.setAttribute('aria-pressed',String(i===color))})}
@@ -1497,7 +1713,7 @@ function joinDialog(join=false,roomCode=''){
 }
 function leavePrompt(){
   if(!room)return;
-  modal('leave',tr(room.host?'closeRoom':'leave'),'<p>'+tr(room.host?'endRoom':'confirmLeave')+'</p><div id="leaveBtns" class="row"></div>');
+  modal('leave',tr(room.host?'closeRoom':'leave'),'<p>'+tr(room.host?'endRoom':cup()&&watching?'cupLeave':'confirmLeave')+'</p><div id="leaveBtns" class="row"></div>');
   $('leaveBtns').append(button(tr('cancel'),closeDialog),button(tr(room.host?'closeRoom':'leave'),()=>{closeDialog();send({op:'leave'})},'primary','exit'));
 }
 function forget(){
@@ -1505,12 +1721,12 @@ function forget(){
   try{history.replaceState(null,'',location.pathname)}catch{}
   project(false);reset();
 }
-const inviteURL=()=> (portal?home:remote+'/')+'?room='+room.code;
+const inviteURL=()=> (portal?home:remote+'/')+'?room='+room.code+(cup()?'&cup=1':'');
 $('roomID').onclick=()=>copyText(room.code);
 $('share').onclick=()=>copyText(inviteURL());
 $('leave').onclick=leavePrompt;
 $('practice').onclick=()=>{if(room)leavePrompt();else if(!watching)code.focus()};
-$('multi').onclick=()=>{if(!room)joinDialog();else copyText(inviteURL())};
+$('multi').onclick=()=>{if(!room)joinDialog();else if(cup())leavePrompt();else copyText(inviteURL())};
 function refresh(ms){
   clearTimeout(poller);
   if(auth)poller=setTimeout(()=>send({op:'poll'}),ms);
@@ -1522,7 +1738,7 @@ async function send(input){
   if(!isEntry&&!auth)return;
   if(!poll){pending=true;$('run').disabled=true}
   const ticket=++serial;
-  const msg={...auth,game:room?.game,received:shownGame,...input};
+  const msg={supportsCup:true,...auth,game:room?.game,received:shownGame,...input};
   const started=Date.now();
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
   try{
@@ -1538,7 +1754,7 @@ async function send(input){
       auth={key:data.key,code:data.code};
       save('pybattle-session',JSON.stringify(auth),'sessionStorage');
       project(false);sessionScores={};reset();
-      try{history.replaceState(null,'',location.pathname+'?room='+data.code)}catch{}
+      try{history.replaceState(null,'',location.pathname+'?room='+data.code+(data.cup?'&cup=1':''))}catch{}
     }
     const estimate=data.now-(started+Date.now())/2;
     clockOffset=!room||Math.abs(estimate-clockOffset)>1000?estimate:clockOffset*.8+.2*estimate;
@@ -1550,7 +1766,7 @@ async function send(input){
       $('roomError').textContent=txt;
       if(portal&&key==='unavailable'){
         $('roomError').textContent=tr('elsewhere');
-        $('roomError').append(button(tr('direct'),()=>{location.href=remote+'/?lang='+lang+'&'+(input.code?'room='+input.code:'create=1')},'primary'));
+        $('roomError').append(button(tr('direct'),()=>{location.href=remote+'/?lang='+lang+'&'+(input.code?'room='+input.code:input.cup?'cup=1':'create=1')},'primary'));
       }
     }else if(key==='badRoom'||key==='gone'){
       forget();toast(txt);
@@ -1566,7 +1782,7 @@ async function send(input){
 function applyRoom(data){
   const prev=room;
   const changed=!prev||prev.revision!==data.revision||prev.over!==data.over;
-  if(data.frames){frames=data.frames;delete data.frames}
+  if(data.frames){if(data.cup)tracks=data.frames;else frames=data.frames;delete data.frames}
   if(!changed&&prev){if($('roomNote').textContent===tr('retry'))render();return}
   const wasLive=!!prev?.clock;
   room=data;roster=data.players;
@@ -1578,7 +1794,9 @@ function applyRoom(data){
   }
   if(shownGame!==room.game){
     if(dlg.open)closeDialog();
-    turn=0;selected=Math.max(0,indexMe());watching=true;finished=false;replaying=false;shownGame=room.game;
+    turn=0;watching=true;finished=false;replaying=false;shownGame=room.game;
+    if(cup())initializeCup();
+    selected=Math.max(0,indexMe());
     play={...room.clock};speed=play.rate||1;atChange=performance.now();render();centreArena();
   }else if(!replaying){
     play={...room.clock};if(play.rate)speed=play.rate;
@@ -1606,6 +1824,258 @@ $('langBtn').onclick=()=>{
   try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
   applyLang();
 };
+// Tournament graphics share the arena renderer, playback clock and editor with a regular match.
+let tracks=[],focusArena=0,overview=false,tiles=[];
+const cup=()=>room?.cup;
+const totalTurns=()=>cup()&&!replaying?room.end:frames.length-1;
+const ownArena=()=>cup().groups.findIndex(group=>group.ids.some(i=>room.players[i].id===room.id));
+const arenaName=n=>tr('arena')+' '+String.fromCharCode(65+n);
+const teamFor=g=>g.ids.map((id,i)=>({...room.players[id],color:g.colors[i]}));
+const groupTurn=()=>Math.min(turn,Math.max(0,frames.length-1));
+const cupFinal=()=>!!room?.over&&cup()?.stage==='final';
+const span=(text,cls='')=>Object.assign(document.createElement('span'),{textContent:text,className:cls});
+const cupParagraph=k=>'<p>'+tr(k)+'</p>';
+function cupInfo(){
+  modal('format',tr('cupRules'),cupParagraph('cupFlow')+cupParagraph('cupFewer')+cupParagraph('cupTie')+cupParagraph('cupBalance')+'<p class="note">'+tr('cupPrivacy')+'</p>');
+}
+function tournamentDialog(){
+  if(room)return;
+  modal('cupNew',tr('cupTitle'),
+    '<div class="cupIntro">'+svg('trophy')+'<strong>24</strong> '+tr('robotCount')+'<i></i><strong>6</strong> '+tr('arenas')+'<i></i><strong>1</strong> '+tr('final').toLowerCase()+'</div>'+
+    '<div id="cupJoinHere"></div>'+cupParagraph('cupHost')+
+    '<details class="cupInfo"><summary>'+tr('cupRules')+'</summary>'+cupParagraph('cupFlow')+cupParagraph('cupFewer')+cupParagraph('cupTie')+'</details>'+
+    '<p class="muted">'+tr('cupPrivacy')+'</p><div id="roomError" role="alert" class="error"></div><div id="cupMakeHere"></div>');
+  $('cupJoinHere').append(button(tr('cupJoin'),()=>joinDialog(true,'',true),'big primary','people'));
+  const start=button(tr('cupStart'),async()=>{
+    start.disabled=true;
+    await send({op:'create',cup:true,teacher:true});
+    start.disabled=false;
+  },'cupMake','trophy');
+  $('cupMakeHere').append(start);
+}
+$('tournament').onclick=()=>{if(!room)tournamentDialog();else if(cup())cupInfo();else leavePrompt()};
+function initializeCup(){
+  const i=ownArena();
+  focusArena=Math.max(i,0);
+  overview=(teacher()||i<0)&&cup().groups.length>1;
+  frames=tracks[focusArena];
+  roster=teamFor(cup().groups[focusArena]);
+  project(false);
+}
+function openArena(n){
+  project(false);
+  focusArena=n;overview=false;
+  roster=teamFor(cup().groups[n]);frames=tracks[n];
+  selected=Math.max(0,indexMe());
+  if(room.over){replay();return}
+  render();centreArena();
+}
+function allArenas(){
+  project(false);overview=true;
+  if(room.over){replaying=false;finished=true;turn=room.end;play={...room.clock}}
+  render();centreArena();
+}
+function cupRestart(){
+  modal('restart',tr('cupNew'),cupParagraph('cupRestart')+'<div class="row" id="againBtns"></div>');
+  $('againBtns').append(button(tr('cancel'),closeDialog),button(tr('cupNew'),()=>{closeDialog();send({op:'rematch'})},'primary','reset'));
+}
+function cupKick(p){
+  modal('remove',tr('remove')+' · '+p.name,cupParagraph('cupRemoving')+'<div class="row" id="kickBtns"></div>');
+  $('kickBtns').append(button(tr('cancel'),closeDialog),button(tr('remove'),()=>{closeDialog();send({op:'kick',id:p.id})},'primary','x'));
+}
+function cupHint(){
+  if(!watching)return tr(teacher()?'cupInvite':self()?.ready?'cupWait':'cupPlayer');
+  if(replaying)return tr('playHint');
+  if(!finished)return tr(overview?'cupLive':'playHint');
+  if(cupFinal())return tr(room.players[cup().groups[0].rank[0].id].id===room.id?'cupWon':'cupDone');
+  if(teacher())return tr('cupDone');
+  const advances=cup().groups.some(g=>g.rank.slice(0,g.take).some(v=>room.players[v.id].id===room.id));
+  return tr(advances?'cupQualified':'cupEliminated')+' '+tr('cupRoundReady');
+}
+function drawHall(){
+  const count=room.players.length,ready=room.players.filter(p=>p.ready).length,host=teacher();
+  const hall=$('hall');
+  hall.innerHTML='<div class="hallHead"><div><h2>'+tr('playersHere')+' · '+count+' / 24</h2><span class="muted">'+tr('cupReady')+' · '+ready+' / '+count+'</span></div><div id="hallAction"></div></div><div id="hallGrid"></div>';
+  hall.classList.toggle('isHost',host);
+  if(host){
+    const b=button(tr('cupLaunch'),()=>send({op:'start',roster:count}),'primary','play');
+    b.disabled=count<2||count!==ready;
+    $('hallAction').append(b);
+  }
+  if(!count){
+    const v=document.createElement('div');
+    v.className='emptyCup';v.append(Art.icon(0,66),span(tr('noPlayers')),span(tr('cupMin'),'muted'));
+    $('hallGrid').append(v);
+  }
+  for(const player of room.players){
+    const entry=document.createElement('div');
+    entry.className='member'+(player.ready?' ready':'');
+    const name=document.createElement('div');
+    name.append(span(player.name+(room.id===player.id?' · '+tr('me'):''),'memberName'),span((player.ready?'✓ ':'')+tr(player.ready?'ready':'editing'),'muted'));
+    entry.append(Art.icon(player.color,32),name);
+    if(host){
+      const kick=button(tr('remove')+' '+player.name,()=>cupKick(player),'ico plain','x');
+      kick.replaceChildren(kick.querySelector('svg'));entry.append(kick);
+    }
+    $('hallGrid').append(entry);
+  }
+  if(count&&host)hall.append(span(tr(count<2?'cupMin':count===ready?'cupPending':'needPlayers'),'muted'));
+}
+function buildCupTop(){
+  const top=$('cupTop');
+  const c=cup(),stage=c.stage;
+  const title=stage==='final'&&!c.history.length?tr('final'):tr('cupTitle');
+  top.innerHTML='<div class="cupFlex"><h2>'+svg('trophy')+' '+title+'</h2><div id="stages"></div></div><div id="cupTools"></div>';
+  const tools=$('cupTools');
+  if(!watching){
+    tools.append(button(tr('cupRules'),cupInfo,'plain','book'));
+    if(!teacher())$('stages').append(span(room.players.length+' / 24','muted'));
+    return;
+  }
+  const past=c.history.map(x=>x.stage);
+  const order=[...past,c.stage,...(stage==='heats'?['semis','final']:stage==='semis'?['final']:[])];
+  if(order.length>1)for(const item of order){
+    $('stages').append(span((past.includes(item)?'✓ ':'')+tr(item),item===stage?'stage currentStage':'stage'));
+  }
+  if(!overview){
+    tools.append(button(tr(room.over?'cupOverview':'cupAll'),allArenas,'','grid'));
+    if(c.groups.length>1){
+      const wrap=document.createElement('label');wrap.className='sel bordered';
+      const a=document.createElement('select');a.setAttribute('aria-label',tr('arena'));
+      options(a,c.groups.map((_,i)=>arenaName(i)),focusArena);a.onchange=()=>openArena(+a.value);
+      wrap.append(a);tools.append(wrap);
+    }
+  }else if(finished){
+    tools.append(button(tr('cupRules'),cupInfo,'plain','info'));
+    if(cupFinal()){
+      tools.append(button(tr('cupSeeCode'),showCupCodes,'','code'));
+      if(teacher())tools.append(button(tr('cupNew'),cupRestart,'primary','reset'));
+    }else if(teacher()){
+      const launch=button(tr(c.stage==='heats'?'cupStartSemis':'cupStartFinal'),async()=>{
+        launch.disabled=true;await send({op:'advance'});launch.disabled=false;
+      },'primary','play');tools.append(launch);
+    }
+  }else{
+    tools.append(span('','cupTimer'));tools.firstElementChild.id='cupTimer';
+    if(teacher()){
+      const pause=button(tr(play?.rate?'pause':'resume'),()=>$('pause').click(),'primary',play?.rate?'pause':'play');
+      const next=button(tr('step'),()=>$('next').click(),'ico','step');
+      next.replaceChildren(next.querySelector('svg'));
+      const s=button(tr('speed'),()=>$('speed').click());s.id='cupSpeed';
+      tools.append(pause,next,s);
+    }
+  }
+}
+function updateWall(){
+  if(!overview||!cup()||!watching||finished)return;
+  if($('cupTimer'))$('cupTimer').textContent=tr('turn')+' '+turn;
+  if($('cupSpeed'))$('cupSpeed').textContent=$('speed').textContent;
+  for(const tile of tiles){
+    const f=tile.track[Math.min(turn,tile.group.end)];
+    tile.status.textContent=turn>=tile.group.end?tr('finish'):tr('turn')+' '+f.turn;
+    tile.mini.replaceChildren();
+    for(const p of f.players){
+      const line=document.createElement('div');line.className='miniBot'+(p.h?'':' knocked');
+      line.append(Art.icon(tile.team[p.i].color,21),span(tile.team[p.i].name),span(p.h+' ♥','miniHP'));
+      tile.mini.append(line);
+    }
+  }
+}
+function paintWall(ms){
+  for(const tile of tiles){
+    const n=Math.min(turn,tile.group.end);
+    Art.draw(tile.canvas,tile.track[n],tile.track[Math.max(0,n-1)],tile.team,ms,n===turn?ms-atChange:1000,mapID,-1);
+  }
+}
+function cupTable(g,final=false){
+  const list=document.createElement('div');list.className='ranking';
+  for(const [i,p] of g.rank.entries()){
+    const el=document.createElement('div');
+    const person=room.players[p.id];
+    el.className='placing'+(i<g.take?' through':'');
+    el.append(span((i+1)+(p.draw?'*':'.'),'place'),Art.icon(g.colors[g.ids.indexOf(p.id)],25),span(person.name+(room.id===person.id?' · '+tr('me'):''),'rankName'));
+    const details=span(p.h+' ♥'+'   '+p.dmg+' '+(lang==='fr'?'dég.':'dmg'),'miniHP');
+    details.title=tr('hp')+' '+p.h+' · '+tr('turn')+' '+p.survived+' · '+tr('hits')+' '+p.dmg+' · '+tr('blocks')+' '+p.blocks;
+    el.append(details);
+    if(i<g.take){
+      const statusIcon=span('','qual');statusIcon.innerHTML=svg(final?'trophy':'check');statusIcon.title=tr(final?'cupChamp':'cupAdvance');
+      el.append(statusIcon);
+    }
+    list.append(el);
+  }
+  if(g.rank.some(p=>p.draw))list.append(span('* '+tr('cupDraw'),'muted lottery'));
+  return list;
+}
+function showCupCodes(){
+  if(!cupFinal())return;
+  modal('programs',tr('cupSeeCode'),'<label class="sel bordered"><select id="sourcePlayer" aria-label="'+tr('rank')+'"></select></label><pre id="sourceText"></pre>');
+  const pick=$('sourcePlayer');
+  options(pick,room.players.map(p=>p.name),cup().groups[0].rank[0].id);
+  pick.onchange=()=>$('sourceText').textContent=room.players[+pick.value].src;
+  pick.onchange();
+}
+function cupWall(){
+  const wall=$('arenaWall'),c=cup(),final=!!cupFinal()&&finished;
+  wall.replaceChildren();
+  if(final){
+    const champion=c.groups[0].rank[0],p=room.players[champion.id],banner=document.createElement('div');
+    banner.className='champ';
+    banner.append(Art.icon(c.groups[0].colors[c.groups[0].ids.indexOf(champion.id)],64),span(tr('cupChamp')+' '+p.name));
+    wall.append(banner);
+  }
+  const grid=document.createElement('div');grid.className='matches';grid.style.setProperty('--columns',Math.min(3,c.groups.length));
+  grid.classList.toggle('twoRows',c.groups.length>3);
+  wall.append(grid);
+  for(const [i,g] of c.groups.entries()){
+    const team=teamFor(g),card=document.createElement('section');
+    card.className='matchCard panel'+(ownArena()===i?' own':'');
+    const header=document.createElement('div');header.className='row';
+    const title=document.createElement('h3');title.textContent=arenaName(i)+(ownArena()===i?' · '+tr('me'):'');
+    const status=span('','muted');header.append(title,status);card.append(header);
+    const focus=()=>openArena(i);
+    if(finished){
+      status.textContent=final?tr('final'):tr(g.take===1?'cupTop1':'cupTop2');
+      card.append(cupTable(g,final),button(tr('replay'),focus,'plain','reset'));
+    }else{
+      const box=button(arenaName(i),focus,'arenaLink');
+      const canvas=document.createElement('canvas');canvas.width=1152;canvas.height=744;
+      box.replaceChildren(canvas);card.append(box);
+      const mini=document.createElement('div');mini.className='miniScore';card.append(mini);
+      tiles.push({team,group:g,track:tracks[i],canvas,status,mini});
+    }
+    grid.append(card);
+  }
+  if(c.history.length){
+    const d=document.createElement('details');d.className='cupHistory';
+    const h=document.createElement('summary');h.textContent=tr('cupArchive');d.append(h);
+    for(const prev of c.history){
+      const heading=document.createElement('h3');heading.textContent=tr(prev.stage);d.append(heading);
+      const row=document.createElement('div');row.className='matches';row.style.setProperty('--columns',Math.min(prev.groups.length,3));
+      for(const [i,g] of prev.groups.entries()){
+        const item=document.createElement('section');item.className='matchCard panel';
+        item.append(span(arenaName(i),'archiveName'),cupTable(g));row.append(item);
+      }
+      d.append(row);
+    }
+    wall.append(d);
+  }
+}
+function renderTournament(){
+  tiles=[];
+  const on=!!cup(),waiting=on&&!watching,wall=on&&watching&&overview;
+  document.body.classList.toggle('tournament',on);
+  document.body.classList.toggle('liveWall',wall&&!finished);
+  show('cupTop',on);show('arenaWall',wall);show('gameLayout',!wall);show('hall',waiting);
+  show('field',!waiting);show('work',!waiting||!teacher());
+  $('tournament').classList.toggle('on',on);$('tournament').setAttribute('aria-pressed',String(on));
+  if(!on){$('arenaWall').replaceChildren();$('hall').replaceChildren();$('cupTop').replaceChildren();return}
+  show('share',!watching);
+  if(!netDown)$('roomNote').textContent=watching?tr(finished?cupFinal()?'cupEnded':'cupFinished':teacher()?'controller':'cupCurrent'):(teacher()?tr('youHost')+' · ':'')+tr('cupReady')+' '+room.players.filter(p=>p.ready).length+' / '+room.players.length;
+  buildCupTop();
+  if(waiting)drawHall();
+  if(wall)cupWall();
+}
+
 const params=new URLSearchParams(location.search);
 if(['en','fr'].includes(params.get('lang')))lang=params.get('lang');
 applyLang();
@@ -1613,7 +2083,8 @@ requestAnimationFrame(animation);
 let stored;
 try{stored=JSON.parse(safeRead('pybattle-session','sessionStorage'))}catch{}
 if(stored?.key&&params.get('room')===stored.code){auth=stored;send({op:'poll'})}
-else if(/^\d{4}$/.test(params.get('room')))joinDialog(true,params.get('room'));
+else if(/^\d{4}$/.test(params.get('room')))joinDialog(true,params.get('room'),params.get('cup')==='1');
+else if(params.get('cup'))tournamentDialog();
 else if(params.get('create'))joinDialog(false);
 
 
