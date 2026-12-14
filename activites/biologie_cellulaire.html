@@ -1,0 +1,1590 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Révisez le noyau, le cycle cellulaire et la reproduction avec 45 QCM, un examen blanc et trois boss.">
+<title>Biologie cellulaire et moléculaire · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap">
+<style>
+:root{--bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;--accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Quattrocento Sans",sans-serif}
+.wrap{max-width:940px;margin:auto;padding:26px 22px}
+header{display:flex;align-items:start;justify-content:space-between;gap:12px}
+h1,h2,h3,p{margin:0} h1{font-size:clamp(28px,4.5vw,46px);line-height:1.08;color:var(--primary);margin:7px 0 16px}
+.kicker{font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.18em;color:var(--accent)}
+nav,.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+button{min-height:44px;border-radius:10px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:inherit;font-weight:bold;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){background:var(--primaryLight)}
+button[aria-pressed="true"],button.primary{background:var(--primary);color:white}
+button.primary:hover:not(:disabled),button[aria-pressed="true"]:hover{background:var(--ink)}
+button:disabled{cursor:default;opacity:.55} :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.instruction{background:var(--primaryLight);color:var(--primary);padding:12px 16px;border-radius:12px;margin-bottom:12px}
+nav{margin-bottom:14px} .panel,details{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:clamp(14px,3vw,26px)}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--primary);font-weight:bold;flex-wrap:wrap;margin-bottom:9px}
+fieldset{border:0;padding:0;margin:14px 0;min-inline-size:0} legend{font-size:clamp(21px,3.5vw,28px);line-height:1.2;font-weight:bold;padding:0;margin-bottom:8px}
+.hint,.source{font-size:15px;color:var(--muted)} .hint{margin-bottom:10px}
+.option{display:flex;align-items:center;min-height:48px;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:7px;cursor:pointer;background:var(--bg)}
+.option:has(input:checked){border-color:var(--primary);background:var(--primaryLight)}
+.option.correct{border-color:var(--primary);background:var(--primaryLight)} .option.missed{border-color:var(--error);background:var(--accentLight)}
+input{width:19px;height:19px;margin:0;flex:none;accent-color:var(--primary)}
+.feedback{border:1px solid var(--primary);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:var(--primaryLight)}
+.feedback.bad{border-color:var(--error);background:var(--accentLight)} .feedback p{margin-top:5px}
+progress,meter{width:100%;height:13px;accent-color:var(--primary);display:block}
+details{padding:0 14px;margin-top:8px} summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:bold}
+details p{margin:0 0 8px} .result h2{font-size:38px;color:var(--primary)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)} footer a{color:inherit;text-decoration:none} footer a:hover{text-decoration:underline}
+.arena{position:relative;overflow:hidden;background:radial-gradient(circle at 75% 30%,var(--accentLight),transparent 44%),var(--primaryLight);border-radius:14px;padding:14px;margin-bottom:12px;border:1px solid var(--line)}
+.arena h2{color:var(--primary);font-size:27px}
+.combat{display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;margin:10px 0}
+.fighter{font-size:45px;display:block;line-height:1.15;animation:float 2.3s ease-in-out infinite}
+.fighter.hit{animation:hit .35s ease-out}
+.powers button{flex:1 1 140px}.game-intro{margin:5px 0 10px}
+@keyframes float{50%{transform:translateY(-6px) rotate(-7deg)}} @keyframes hit{35%{transform:rotate(18deg) scale(1.25)}}
+@media(max-width:550px){.wrap{padding:14px 12px}header{flex-wrap:wrap;gap:0;margin-bottom:12px}h1{margin-bottom:8px}nav button{flex:1 1 auto;padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><div class="kicker" id="kicker"></div><h1 id="title"></h1></div><div class="row"><button id="langBtn"></button><button id="fsBtn"></button></div></header>
+<div class="instruction" id="instruction"></div>
+<nav id="modes"></nav>
+<main id="screen" class="panel"></main>
+<footer><a id="backList" href="index.html?theme=unil&amp;sous=biology"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<script>
+const bank = [
+  {
+    "topic": 0,
+    "page": "4",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Quelle structure est continue avec la membrane nucléaire externe ?",
+      "options": [
+        "Réticulum endoplasmique",
+        "Appareil de Golgi",
+        "Membrane plasmique",
+        "Membrane mitochondriale"
+      ],
+      "why": "La membrane externe se prolonge dans le réticulum endoplasmique. La membrane interne est associée à la lamina."
+    },
+    "en": {
+      "prompt": "Which structure is continuous with the outer nuclear membrane?",
+      "options": [
+        "Endoplasmic reticulum",
+        "Golgi apparatus",
+        "Plasma membrane",
+        "Mitochondrial membrane"
+      ],
+      "why": "The outer membrane is continuous with the endoplasmic reticulum. The inner membrane is associated with the lamina."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "4",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quelles propriétés caractérisent les pores nucléaires ?",
+      "options": [
+        "Ils contiennent des nucléoporines",
+        "Ils permettent des échanges sélectifs",
+        "Ils sont faits principalement d’actine",
+        "Ils catalysent la traduction"
+      ],
+      "why": "Les nucléoporines FG contribuent à la barrière sélective du pore. La traduction a lieu sur les ribosomes."
+    },
+    "en": {
+      "prompt": "Which properties characterise nuclear pores?",
+      "options": [
+        "They contain nucleoporins",
+        "They allow selective exchange",
+        "They are made mostly of actin",
+        "They catalyse translation"
+      ],
+      "why": "FG nucleoporins contribute to the pore’s selective barrier. Translation takes place on ribosomes."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "4–5",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Quel récepteur reconnaît un signal NLS classique ?",
+      "options": [
+        "Une importine",
+        "Une exportine",
+        "Ran-GAP",
+        "Une histone"
+      ],
+      "why": "Une importine reconnaît un signal de localisation nucléaire et accompagne sa cargaison à travers le pore. Une exportine reconnaît des signaux d’exportation."
+    },
+    "en": {
+      "prompt": "Which receptor recognises a classical NLS?",
+      "options": [
+        "An importin",
+        "An exportin",
+        "Ran-GAP",
+        "A histone"
+      ],
+      "why": "An importin recognises a nuclear localisation signal and escorts its cargo through the pore. An exportin recognises export signals."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "5",
+    "correct": [
+      0,
+      2
+    ],
+    "fr": {
+      "prompt": "Quelles associations concernant Ran sont correctes ?",
+      "options": [
+        "Ran-GEF · noyau",
+        "Ran-GAP · noyau",
+        "Ran-GTP · enrichi dans le noyau",
+        "Ran-GDP · enrichi dans le noyau"
+      ],
+      "why": "Ran-GEF favorise l’échange du GDP pour le GTP dans le noyau. Ran-GAP accélère l’hydrolyse du GTP dans le cytoplasme, ce qui maintient le gradient."
+    },
+    "en": {
+      "prompt": "Which associations concerning Ran are correct?",
+      "options": [
+        "Ran-GEF · nucleus",
+        "Ran-GAP · nucleus",
+        "Ran-GTP · enriched in the nucleus",
+        "Ran-GDP · enriched in the nucleus"
+      ],
+      "why": "Ran-GEF promotes GDP–GTP exchange in the nucleus. Ran-GAP accelerates GTP hydrolysis in the cytoplasm, maintaining the gradient."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "5",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Dans l’import nucléaire classique, quel événement favorise la libération de la cargaison dans le noyau ?",
+      "options": [
+        "La liaison de Ran-GTP à l’importine",
+        "La liaison de Ran-GDP à l’ADN",
+        "La dégradation de la cargaison",
+        "La traduction du NLS"
+      ],
+      "why": "Ran-GTP, abondant dans le noyau, se lie à l’importine et favorise la dissociation de la cargaison. L’hydrolyse du GTP côté cytoplasmique participe au recyclage du récepteur."
+    },
+    "en": {
+      "prompt": "In classical nuclear import, what promotes cargo release in the nucleus?",
+      "options": [
+        "Ran-GTP binding to the importin",
+        "Ran-GDP binding to DNA",
+        "Cargo degradation",
+        "Translation of the NLS"
+      ],
+      "why": "Ran-GTP is abundant in the nucleus and binds the importin, promoting cargo release. Cytoplasmic GTP hydrolysis contributes to receptor recycling."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "5",
+    "correct": [
+      0,
+      1,
+      3
+    ],
+    "fr": {
+      "prompt": "Quelles affirmations décrivent la lamina nucléaire ?",
+      "options": [
+        "Elle contient des lamines",
+        "Elle soutient l’enveloppe nucléaire",
+        "Elle forme le cœur des nucléosomes",
+        "Elle se réorganise au cours du cycle"
+      ],
+      "why": "Les lamines sont des filaments intermédiaires. Leur phosphorylation participe à la désorganisation de la lamina pendant la mitose. Le cœur des nucléosomes contient des histones."
+    },
+    "en": {
+      "prompt": "Which statements describe the nuclear lamina?",
+      "options": [
+        "It contains lamins",
+        "It supports the nuclear envelope",
+        "It forms nucleosome cores",
+        "It reorganises during the cell cycle"
+      ],
+      "why": "Lamins are intermediate filament proteins. Their phosphorylation contributes to lamina disassembly during mitosis. Nucleosome cores contain histones."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "5",
+    "correct": [
+      0,
+      2
+    ],
+    "fr": {
+      "prompt": "Quels énoncés s’appliquent au nucléole ?",
+      "options": [
+        "Il participe à l’assemblage des sous-unités ribosomiques",
+        "Il est entouré d’une bicouche lipidique",
+        "Un précurseur des ARNr 18S, 5,8S et 28S y est transcrit",
+        "Il produit l’ATP mitochondrial"
+      ],
+      "why": "Le nucléole est un compartiment sans membrane. La transcription et la maturation du précurseur des ARNr y sont couplées à la production de sous-unités ribosomiques."
+    },
+    "en": {
+      "prompt": "Which statements apply to the nucleolus?",
+      "options": [
+        "It helps assemble ribosomal subunits",
+        "It is surrounded by a lipid bilayer",
+        "A precursor of 18S, 5.8S and 28S rRNAs is transcribed there",
+        "It produces mitochondrial ATP"
+      ],
+      "why": "The nucleolus is a membrane-free compartment. Transcription and processing of the rRNA precursor are coupled to ribosomal subunit production there."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "6",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Quelle est la composition de l’octamère d’histones du nucléosome ?",
+      "options": [
+        "Deux copies de H2A, H2B, H3 et H4",
+        "H1 et sept molécules de H3",
+        "Quatre copies de H2A et quatre de H2B",
+        "Une copie de chacune des cinq histones majeures"
+      ],
+      "why": "L’ADN s’enroule autour de huit histones de cœur. H1 est une histone de liaison extérieure à cet octamère."
+    },
+    "en": {
+      "prompt": "What is the composition of the nucleosome’s histone octamer?",
+      "options": [
+        "Two copies each of H2A, H2B, H3 and H4",
+        "H1 and seven H3 molecules",
+        "Four copies of H2A and four of H2B",
+        "One copy of each of the five major histones"
+      ],
+      "why": "DNA wraps around eight core histones. H1 is a linker histone outside this octamer."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "6–7",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Que peut-on dire de la compaction de la chromatine ?",
+      "options": [
+        "Elle influence l’accessibilité de l’ADN",
+        "Elle peut changer au cours du cycle",
+        "Elle est identique partout dans le noyau",
+        "Elle supprime les nucléosomes en métaphase"
+      ],
+      "why": "Plusieurs niveaux de compaction coexistent. Une forte compaction limite généralement l’accès de la machinerie transcriptionnelle. Les chromosomes métaphasiques sont très compactés."
+    },
+    "en": {
+      "prompt": "What can be said about chromatin compaction?",
+      "options": [
+        "It influences DNA accessibility",
+        "It can change during the cell cycle",
+        "It is identical throughout the nucleus",
+        "It removes nucleosomes at metaphase"
+      ],
+      "why": "Several levels of compaction coexist. High compaction generally limits access by transcription machinery. Metaphase chromosomes are highly compacted."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "6–7",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Une région silencieuse devient accessible dans un type cellulaire précis. Avec quelle notion cela concorde-t-il ?",
+      "options": [
+        "Hétérochromatine facultative",
+        "Hétérochromatine constitutive",
+        "Cytocinèse",
+        "Transport par une exportine"
+      ],
+      "why": "Une région d’hétérochromatine facultative peut changer d’état selon le contexte. L’hétérochromatine constitutive reste en général durablement compacte."
+    },
+    "en": {
+      "prompt": "A silent region becomes accessible in a particular cell type. Which concept fits this observation?",
+      "options": [
+        "Facultative heterochromatin",
+        "Constitutive heterochromatin",
+        "Cytokinesis",
+        "Transport by an exportin"
+      ],
+      "why": "A region of facultative heterochromatin can switch states depending on context. Constitutive heterochromatin generally remains compact."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "6",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quelles conséquences peuvent avoir des modifications des queues d’histones ?",
+      "options": [
+        "Modifier la compaction de la chromatine",
+        "Recruter des cofacteurs",
+        "Changer automatiquement la séquence de l’ADN",
+        "Doubler la ploïdie"
+      ],
+      "why": "Les modifications post-traductionnelles changent les propriétés des histones et peuvent créer des sites de recrutement. Elles régulent ainsi l’accessibilité et l’expression, sans modifier la séquence d’ADN."
+    },
+    "en": {
+      "prompt": "What effects can histone-tail modifications have?",
+      "options": [
+        "Alter chromatin compaction",
+        "Recruit cofactors",
+        "Automatically change the DNA sequence",
+        "Double ploidy"
+      ],
+      "why": "Post-translational modifications change histone properties and can create recruitment sites. This regulates accessibility and expression without changing the DNA sequence."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "6",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "À quel processus les snRNP mentionnées dans les compartiments nucléaires participent-elles ?",
+      "options": [
+        "L’épissage des pré-ARNm",
+        "La cytocinèse",
+        "La production d’ATP",
+        "La séparation physique des chromatides"
+      ],
+      "why": "Des snRNP participent à l’épissage, qui retire les introns et relie les exons des pré-ARNm. Les corps de Cajal sont associés à la maturation de ces complexes."
+    },
+    "en": {
+      "prompt": "Which process involves the snRNPs discussed in the context of nuclear compartments?",
+      "options": [
+        "Pre-mRNA splicing",
+        "Cytokinesis",
+        "ATP production",
+        "Physical separation of chromatids"
+      ],
+      "why": "Some snRNPs participate in splicing, which removes introns and joins exons in pre-mRNA. Cajal bodies are associated with maturation of these complexes."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "5",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Quand les nucléoles se reforment-ils normalement après leur disparition en mitose ?",
+      "options": [
+        "Dans les noyaux des cellules filles à la fin de la mitose",
+        "Pendant l’alignement métaphasique",
+        "Avant la condensation en prophase",
+        "Seulement au début de la méiose II"
+      ],
+      "why": "Les nucléoles se désassemblent au cours de la mitose puis se reforment quand les nouveaux noyaux se réorganisent."
+    },
+    "en": {
+      "prompt": "When do nucleoli normally re-form after disappearing during mitosis?",
+      "options": [
+        "In daughter nuclei at the end of mitosis",
+        "During metaphase alignment",
+        "Before condensation in prophase",
+        "Only at the start of meiosis II"
+      ],
+      "why": "Nucleoli disassemble during mitosis and re-form as the new nuclei reorganise."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "4",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Une petite molécule traverse un pore sans récepteur. Quel mécanisme explique ce passage ?",
+      "options": [
+        "Diffusion passive",
+        "Traduction de la molécule",
+        "Transport par le fuseau",
+        "Cytocinèse"
+      ],
+      "why": "La barrière FG laisse diffuser certaines petites molécules. Le transport sélectif de nombreuses macromolécules utilise des signaux et des récepteurs."
+    },
+    "en": {
+      "prompt": "A small molecule crosses a nuclear pore without a receptor. What explains this?",
+      "options": [
+        "Passive diffusion",
+        "Translation of the molecule",
+        "Spindle transport",
+        "Cytokinesis"
+      ],
+      "why": "The FG barrier allows some small molecules to diffuse. Selective transport of many macromolecules involves signals and receptors."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "8",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Quel ordre décrit un cycle cellulaire à partir de G1 ?",
+      "options": [
+        "G1 → S → G2 → M",
+        "G1 → G2 → S → M",
+        "G1 → M → S → G2",
+        "G1 → S → M → G2"
+      ],
+      "why": "L’interphase comprend G1, S et G2. La phase M suit G2 et comprend la mitose puis la division du cytoplasme, qui débute en fin de mitose."
+    },
+    "en": {
+      "prompt": "Which order describes the cell cycle starting at G1?",
+      "options": [
+        "G1 → S → G2 → M",
+        "G1 → G2 → S → M",
+        "G1 → M → S → G2",
+        "G1 → S → M → G2"
+      ],
+      "why": "Interphase consists of G1, S and G2. M phase follows G2 and includes mitosis and cytoplasmic division, which begins late in mitosis."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "8",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Une cellule diploïde est à 2N, 2C en G1. Quel est son état en G2 ?",
+      "options": [
+        "2N, 4C",
+        "4N, 4C",
+        "N, 2C",
+        "2N, 2C"
+      ],
+      "why": "La réplication en S double la quantité d’ADN. Chaque chromosome a désormais deux chromatides, mais le nombre de jeux de chromosomes reste inchangé."
+    },
+    "en": {
+      "prompt": "A diploid cell is 2N, 2C in G1. What is its state in G2?",
+      "options": [
+        "2N, 4C",
+        "4N, 4C",
+        "N, 2C",
+        "2N, 2C"
+      ],
+      "why": "Replication in S phase doubles DNA content. Each chromosome now has two chromatids, but the number of chromosome sets is unchanged."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "9",
+    "correct": [
+      0,
+      1,
+      2
+    ],
+    "fr": {
+      "prompt": "Quelles associations point de contrôle–transition sont exactes ?",
+      "options": [
+        "G1 · entrée en S",
+        "G2 · entrée en M",
+        "M · passage en anaphase",
+        "G1 · début de la télophase"
+      ],
+      "why": "Le point G1 intervient avant la réplication, le point G2 avant la mitose et le point M au passage de la métaphase à l’anaphase."
+    },
+    "en": {
+      "prompt": "Which checkpoint–transition pairs are correct?",
+      "options": [
+        "G1 · entry into S",
+        "G2 · entry into M",
+        "M · entry into anaphase",
+        "G1 · start of telophase"
+      ],
+      "why": "The G1 checkpoint acts before replication, G2 before mitosis and M at the transition from metaphase to anaphase."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "9",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Comment les cyclines participent-elles au contrôle du cycle ?",
+      "options": [
+        "Leur abondance varie",
+        "Elles contribuent à activer les Cdk",
+        "Elles constituent le fuseau",
+        "Elles hydrolysent l’ADN à chaque phase"
+      ],
+      "why": "Les cyclines sont synthétisées puis dégradées à des moments définis. Leur liaison aux Cdk contribue à déclencher la phosphorylation de cibles appropriées."
+    },
+    "en": {
+      "prompt": "How do cyclins help control the cell cycle?",
+      "options": [
+        "Their abundance varies",
+        "They help activate Cdks",
+        "They form the spindle",
+        "They hydrolyse DNA in every phase"
+      ],
+      "why": "Cyclins are synthesised and degraded at specific times. Binding to Cdks helps initiate phosphorylation of appropriate targets."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "9–10",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Un chromosome possède encore un kinétochore non attaché. Quelle transition doit être retardée ?",
+      "options": [
+        "Métaphase → anaphase",
+        "G1 → S",
+        "S → G2",
+        "Télophase → G1"
+      ],
+      "why": "Un kinétochore non attaché entretient le signal du point de contrôle du fuseau. La séparation est retardée pour limiter les erreurs de ségrégation."
+    },
+    "en": {
+      "prompt": "A chromosome still has an unattached kinetochore. Which transition should be delayed?",
+      "options": [
+        "Metaphase → anaphase",
+        "G1 → S",
+        "S → G2",
+        "Telophase → G1"
+      ],
+      "why": "An unattached kinetochore maintains spindle-assembly checkpoint signalling. Separation is delayed to reduce segregation errors."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "10",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quelles cibles sont dirigées vers la dégradation après activation de l’APC/C dans le cours ?",
+      "options": [
+        "La sécurine",
+        "Les cyclines S et M",
+        "L’intégralité du génome",
+        "Tous les microtubules"
+      ],
+      "why": "L’APC/C favorise l’ubiquitination de ces protéines. La perte de sécurine permet l’action de la séparase. La baisse des cyclines contribue à inactiver les Cdk et à sortir de la mitose."
+    },
+    "en": {
+      "prompt": "Which targets are directed towards degradation after APC/C activation in the course model?",
+      "options": [
+        "Securin",
+        "S and M cyclins",
+        "The entire genome",
+        "All microtubules"
+      ],
+      "why": "APC/C promotes ubiquitination of these proteins. Loss of securin allows separase to act. Falling cyclin levels help inactivate Cdks and promote mitotic exit."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "10–11",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quels phénomènes sont compatibles avec une perte de contrôle de la prolifération ?",
+      "options": [
+        "Ignorer l’inhibition de contact",
+        "Continuer à proliférer malgré des signaux inhibiteurs",
+        "Arrêter la prolifération après cicatrisation",
+        "Conserver systématiquement une ségrégation parfaite"
+      ],
+      "why": "Des cellules cancéreuses peuvent échapper aux freins normaux et présenter une instabilité génétique. La prolifération liée à la cicatrisation est normalement transitoire."
+    },
+    "en": {
+      "prompt": "Which phenomena are consistent with loss of proliferation control?",
+      "options": [
+        "Ignoring contact inhibition",
+        "Continuing to proliferate despite inhibitory signals",
+        "Stopping proliferation after wound healing",
+        "Always maintaining perfect segregation"
+      ],
+      "why": "Cancer cells can escape normal brakes and show genetic instability. Proliferation during wound healing is normally temporary."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "11",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Que signifie une réplication semi-conservative ?",
+      "options": [
+        "Chaque duplex produit contient un brin parental et un nouveau",
+        "Les deux brins parentaux restent ensemble dans un seul duplex",
+        "Les deux nouveaux duplex ne contiennent que des brins nouveaux",
+        "Seule la moitié des chromosomes est copiée"
+      ],
+      "why": "Chaque brin parental sert de matrice à la synthèse d’un brin complémentaire. Les deux molécules obtenues héritent chacune d’un ancien brin."
+    },
+    "en": {
+      "prompt": "What does semiconservative replication mean?",
+      "options": [
+        "Each daughter duplex contains one parental and one new strand",
+        "Both parental strands stay together in one duplex",
+        "Both daughter duplexes contain only new strands",
+        "Only half the chromosomes are copied"
+      ],
+      "why": "Each parental strand is a template for a complementary strand. Each resulting DNA molecule inherits one old strand."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "11",
+    "correct": [
+      0,
+      2
+    ],
+    "fr": {
+      "prompt": "Quelles affirmations décrivent la préparation et le déclenchement de la réplication ?",
+      "options": [
+        "Le pré-RC s’assemble en fin de mitose ou début de G1",
+        "Les Cdk favorisent le réassemblage du pré-RC en phase S",
+        "S-Cdk favorise la pré-initiation",
+        "Les sites de départ se trouvent exclusivement aux télomères"
+      ],
+      "why": "La mise en place du pré-RC et son activation sont séparées dans le temps. Les Cdk empêchent un nouvel assemblage du pré-RC durant les phases où elles sont actives, limitant une nouvelle réplication."
+    },
+    "en": {
+      "prompt": "Which statements describe replication licensing and initiation?",
+      "options": [
+        "The pre-RC assembles in late mitosis or early G1",
+        "Cdks promote pre-RC reassembly in S phase",
+        "S-Cdk promotes pre-initiation",
+        "Start sites are found exclusively at telomeres"
+      ],
+      "why": "Pre-RC assembly and activation are separated in time. Cdks prevent new pre-RC assembly during phases in which they are active, limiting re-replication."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "11–13",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quelles associations sont correctes dans une cellule animale ?",
+      "options": [
+        "Microtubules · fuseau mitotique",
+        "Actine et myosine · anneau contractile",
+        "Histones · moteurs de l’anneau",
+        "Lamines · fibres du fuseau"
+      ],
+      "why": "Le fuseau est formé de microtubules. L’anneau d’actine et de myosine se contracte et creuse le sillon de division."
+    },
+    "en": {
+      "prompt": "Which pairs are correct in an animal cell?",
+      "options": [
+        "Microtubules · mitotic spindle",
+        "Actin and myosin · contractile ring",
+        "Histones · ring motors",
+        "Lamins · spindle fibres"
+      ],
+      "why": "The spindle is built from microtubules. The actin–myosin ring contracts and creates the cleavage furrow."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "12–13",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "L’enveloppe nucléaire se désassemble et les microtubules capturent les kinétochores. À quelle étape cela correspond-il ?",
+      "options": [
+        "Prométaphase",
+        "Télophase",
+        "Phase S",
+        "Anaphase B"
+      ],
+      "why": "La rupture de l’enveloppe en prométaphase permet aux microtubules d’accéder aux kinétochores. L’alignement à l’équateur caractérise la métaphase."
+    },
+    "en": {
+      "prompt": "The nuclear envelope breaks down and microtubules capture kinetochores. Which stage is this?",
+      "options": [
+        "Prometaphase",
+        "Telophase",
+        "S phase",
+        "Anaphase B"
+      ],
+      "why": "Envelope breakdown in prometaphase gives microtubules access to kinetochores. Alignment at the equator characterises metaphase."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "12–13",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Que distingue-t-on entre anaphases A et B ?",
+      "options": [
+        "En A, les chromatides se rapprochent des pôles",
+        "En B, les pôles s’éloignent l’un de l’autre",
+        "En A, l’ADN est répliqué",
+        "En B, les homologues s’apparient"
+      ],
+      "why": "L’anaphase A repose notamment sur le raccourcissement des microtubules kinétochoriens. En anaphase B, le fuseau s’allonge et les pôles s’écartent."
+    },
+    "en": {
+      "prompt": "What distinguishes anaphase A from anaphase B?",
+      "options": [
+        "In A, chromatids move towards the poles",
+        "In B, the poles move apart",
+        "In A, DNA is replicated",
+        "In B, homologues pair"
+      ],
+      "why": "Anaphase A involves shortening of kinetochore microtubules. In anaphase B, the spindle elongates and its poles separate."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "13–14",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Une cellule réalise plusieurs mitoses sans cytocinèse. Quel résultat est attendu ?",
+      "options": [
+        "Une cellule à plusieurs noyaux",
+        "Plusieurs cellules haploïdes",
+        "Un unique noyau forcément tétraploïde",
+        "Une perte immédiate de l’ensemble des chromosomes"
+      ],
+      "why": "La mitose divise le matériel nucléaire. En l’absence de cytocinèse, les noyaux issus de ces divisions restent dans le même cytoplasme."
+    },
+    "en": {
+      "prompt": "A cell undergoes several mitoses without cytokinesis. What is expected?",
+      "options": [
+        "A cell with several nuclei",
+        "Several haploid cells",
+        "One necessarily tetraploid nucleus",
+        "Immediate loss of all chromosomes"
+      ],
+      "why": "Mitosis divides the nuclear material. Without cytokinesis, nuclei produced by these divisions remain in the same cytoplasm."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "8",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Pendant quelle phase a lieu la réplication de l’ensemble du génome ?",
+      "options": [
+        "S",
+        "G1",
+        "G2",
+        "M"
+      ],
+      "why": "S est la phase de synthèse de l’ADN du cycle. G1 précède cette réplication, G2 prépare la mitose et M répartit le matériel dupliqué."
+    },
+    "en": {
+      "prompt": "In which phase does whole-genome replication take place?",
+      "options": [
+        "S",
+        "G1",
+        "G2",
+        "M"
+      ],
+      "why": "S is the DNA synthesis phase. G1 precedes replication, G2 prepares for mitosis and M distributes the duplicated material."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "16–17",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Que sépare l’anaphase I de méiose ?",
+      "options": [
+        "Les chromosomes homologues",
+        "Les chromatides sœurs de tous les chromosomes",
+        "Les deux brins d’ADN de chaque chromatide",
+        "Les noyaux des deux gamètes"
+      ],
+      "why": "La méiose I est réductionnelle car elle sépare les homologues. Les chromatides sœurs restent associées au centromère jusqu’à la méiose II."
+    },
+    "en": {
+      "prompt": "What separates during anaphase I of meiosis?",
+      "options": [
+        "Homologous chromosomes",
+        "Sister chromatids of all chromosomes",
+        "The two DNA strands of each chromatid",
+        "The nuclei of the two gametes"
+      ],
+      "why": "Meiosis I is reductional because homologues separate. Sister chromatids remain joined at the centromere until meiosis II."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "16–17",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quelles caractéristiques correspondent à la méiose II ?",
+      "options": [
+        "Les chromatides sœurs se séparent",
+        "Elle n’est pas précédée d’une nouvelle phase S",
+        "Elle sépare les homologues appariés",
+        "Elle double la quantité d’ADN"
+      ],
+      "why": "Une seule réplication précède les deux divisions méiotiques. La deuxième division répartit les chromatides sœurs et laisse chaque produit haploïde."
+    },
+    "en": {
+      "prompt": "Which features apply to meiosis II?",
+      "options": [
+        "Sister chromatids separate",
+        "It is not preceded by another S phase",
+        "It separates paired homologues",
+        "It doubles DNA content"
+      ],
+      "why": "One round of replication precedes both meiotic divisions. The second division distributes sister chromatids and leaves each product haploid."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "16–17",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Dans quel ordre surviennent les états d’une cellule germinale après la réplication, après la méiose I puis après la méiose II ?",
+      "options": [
+        "2N, 4C → N, 2C → N, C",
+        "4N, 4C → 2N, 2C → N, C",
+        "2N, 2C → N, 4C → N, C",
+        "2N, 4C → N, C → N, 2C"
+      ],
+      "why": "La première division réduit le nombre de jeux. La deuxième sépare les deux chromatides de chaque chromosome sans réduire de nouveau la ploïdie."
+    },
+    "en": {
+      "prompt": "What is the sequence of states after replication, after meiosis I and after meiosis II?",
+      "options": [
+        "2N, 4C → N, 2C → N, C",
+        "4N, 4C → 2N, 2C → N, C",
+        "2N, 2C → N, 4C → N, C",
+        "2N, 4C → N, C → N, 2C"
+      ],
+      "why": "The first division reduces the number of chromosome sets. The second separates sister chromatids without further reducing ploidy."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "16–17",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quels phénomènes méiotiques contribuent au brassage génétique ?",
+      "options": [
+        "Des échanges entre chromatides non sœurs d’homologues",
+        "L’orientation indépendante des paires d’homologues en métaphase I",
+        "La réplication comme création systématique de nouveaux allèles",
+        "L’appariement aléatoire de chromosomes non homologues"
+      ],
+      "why": "Le crossing-over produit de nouvelles combinaisons au sein d’un chromosome. L’assortiment indépendant mélange les homologues parentaux entre les différents jeux transmis."
+    },
+    "en": {
+      "prompt": "Which meiotic events contribute to genetic reshuffling?",
+      "options": [
+        "Exchange between non-sister chromatids of homologues",
+        "Independent orientation of homologous pairs at metaphase I",
+        "Replication systematically generating new alleles",
+        "Random pairing of nonhomologous chromosomes"
+      ],
+      "why": "Crossing over creates new combinations within a chromosome. Independent assortment mixes parental homologues across the chromosome sets passed on."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "16–17",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Qu’est-ce qu’un bivalent en prophase I ?",
+      "options": [
+        "Deux chromosomes homologues appariés, soit quatre chromatides",
+        "Deux chromatides d’un seul chromosome",
+        "Quatre chromosomes indépendants",
+        "Deux gamètes fusionnés"
+      ],
+      "why": "Chaque homologue a déjà été répliqué. Le bivalent contient deux chromosomes et quatre chromatides, d’où le terme tétrade."
+    },
+    "en": {
+      "prompt": "What is a bivalent in prophase I?",
+      "options": [
+        "Two paired homologous chromosomes, comprising four chromatids",
+        "Two chromatids of one chromosome",
+        "Four independent chromosomes",
+        "Two fused gametes"
+      ],
+      "why": "Each homologue has already replicated. A bivalent contains two chromosomes and four chromatids, hence the term tetrad."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "16–17",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "À quel stade les chiasmas deviennent-ils visibles lorsque les homologues commencent à s’écarter ?",
+      "options": [
+        "Diplotène",
+        "Leptotène",
+        "Métaphase II",
+        "Télophase II"
+      ],
+      "why": "Au diplotène, le complexe synaptonémal se désassemble. Les homologues restent associés aux chiasmas, manifestations cytologiques des crossing-over."
+    },
+    "en": {
+      "prompt": "At what stage do chiasmata become visible as homologues start to move apart?",
+      "options": [
+        "Diplotene",
+        "Leptotene",
+        "Metaphase II",
+        "Telophase II"
+      ],
+      "why": "In diplotene the synaptonemal complex disassembles. Homologues remain associated at chiasmata, the cytological signs of crossovers."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "17–18",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Combien de spermatides produit un spermatocyte I qui achève les deux divisions ?",
+      "options": [
+        "Quatre",
+        "Une",
+        "Deux",
+        "Huit"
+      ],
+      "why": "Le spermatocyte I donne deux spermatocytes II lors de la méiose I. Chacun donne ensuite deux spermatides lors de la méiose II."
+    },
+    "en": {
+      "prompt": "How many spermatids does a primary spermatocyte produce after completing both divisions?",
+      "options": [
+        "Four",
+        "One",
+        "Two",
+        "Eight"
+      ],
+      "why": "The primary spermatocyte produces two secondary spermatocytes in meiosis I. Each then produces two spermatids in meiosis II."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "18–19",
+    "correct": [
+      0,
+      1,
+      2
+    ],
+    "fr": {
+      "prompt": "Quelles associations décrivent correctement le spermatozoïde ?",
+      "options": [
+        "Tête · noyau haploïde",
+        "Pièce intermédiaire · mitochondries",
+        "Flagelle · axonème de microtubules",
+        "Acrosome · production principale d’ATP"
+      ],
+      "why": "La tête contient le noyau et l’acrosome. La pièce intermédiaire contient des mitochondries et le flagelle doit ses battements à son appareil microtubulaire."
+    },
+    "en": {
+      "prompt": "Which pairs correctly describe sperm structure?",
+      "options": [
+        "Head · haploid nucleus",
+        "Midpiece · mitochondria",
+        "Flagellum · microtubule axoneme",
+        "Acrosome · main site of ATP production"
+      ],
+      "why": "The head contains the nucleus and acrosome. The midpiece contains mitochondria, and the flagellum beats through its microtubule-based apparatus."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "18",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quelles associations sont exactes dans le testicule ?",
+      "options": [
+        "Sertoli · soutien des cellules germinales dans les tubules",
+        "Leydig · production d’androgènes dans l’interstitium",
+        "Sertoli · formation du flagelle en dehors des tubules",
+        "Leydig · production directe des spermatides"
+      ],
+      "why": "Les cellules de Sertoli accompagnent les cellules germinales dans les tubules. Les cellules interstitielles de Leydig sécrètent notamment de la testostérone."
+    },
+    "en": {
+      "prompt": "Which pairs are correct in the testis?",
+      "options": [
+        "Sertoli · support germ cells in tubules",
+        "Leydig · produce androgens in the interstitium",
+        "Sertoli · build flagella outside tubules",
+        "Leydig · directly produce spermatids"
+      ],
+      "why": "Sertoli cells support germ cells in the tubules. Interstitial Leydig cells secrete testosterone among other products."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "19–20",
+    "correct": [
+      0,
+      2
+    ],
+    "fr": {
+      "prompt": "Quels arrêts méiotiques caractérisent l’ovogenèse humaine ?",
+      "options": [
+        "Prophase I chez l’ovocyte I",
+        "Métaphase I chez l’ovocyte II ovulé",
+        "Métaphase II chez l’ovocyte II ovulé",
+        "Télophase II durant la vie fœtale"
+      ],
+      "why": "Le premier arrêt intervient au diplotène de la prophase I. Après la reprise autour de l’ovulation, l’ovocyte II s’arrête en métaphase II et achève la méiose lors de la fécondation."
+    },
+    "en": {
+      "prompt": "Which meiotic arrests characterise human oogenesis?",
+      "options": [
+        "Prophase I in the primary oocyte",
+        "Metaphase I in the ovulated secondary oocyte",
+        "Metaphase II in the ovulated secondary oocyte",
+        "Telophase II during fetal life"
+      ],
+      "why": "The first arrest occurs in diplotene of prophase I. After resumption around ovulation, the secondary oocyte arrests in metaphase II and completes meiosis upon fertilisation."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "19–20",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Quelle structure caractérise le follicule tertiaire par rapport au follicule secondaire décrit dans le cours ?",
+      "options": [
+        "Un antrum",
+        "Un premier globule polaire déjà présent à tous les stades",
+        "Une absence de granulosa",
+        "Des tubules séminifères"
+      ],
+      "why": "Les lacunes de la granulosa fusionnent pour former l’antrum. Le follicule secondaire possède déjà une granulosa pluristratifiée mais n’a pas encore cet antrum."
+    },
+    "en": {
+      "prompt": "Which feature distinguishes the tertiary follicle from the secondary follicle described in the guide?",
+      "options": [
+        "An antrum",
+        "A first polar body already present at every stage",
+        "Absence of granulosa",
+        "Seminiferous tubules"
+      ],
+      "why": "Spaces in the granulosa merge to form the antrum. The secondary follicle already has a multilayered granulosa but lacks this antrum."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "20–21",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quels effets ont les divisions asymétriques de l’ovocyte ?",
+      "options": [
+        "Conserver l’essentiel du cytoplasme dans la grande cellule",
+        "Éliminer des jeux de chromatides dans les globules polaires",
+        "Produire quatre gamètes de même taille",
+        "Doubler le nombre de jeux chromosomiques"
+      ],
+      "why": "Les globules polaires reçoivent une partie du matériel chromosomique et très peu de cytoplasme. Les réserves nécessaires au développement précoce restent principalement dans la grande cellule."
+    },
+    "en": {
+      "prompt": "What are the effects of asymmetric oocyte division?",
+      "options": [
+        "Retain most cytoplasm in the large cell",
+        "Partition sets of chromatids into polar bodies",
+        "Produce four gametes of equal size",
+        "Double the number of chromosome sets"
+      ],
+      "why": "Polar bodies receive chromosomal material and very little cytoplasm. Stores needed for early development remain mainly in the large cell."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "20",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Quelle hormone le corps jaune sécrète-t-il principalement selon le cours ?",
+      "options": [
+        "Progestérone",
+        "Insuline",
+        "Mélatonine",
+        "Hormone de croissance"
+      ],
+      "why": "Après l’ovulation, les cellules folliculaires se lutéinisent et forment le corps jaune. La progestérone est son produit hormonal principal dans le cadre du cours."
+    },
+    "en": {
+      "prompt": "Which hormone does the corpus luteum primarily secrete according to the course?",
+      "options": [
+        "Progesterone",
+        "Insulin",
+        "Melatonin",
+        "Growth hormone"
+      ],
+      "why": "After ovulation, follicular cells luteinise and form the corpus luteum. Progesterone is its main hormonal product in the course model."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "17–21",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quelles différences entre spermatogenèse et ovogenèse humaines sont correctes ?",
+      "options": [
+        "Un spermatocyte I peut donner quatre spermatides",
+        "Une méiose ovocytaire produit une grande cellule et des globules polaires",
+        "La méiose des deux lignées commence pendant la vie fœtale",
+        "La différenciation du spermatozoïde précède la méiose I"
+      ],
+      "why": "L’ovogenèse commence avant la naissance et comporte des divisions asymétriques. La spermatogenèse débute à la puberté et la différenciation des spermatides suit la méiose."
+    },
+    "en": {
+      "prompt": "Which differences between human spermatogenesis and oogenesis are correct?",
+      "options": [
+        "One primary spermatocyte can yield four spermatids",
+        "Oocyte meiosis produces a large cell and polar bodies",
+        "Meiosis starts during fetal life in both lineages",
+        "Sperm differentiation precedes meiosis I"
+      ],
+      "why": "Oogenesis starts before birth and includes asymmetric divisions. Spermatogenesis begins at puberty, and spermatids differentiate after meiosis."
+    }
+  },
+  {
+    "topic": 2,
+    "page": "16–17",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quelles conséquences la fécondation a-t-elle lors de la reproduction sexuée ?",
+      "options": [
+        "Elle réunit deux lots haploïdes dans le zygote",
+        "Elle associe des génomes issus de deux gamètes",
+        "Elle remplace le crossing-over de prophase I",
+        "Elle produit directement quatre cellules haploïdes"
+      ],
+      "why": "La fécondation restaure la diploïdie et ajoute au brassage méiotique une nouvelle association des génomes parentaux. Le crossing-over se produit plus tôt, durant la méiose."
+    },
+    "en": {
+      "prompt": "What are consequences of fertilisation during sexual reproduction?",
+      "options": [
+        "It brings two haploid sets together in the zygote",
+        "It combines genomes from two gametes",
+        "It replaces crossing over in prophase I",
+        "It directly produces four haploid cells"
+      ],
+      "why": "Fertilisation restores diploidy and adds a new combination of parental genomes to meiotic reshuffling. Crossing over happens earlier, during meiosis."
+    }
+  },
+  {
+    "topic": 1,
+    "page": "12–13",
+    "correct": [
+      0
+    ],
+    "fr": {
+      "prompt": "Quelle structure guide la division du cytoplasme dans une cellule végétale supérieure ?",
+      "options": [
+        "Le phragmoplaste",
+        "Un anneau contractile d’actine et de myosine comme dans une cellule animale",
+        "La lamina nucléaire",
+        "Le nucléole"
+      ],
+      "why": "Le phragmoplaste guide l’assemblage de la plaque cellulaire entre les deux cellules filles. Dans une cellule animale, un anneau contractile produit un sillon de division."
+    },
+    "en": {
+      "prompt": "Which structure guides cytoplasmic division in a higher plant cell?",
+      "options": [
+        "The phragmoplast",
+        "An actin–myosin contractile ring as in an animal cell",
+        "The nuclear lamina",
+        "The nucleolus"
+      ],
+      "why": "The phragmoplast guides cell plate assembly between daughter cells. In animal cells, a contractile ring produces a cleavage furrow."
+    }
+  },
+  {
+    "topic": 0,
+    "page": "4–5",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": {
+      "prompt": "Quels événements entretiennent le gradient de Ran ?",
+      "options": [
+        "Échange GDP–GTP favorisé dans le noyau",
+        "Hydrolyse du GTP favorisée dans le cytoplasme",
+        "Accumulation de Ran-GAP sur la chromatine",
+        "Conversion du GTP de Ran en ATP"
+      ],
+      "why": "Ran-GEF favorise la formation de Ran-GTP dans le noyau. Ran-GAP stimule l’hydrolyse du GTP dans le cytoplasme. Cette asymétrie rend le transport directionnel."
+    },
+    "en": {
+      "prompt": "What events maintain the Ran gradient?",
+      "options": [
+        "GDP–GTP exchange promoted in the nucleus",
+        "GTP hydrolysis promoted in the cytoplasm",
+        "Ran-GAP accumulation on chromatin",
+        "Conversion of Ran-bound GTP to ATP"
+      ],
+      "why": "Ran-GEF promotes formation of Ran-GTP in the nucleus. Ran-GAP stimulates GTP hydrolysis in the cytoplasm. This asymmetry gives transport directionality."
+    }
+  }
+];
+const I18N = {
+ fr: {
+  kicker:'UNIL · Bachelor en biologie · Année 1',title:'Biologie cellulaire et moléculaire',backList:'← Toutes les applications',fs:'⛶ Plein écran',exit:'Quitter le plein écran',unavailable:'Plein écran indisponible sur cet appareil',
+  modes:['Entraînement','Examen blanc','Jeu'], instructions:[
+   'Validez votre réponse pour voir la correction. Une question ratée revient entre la 5ᵉ et la 15ᵉ question suivante.',
+   'Répondez à 20 questions tirées au hasard. Votre score et les corrigés détaillés s’affichent à la fin.',
+   'Terrassez trois boss avec vos réponses. Chaque bonne réponse inflige des dégâts et charge vos pouvoirs.'
+  ], topics:['Le noyau','Le cycle cellulaire','La reproduction'], question:'Question', single:'Une seule réponse correcte.',multi:'Plusieurs réponses correctes. Cochez-les toutes.', validate:'Valider',next:'Question suivante',finish:'Voir mon résultat',correct:'Bonne réponse !',wrong:'Réponse incorrecte',your:'Votre réponse',answer:'Réponses correctes',source:'Support de D. Gatfield, p.',retry:'Rejouer',newExam:'Nouvel examen',examTitle:'Résultat de l’examen', grading:'1 point si toutes les bonnes options sont sélectionnées, sans option en trop.',confirm:'Quitter cette partie et perdre sa progression ?', game:'Panique au noyau', boss:['Baron von Pore','Cyclinezilla','La Méiose à deux têtes'], hp:'Intégrité',enemyHp:'PV du boss',energy:'Énergie', powers:['🛡 Bouclier','💥 Surcharge','💚 Réparation'], powerHelp:'1 énergie par pouvoir. Le bouclier absorbe les dégâts d’une erreur, la surcharge double les dégâts d’une bonne réponse et la réparation rend un point d’intégrité.', intro:'Un pore s’est proclamé empereur, une cycline a dévoré l’horloge et une méiose parle à deux voix. À vous de remettre cette cellule en ordre.', startGame:'Entrer dans la cellule', hit:'Impact !',block:'Le bouclier encaisse le choc.', damage:'Le boss riposte !', heal:'Réparation réussie.', defeated:'Boss vaincu !', escape:'Le boss vous a échappé !', nextBoss:'Boss suivant', victory:'La cellule est sauvée !', loss:'La cellule a perdu la partie', report:(wins,hp)=>`${wins}/3 boss vaincus · intégrité ${hp}/5`, round:(n,max)=>`Tour ${n}/${max}`
+ },
+ en: {
+  kicker:'UNIL · Biology BSc · Year 1',title:'Cellular and molecular biology',backList:'← All activities',fs:'⛶ Full screen',exit:'Exit full screen',unavailable:'Full screen is unavailable on this device',
+  modes:['Practice','Mock exam','Game'], instructions:[
+   'Submit your answer for instant feedback. A missed question returns between the 5th and 15th following questions.',
+   'Answer 20 randomly selected questions. See your score and open detailed explanations at the end.',
+   'Beat three bosses with your answers. Each correct answer deals damage and charges your powers.'
+  ], topics:['The nucleus','The cell cycle','Reproduction'], question:'Question', single:'One correct answer.',multi:'Multiple correct answers. Select all that apply.', validate:'Submit',next:'Next question',finish:'See my result',correct:'Correct!',wrong:'Incorrect answer',your:'Your answer',answer:'Correct answers',source:'D. Gatfield’s study guide, p.',retry:'Play again',newExam:'New exam',examTitle:'Exam result',grading:'1 point for selecting every correct option and no incorrect options.',confirm:'Leave this session and lose your progress?',game:'Panic in the Nucleus',boss:['Baron von Pore','Cyclinzilla','The Two-Headed Meiosis'],hp:'Cell integrity',enemyHp:'Boss HP',energy:'Energy',powers:['🛡 Shield','💥 Overcharge','💚 Repair'],powerHelp:'Each power costs 1 energy. Shield absorbs damage from a wrong answer, Overcharge doubles damage on a correct answer, and Repair restores one integrity point.',intro:'A pore has crowned itself emperor, a cyclin ate the clock, and a meiosis speaks in two voices. It’s up to you to get this cell back in order.',startGame:'Enter the cell',hit:'Direct hit!',block:'Your shield absorbs the blow.',damage:'The boss strikes back!',heal:'Cell repaired.',defeated:'Boss defeated!',escape:'The boss slipped away!',nextBoss:'Next boss',victory:'You saved the cell!',loss:'The cell lost the battle',report:(wins,hp)=>`${wins}/3 bosses defeated · integrity ${hp}/5`,round:(n,max)=>`Turn ${n}/${max}`
+ }
+};
+const $ = id => document.getElementById(id);
+const T = () => I18N[lang];
+const bosses = ['👑','🦖','🐲'];
+const maxBossHp = [3,4,5];
+const maxTurns = 6;
+const storageKey = 'fj-lang';
+let lang = 'fr';
+try {
+  const cookie = document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);
+  lang = (cookie?.[1] || localStorage.getItem(storageKey)) === 'en' ? 'en' : 'fr';
+} catch {}
+let mode = 0;
+let state;
+function shuffle(items) {
+  const copy = [...items];
+  for (let end = copy.length - 1; end > 0; end--) {
+    const other = Math.floor(Math.random() * (end + 1));
+    [copy[end],copy[other]] = [copy[other],copy[end]];
+  }
+  return copy;
+}
+function topicPool(topic) { return bank.filter(q => q.topic === topic); }
+function examQuestions() {
+  const topics = shuffle([0,1,2]);
+  return shuffle(topics.flatMap((topic,index) => {
+    const pool = topicPool(topic);
+    const chosen = [1,2].flatMap(type => shuffle(pool.filter(q => (q.correct.length === 1 ? 1 : 2) === type)).slice(0,3));
+    if (index < 2) chosen.push(shuffle(pool.filter(q => !chosen.includes(q)))[0]);
+    return chosen;
+  }));
+}
+function showQuestion(q) {
+  state.current = q;
+  state.order = shuffle([0,1,2,3]);
+  state.selected = [];
+  state.checked = false;
+}
+function nextPractice() {
+  const scheduled = state.repeats.get(state.step);
+  if (scheduled) {
+    state.repeats.delete(state.step);
+    showQuestion(scheduled);
+    return;
+  }
+  if (!state.deck.length) state.deck = shuffle(bank);
+  const pending = new Set(state.repeats.values());
+  const index = state.deck.findIndex(q => !pending.has(q) && q !== state.current);
+  if (index < 0) state.deck = shuffle(bank.filter(q => !pending.has(q) && q !== state.current));
+  showQuestion(state.deck.splice(Math.max(0,index),1)[0]);
+}
+function scheduleRepeat(q) {
+  const offsets = shuffle(Array.from({length:11}, (_,index) => index + 5));
+  const due = offsets.map(offset => state.step + offset).find(step => !state.repeats.has(step));
+  state.repeats.set(due,q);
+}
+function start(selectedMode) {
+  mode = selectedMode;
+  state = {step:1, done:false, current:null, selected:[], checked:false, answers:[]};
+  if (mode === 0) {
+    state.deck = shuffle(bank);
+    state.repeats = new Map();
+    nextPractice();
+  }
+  if (mode === 1) {
+    state.exam = examQuestions();
+    showQuestion(state.exam[0]);
+  }
+  render();
+}
+function startBoss() {
+  state.enemy = maxBossHp[state.stage];
+  state.turn = 1;
+  state.deck = shuffle(topicPool(state.stage));
+  state.power = -1;
+  showQuestion(state.deck.pop());
+}
+function startGame() {
+  Object.assign(state,{hp:5,energy:1,stage:0,wins:0,escaped:false});
+  startBoss();
+  render(true);
+}
+function usePower(power) {
+  state.power = state.power === power ? -1 : power;
+  render();
+  $('power'+power).focus();
+}
+function resolveTurn() {
+  const power = state.power;
+  const messages = [];
+  if (power >= 0) state.energy--;
+  if (power === 2) {
+    state.hp = Math.min(5,state.hp + 1);
+    messages.push('heal');
+  }
+  if (state.ok) {
+    state.enemy = Math.max(0,state.enemy - (power === 1 ? 2 : 1));
+    state.energy = Math.min(3,state.energy + 1);
+    messages.push(state.enemy === 0 ? 'defeated' : 'hit');
+    if (!state.enemy) state.wins++;
+  } else if (power === 0) {
+    messages.push('block');
+  } else {
+    state.hp--;
+    messages.push('damage');
+  }
+  if (state.hp > 0 && state.enemy > 0 && state.turn === maxTurns) {
+    messages.push('escape');
+    state.escaped = true;
+  }
+  state.messages = messages;
+}
+function submit(event) {
+  event.preventDefault();
+  if (!state.selected.length || state.checked) return;
+  const q = state.current;
+  state.ok = state.selected.length === q.correct.length && state.selected.every(i => q.correct.includes(i));
+  state.checked = true;
+  if (mode === 1) {
+    state.answers.push({q, selected:[...state.selected], ok:state.ok});
+    advance();
+    return;
+  }
+  if (mode === 0 && !state.ok) scheduleRepeat(q);
+  if (mode === 2) resolveTurn();
+  render();
+  $('feedback').focus();
+}
+function advance() {
+  state.step++;
+  if (mode === 0) nextPractice();
+  if (mode === 1) {
+    if (state.step > state.exam.length) state.done = true;
+    else showQuestion(state.exam[state.step - 1]);
+  }
+  if (mode === 2) {
+    if (!state.hp || state.escaped || (!state.enemy && state.stage === 2)) state.done = true;
+    else if (!state.enemy) {
+      state.stage++;
+      startBoss();
+    } else {
+      state.turn++;
+      state.power = -1;
+      showQuestion(state.deck.pop());
+    }
+  }
+  render(true);
+}
+function explanation(q) {
+  return `<p>${q[lang].why}</p><p class="source">${T().source} ${q.page}</p>`;
+}
+function results() {
+  if (mode === 2) {
+    return `<div class="result"><h2 id="focusTarget" tabindex="-1">${state.wins === 3 ? '🎉 '+T().victory : '🫧 '+T().loss}</h2>
+      <p>${T().report(state.wins,state.hp)}</p><button class="primary" id="restart">${T().retry}</button></div>`;
+  }
+  const score = state.answers.filter(item => item.ok).length;
+  return `<div class="result"><p>${T().examTitle}</p><h2 id="focusTarget" tabindex="-1">${score} / 20</h2><p>${T().grading}</p>
+    <button id="restart">${T().newExam}</button></div>` +
+    state.answers.map(({q,selected,ok},index) => `<details>
+      <summary>${ok ? '✓' : '✗'} ${index+1}. ${q[lang].prompt}</summary>
+      <p><strong>${T().your}</strong> · ${selected.map(i => q[lang].options[i]).join(' · ')}</p>
+      <p><strong>${T().answer}</strong> · ${q.correct.map(i => q[lang].options[i]).join(' · ')}</p>
+      ${explanation(q)}</details>`).join('');
+}
+function arena() {
+  const {stage,hp,enemy,energy,turn,checked,power} = state;
+  return `<section class="arena"><div class="meta"><span>${T().game}</span><span>👾 ${stage+1}/3 · ${T().round(turn,maxTurns)}</span></div>
+    <h2>${T().boss[stage]}</h2>
+    <div class="combat">
+      <div><span class="fighter ${checked && !state.ok ? 'hit' : ''}" aria-hidden="true">🦠</span>
+        <span>${T().hp} ${hp}/5</span><meter aria-label="${T().hp}" min="0" max="5" value="${hp}"></meter></div>
+      <div><span class="fighter ${checked && state.ok ? 'hit' : ''}" aria-hidden="true">${bosses[stage]}</span>
+        <span>${T().enemyHp} ${enemy}/${maxBossHp[stage]}</span><meter aria-label="${T().enemyHp}" min="0" max="${maxBossHp[stage]}" value="${enemy}"></meter></div>
+    </div><p><strong>⚡ ${T().energy} ${energy}/3</strong></p>
+    ${checked ? '' : `<div class="row powers">${T().powers.map((label,i) => `<button id="power${i}" aria-pressed="${power === i}" ${!energy || (i === 2 && hp === 5) ? 'disabled' : ''}>${label}</button>`).join('')}</div>
+    <p class="hint">${T().powerHelp}</p>`}</section>`;
+}
+function questionScreen() {
+  const q = state.current;
+  const multi = q.correct.length > 1;
+  const checked = state.checked;
+  const endsGame = mode === 2 && (!state.hp || state.escaped || (!state.enemy && state.stage === 2));
+  const nextText = endsGame ? T().finish : mode === 2 && !state.enemy ? T().nextBoss : T().next;
+  return `${mode === 2 ? arena() : ''}
+    <div class="meta"><span>${T().topics[q.topic]}</span><span>${T().question} ${state.step}${mode === 1 ? ' / 20' : ''}</span></div>
+    ${mode === 1 ? `<progress aria-label="${T().question}" value="${state.step}" max="20"></progress>` : ''}
+    <form id="questionForm"><fieldset ${checked ? 'disabled' : ''}><legend id="focusTarget" tabindex="-1">${q[lang].prompt}</legend>
+      <p class="hint">${multi ? T().multi : T().single}</p>
+      ${state.order.map(i => {
+        const selected = state.selected.includes(i);
+        const good = q.correct.includes(i);
+        const style = checked ? good ? 'correct' : selected ? 'missed' : '' : '';
+        return `<label class="option ${style}"><input name="option" type="${multi ? 'checkbox' : 'radio'}" value="${i}" ${selected ? 'checked' : ''}>
+          <span>${checked && good ? '✓ ' : checked && selected ? '✗ ' : ''}${q[lang].options[i]}</span></label>`;
+      }).join('')}</fieldset>
+      ${checked ? `<div class="feedback ${state.ok ? '' : 'bad'}" id="feedback" tabindex="-1">
+        <strong>${state.ok ? T().correct : T().wrong}</strong>
+        ${mode === 2 ? `<p>${state.messages.map(key => T()[key]).join(' ')}</p>` : ''}
+        ${explanation(q)}</div><button type="button" class="primary" id="next">${nextText}</button>` :
+        `<button class="primary" id="check" ${state.selected.length ? '' : 'disabled'}>${mode === 1 && state.step === 20 ? T().finish : T().validate}</button>`}
+    </form>`;
+}
+function render(focus = false) {
+  document.documentElement.lang = lang;
+  document.title = T().title + ' · Gymnase — Frédéric Jaccard';
+  for (const key of ['kicker','title','backList']) $(key).textContent = T()[key];
+  $('instruction').textContent = T().instructions[mode];
+  $('langBtn').textContent = lang === 'fr' ? 'English' : 'Français';
+  syncFs();
+  $('modes').innerHTML = T().modes.map((name,i) => `<button aria-pressed="${mode === i}">${name}</button>`).join('');
+  [...$('modes').children].forEach((button,i) => button.onclick = () => {
+    if (i === mode) return;
+    const inProgress = !state.done && (mode === 1 && state.selected.length + state.answers.length > 0 || mode === 2 && state.current);
+    if (inProgress && !confirm(T().confirm)) return;
+    start(i);
+    $('modes').children[i].focus();
+  });
+  $('screen').innerHTML = state.done ? results() : !state.current ?
+    `<section class="arena"><span class="fighter" aria-hidden="true">🦠</span><h2>${T().game}</h2>
+      <p class="game-intro">${T().intro}</p><button class="primary" id="startGame">${T().startGame}</button></section>` : questionScreen();
+  if ($('restart')) $('restart').onclick = () => mode === 2 ? startGame() : (start(1), $('focusTarget').focus());
+  if ($('startGame')) $('startGame').onclick = startGame;
+  if ($('next')) $('next').onclick = advance;
+  if ($('questionForm')) {
+    $('questionForm').onsubmit = submit;
+    $('questionForm').onchange = () => {
+      state.selected = Array.from($('questionForm').querySelectorAll('input:checked'),input => Number(input.value));
+      $('check').disabled = !state.selected.length;
+    };
+  }
+  for (let i=0;i<3;i++) if ($('power'+i)) $('power'+i).onclick = () => usePower(i);
+  if (focus) $('focusTarget')?.focus();
+}
+function syncFs() { $('fsBtn').textContent = document.fullscreenElement || document.webkitFullscreenElement ? T().exit : T().fs; }
+$('fsBtn').onclick = async () => {
+  const active = document.fullscreenElement || document.webkitFullscreenElement;
+  const owner = active ? document : document.documentElement;
+  const toggle = active ? document.exitFullscreen || document.webkitExitFullscreen : owner.requestFullscreen || owner.webkitRequestFullscreen;
+  try {
+    if (!toggle) throw Error();
+    await toggle.call(owner);
+  } catch { $('instruction').textContent = T().unavailable; }
+};
+document.addEventListener('fullscreenchange',syncFs);
+document.addEventListener('webkitfullscreenchange',syncFs);
+$('langBtn').onclick = () => {
+  lang = lang === 'fr' ? 'en' : 'fr';
+  try {
+    localStorage.setItem(storageKey,lang);
+    const domain = location.hostname.endsWith('.fredericjaccard.com') ? ';domain=.fredericjaccard.com' : '';
+    document.cookie = storageKey+'='+lang+';path=/;max-age=31536000;SameSite=Lax'+domain;
+  } catch {}
+  render();
+};
+start(0);
+</script>
+<script id="fiche-portail" type="application/json">
+{
+  "id": "biologie_cellulaire",
+  "file": "biologie_cellulaire.html",
+  "theme": "unil",
+  "sub": "biology",
+  "objectives": ["unil-biologie-cellulaire"],
+  "title": {"fr":"Biologie cellulaire et moléculaire","en":"Cellular and molecular biology"},
+  "description": {"fr":"Révisez le noyau, le cycle cellulaire et la reproduction avec des QCM adaptatifs, un examen blanc et trois boss.","en":"Review the nucleus, cell cycle and reproduction with adaptive quizzes, a mock exam and three bosses."},
+  "goal": {"fr":"Expliquer les mécanismes du transport nucléaire, de la division cellulaire et de la formation des gamètes.","en":"Explain mechanisms of nuclear transport, cell division and gamete formation."},
+  "success": {"fr":"Identifier toutes les propositions correctes et justifier ses choix à l’aide des corrigés.","en":"Identify all correct options and use the explanations to justify your choices."},
+  "keywords": {"fr":["UNIL","biologie","noyau","cycle cellulaire","méiose","gamétogenèse"],"en":["UNIL","biology","nucleus","cell cycle","meiosis","gametogenesis"]}
+}
+</script>
+</body>
+</html>

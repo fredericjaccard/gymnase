@@ -465,6 +465,14 @@
       "courses": [
         "UNIL"
       ]
+    },
+    "unil-biologie-cellulaire": {
+      "title": {
+        "fr": "Expliquer le noyau, la division cellulaire et la gamétogenèse",
+        "en": "Explain the nucleus, cell division and gametogenesis"
+      },
+      "references": [],
+      "courses": ["UNIL"]
     }
   },
   "course_overrides": {}

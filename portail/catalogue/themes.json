@@ -216,6 +216,10 @@
       "chemistry": {
         "fr": "Chemistry",
         "en": "Chemistry"
+      },
+      "biology": {
+        "fr": "Biology",
+        "en": "Biology"
       }
     }
   }
