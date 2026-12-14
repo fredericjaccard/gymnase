@@ -194,6 +194,10 @@
       "geometrie": {
         "fr": "Géométrie",
         "en": "Geometry"
+      },
+      "nombres": {
+        "fr": "Nombres et opérations",
+        "en": "Numbers and operations"
       }
     }
   }
