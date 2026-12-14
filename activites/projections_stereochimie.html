@@ -9,23 +9,26 @@
 <style>
 :root{color-scheme:light;--ink:#17233b;--muted:#505e73;--line:#d7e1e9;--blue:#214fa0;--green:#21644e}
 *{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(15px,4vw,48px)}header{padding:24px 0 22px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.06;letter-spacing:-.045em;margin:8px 0 12px}h2{font-size:1.15rem;margin:0 0 6px}.subtitle,small{color:var(--muted)}.eyebrow{color:var(--green);font-size:.83rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase}.toolbar,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar{margin-bottom:18px}select,button{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:white;padding:8px 13px}button,select,summary{cursor:pointer}button:hover{border-color:var(--blue)}:focus-visible{outline:3px solid #537ad1;outline-offset:3px}.score{margin-left:auto;font-weight:650}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}.panel,details{background:white;border:1px solid var(--line);border-radius:18px;padding:16px}.source{background:#edf6fc}.target{background:#eef8f3}canvas{display:block;width:100%;height:auto;max-width:350px;margin:auto}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.choice{position:relative;padding:5px 2px 0;overflow:hidden}.letter{position:absolute;top:4px;left:7px;font-size:.85rem;font-weight:750}.choice[aria-pressed=true]{border:2px solid var(--blue);background:#edf4ff}.choice.correct{border:2px solid var(--green);background:#e3f4e9}.choice.wrong{border:2px solid #a03838;background:#fff0f0}.actions{margin-top:14px}.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.5;cursor:default}.feedback{margin:12px 0 0}.feedback:empty{display:none}details{margin-top:14px}details p{margin:8px 0}summary{font-weight:700}@media(max-width:700px){.layout{grid-template-columns:1fr}.source canvas{max-width:275px}.score{margin-left:0}.toolbar label{display:grid;gap:3px}}
+.projection{display:grid;gap:3px;align-content:start}.projection figure{margin:0;text-align:center}.projection figcaption{font-weight:700;color:var(--muted);margin-top:5px}.choice .projection figcaption{font-size:.77rem}.choice{align-content:start}.choices.switches{display:flex;flex-wrap:wrap}.choices.switches button[aria-pressed=true]{background:#edf4ff;border-color:var(--blue)}.choices.switches button[data-wrong=true]{border-color:#a03838;background:#fff0f0}.choices.switches button[data-answer=true]{border-color:var(--green);background:#e3f4e9}#comparison .projection{margin-top:8px}.source .projection figure canvas,#comparison canvas{max-width:280px}
 footer{margin-top:20px;color:var(--muted)}footer a{color:inherit}.header-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.wide main{max-width:1400px}</style>
 </head>
 <body><main>
 <header><div class="eyebrow">Biologie UNIL · Bachelor 1 · Semestre 1</div><h1>Projections stéréochimiques</h1><div class="subtitle">Newman, Cram et Fischer</div><div class="header-actions"><button id="lang" type="button">English</button><button id="full" type="button">Plein écran</button></div></header>
-<div class="toolbar"><label>Conversion <select id="mode"><option value="mix">Mode mixte</option></select></label><output class="score" id="score">Score 0 / 0</output></div>
+<div class="toolbar"><label><span id="format-label">Sens de conversion</span> <select id="mode"><option value="mix">Tous les sens</option></select></label>
+<label><span id="task-label">Type de question</span> <select id="task"></select></label>
+<label><span id="length-label">Centres stéréogènes</span> <select id="length"></select></label><output class="score" id="score">Score 0 / 0</output></div>
 <div class="layout">
 <section class="panel source"><h2 id="sourceTitle"></h2><small id="molecule"></small><div id="source"></div></section>
-<section class="panel target"><h2 id="targetTitle"></h2><small id="instruction"></small><div class="choices" id="choices"></div></section>
+<section class="panel target"><h2 id="targetTitle"></h2><small id="instruction"></small><div id="comparison"></div><div class="choices" id="choices"></div></section>
 </div>
 <div class="actions"><button class="primary" id="check" disabled>Vérifier</button><button id="hint">Indice</button><button id="reveal">Voir le corrigé</button><button id="next">Exercice suivant</button></div>
 <p class="feedback" id="feedback" role="status"></p>
 <details><summary>Rappel des conventions</summary>
-<p><strong>Newman.</strong> Regardez le long de la liaison C2 → C3. Les trois liaisons qui partent du centre appartiennent à C2. Les trois qui partent du cercle appartiennent à C3.</p>
+<p><strong>Newman.</strong> Lisez le sens indiqué au-dessus de chaque vue. Le premier carbone est à l’avant (centre) et le second est à l’arrière (cercle). Un groupe nommé Cn représente la suite de la chaîne à partir de ce carbone.</p>
 <p><strong>Cram.</strong> Le triangle plein pointe vers vous, le triangle hachuré pointe vers l’arrière et les traits simples sont dans le plan.</p>
 <p><strong>Fischer.</strong> Les liaisons horizontales pointent vers vous et les verticales vers l’arrière. Le haut de la chaîne correspond à C1 dans cette application.</p>
 <p>Comparez l’ordre spatial des quatre groupes autour de chaque carbone. Une rotation dans l’espace conserve la configuration. L’échange de deux groupes à un seul centre l’inverse.</p>
-<p>Deux projections de Newman peuvent représenter la même configuration avec des conformations différentes. Les exercices comparent les configurations de C2 et de C3.</p>
+<p>Deux projections de Newman peuvent représenter la même configuration avec des conformations différentes. Pour une chaîne longue, combinez les vues pour lire tous les centres. Chaque vue représente une liaison prise séparément.</p>
 <p><a href="https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_-Part_1_Fundamentals_%28Malik%29/03%3A_Steriochemistry/3.04%3A_Configurational_stereoisomerism">Référence · Chemistry LibreTexts</a></p>
 </details>
 <footer><a id="back" href="index.html?theme=unil&amp;sous=chemistry">← Toutes les applications</a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer></main>
@@ -33,44 +36,30 @@ footer{margin-top:20px;color:var(--muted)}footer a{color:inherit}.header-actions
 'use strict';
 const types=['Newman','Cram','Fischer'];
 const pairs=types.flatMap(a=>types.filter(b=>a!==b).map(b=>[a,b]));
+const leftPriority=[2,0,1,3];
+const rightPriority=[2,1,0,3];
+function hydroxyAcid(fr,en,count,bottom='CH₃'){
+  return {fr,en,top:'COOH',bottom,groups:Array(count).fill('OH'),priority:Array(count).fill(leftPriority)};
+}
 const compounds=[
-  {name:'2,3-dichloropentane',top:'CH₃',bottom:'CH₂CH₃',groups:['Cl','Cl'],priority:[[2,1,0,3],[2,0,1,3]]},
-  {name:'3-chlorobutan-2-ol',top:'CH₃',bottom:'CH₃',groups:['OH','Cl'],priority:[[2,1,0,3],[2,0,1,3]]},
-  {name:'Acide 2,3-dihydroxybutanoïque',top:'COOH',bottom:'CH₃',groups:['OH','OH'],priority:[[2,0,1,3],[2,0,1,3]]}
+  {fr:'Butan-2-ol',en:'Butan-2-ol',top:'CH₃',bottom:'CH₂CH₃',groups:['OH'],priority:[rightPriority]},
+  hydroxyAcid('Acide lactique','Lactic acid',1),
+  {fr:'2,3-dichloropentane',en:'2,3-dichloropentane',top:'CH₃',bottom:'CH₂CH₃',groups:['Cl','Cl'],priority:[rightPriority,leftPriority]},
+  {fr:'3-chlorobutan-2-ol',en:'3-chlorobutan-2-ol',top:'CH₃',bottom:'CH₃',groups:['OH','Cl'],priority:[rightPriority,leftPriority]},
+  hydroxyAcid('Acide 2,3-dihydroxybutanoïque','2,3-Dihydroxybutanoic acid',2),
+  hydroxyAcid('Acide 2,3,4-trihydroxypentanoïque','2,3,4-Trihydroxypentanoic acid',3),
+  hydroxyAcid('Acide 2,3,4,5-tétrahydroxyhexanoïque','2,3,4,5-Tetrahydroxyhexanoic acid',4),
+  hydroxyAcid('Acide 2,3,4,5,6-pentahydroxyheptanoïque','2,3,4,5,6-Pentahydroxyheptanoic acid',5),
+  hydroxyAcid('Acide 2,3,4,5,6,7-hexahydroxyoctanoïque','2,3,4,5,6,7-Hexahydroxyoctanoic acid',6),
+  {fr:'2,3,4-trichlorohexane',en:'2,3,4-Trichlorohexane',top:'CH₃',bottom:'CH₂CH₃',groups:['Cl','Cl','Cl'],priority:[rightPriority,rightPriority,leftPriority]}
 ];
 const $=id=>document.getElementById(id);
-const english={
-  "Départ · ": "Given · ",
-  "À trouver · ": "Find · ",
-  "Choisissez la projection qui conserve les configurations de C2 et C3.": "Choose the projection that preserves the configurations at C2 and C3.",
-  " Regardez de C2 vers C3.": " Look from C2 towards C3.",
-  "Corrigé. ": "Solution. ",
-  "Configuration inversée en ": "Configuration inverted at ",
-  " et ": " and ",
-  "Exact. ": "Correct. ",
-  "Réponse ": "Answer ",
-  "Identifiez les groupes de C2 au centre et ceux de C3 sur le cercle.": "Identify the C2 groups at the centre and the C3 groups on the circle.",
-  "Repérez le groupe vers vous (triangle plein) et le groupe vers l’arrière (triangle hachuré).": "Find the group pointing towards you (solid wedge) and the group pointing away (hashed wedge).",
-  "Placez C1 en haut. Les groupes sur les côtés sont dirigés vers vous.": "Place C1 at the top. The groups on the sides point towards you.",
-  "2,3-dichloropentane": "2,3-dichloropentane",
-  "3-chlorobutan-2-ol": "3-chlorobutan-2-ol",
-  "Acide 2,3-dihydroxybutanoïque": "2,3-dihydroxybutanoic acid",
-  " à ": " at ",
-  " h": " o’clock",
-  " sur la chaîne": " along the chain",
-  "à gauche": "on the left",
-  "à droite": "on the right",
-  "en bas": "at the bottom",
-  "en haut": "at the top",
-  " en avant": " pointing forwards",
-  " en arrière": " pointing backwards"
-};
 let lang='fr';
 try{
   const preference=document.cookie.match(/(?:^|;\s*)fj-lang=(fr|en)(?:;|$)/)?.[1]||localStorage.getItem('fj-lang');
   if(preference==='en')lang='en';
 }catch{}
-const t=fr=>lang==='en'?(english[fr]??fr):fr;
+const t=(fr,en)=>lang==='en'?en:fr;
 function shuffled(items){
   const copy=[...items];
   for(let i=copy.length-1;i>0;i--){
@@ -87,39 +76,47 @@ function orientation([a,b,c,d]){
 }
 const point=(x,y,z=0)=>[x,y,z];
 const polar=(angle,z)=>point(Math.cos(angle),Math.sin(angle),z);
-// Slot order at each center is toward C1, toward C4, group, hydrogen.
-function slots(type,index){
+// The first two slots point along the chain towards C1 and away from C1.
+function slots(type,index,side='front'){
   if(type==='Fischer')return [point(0,-1,-1),point(0,1,-1),point(-1,0,1),point(1,0,1)];
-  if(type==='Cram')return index===0
-    ? [point(0,-1),point(.45,1),point(-1,.45,1),point(1,.36,-1)]
-    : [point(-.45,-1),point(0,1),point(-1,-.36,1),point(1,-.45,-1)];
-  const axis=point(0,0,index===0?-1:1);
-  return index===0
-    ? [polar(-Math.PI/2,1),axis,polar(5*Math.PI/6,1),polar(Math.PI/6,1)]
-    : [axis,polar(Math.PI/2,-1),polar(7*Math.PI/6,-1),polar(-Math.PI/6,-1)];
+  if(type==='Cram'){
+    const slope=index%2===0?1:-1;
+    return [point(.4*slope,-1),point(.4*slope,1),point(-1,.36,1),point(1,-.36,-1)];
+  }
+  return side==='front'
+    ? [polar(-Math.PI/2,1),point(0,0,-1),polar(5*Math.PI/6,1),polar(Math.PI/6,1)]
+    : [point(0,0,1),polar(Math.PI/2,-1),polar(7*Math.PI/6,-1),polar(-Math.PI/6,-1)];
 }
-function ligands(type,compound,signs,index){
-  const positions=slots(type,index);
-  const labels=[index===0?compound.top:'C2',index===0?'C3':compound.bottom,compound.groups[index],'H'];
+function center(index){return 'C'+(index+2);}
+function ligands(type,compound,signs,index,side){
+  const positions=slots(type,index,side);
+  const labels=[index===0?compound.top:center(index-1),
+    index===signs.length-1?compound.bottom:center(index+1),compound.groups[index],'H'];
   const swap=orientation(positions)!==signs[index];
   return labels.map((label,i)=>({label,position:positions[swap&&i>=2?5-i:i]}));
 }
-function configuration(compound,sign,index){
-  const p=compound.priority[index];
-  const positions=ligands('Fischer',compound,index===0?[sign,1]:[1,sign],index).map(l=>l.position);
-  // Canvas y points down and z points toward the observer.
-  return orientation(p.map(i=>positions[i]))>0?'R':'S';
+function configuration(compound,signs,index){
+  const positions=ligands('Fischer',compound,signs,index).map(l=>l.position);
+  return orientation(compound.priority[index].map(i=>positions[i]))>0?'R':'S';
 }
-function drawing(type,compound,signs){
+function stages(count){
+  const starts=[];
+  for(let i=0;i<count-1;i+=2)starts.push(i);
+  if(count===1)starts.push(0);
+  else if(count%2)starts.push(count-2);
+  return starts;
+}
+function diagram(height){
   const canvas=document.createElement('canvas');
-  canvas.width=640; canvas.height=448;
+  canvas.width=500;
+  canvas.height=2*height;
   canvas.setAttribute('role','img');
   const ctx=canvas.getContext('2d');
   ctx.scale(2,2);
   ctx.strokeStyle=ctx.fillStyle='#17233b';
-  ctx.lineWidth=2.4;
+  ctx.lineWidth=2.1;
   ctx.lineCap='round';
-  ctx.font='600 19px system-ui';
+  ctx.font='600 16px system-ui';
   ctx.textAlign='center';
   ctx.textBaseline='middle';
   function line(x,y,u,v){
@@ -127,121 +124,239 @@ function drawing(type,compound,signs){
   }
   function bond(x,y,u,v,z=0){
     if(!z){line(x,y,u,v);return;}
-    const length=Math.hypot(u-x,v-y), nx=(y-v)/length*7, ny=(u-x)/length*7;
+    const length=Math.hypot(u-x,v-y), nx=(y-v)/length*6, ny=(u-x)/length*6;
     if(z>0){
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u+nx,v+ny);ctx.lineTo(u-nx,v-ny);ctx.closePath();ctx.fill();
     }else{
-      for(let t=.16;t<=1.001;t+=.14){
-        const a=x+(u-x)*t,b=y+(v-y)*t;
-        line(a-nx*t,b-ny*t,a+nx*t,b+ny*t);
+      for(let step=1;step<=7;step++){
+        const f=step/7,a=x+(u-x)*f,b=y+(v-y)*f;
+        line(a-nx*f,b-ny*f,a+nx*f,b+ny*f);
       }
     }
   }
-  const groups=[0,1].map(i=>ligands(type,compound,signs,i));
-  const descriptions=[];
-  if(type==='Newman'){
-    const x=160,y=112;
-    for(const i of [1,0]){
-      const visible=groups[i].filter(l=>l.position[0]||l.position[1]);
-      descriptions[i]=visible.map(({label,position:[a,b]})=>{
-        line(x+a*(i?29:0),y+b*(i?29:0),x+a*69,y+b*69);
-        ctx.fillText(label,x+a*97,y+b*95);
-        const hour=(Math.round(Math.atan2(a,-b)*6/Math.PI)+12)%12||12;
-        return label+t(' à ')+hour+t(' h');
-      }).join(', ');
-      ctx.beginPath();ctx.arc(x,y,i?29:3,0,Math.PI*2);
-      if(i)ctx.stroke();else ctx.fill();
-    }
-  }else{
-    const x0=type==='Cram'?142:160,x1=type==='Cram'?178:160;
-    line(x0,63,x1,161);
-    [0,1].forEach(i=>{
-      const x=i?x1:x0,y=i?161:63;
-      descriptions[i]=groups[i].map(({label,position:[a,b,z]},j)=>{
-        if(j===(i?0:1))return label+t(' sur la chaîne');
-        const horizontal=j>=2;
-        bond(x,y,x+a*(horizontal?54:35),y+b*(horizontal?44:30),type==='Cram'?z:0);
-        ctx.fillText(label,x+a*(horizontal?83:35),y+b*(horizontal?50:49));
-        return label+' '+(horizontal?(a<0?t('à gauche'):t('à droite')):(i?t('en bas'):t('en haut')))+
-          (type==='Cram'&&z?(z>0?t(' en avant'):t(' en arrière')):'');
-      }).join(', ');
-    });
-  }
-  canvas.setAttribute('aria-label',type+' · C2 : '+descriptions[0]+' · C3 : '+descriptions[1]);
+  return {canvas,ctx,line,bond};
+}
+function drawChain(type,compound,signs){
+  const count=signs.length;
+  const {canvas,ctx,line,bond}=diagram(132+(count-1)*56);
+  const xy=Array.from(signs,(_,i)=>[type==='Cram'?(i%2?141:109):125,66+i*56]);
+  const xEnd=type==='Cram'?125+(count%2?16:-16):125;
+  line(141-(type==='Fischer'?16:0),27,...xy[0]);
+  for(let i=1;i<count;i++)line(...xy[i-1],...xy[i]);
+  line(...xy[count-1],xEnd,xy[count-1][1]+39);
+  ctx.fillText(compound.top,type==='Cram'?141:125,17);
+  ctx.fillText(compound.bottom,xEnd,xy[count-1][1]+49);
+  const descriptions=xy.map(([x,y],i)=>{
+    ctx.save();
+    ctx.font='600 12px system-ui';
+    ctx.fillStyle='#505e73';
+    ctx.fillText(center(i),22,y);
+    ctx.restore();
+    const groups=ligands(type,compound,signs,i).slice(2);
+    return center(i)+' · '+groups.map(({label,position:[a,b,z]})=>{
+      const tilt=type==='Cram'?b:0;
+      bond(x,y,x+a*44,y+tilt*43,type==='Cram'?z:0);
+      ctx.fillText(label,x+a*65,y+tilt*52);
+      return label+' '+(a<0?t('à gauche','on the left'):t('à droite','on the right'))+
+        (type==='Cram'?(z>0?t(' en avant',' forwards'):t(' en arrière',' backwards')):'');
+    }).join(', ');
+  });
+  canvas.setAttribute('aria-label',type+' · C1 '+compound.top+' · '+descriptions.join(' · ')+' · '+compound.bottom);
   return canvas;
 }
+function drawNewman(compound,signs,start,rotation){
+  const {canvas,ctx,line}=diagram(180);
+  const x=125,y=90;
+  const descriptions=[];
+  for(const offset of [1,0]){
+    const index=start+offset;
+    const side=offset?'rear':'front';
+    let groups;
+    if(index===signs.length){
+      const terminal=compound.bottom==='CH₂CH₃'?'CH₃':'H';
+      groups=[null,terminal,'H','H'].map((label,i)=>({label,position:slots('Newman',index,'rear')[i]}));
+    }else{
+      groups=ligands('Newman',compound,signs,index,side);
+    }
+    descriptions[offset]=groups.filter(l=>l.position[0]||l.position[1]).map(({label,position:[u,v]})=>{
+      const angle=Math.atan2(v,u)+rotation;
+      const a=Math.cos(angle),b=Math.sin(angle);
+      line(x+a*(offset?22:0),y+b*(offset?22:0),x+a*56,y+b*56);
+      ctx.fillText(label,x+a*75,y+b*75);
+      const hour=(Math.round(Math.atan2(a,-b)*6/Math.PI)+12)%12||12;
+      return label+t(' à ',' at ')+hour+t(' h',' o’clock');
+    }).join(', ');
+    ctx.beginPath();ctx.arc(x,y,offset?22:3,0,Math.PI*2);
+    if(offset)ctx.stroke();else ctx.fill();
+  }
+  canvas.setAttribute('aria-label','Newman · '+center(start)+' → '+center(start+1)+' · '+descriptions.join(' / '));
+  return canvas;
+}
+function drawing(type,compound,signs,rotations){
+  const box=document.createElement('div');
+  box.className='projection';
+  if(type!=='Newman')box.append(drawChain(type,compound,signs));
+  else stages(signs.length).forEach((start,i)=>{
+    const figure=document.createElement('figure');
+    const caption=document.createElement('figcaption');
+    caption.textContent=center(start)+' → '+center(start+1);
+    figure.append(caption,drawNewman(compound,signs,start,rotations[i]));
+    box.append(figure);
+  });
+  return box;
+}
 for(const pair of pairs)$('mode').add(new Option(pair.join(' → '),pair.join(',')));
-let deck=[],current,selected,locked,attempted=0,correct=0,previousKey='';
+const tasks=['choose','build','compare'];
+const FILTERS=[
+  ['task',()=>[['mix',t('Questions mixtes','Mixed questions')],['choose',t('Choisir la projection','Choose a projection')],
+    ['build',t('Construire la projection','Build a projection')],['compare',t('Repérer les inversions','Spot inversions')]]],
+  ['length',()=>[['mix',t('Tous les niveaux','All levels')],['1-2','1–2'],['3-4','3–4'],['5-6','5–6']]]
+];
+function populateFilters(){
+  for(const [id,options] of FILTERS){
+    const field=$(id),selected=field.value||'mix';
+    field.replaceChildren(...options().map(([value,label])=>new Option(label,value)));
+    field.value=selected;
+  }
+}
+const hints={
+  Newman:['Suivez chaque flèche. Le centre du dessin est le carbone avant, le cercle est le carbone arrière.',
+    'Follow each arrow. The centre of the diagram is the front carbon and the circle is the rear carbon.'],
+  Cram:['Lisez les triangles pleins vers l’avant et les triangles hachurés vers l’arrière.',
+    'Read solid wedges towards you and hashed wedges away from you.'],
+  Fischer:['Les liaisons horizontales pointent vers vous et les verticales vers l’arrière.',
+    'Horizontal bonds point towards you and vertical ones point away.']
+};
+let current,locked=false,attempted=0,correct=0,previousCompound,taskDeck=[],directionDeck=[];
+const same=(a,b)=>a.every((v,i)=>v===b[i]);
+function updateScore(){$('score').textContent='Score '+correct+' / '+attempted;}
+function randomSigns(count){return Array.from({length:count},()=>Math.random()<.5?-1:1);}
+function flip(signs,mask){return signs.map((v,i)=>mask&(1<<i)?-v:v);}
 function start(){
-  const mode=$('mode').value;
-  if(mode==='mix'&&!deck.length)deck=shuffled(pairs);
-  const [from,to]=mode==='mix'?deck.pop():mode.split(',');
-  let compound, signs, key;
-  do{
-    compound=shuffled(compounds)[0];
-    signs=[Math.random()<.5?-1:1,Math.random()<.5?-1:1];
-    key=[from,to,compound.name,...signs].join('|');
-  }while(key===previousKey);
-  previousKey=key;
-  const options=shuffled([signs,[-signs[0],signs[1]],[signs[0],-signs[1]],signs.map(s=>-s)]);
-  current={from,to,compound,signs,options};
-  selected=-1;locked=false;
-  $('sourceTitle').textContent=t('Départ · ')+from;
-  $('targetTitle').textContent=t('À trouver · ')+to;
-  $('molecule').textContent=t(compound.name);
-  $('instruction').textContent=t('Choisissez la projection qui conserve les configurations de C2 et C3.')+
-    (to==='Newman'?t(' Regardez de C2 vers C3.'):'');
-  $('source').replaceChildren(drawing(from,compound,signs));
-  $('choices').replaceChildren(...options.map((option,i)=>{
+  const countFilter=$('length').value;
+  const available=compounds.filter(c=>countFilter==='mix'||countFilter.split('-').includes(String(c.groups.length)));
+  const compound=shuffled(available.filter(c=>c!==previousCompound))[0]||available[0];
+  previousCompound=compound;
+  if(!taskDeck.length)taskDeck=shuffled(tasks);
+  if(!directionDeck.length)directionDeck=shuffled(pairs);
+  const task=$('task').value==='mix'?taskDeck.pop():$('task').value;
+  const [from,to]=$('mode').value==='mix'?directionDeck.pop():$('mode').value.split(',');
+  const count=compound.groups.length,signs=randomSigns(count),total=2**count;
+  const masks=Array.from({length:total-1},(_,i)=>i+1);
+  const distractors=shuffled(masks);
+  const rotations=stages(count).map(()=>Math.floor(Math.random()*6)*Math.PI/3);
+  current={compound,task,from,to,signs,rotations,
+    options:shuffled([signs,...distractors.slice(0,3).map(mask=>flip(signs,mask))]),
+    target:flip(signs,Math.floor(Math.random()*total)),
+    draft:flip(signs,distractors[0]),marked:signs.map(()=>false),selected:-1};
+  locked=false;
+  $('sourceTitle').textContent=t('Départ','Given')+' · '+from;
+  $('targetTitle').textContent=t('Réponse','Answer')+' · '+to;
+  $('molecule').textContent=compound[lang]+' · '+count+' '+t(count===1?'centre stéréogène':'centres stéréogènes',count===1?'stereocentre':'stereocentres');
+  $('source').replaceChildren(drawing(from,compound,signs,rotations));
+  $('feedback').textContent='';
+  $('check').disabled=task==='choose';$('reveal').disabled=false;$('hint').disabled=false;
+  renderQuestion();
+}
+function renderQuestion(){
+  const {compound,task,to,rotations,draft,target,marked,options}=current;
+  $('choices').classList.toggle('switches',task!=='choose');
+  $('comparison').replaceChildren();
+  if(task==='choose'){
+    $('instruction').textContent=t('Choisissez la projection qui conserve tous les centres stéréogènes.',
+      'Choose the projection that preserves every stereocentre.');
+    $('choices').replaceChildren(...options.map((option,i)=>{
+      const button=document.createElement('button'),letter=document.createElement('span');
+      button.type='button';button.className='choice';
+      letter.className='letter';letter.textContent='ABCD'[i];
+      button.setAttribute('aria-pressed','false');
+      button.append(letter,drawing(to,compound,option,rotations));
+      button.onclick=()=>{
+        if(locked)return;
+        current.selected=i;
+        [...$('choices').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+        $('check').disabled=false;
+      };
+      return button;
+    }));
+    return;
+  }
+  const build=task==='build';
+  $('instruction').textContent=build
+    ? t('Inversez les centres nécessaires pour obtenir une projection équivalente.',
+        'Flip the necessary centres to build an equivalent projection.')
+    : t('Sélectionnez les centres dont la configuration est inversée. Si aucun centre ne change, vérifiez sans rien sélectionner.',
+        'Select the centres with inverted configurations. If none changed, check with nothing selected.');
+  $('comparison').append(drawing(to,compound,build?draft:target,rotations));
+  $('choices').replaceChildren(...draft.map((_,i)=>{
     const button=document.createElement('button');
-    button.type='button';button.className='choice';button.setAttribute('aria-pressed','false');
-    const letter=document.createElement('span');letter.className='letter';letter.textContent='ABCD'[i];
-    const image=drawing(to,compound,option);
-    button.setAttribute('aria-label',letter.textContent+' · '+image.getAttribute('aria-label'));
-    button.append(letter,image);
+    button.type='button';
+    button.textContent=(build?t('Inverser ','Flip '):'')+center(i);
+    if(!build)button.setAttribute('aria-pressed','false');
     button.onclick=()=>{
       if(locked)return;
-      selected=i;
-      [...$('choices').children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
-      $('check').disabled=false;
+      if(build){
+        draft[i]*=-1;
+        $('comparison').replaceChildren(drawing(to,compound,draft,rotations));
+      }else{
+        marked[i]=!marked[i];
+        button.setAttribute('aria-pressed',String(marked[i]));
+      }
     };
     return button;
   }));
-  $('feedback').textContent='';
-  $('check').disabled=true;$('reveal').disabled=false;$('hint').disabled=false;
 }
 function finish(revealed){
-  if(locked||(!revealed&&selected<0))return;
-  locked=true;
-  const {compound,signs,options}=current;
+  const {compound,task,to,signs,options,selected,draft,target,marked,rotations}=current;
+  if(locked||(!revealed&&task==='choose'&&selected<0))return;
   const answer=options.indexOf(signs);
+  const changes=target.map((v,i)=>v!==signs[i]);
+  const equivalent=task==='choose'?selected===answer:task==='build'?same(draft,signs):same(marked,changes);
+  locked=true;
   attempted++;
-  if(!revealed&&selected===answer)correct++;
-  $('score').textContent='Score '+correct+' / '+attempted;
-  [...$('choices').children].forEach((button,i)=>{
-    if(i===answer)button.classList.add('correct');
-    if(!revealed&&i===selected&&i!==answer)button.classList.add('wrong');
-    button.setAttribute('aria-disabled','true');
-  });
-  const changed=selected<0||revealed?[]:options[selected].map((s,i)=>s===signs[i]?'':'C'+(i+2)).filter(Boolean);
-  const prefix=revealed?t('Corrigé. '):changed.length?t('Configuration inversée en ')+changed.join(t(' et '))+'. ':t('Exact. ');
-  $('feedback').textContent=prefix+t('Réponse ')+'ABCD'[answer]+' · C2 '+configuration(compound,signs[0],0)+' et C3 '+configuration(compound,signs[1],1)+'.';
+  if(!revealed&&equivalent)correct++;
+  updateScore();
+  const buttons=[...$('choices').children];
+  buttons.forEach(button=>button.setAttribute('aria-disabled','true'));
+  let solution='';
+  if(task==='choose'){
+    buttons[answer].classList.add('correct');
+    if(!revealed&&!equivalent)buttons[selected].classList.add('wrong');
+    solution=t('Réponse ','Answer ')+'ABCD'[answer]+'. ';
+  }else if(task==='build'){
+    $('comparison').replaceChildren(drawing(to,compound,signs,rotations));
+    const errors=draft.flatMap((v,i)=>v!==signs[i]?[center(i)]:[]);
+    solution=!revealed&&errors.length?t('Centres à corriger : ','Centres to fix: ')+errors.join(', ')+'. ':'';
+  }else{
+    buttons.forEach((button,i)=>{
+      if(changes[i])button.dataset.answer='true';
+      if(!revealed&&marked[i]&&!changes[i])button.dataset.wrong='true';
+    });
+    const inverted=changes.flatMap((value,i)=>value?[center(i)]:[]);
+    solution=inverted.length?t('Centres inversés : ','Inverted centres: ')+inverted.join(', ')+'. ':
+      t('Aucun centre inversé. ','No inverted centres. ');
+  }
+  const prefix=revealed?t('Corrigé. ','Solution. '):equivalent?t('Exact. ','Correct. '):t('À revoir. ','Review your answer. ');
+  const rs=signs.map((_,i)=>center(i)+' '+configuration(compound,signs,i)).join(', ');
+  $('feedback').textContent=prefix+solution+t('Configuration de départ : ','Starting configuration: ')+rs+'.';
   $('check').disabled=true;$('reveal').disabled=true;$('hint').disabled=true;
 }
-const hints={
-  Newman:'Identifiez les groupes de C2 au centre et ceux de C3 sur le cercle.',
-  Cram:'Repérez le groupe vers vous (triangle plein) et le groupe vers l’arrière (triangle hachuré).',
-  Fischer:'Placez C1 en haut. Les groupes sur les côtés sont dirigés vers vous.'
-};
 $('check').onclick=()=>finish(false);
 $('reveal').onclick=()=>finish(true);
-$('hint').onclick=()=>{$('feedback').textContent=t(hints[current.from])+' '+t(hints[current.to]);};
+$('hint').onclick=()=>{
+  const {from,to,task}=current;
+  $('feedback').textContent=t(...hints[from])+' '+t(...hints[to])+
+    (task==='compare'?' '+t('Comparez les centres de même numéro.','Compare centres with the same number.'):'');
+};
 $('next').onclick=start;
-$('mode').onchange=start;
+for(const id of ['mode','task','length'])$(id).onchange=start;
 const translations={
   ".eyebrow": "UNIL Biology · Bachelor’s year 1 · Semester 1",
   "h1": "Stereochemical projections",
   ".subtitle": "Newman, Cram and Fischer",
+  "#format-label": "Conversion direction",
+  "#task-label": "Question type",
+  "#length-label": "Stereocentres",
   "#check": "Check",
   "#hint": "Hint",
   "#reveal": "Show answer",
@@ -249,11 +364,11 @@ const translations={
   "summary": "Projection conventions",
   "#back": "← All applications",
   "details a": "Reference · Chemistry LibreTexts",
-  "details p:nth-of-type(1)": "<strong>Newman.</strong> Look along the C2 → C3 bond. The three bonds from the centre belong to C2. The three bonds from the circle belong to C3.",
+  "details p:nth-of-type(1)": "<strong>Newman.</strong> Follow the viewing direction above each diagram. The first carbon is in front (centre) and the second is behind (circle). A group labelled Cn represents the rest of the chain starting at that carbon.",
   "details p:nth-of-type(2)": "<strong>Cram.</strong> A solid wedge points towards you, a hashed wedge points away, and a plain line lies in the plane.",
   "details p:nth-of-type(3)": "<strong>Fischer.</strong> Horizontal bonds point towards you and vertical bonds point away. C1 is at the top in this app.",
   "details p:nth-of-type(4)": "Compare the spatial order of the four groups around each carbon. Rotation in space preserves configuration. Swapping two groups at one centre inverts it.",
-  "details p:nth-of-type(5)": "Two Newman projections can represent the same configuration in different conformations. The exercises compare the configurations at C2 and C3."
+  "details p:nth-of-type(5)": "Two Newman projections can represent the same configuration in different conformations. For a long chain, combine the views to read every stereocentre. Each view shows one bond independently."
 };
 const displayTexts=Object.entries(translations).map(([selector,en])=>{
   const element=document.querySelector(selector);
@@ -279,7 +394,9 @@ function applyLanguage(){
   document.documentElement.lang=lang;
   for(const {element,fr,en} of displayTexts)element.innerHTML=lang==='en'?en:fr;
   document.title=document.querySelector('h1').textContent+' · Gymnase — Frédéric Jaccard';
-  $('mode').options[0].textContent=lang==='en'?'Mixed practice':'Mode mixte';
+  $('mode').options[0].textContent=t('Tous les sens','All directions');
+  populateFilters();
+  updateScore();
   $('lang').textContent=lang==='en'?'Français':'English';
   syncFull();
   start();
@@ -308,16 +425,16 @@ applyLanguage();
     "en": "Stereochemical projections"
   },
   "description": {
-    "fr": "Convertissez les projections de Newman, Cram et Fischer dans les six sens et vérifiez la configuration des deux centres.",
-    "en": "Practise all six conversions between Newman, Cram and Fischer projections and check both stereocentres."
+    "fr": "Convertissez les projections de Newman, Cram et Fischer, construisez une projection équivalente et repérez les inversions sur des molécules à un à six centres stéréogènes.",
+    "en": "Convert between Newman, Cram and Fischer, build equivalent projections, and spot inversions in molecules with one to six stereocentres."
   },
   "goal": {
-    "fr": "Associer deux projections qui représentent la même configuration aux deux centres stéréogènes.",
-    "en": "Match two projections with the same configuration at both stereocentres."
+    "fr": "Associer deux projections qui représentent la même configuration à chaque centre stéréogène.",
+    "en": "Match two projections with the same configuration at every stereocentre."
   },
   "success": {
-    "fr": "Sélectionner la projection équivalente parmi les quatre proposées.",
-    "en": "Select the equivalent projection from the four choices."
+    "fr": "Reconnaître ou construire une projection équivalente et identifier les centres dont la configuration est inversée.",
+    "en": "Recognise or construct an equivalent projection and identify the centres with inverted configurations."
   },
   "keywords": {
     "fr": [
