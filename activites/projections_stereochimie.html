@@ -6,14 +6,70 @@
 <meta name="description" content="Exercices interactifs de conversion entre les projections de Newman, Cram et Fischer.">
 <title>Projections stéréochimiques · Gymnase — Frédéric Jaccard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap">
 <style>
-:root{color-scheme:light;--ink:#17233b;--muted:#505e73;--line:#d7e1e9;--blue:#214fa0;--green:#21644e}
-*{box-sizing:border-box}body{margin:0;background:#f1f5f8;color:var(--ink);font:1rem/1.5 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:clamp(15px,4vw,48px)}header{padding:24px 0 22px}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.06;letter-spacing:-.045em;margin:8px 0 12px}h2{font-size:1.15rem;margin:0 0 6px}.subtitle,small{color:var(--muted)}.eyebrow{color:var(--green);font-size:.83rem;font-weight:750;letter-spacing:.09em;text-transform:uppercase}.toolbar,.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar{margin-bottom:18px}select,button{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:white;padding:8px 13px}button,select,summary{cursor:pointer}button:hover{border-color:var(--blue)}:focus-visible{outline:3px solid #537ad1;outline-offset:3px}.score{margin-left:auto;font-weight:650}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}.panel,details{background:white;border:1px solid var(--line);border-radius:18px;padding:16px}.source{background:#edf6fc}.target{background:#eef8f3}canvas{display:block;width:100%;height:auto;max-width:350px;margin:auto}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.choice{position:relative;padding:5px 2px 0;overflow:hidden}.letter{position:absolute;top:4px;left:7px;font-size:.85rem;font-weight:750}.choice[aria-pressed=true]{border:2px solid var(--blue);background:#edf4ff}.choice.correct{border:2px solid var(--green);background:#e3f4e9}.choice.wrong{border:2px solid #a03838;background:#fff0f0}.actions{margin-top:14px}.primary{background:var(--blue);color:white;border-color:var(--blue)}button:disabled{opacity:.5;cursor:default}.feedback{margin:12px 0 0}.feedback:empty{display:none}details{margin-top:14px}details p{margin:8px 0}summary{font-weight:700}@media(max-width:700px){.layout{grid-template-columns:1fr}.source canvas{max-width:275px}.score{margin-left:0}.toolbar label{display:grid;gap:3px}}
-.projection{display:grid;gap:3px;align-content:start}.projection figure{margin:0;text-align:center}.projection figcaption{font-weight:700;color:var(--muted);margin-top:5px}.choice .projection figcaption{font-size:.77rem}.choice{align-content:start}.choices.switches{display:flex;flex-wrap:wrap}.choices.switches button[aria-pressed=true]{background:#edf4ff;border-color:var(--blue)}.choices.switches button[data-wrong=true]{border-color:#a03838;background:#fff0f0}.choices.switches button[data-answer=true]{border-color:var(--green);background:#e3f4e9}#comparison .projection{margin-top:8px}.source .projection figure canvas,#comparison canvas{max-width:280px}
-footer{margin-top:20px;color:var(--muted)}footer a{color:inherit}.header-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.wide main{max-width:1400px}</style>
+:root{color-scheme:light;--bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;--accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Quattrocento Sans",sans-serif}
+.wrap{max-width:940px;margin:auto;padding:26px 22px}
+header{display:flex;align-items:start;justify-content:space-between;gap:12px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(28px,4.5vw,46px);line-height:1.08;color:var(--primary);margin:7px 0 16px}
+h2{font-size:1.15rem;margin-bottom:6px;color:var(--primary)}
+.kicker{font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:.18em;color:var(--accent)}
+.row,.toolbar,.actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.instruction{background:var(--primaryLight);color:var(--primary);padding:12px 16px;border-radius:12px;margin-bottom:12px}
+.toolbar{margin-bottom:14px;align-items:end}
+.toolbar label{display:grid;gap:4px;color:var(--primary);font-weight:bold;min-width:0}
+select,button{min-height:44px;border-radius:10px;border:1px solid var(--primary);background:var(--card);color:var(--primary);font:inherit;font-weight:bold;padding:8px 14px;cursor:pointer}
+select{max-width:100%}
+button:hover:not(:disabled){background:var(--primaryLight)}
+button.primary{background:var(--primary);color:white}
+button.primary:hover:not(:disabled){background:var(--ink)}
+button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.score{margin-left:auto;align-self:center;color:var(--primary);font-weight:bold}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px}
+.panel,details{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:clamp(14px,3vw,26px)}
+small{font-size:15px;color:var(--muted)}
+canvas{display:block;width:100%;height:auto;max-width:350px;margin:auto}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.choice{position:relative;align-content:start;padding:8px 4px 0;overflow:hidden;border-color:var(--line);background:var(--bg)}
+.letter{position:absolute;top:4px;left:7px;font-size:.85rem;font-weight:bold;color:var(--primary)}
+.choice[aria-pressed=true],.choices.switches button[aria-pressed=true]{border-color:var(--primary);background:var(--primaryLight);box-shadow:inset 0 0 0 1px var(--primary)}
+.choice.correct,.choices.switches button[data-answer=true]{border-color:var(--primary);background:var(--primaryLight)}
+.choice.wrong,.choices.switches button[data-wrong=true]{border-color:var(--error);background:var(--accentLight);box-shadow:none}
+.actions{margin-top:14px}
+.feedback{border:1px solid var(--primary);border-radius:10px;padding:12px 14px;margin:12px 0;background:var(--primaryLight)}
+.feedback.bad{border-color:var(--error);background:var(--accentLight)}
+.feedback:empty{display:none}
+details{padding:0 14px;margin-top:12px}
+summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:bold}
+details p{margin:0 0 8px}
+details a{color:var(--primary)}
+.projection{display:grid;gap:3px;align-content:start}
+.projection figure{margin:0;text-align:center}
+.projection figcaption{font-weight:bold;color:var(--muted);margin-top:5px}
+.choice .projection figcaption{font-size:.77rem}
+.choices.switches{display:flex;flex-wrap:wrap}
+#comparison .projection{margin-top:8px}
+.source .projection figure canvas,#comparison canvas{max-width:280px}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{color:inherit;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.wide .wrap{max-width:1400px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}.source canvas{max-width:275px}.score{margin-left:0}}
+@media(max-width:550px){.wrap{padding:14px 12px}header{flex-wrap:wrap;gap:0;margin-bottom:12px}h1{margin-bottom:8px}.toolbar label{flex:1 1 145px}}
+</style>
 </head>
-<body><main>
-<header><div class="eyebrow">Biologie UNIL · Bachelor 1 · Semestre 1</div><h1>Projections stéréochimiques</h1><div class="subtitle">Newman, Cram et Fischer</div><div class="header-actions"><button id="lang" type="button">English</button><button id="full" type="button">Plein écran</button></div></header>
+<body>
+<div class="wrap">
+<header>
+  <div><div class="kicker">UNIL · Bachelor en biologie · Année 1</div><h1>Projections stéréochimiques</h1></div>
+  <div class="row"><button id="lang" type="button">English</button><button id="full" type="button">⛶ Plein écran</button></div>
+</header>
+<main>
+<p class="instruction" id="intro">Entraînez-vous à convertir les projections de Newman, Cram et Fischer.</p>
 <div class="toolbar"><label><span id="format-label">Sens de conversion</span> <select id="mode"><option value="mix">Tous les sens</option></select></label>
 <label><span id="task-label">Type de question</span> <select id="task"></select></label>
 <label><span id="length-label">Centres stéréogènes</span> <select id="length"></select></label><output class="score" id="score">Score 0 / 0</output></div>
@@ -31,7 +87,9 @@ footer{margin-top:20px;color:var(--muted)}footer a{color:inherit}.header-actions
 <p>Deux projections de Newman peuvent représenter la même configuration avec des conformations différentes. Pour une chaîne longue, combinez les vues pour lire tous les centres. Chaque vue représente une liaison prise séparément.</p>
 <p><a href="https://chem.libretexts.org/Bookshelves/Organic_Chemistry/Organic_Chemistry_-Part_1_Fundamentals_%28Malik%29/03%3A_Steriochemistry/3.04%3A_Configurational_stereoisomerism">Référence · Chemistry LibreTexts</a></p>
 </details>
-<footer><a id="back" href="index.html?theme=unil&amp;sous=chemistry">← Toutes les applications</a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer></main>
+</main>
+<footer><a id="back" href="index.html?theme=unil&amp;sous=chemistry">← Toutes les applications</a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
 <script>
 'use strict';
 const types=['Newman','Cram','Fischer'];
@@ -113,7 +171,7 @@ function diagram(height){
   canvas.setAttribute('role','img');
   const ctx=canvas.getContext('2d');
   ctx.scale(2,2);
-  ctx.strokeStyle=ctx.fillStyle='#17233b';
+  ctx.strokeStyle=ctx.fillStyle='#20241F';
   ctx.lineWidth=2.1;
   ctx.lineCap='round';
   ctx.font='600 16px system-ui';
@@ -149,7 +207,7 @@ function drawChain(type,compound,signs){
   const descriptions=xy.map(([x,y],i)=>{
     ctx.save();
     ctx.font='600 12px system-ui';
-    ctx.fillStyle='#505e73';
+    ctx.fillStyle='#6E726B';
     ctx.fillText(center(i),22,y);
     ctx.restore();
     const groups=ligands(type,compound,signs,i).slice(2);
@@ -255,6 +313,7 @@ function start(){
   $('molecule').textContent=compound[lang]+' · '+count+' '+t(count===1?'centre stéréogène':'centres stéréogènes',count===1?'stereocentre':'stereocentres');
   $('source').replaceChildren(drawing(from,compound,signs,rotations));
   $('feedback').textContent='';
+  $('feedback').classList.remove('bad');
   $('check').disabled=task==='choose';$('reveal').disabled=false;$('hint').disabled=false;
   renderQuestion();
 }
@@ -338,6 +397,7 @@ function finish(revealed){
   }
   const prefix=revealed?t('Corrigé. ','Solution. '):equivalent?t('Exact. ','Correct. '):t('À revoir. ','Review your answer. ');
   const rs=signs.map((_,i)=>center(i)+' '+configuration(compound,signs,i)).join(', ');
+  $('feedback').classList.toggle('bad',!revealed&&!equivalent);
   $('feedback').textContent=prefix+solution+t('Configuration de départ : ','Starting configuration: ')+rs+'.';
   $('check').disabled=true;$('reveal').disabled=true;$('hint').disabled=true;
 }
@@ -351,9 +411,9 @@ $('hint').onclick=()=>{
 $('next').onclick=start;
 for(const id of ['mode','task','length'])$(id).onchange=start;
 const translations={
-  ".eyebrow": "UNIL Biology · Bachelor’s year 1 · Semester 1",
+  ".kicker": "UNIL · Biology BSc · Year 1",
   "h1": "Stereochemical projections",
-  ".subtitle": "Newman, Cram and Fischer",
+  "#intro": "Practise converting between Newman, Cram and Fischer projections.",
   "#format-label": "Conversion direction",
   "#task-label": "Question type",
   "#length-label": "Stereocentres",
@@ -376,7 +436,7 @@ const displayTexts=Object.entries(translations).map(([selector,en])=>{
 });
 function syncFull(){
   const active=document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('wide');
-  $('full').textContent=lang==='en'?(active?'Exit full screen':'Full screen'):(active?'Quitter le plein écran':'Plein écran');
+  $('full').textContent=lang==='en'?(active?'Exit full screen':'⛶ Full screen'):(active?'Quitter le plein écran':'⛶ Plein écran');
 }
 $('full').onclick=async()=>{
   const root=document.documentElement;
