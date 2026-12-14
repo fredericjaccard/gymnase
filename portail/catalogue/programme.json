@@ -441,6 +441,16 @@
       "courses": [
         "2M"
       ]
+    },
+    "math-decimaux": {
+      "title": {
+        "fr": "Associer les représentations d’un nombre décimal",
+        "en": "Match representations of a decimal number"
+      },
+      "references": [],
+      "courses": [
+        "MATH"
+      ]
     }
   },
   "course_overrides": {}
