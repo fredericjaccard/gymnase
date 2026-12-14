@@ -36,6 +36,10 @@
     "MATH": {
       "fr": "Mathématiques",
       "en": "Mathematics"
+    },
+    "UNIL": {
+      "fr": "UNIL",
+      "en": "UNIL"
     }
   },
   "references": {
@@ -450,6 +454,16 @@
       "references": [],
       "courses": [
         "MATH"
+      ]
+    },
+    "unil-stereochimie": {
+      "title": {
+        "fr": "Convertir les projections stéréochimiques",
+        "en": "Convert stereochemical projections"
+      },
+      "references": [],
+      "courses": [
+        "UNIL"
       ]
     }
   },

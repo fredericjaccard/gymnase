@@ -200,5 +200,23 @@
         "en": "Numbers and operations"
       }
     }
+  },
+  "unil": {
+    "title": {
+      "fr": "UNIL",
+      "en": "UNIL"
+    },
+    "emoji": "🧪",
+    "colors": {
+      "background": "#F2F8ED",
+      "border": "#D6E5D0",
+      "text": "#435E39"
+    },
+    "subthemes": {
+      "chemistry": {
+        "fr": "Chemistry",
+        "en": "Chemistry"
+      }
+    }
   }
 }
