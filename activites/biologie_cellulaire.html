@@ -45,6 +45,25 @@ footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)} foot
 @keyframes float{50%{transform:translateY(-6px) rotate(-7deg)}} @keyframes hit{35%{transform:rotate(18deg) scale(1.25)}}
 @media(max-width:550px){.wrap{padding:14px 12px}header{flex-wrap:wrap;gap:0;margin-bottom:12px}h1{margin-bottom:8px}nav button{flex:1 1 auto;padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+.study-list {display:grid;gap:12px;margin-top:14px}
+.study-list details {margin:0}
+.study-row {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.study-row button {flex-shrink:0}
+.study-answer {display:grid;grid-template-columns:minmax(100px,1fr) minmax(125px,1fr);gap:8px;align-items:center;margin:8px 0}
+.study-answer select {width:100%;min-height:44px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:5px}
+.study-answer.good select {border-color:var(--primary)}
+.study-answer.bad select {border-color:var(--error)}
+.study-art {margin:12px 0;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.study-art canvas {display:block;width:100%;height:auto;max-width:490px;margin:auto}
+.study-controls {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.study-figure {max-width:490px;margin:12px auto}
+.study-figure figcaption {text-align:center;margin:6px 0}
+.study-heading {margin-bottom:7px}
+.study-status {font-size:15px;color:var(--muted)}
+.study-list .study-status {display:block}
+.study-actions {margin-top:12px}
+@media(max-width:400px){.study-row{align-items:start;flex-direction:column}}
+
 </style>
 </head>
 <body>
@@ -2815,7 +2834,7 @@ const bank = [
 const I18N = {
  fr: {
   kicker:'UNIL · Bachelor en biologie · Année 1',title:'Biologie cellulaire et moléculaire',backList:'← Toutes les applications',fs:'⛶ Plein écran',exit:'Quitter le plein écran',unavailable:'Plein écran indisponible sur cet appareil',
-  modes:['Entraînement','Examen blanc','Jeu'], instructions:[
+  modes:['Entraînement','Examen blanc','Jeu','Carnet d’erreurs','Schémas','Figures'], instructions:[
    'Validez votre réponse pour voir la correction. Une question ratée revient entre la 5ᵉ et la 15ᵉ question suivante.',
    'Répondez à 20 questions tirées au hasard. Votre score et les corrigés détaillés s’affichent à la fin.',
    'Terrassez trois boss avec vos réponses. Chaque bonne réponse inflige des dégâts et charge vos pouvoirs.'
@@ -2823,13 +2842,372 @@ const I18N = {
  },
  en: {
   kicker:'UNIL · Biology BSc · Year 1',title:'Cellular and molecular biology',backList:'← All activities',fs:'⛶ Full screen',exit:'Exit full screen',unavailable:'Full screen is unavailable on this device',
-  modes:['Practice','Mock exam','Game'], instructions:[
+  modes:['Practice','Mock exam','Game','Mistake notebook','Diagrams','Figures'], instructions:[
    'Submit your answer for instant feedback. A missed question returns between the 5th and 15th following questions.',
    'Answer 20 randomly selected questions. See your score and open detailed explanations at the end.',
    'Beat three bosses with your answers. Each correct answer deals damage and charges your powers.'
   ], topics:['The nucleus','The cell cycle','Reproduction'], question:'Question', single:'One correct answer.',multi:'Multiple correct answers. Select all that apply.', validate:'Submit',next:'Next question',finish:'See my result',correct:'Correct!',wrong:'Incorrect answer',your:'Your answer',answer:'Correct answers',source:'D. Gatfield’s study guide, p.',retry:'Play again',newExam:'New exam',examTitle:'Exam result',grading:'1 point for selecting every correct option and no incorrect options.',confirm:'Leave this session and lose your progress?',game:'Panic in the Nucleus',boss:['Baron von Pore','Cyclinzilla','The Two-Headed Meiosis'],hp:'Cell integrity',enemyHp:'Boss HP',energy:'Energy',powers:['🛡 Shield','💥 Overcharge','💚 Repair'],powerHelp:'Each power costs 1 energy. Shield absorbs damage from a wrong answer, Overcharge doubles damage on a correct answer, and Repair restores one integrity point.',intro:'A pore has crowned itself emperor, a cyclin ate the clock, and a meiosis speaks in two voices. It’s up to you to get this cell back in order.',startGame:'Enter the cell',hit:'Direct hit!',block:'Your shield absorbs the blow.',damage:'The boss strikes back!',heal:'Cell repaired.',defeated:'Boss defeated!',escape:'The boss slipped away!',nextBoss:'Next boss',victory:'You saved the cell!',loss:'The cell lost the battle',report:(wins,hp)=>`${wins}/3 bosses defeated · integrity ${hp}/5`,round:(n,max)=>`Turn ${n}/${max}`
  }
 };
+const STUDY = {
+  fr:{
+    instructions:['Retrouvez vos erreurs d’examen par thème. Refaites-les maintenant ou revenez le lendemain pour réviser les questions du jour.',
+      'Complétez chaque schéma, puis validez vos choix pour voir les corrections.',
+      'Observez chaque figure et choisissez toutes les conclusions que les données permettent de tirer.'],
+    empty:'Les questions manquées en examen blanc apparaîtront ici.', due:'À revoir aujourd’hui', tomorrow:'Prévu pour demain',
+    recovered:'Réussi au rattrapage', review:'Refaire', again:'Réessayer', dueOnly:'Réviser les questions du jour',
+    todayEmpty:'Aucune question à revoir aujourd’hui.', back:'Retour au carnet', done:'Série de révision terminée',
+    unsaved:'Le stockage est indisponible. Le carnet est conservé tant que cette page reste ouverte.',
+    choose:'Choisissez…', reset:'Recommencer', expected:'Réponse attendue', cellLeft:'Cellule gauche',cellRight:'Cellule droite',
+    histogramX:'Quantité d’ADN par cellule',histogramY:'Nombre de cellules', observation:'Observation schématique',
+    diagramLabels:['Pore nucléaire','Ordre de la mitose','Séparation en méiose I','Séparation en méiose II'],
+    figureLabels:['Profil d’ADN','Pic à 4C','Champ de microscopie','Lots de chromosomes'],
+    summary:(good,total)=>`${good}/${total} réussies au rattrapage`,
+    page:'Exercice'
+  },
+  en:{
+    instructions:['Find your mock exam mistakes by topic. Retry now or return the next day to review due questions.',
+      'Complete each diagram, then submit your choices to check the answers.',
+      'Examine each figure and select every conclusion supported by the evidence.'],
+    empty:'Questions missed in a mock exam will appear here.',due:'Due today',tomorrow:'Scheduled for tomorrow',
+    recovered:'Recovered on retry',review:'Retry',again:'Try again',dueOnly:'Review due questions',
+    todayEmpty:'No questions are due today.',back:'Back to notebook',done:'Review set complete',
+    unsaved:'Storage is unavailable. The notebook is kept while this page stays open.',
+    choose:'Choose…',reset:'Start again',expected:'Expected answer',cellLeft:'Left cell',cellRight:'Right cell',
+    histogramX:'DNA content per cell',histogramY:'Number of cells',observation:'Schematic observation',
+    diagramLabels:['Nuclear pore','Mitotic sequence','Separation in meiosis I','Separation in meiosis II'],
+    figureLabels:['DNA profile','4C peak','Microscopy field','Chromosome sets'],
+    summary:(good,total)=>`${good}/${total} recovered on retry`,
+    page:'Exercise'
+  }
+};
+const S = () => STUDY[lang];
+const notebookKey = 'fj-unil-biology-mistakes-v1';
+let notebook = {};
+let notebookAvailable = true;
+try { notebook = JSON.parse(localStorage.getItem(notebookKey) || '{}') || {}; } catch { notebookAvailable = false; }
+
+function reviewDate(nextDay = false) {
+  const date = new Date();
+  if (nextDay) date.setDate(date.getDate() + 1);
+  return [date.getFullYear(),date.getMonth()+1,date.getDate()].map(n => String(n).padStart(2,'0')).join('-');
+}
+function questionKey(q) { return q.fr.prompt; }
+function saveNotebook() {
+  try { localStorage.setItem(notebookKey,JSON.stringify(notebook)); notebookAvailable = true; }
+  catch { notebookAvailable = false; }
+}
+function recordExamMistakes() {
+  for (const {q,ok} of state.answers) {
+    if (!ok) notebook[questionKey(q)] = {due:reviewDate(true), recovered:false};
+  }
+  saveNotebook();
+}
+function notebookEntries() {
+  return bank.filter(q => Object.hasOwn(notebook,questionKey(q)));
+}
+function isDue(q) {
+  const item = notebook[questionKey(q)];
+  return !item.recovered && item.due <= reviewDate();
+}
+function beginReview(questions) {
+  state.step = 1;
+  state.review = {questions:shuffle(questions), index:0, good:0, done:false};
+  showQuestion(state.review.questions[0]);
+  render(true);
+}
+function submitReview(event) {
+  event.preventDefault();
+  if (state.checked || !state.selected.length) return;
+  const q = state.current;
+  state.ok = state.selected.length === q.correct.length && state.selected.every(option => q.correct.includes(option));
+  state.checked = true;
+  if (state.ok) state.review.good++;
+  notebook[questionKey(q)] = {due:reviewDate(true), recovered:state.ok};
+  saveNotebook();
+  render();
+  $('feedback').focus();
+}
+function nextReview() {
+  state.review.index++;
+  state.step = state.review.index + 1;
+  if (state.review.index === state.review.questions.length) state.review.done = true;
+  else showQuestion(state.review.questions[state.review.index]);
+  render(true);
+}
+function notebookScreen() {
+  const warning = notebookAvailable ? '' : `<p role="status">${S().unsaved}</p>`;
+  if (state.review) {
+    const back = `<button id="closeReview">${S().back}</button>`;
+    if (state.review.done) return `<h2 id="focusTarget" tabindex="-1">${S().done}</h2><p>${S().summary(state.review.good,state.review.questions.length)}</p>${warning}<div class="study-actions">${back}</div>`;
+    return `<div class="study-controls">${back}</div>${questionScreen()}${warning}`;
+  }
+  const entries = notebookEntries();
+  const due = entries.filter(isDue);
+  return `<h2 id="focusTarget" tabindex="-1" class="study-heading">${T().modes[3]}</h2>${warning}
+    ${entries.length ? `${due.length ? `<button class="primary" id="reviewDue">${S().dueOnly} (${due.length})</button>` : `<p>${S().todayEmpty}</p>`}
+    <div class="study-list">${T().topics.map((topic,index) => {
+      const group = entries.filter(q => q.topic === index);
+      if (!group.length) return '';
+      return `<details open><summary>${topic} · ${group.length}</summary>${group.map(q => {
+        const item = notebook[questionKey(q)];
+        const status = item.recovered ? S().recovered : isDue(q) ? S().due : S().tomorrow;
+        return `<div class="study-row"><div>${q[lang].prompt}<span class="study-status">${status}</span></div>
+          <button data-retry="${bank.indexOf(q)}">${item.recovered ? S().again : S().review}</button></div>`;
+      }).join('')}</details>`;
+    }).join('')}</div>` : `<p>${S().empty}</p>`}`;
+}
+
+const diagramData = [
+  {art:'pore',correct:[2,3,0,1],page:'4–5',
+    fr:['Identifiez les structures et les compartiments A à D.',['Membrane nucléaire interne','Membrane nucléaire externe','Cytoplasme','Nucléoplasme'],
+      'La membrane externe est du côté cytoplasmique. La membrane interne borde le nucléoplasme et repose sur la lamina. Le pore traverse l’enveloppe à leur jonction.'],
+    en:['Identify structures and compartments A to D.',['Inner nuclear membrane','Outer nuclear membrane','Cytoplasm','Nucleoplasm'],
+      'The outer membrane faces the cytoplasm. The inner membrane faces the nucleoplasm and is supported by the lamina. The pore spans the envelope at their junction.']},
+  {art:'stages',correct:[2,4,0,3,1],page:'12',
+    fr:['Attribuez une étape de la mitose à chaque vignette, de A (la plus précoce) à E.',['Métaphase','Télophase','Prophase','Anaphase','Prométaphase'],
+      'Les chromosomes se condensent en prophase. L’enveloppe se désassemble en prométaphase. L’alignement précède la séparation, puis les noyaux se reforment.'],
+    en:['Assign a stage of mitosis to each panel, from A (earliest) to E.',['Metaphase','Telophase','Prophase','Anaphase','Prometaphase'],
+      'Chromosomes condense in prophase. The envelope breaks down in prometaphase. Alignment precedes separation and nuclei then re-form.']},
+  {art:'meiosis1',correct:[0,1],page:'16–17',
+    fr:['Suivez l’orientation du fuseau. Choisissez le chromosome entier qui rejoint chaque cellule à l’issue de la méiose I.',['Chromosome A entier','Chromosome B entier','Une chromatide de A et une de B','A et B entiers'],
+      'Les homologues A et B migrent vers des pôles opposés. Les deux chromatides sœurs de chaque chromosome restent ensemble.'],
+    en:['Follow spindle orientation. Choose the whole chromosome that enters each cell after meiosis I.',['Whole chromosome A','Whole chromosome B','One chromatid from A and one from B','Both whole chromosomes'],
+      'Homologues A and B move to opposite poles. Both sister chromatids of each chromosome remain together.']},
+  {art:'meiosis2',correct:[0,1],page:'17',
+    fr:['Suivez l’orientation du fuseau. Choisissez ce qui rejoint chaque cellule à l’issue de la méiose II.',['Chromatide A seule','Chromatide B seule','Les deux chromatides','Aucune chromatide'],
+      'Les deux kinétochores sœurs sont orientés vers des pôles opposés. Chaque cellule fille reçoit une chromatide de ce chromosome.'],
+    en:['Follow spindle orientation. Choose what enters each cell after meiosis II.',['Chromatid A only','Chromatid B only','Both chromatids','No chromatid'],
+      'The sister kinetochores face opposite poles. Each daughter cell receives one chromatid of this chromosome.']}
+];
+const figureData = [
+  {art:'mixed',correct:[0,2],page:'8',
+    fr:['On mesure l’ADN des cellules d’une population diploïde en prolifération. Quelles conclusions sont compatibles avec le profil ?',
+      ['Les cellules entre 2C et 4C peuvent être en phase S','Toutes les cellules à 4C sont en métaphase','La réplication augmente la quantité d’ADN sans changer la ploïdie','Le pic à 2C prouve la présence de gamètes'],
+      'Les valeurs intermédiaires correspondent à une réplication en cours dans ce contexte. Le pic à 4C peut inclure des cellules en G2 ou en mitose, et la quantité d’ADN ne permet pas à elle seule de déduire la ploïdie.'],
+    en:['DNA content was measured in a proliferating diploid population. Which conclusions fit the profile?',
+      ['Cells between 2C and 4C may be in S phase','Every cell at 4C is in metaphase','Replication increases DNA content without changing ploidy','The 2C peak proves gametes are present'],
+      'In this context, intermediate values fit ongoing replication. The 4C peak can include G2 or mitotic cells, and DNA content alone does not establish ploidy.']},
+  {art:'peak',correct:[1,2],page:'8, 12',
+    fr:['La plupart des cellules de cet échantillon diploïde se trouvent à 4C. Que peut-on conclure, et quelle observation aiderait à trancher ?',
+      ['L’échantillon est nécessairement en G2','Le profil seul ne distingue pas G2 de la mitose','Des chromosomes alignés sur une plaque équatoriale indiqueraient une métaphase','Le pic à 4C impose une ploïdie 4N'],
+      'Une cellule diploïde à 4C peut avoir achevé S et se situer en G2 ou en mitose. La position et la condensation des chromosomes apportent une information complémentaire.'],
+    en:['Most cells in this diploid sample are at 4C. What can you conclude, and what observation would help resolve the ambiguity?',
+      ['The sample must be in G2','The profile alone cannot distinguish G2 from mitosis','Chromosomes aligned on an equatorial plate would indicate metaphase','A 4C peak implies 4N ploidy'],
+      'A diploid cell at 4C may have completed S and be in G2 or mitosis. Chromosome location and condensation provide complementary evidence.']},
+  {art:'micro',correct:[0,3],page:'12',
+    fr:['L’image schématise un champ où les chromosomes condensés ont été marqués. Quelles observations soutiennent une identification de l’anaphase ?',
+      ['Deux ensembles de chromosomes sont déjà séparés','Les chromosomes forment une seule plaque centrale','Deux noyaux à chromatine diffuse sont déjà reformés','L’espace entre les deux ensembles est dégagé'],
+      'Les deux groupes condensés sont éloignés du centre. En métaphase ils sont encore alignés sur une seule plaque, et en télophase ils commencent à se décompacter autour de noyaux en reformation.'],
+    en:['The schematic shows a microscopy field with labelled condensed chromosomes. Which observations support identifying anaphase?',
+      ['Two chromosome groups have already separated','Chromosomes form one central plate','Two nuclei with diffuse chromatin have already re-formed','There is a clear gap between the two groups'],
+      'The two condensed groups flank a clear centre. Metaphase chromosomes are aligned on one plate, and telophase chromosomes begin decondensing as nuclei re-form.']},
+  {art:'products',correct:[1,3],page:'17',
+    fr:['Les traits montrent les copies d’un chromosome dans chacun des quatre produits d’une seule méiose. Quelles conclusions sont justifiées si une seule erreur de séparation s’est produite ?',
+      ['Les quatre produits ont un nombre anormal de copies','Deux produits ont une seule copie','La non-disjonction des homologues en méiose I explique ce profil','Une non-disjonction des chromatides sœurs en méiose II explique ce profil'],
+      'Un produit a deux copies, un produit n’en a aucune et les deux autres sont normaux. Une non-disjonction en méiose I aurait affecté les quatre produits.'],
+    en:['The marks show copies of one chromosome in each of four products from a single meiosis. Which conclusions are supported if there was only one segregation error?',
+      ['All four products have an abnormal copy number','Two products carry one copy','Homologue nondisjunction in meiosis I explains the pattern','Sister-chromatid nondisjunction in meiosis II explains the pattern'],
+      'One product has two copies, one has none and the other two are normal. Nondisjunction in meiosis I would affect all four products.']}
+];
+
+function exercises() { return mode === 4 ? diagramData : figureData; }
+function loadExercise(index) {
+  const entry = exercises()[index];
+  state.exercise = {index, answers:[], checked:false, order:shuffle(entry[lang][1].map((_,i) => i))};
+}
+const figureAlts = {
+  fr:{
+    pore:'Pore vu en coupe. A au-dessus des deux membranes, B en dessous. C pointe vers la membrane inférieure, D vers la membrane supérieure. Des ribosomes sont dessinés au-dessus.',
+    stages:'A : chromosomes condensés dans un noyau. B : chromosomes dispersés avec fibres du fuseau, sans enveloppe. C : chromosomes sur une seule ligne centrale. D : deux groupes migrent en sens opposés. E : deux noyaux se reforment.',
+    meiosis1:'Deux chromosomes répliqués A et B. La fibre du pôle gauche rejoint A et celle du pôle droit rejoint B.',
+    meiosis2:'Un chromosome répliqué. Les fibres du pôle gauche rejoignent la chromatide A et celles du pôle droit la chromatide B.',
+    mixed:'Histogramme avec un grand pic centré à 2C, un signal étalé entre 2C et 4C, et un second pic vers 4C.',
+    peak:'Histogramme avec presque toutes les cellules dans un pic centré à 4C.',
+    micro:'Cellule schématisée contenant deux groupes de chromosomes condensés et une zone centrale dégagée.',
+    products:'Quatre cellules. La première contient deux copies, la deuxième aucune, la troisième une copie et la quatrième une copie.'
+  },
+  en:{
+    pore:'Pore in cross-section. A is above the two membranes and B below. C points to the lower membrane and D to the upper membrane. Ribosomes are shown above.',
+    stages:'A: condensed chromosomes in one nucleus. B: scattered chromosomes with spindle fibres and no envelope. C: chromosomes in one central row. D: two groups moving apart. E: two re-forming nuclei.',
+    meiosis1:'Two duplicated chromosomes, A and B. The left pole fibre attaches to A and the right pole fibre attaches to B.',
+    meiosis2:'One duplicated chromosome. Left pole fibres attach to chromatid A and right pole fibres attach to chromatid B.',
+    mixed:'Histogram with a large peak at 2C, a spread between 2C and 4C, and a second peak near 4C.',
+    peak:'Histogram with almost all cells in a peak centred at 4C.',
+    micro:'Schematic cell with two groups of condensed chromosomes and a clear gap in the centre.',
+    products:'Four cells. The first has two copies, the second none, the third one and the fourth one.'
+  }
+};
+function exerciseScreen() {
+  const ex = state.exercise;
+  const entry = exercises()[ex.index];
+  const [prompt, options, why] = entry[lang];
+  const labels = mode === 4 ? S().diagramLabels : S().figureLabels;
+  const choose = ex.order.map(i => `<option value="${i}">${options[i]}</option>`).join('');
+  const rowLabels = entry.art.startsWith('meiosis') ? [S().cellLeft,S().cellRight] :
+    entry.correct.map((_,i) => String.fromCharCode(65+i));
+  const fields = mode === 4 ? rowLabels.map((label,i) => {
+    const value = ex.answers[i];
+    const status = ex.checked ? (value === entry.correct[i] ? 'good' : 'bad') : '';
+    return `<label class="study-answer ${status}"><span>${status === 'good' ? '✓ ' : status === 'bad' ? '✗ ' : ''}${label}</span>
+      <select data-field="${i}" ${ex.checked ? 'disabled' : ''}>
+        <option value="">${S().choose}</option>${choose.replace(`value="${value}"`,`value="${value}" selected`)}</select></label>`;
+  }).join('') : ex.order.map(i => {
+    const selected = ex.answers.includes(i);
+    const good = entry.correct.includes(i);
+    return `<label class="option ${ex.checked && good ? 'correct' : ex.checked && selected ? 'missed' : ''}">
+      <input type="checkbox" value="${i}" ${selected ? 'checked' : ''} ${ex.checked ? 'disabled' : ''}>
+      <span>${ex.checked && good ? '✓ ' : ex.checked && selected ? '✗ ' : ''}${options[i]}</span></label>`;
+  }).join('');
+  const ready = mode === 4 ? ex.answers.filter(Number.isInteger).length === entry.correct.length : ex.answers.length > 0;
+  const examples = entry.correct.map((answer,i) => mode === 4 ? rowLabels[i]+' · '+options[answer] : options[answer]);
+  return `<div class="study-controls">${labels.map((label,i) => `<button data-exercise="${i}" aria-pressed="${i === ex.index}">${label}</button>`).join('')}</div>
+    <h2 class="study-heading" id="focusTarget" tabindex="-1">${prompt}</h2>
+    <figure class="study-art study-figure"><canvas id="studyCanvas" width="500" height="215" role="img" aria-label="${figureAlts[lang][entry.art]}"></canvas></figure>
+    <form id="studyForm">${fields}
+      ${ex.checked ? `<div class="feedback ${ex.ok ? '' : 'bad'}" id="studyFeedback" tabindex="-1">
+        <strong>${ex.ok ? T().correct : T().wrong}</strong><ul>${examples.map(item => '<li>'+item+'</li>').join('')}</ul>
+        <p>${why}</p><p class="source">${T().source} ${entry.page}</p></div>
+        <div class="row"><button type="button" id="resetExercise">${S().reset}</button>
+          ${ex.index+1 < labels.length ? `<button type="button" class="primary" data-exercise="${ex.index+1}">${T().next}</button>` : ''}</div>`
+        : `<button class="primary" id="submitExercise" ${ready ? '' : 'disabled'}>${T().validate}</button>`}
+    </form>`;
+}
+function studyScreen() { return mode === 3 ? notebookScreen() : exerciseScreen(); }
+function bindStudy() {
+  if (mode === 3) {
+    if ($('closeReview')) $('closeReview').onclick = () => {state.review = null; state.current = null; render(true);};
+    if ($('reviewDue')) $('reviewDue').onclick = () => beginReview(notebookEntries().filter(isDue));
+    for (const button of document.querySelectorAll('[data-retry]')) {
+      button.onclick = () => beginReview([bank[Number(button.dataset.retry)]]);
+    }
+    if ($('questionForm')) {
+      $('questionForm').onsubmit = submitReview;
+      $('questionForm').onchange = () => {
+        state.selected = Array.from($('questionForm').querySelectorAll('input:checked'), input => Number(input.value));
+        $('check').disabled = !state.selected.length;
+      };
+    }
+    if ($('next')) $('next').onclick = nextReview;
+    return;
+  }
+  const entry = exercises()[state.exercise.index];
+  const ex = state.exercise;
+  drawStudy(entry.art);
+  for (const button of document.querySelectorAll('[data-exercise]')) {
+    button.onclick = () => {loadExercise(Number(button.dataset.exercise)); render(true);};
+  }
+  if ($('resetExercise')) $('resetExercise').onclick = () => {loadExercise(ex.index); render(true);};
+  $('studyForm').onchange = () => {
+    const fields = mode === 4 ? $('studyForm').querySelectorAll('select') : $('studyForm').querySelectorAll('input:checked');
+    ex.answers = Array.from(fields,field => field.value === '' ? null : Number(field.value));
+    $('submitExercise').disabled = mode === 4 ? ex.answers.includes(null) : !ex.answers.length;
+  };
+  $('studyForm').onsubmit = event => {
+    event.preventDefault();
+    if (ex.checked || $('submitExercise').disabled) return;
+    ex.checked = true;
+    ex.ok = mode === 4 ? entry.correct.every((answer,i) => answer === ex.answers[i]) :
+      entry.correct.length === ex.answers.length && entry.correct.every(answer => ex.answers.includes(answer));
+    render();
+    $('studyFeedback').focus();
+  };
+}
+
+function drawStudy(art) {
+  const ctx = $('studyCanvas').getContext('2d');
+  const green = '#155E4C', pale = '#E3F0EA', orange = '#D96A08', ink = '#20241F';
+  const line = (x,y,a,b,color=ink,width=2) => {
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(a,b); ctx.strokeStyle=color; ctx.lineWidth=width; ctx.stroke();
+  };
+  const oval = (x,y,rx,ry,color=green,fill=pale) => {
+    ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,2*Math.PI);
+    if(fill){ctx.fillStyle=fill;ctx.fill();}
+    ctx.strokeStyle=color;ctx.lineWidth=2;ctx.stroke();
+  };
+  const label = (value,x,y,align='center') => {
+    ctx.font='bold 17px sans-serif'; ctx.fillStyle=ink; ctx.textAlign=align; ctx.fillText(value,x,y);
+  };
+  const chrom = (x,y,color=green,scale=1) => {
+    line(x-8*scale,y-13*scale,x+8*scale,y+13*scale,color,4);
+    line(x+8*scale,y-13*scale,x-8*scale,y+13*scale,color,4);
+  };
+  if (art === 'mixed' || art === 'peak') {
+    const heights = art === 'mixed' ? [1,3,12,42,83,135,73,31,18,16,19,22,20,19,24,36,58,95,60,24,7,2] :
+      [1,0,2,2,3,5,3,4,4,4,5,5,6,6,8,13,45,145,81,25,7,2];
+    line(66,169,478,169); line(66,169,66,13);
+    heights.forEach((height,index) => {
+      ctx.fillStyle=green;ctx.fillRect(70+index*18,168-height,16,height);
+    });
+    label('2C',168,188);label('4C',384,188);label(S().histogramX,270,208);
+    ctx.save();ctx.translate(24,105);ctx.rotate(-Math.PI/2);label(S().histogramY,0,0);ctx.restore();
+    return;
+  }
+  if (art === 'pore') {
+    for (const y of [83,90,124,131]) {
+      line(32,y,220,y,green,3);line(280,y,468,y,green,3);
+    }
+    oval(220,107,11,28,orange,'#FDEBD8');oval(280,107,11,28,orange,'#FDEBD8');
+    for (const x of [61,81,102,329,350,370]) oval(x,72,4,4,green,green);
+    label('A',235,45);label('B',235,172);label('C',422,170);label('D',423,48);
+    line(421,151,399,130);line(422,55,399,83);
+    return;
+  }
+  if (art === 'stages') {
+    for(let i=0;i<5;i++) {
+      const x=50+100*i;
+      oval(x,112,44,58);
+      label(String.fromCharCode(65+i),x,38);
+      if(i===0) oval(x,111,27,32,green,null);
+      if(i===4) {
+        oval(x-21,112,16,25,green,null);oval(x+21,112,16,25,green,null);
+        line(x-26,101,x-17,120,orange,2);line(x+16,100,x+25,119,orange,2);
+      } else if (i===3) {
+        for (const dx of [-22,22]) for (const dy of [-15,15]) chrom(x+dx,112+dy,orange,.42);
+      } else {
+        for (let j=0;j<3;j++) chrom(x+(i===2 ? 0 : (j-1)*12),91+j*19,orange,.54);
+        if (i>0) for(const y of [91,112,131]){
+          line(x-39,112,x-5,y,green,1);line(x+39,112,x+5,y,green,1);
+        }
+      }
+    }
+    return;
+  }
+  if (art === 'meiosis1' || art === 'meiosis2') {
+    oval(250,78,195,65);
+    oval(75,78,5,5,green,green);oval(425,78,5,5,green,green);
+    if (art === 'meiosis1') {
+      line(75,78,217,78,green);line(425,78,283,78,green);
+      chrom(217,78,green,1.5);chrom(283,78,orange,1.5);label('A',217,47);label('B',283,47);
+    } else {
+      line(75,78,245,78,green);line(425,78,255,78,green);
+      line(229,56,249,103,green,5);line(271,56,251,103,orange,5);
+      label('A',222,48);label('B',278,48);
+    }
+    oval(145,175,27,23);oval(355,175,27,23);
+    label(S().cellLeft,145,212);label(S().cellRight,355,212);
+    return;
+  }
+  if (art === 'micro') {
+    oval(250,102,205,88);
+    for (const [x,y] of [[136,75],[155,126],[177,103],[190,58],[365,75],[346,126],[324,103],[311,58]]) {
+      line(x-9,y-6,x,y+4,orange,5);line(x,y+4,x+10,y-4,orange,5);
+    }
+    label(S().observation,250,210);
+    return;
+  }
+  for (let i=0;i<4;i++) {
+    const x=62+i*125;
+    oval(x,100,48,64);
+    const count=[2,0,1,1][i];
+    for(let j=0;j<count;j++) {
+      const at=x+(j-(count-1)/2)*16;
+      line(at-5,86,at+5,114,orange,5);
+    }
+    label(String.fromCharCode(65+i),x,185);
+  }
+}
+
 const $ = id => document.getElementById(id);
 const T = () => I18N[lang];
 const bosses = ['👑','🦖','🐲'];
@@ -2897,6 +3275,7 @@ function start(selectedMode) {
     state.exam = examQuestions();
     showQuestion(state.exam[0]);
   }
+  if (selectedMode >= 4) loadExercise(0);
   render();
 }
 function startBoss() {
@@ -2961,7 +3340,10 @@ function advance() {
   state.step++;
   if (mode === 0) nextPractice();
   if (mode === 1) {
-    if (state.step > state.exam.length) state.done = true;
+    if (state.step > state.exam.length) {
+      state.done = true;
+      recordExamMistakes();
+    }
     else showQuestion(state.exam[state.step - 1]);
   }
   if (mode === 2) {
@@ -2987,7 +3369,7 @@ function results() {
   }
   const score = state.answers.filter(item => item.ok).length;
   return `<div class="result"><p>${T().examTitle}</p><h2 id="focusTarget" tabindex="-1">${score} / 20</h2><p>${T().grading}</p>
-    <button id="restart">${T().newExam}</button></div>` +
+    <div class="row study-actions"><button id="restart">${T().newExam}</button>${score < 20 ? `<button id="openNotebook">${T().modes[3]}</button>` : ''}</div></div>` +
     state.answers.map(({q,selected,ok},index) => `<details>
       <summary>${ok ? '✓' : '✗'} ${index+1}. ${q[lang].prompt}</summary>
       <p><strong>${T().your}</strong> · ${selected.map(i => q[lang].options[i]).join(' · ')}</p>
@@ -3014,7 +3396,7 @@ function questionScreen() {
   const endsGame = mode === 2 && (!state.hp || state.escaped || (!state.enemy && state.stage === 2));
   const nextText = endsGame ? T().finish : mode === 2 && !state.enemy ? T().nextBoss : T().next;
   return `${mode === 2 ? arena() : ''}
-    <div class="meta"><span>${T().topics[q.topic]}</span><span>${T().question} ${state.step}${mode === 1 ? ' / 20' : ''}</span></div>
+    <div class="meta"><span>${T().topics[q.topic]}</span><span>${T().question} ${state.step}${mode === 1 ? ' / 20' : mode === 3 ? ' / ' + state.review.questions.length : ''}</span></div>
     ${mode === 1 ? `<progress aria-label="${T().question}" value="${state.step}" max="20"></progress>` : ''}
     <form id="questionForm"><fieldset ${checked ? 'disabled' : ''}><legend id="focusTarget" tabindex="-1">${q[lang].prompt}</legend>
       <p class="hint">${multi ? T().multi : T().single}</p>
@@ -3036,7 +3418,7 @@ function render(focus = false) {
   document.documentElement.lang = lang;
   document.title = T().title + ' · Gymnase — Frédéric Jaccard';
   for (const key of ['kicker','title','backList']) $(key).textContent = T()[key];
-  $('instruction').textContent = T().instructions[mode];
+  $('instruction').textContent = T().instructions[mode] || S().instructions[mode-3];
   $('langBtn').textContent = lang === 'fr' ? 'English' : 'Français';
   syncFs();
   $('modes').innerHTML = T().modes.map((name,i) => `<button aria-pressed="${mode === i}">${name}</button>`).join('');
@@ -3047,9 +3429,15 @@ function render(focus = false) {
     start(i);
     $('modes').children[i].focus();
   });
-  $('screen').innerHTML = state.done ? results() : !state.current ?
+  $('screen').innerHTML = mode >= 3 ? studyScreen() : state.done ? results() : !state.current ?
     `<section class="arena"><span class="fighter" aria-hidden="true">🦠</span><h2>${T().game}</h2>
       <p class="game-intro">${T().intro}</p><button class="primary" id="startGame">${T().startGame}</button></section>` : questionScreen();
+  if (mode >= 3) {
+    bindStudy();
+    if (focus) $('focusTarget')?.focus();
+    return;
+  }
+  if ($('openNotebook')) $('openNotebook').onclick = () => start(3);
   if ($('restart')) $('restart').onclick = () => mode === 2 ? startGame() : (start(1), $('focusTarget').focus());
   if ($('startGame')) $('startGame').onclick = startGame;
   if ($('next')) $('next').onclick = advance;
