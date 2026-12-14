@@ -64,6 +64,22 @@ footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)} foot
 .study-actions {margin-top:12px}
 @media(max-width:400px){.study-row{align-items:start;flex-direction:column}}
 
+nav{display:flex}
+.exercise-picker{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:13px}
+.exercise-picker select{flex:1 1 210px;min-width:0;max-width:100%;min-height:44px;font:inherit;background:var(--bg);color:var(--ink);border-radius:8px;border:1px solid var(--primary);padding:6px 9px}
+.flow-steps{display:flex;flex-wrap:wrap;gap:8px;align-items:center;list-style:none;margin:0;padding:0}
+.flow-steps li{position:relative;padding:9px 11px;flex:1 1 155px;background:var(--primaryLight);border:1px solid var(--primary);border-radius:8px}
+.flow-steps li:not(:last-child){margin-right:14px}
+.flow-steps li:not(:last-child)::after{content:'→';position:absolute;left:calc(100% + 3px);top:50%;transform:translateY(-50%);color:var(--primary);font-weight:bold}
+.flow-steps li.gap{background:var(--accentLight);border-color:var(--accent)}
+.study-table{border-collapse:collapse;width:100%;font-size:15px}
+.study-table caption{text-align:left;color:var(--muted);margin-bottom:6px}
+.study-table th,.study-table td{border:1px solid var(--line);padding:6px 8px;text-align:left;overflow-wrap:anywhere}
+.study-table thead th{background:var(--primaryLight);color:var(--primary)}
+.study-table .numeric{background-image:linear-gradient(to right,var(--primaryLight) var(--value),transparent var(--value));background-size:100% 70%;background-repeat:no-repeat;background-position:center;font-variant-numeric:tabular-nums}
+.study-table tbody th{font-weight:bold;background:var(--card)}
+.study-art.wide{max-width:none;margin:12px 0}
+@media(max-width:480px){.study-table{font-size:13px}.study-table th,.study-table td{padding:4px}.flow-steps li{flex-basis:100%}.flow-steps li:not(:last-child){margin:0 0 11px}.flow-steps li:not(:last-child)::after{content:'↓';left:50%;top:calc(100% + 2px);transform:none}}
 </style>
 </head>
 <body>
@@ -2863,7 +2879,7 @@ const STUDY = {
     diagramLabels:['Pore nucléaire','Ordre de la mitose','Séparation en méiose I','Séparation en méiose II'],
     figureLabels:['Profil d’ADN','Pic à 4C','Champ de microscopie','Lots de chromosomes'],
     summary:(good,total)=>`${good}/${total} réussies au rattrapage`,
-    page:'Exercice'
+    page:'Exercice', previous:'Précédent', nextExercise:'Suivant', sample:'Données illustratives', original:'Exercices d’origine', added:'Autres exercices'
   },
   en:{
     instructions:['Find your mock exam mistakes by topic. Retry now or return the next day to review due questions.',
@@ -2878,7 +2894,7 @@ const STUDY = {
     diagramLabels:['Nuclear pore','Mitotic sequence','Separation in meiosis I','Separation in meiosis II'],
     figureLabels:['DNA profile','4C peak','Microscopy field','Chromosome sets'],
     summary:(good,total)=>`${good}/${total} recovered on retry`,
-    page:'Exercise'
+    page:'Exercise', previous:'Previous', nextExercise:'Next', sample:'Illustrative data', original:'Original exercises', added:'Further exercises'
   }
 };
 const S = () => STUDY[lang];
@@ -2978,7 +2994,735 @@ const diagramData = [
     fr:['Suivez l’orientation du fuseau. Choisissez ce qui rejoint chaque cellule à l’issue de la méiose II.',['Chromatide A seule','Chromatide B seule','Les deux chromatides','Aucune chromatide'],
       'Les deux kinétochores sœurs sont orientés vers des pôles opposés. Chaque cellule fille reçoit une chromatide de ce chromosome.'],
     en:['Follow spindle orientation. Choose what enters each cell after meiosis II.',['Chromatid A only','Chromatid B only','Both chromatids','No chromatid'],
-      'The sister kinetochores face opposite poles. Each daughter cell receives one chromatid of this chromosome.']}
+      'The sister kinetochores face opposite poles. Each daughter cell receives one chromatid of this chromosome.']},
+  ...[
+  {
+    "art": "flow",
+    "page": "4–5",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Complétez le trajet de cette cargaison.",
+      [
+        "Importine",
+        "Ran-GTP",
+        "Exportine",
+        "Ran-GAP"
+      ],
+      "L’importine reconnaît le NLS. Dans le noyau, sa liaison à Ran-GTP favorise la libération de la cargaison."
+    ],
+    "en": [
+      "Complete this cargo’s route.",
+      [
+        "Importin",
+        "Ran-GTP",
+        "Exportin",
+        "Ran-GAP"
+      ],
+      "Importin recognises the NLS. Binding of Ran-GTP in the nucleus promotes cargo release."
+    ],
+    "title": {
+      "fr": "Transport entrant",
+      "en": "Nuclear import"
+    },
+    "visual": {
+      "fr": [
+        "Cytoplasme : grande protéine portant un NLS",
+        "A · Récepteur qui capte la cargaison",
+        "Pore nucléaire",
+        "B · Facteur qui favorise la libération côté noyau"
+      ],
+      "en": [
+        "Cytoplasm: large protein carrying an NLS",
+        "A · Receptor capturing cargo",
+        "Nuclear pore",
+        "B · Factor promoting release in the nucleus"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "4–5",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Identifiez le récepteur et le déclencheur de la dissociation.",
+      [
+        "Exportine",
+        "Hydrolyse du GTP sur Ran",
+        "Importine",
+        "Échange GDP contre GTP sur Ran"
+      ],
+      "L’exportine s’associe à la cargaison et à Ran-GTP dans le noyau. L’hydrolyse du GTP favorise la libération côté cytoplasmique."
+    ],
+    "en": [
+      "Identify the receptor and the trigger for disassembly.",
+      [
+        "Exportin",
+        "Hydrolysis of GTP on Ran",
+        "Importin",
+        "Exchange of GDP for GTP on Ran"
+      ],
+      "Exportin associates with cargo and Ran-GTP in the nucleus. GTP hydrolysis promotes cargo release on the cytoplasmic side."
+    ],
+    "title": {
+      "fr": "Transport sortant",
+      "en": "Nuclear export"
+    },
+    "visual": {
+      "fr": [
+        "Noyau : cargaison portant un NES + Ran-GTP",
+        "A · Récepteur d’export",
+        "Pore nucléaire",
+        "B · Événement du côté cytoplasmique"
+      ],
+      "en": [
+        "Nucleus: NES cargo + Ran-GTP",
+        "A · Export receptor",
+        "Nuclear pore",
+        "B · Event on the cytoplasmic side"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "4–5",
+    "correct": [
+      1,
+      0
+    ],
+    "fr": [
+      "Placez les régulateurs aux deux points du cycle.",
+      [
+        "Ran-GAP",
+        "Ran-GEF",
+        "Importine",
+        "Nucléoporine FG"
+      ],
+      "Ran-GEF promeut l’échange GDP–GTP dans le noyau. Ran-GAP stimule l’hydrolyse côté cytoplasmique."
+    ],
+    "en": [
+      "Place the regulators at the two points in the cycle.",
+      [
+        "Ran-GAP",
+        "Ran-GEF",
+        "Importin",
+        "FG nucleoporin"
+      ],
+      "Ran-GEF promotes GDP–GTP exchange in the nucleus. Ran-GAP stimulates hydrolysis on the cytoplasmic side."
+    ],
+    "title": {
+      "fr": "Cycle de Ran",
+      "en": "Ran cycle"
+    },
+    "visual": {
+      "fr": [
+        "Noyau : Ran-GDP",
+        "A · Échange du nucléotide",
+        "Ran-GTP → passage vers le cytoplasme",
+        "B · Stimulation de l’hydrolyse",
+        "Ran-GDP cytoplasmique"
+      ],
+      "en": [
+        "Nucleus: Ran-GDP",
+        "A · Nucleotide exchange",
+        "Ran-GTP → passage to cytoplasm",
+        "B · Hydrolysis stimulation",
+        "Cytoplasmic Ran-GDP"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "4–6",
+    "correct": [
+      1,
+      2,
+      0
+    ],
+    "fr": [
+      "Complétez le parcours d’un ARN messager.",
+      [
+        "Traduction",
+        "Transcription",
+        "Export par un pore",
+        "Réplication"
+      ],
+      "Le pré-ARNm est transcrit puis maturé côté nucléaire. L’ARNm passe ensuite par un pore et peut être traduit dans le cytoplasme."
+    ],
+    "en": [
+      "Complete the route of a messenger RNA.",
+      [
+        "Translation",
+        "Transcription",
+        "Export through a pore",
+        "Replication"
+      ],
+      "Pre-mRNA is transcribed and processed in the nucleus. mRNA then passes through a pore and can be translated in the cytoplasm."
+    ],
+    "title": {
+      "fr": "Transport et traduction",
+      "en": "Transport and translation"
+    },
+    "visual": {
+      "fr": [
+        "Gène dans le noyau",
+        "A · Production du pré-ARNm",
+        "Maturation de l’ARN",
+        "B · Passage vers le cytoplasme",
+        "C · Production d’une protéine"
+      ],
+      "en": [
+        "Gene in the nucleus",
+        "A · Pre-mRNA production",
+        "RNA processing",
+        "B · Passage to the cytoplasm",
+        "C · Protein production"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "5",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Complétez ce trajet en distinguant l’assemblage de la sous-unité de son utilisation.",
+      [
+        "Précurseur des ARNr",
+        "Sous-unité ribosomique",
+        "ARNm codant une histone",
+        "Chromosome métaphasique"
+      ],
+      "Les gènes répétés fournissent un précurseur d’ARNr. Les ARNr maturés contribuent aux sous-unités qui rejoignent le cytoplasme."
+    ],
+    "en": [
+      "Complete the route, distinguishing subunit assembly from its use.",
+      [
+        "rRNA precursor",
+        "Ribosomal subunit",
+        "Histone-encoding mRNA",
+        "Metaphase chromosome"
+      ],
+      "Repeated genes give rise to an rRNA precursor. Processed rRNAs contribute to subunits that enter the cytoplasm."
+    ],
+    "title": {
+      "fr": "Du gène d’ARNr au ribosome",
+      "en": "From rRNA gene to ribosome"
+    },
+    "visual": {
+      "fr": [
+        "Organisateur nucléolaire : copies répétées de gènes",
+        "A · Produit initial de transcription",
+        "Maturation et assemblage dans le nucléole",
+        "B · Produit exporté",
+        "Cytoplasme : traduction"
+      ],
+      "en": [
+        "Nucleolar organiser: repeated gene copies",
+        "A · Initial transcription product",
+        "Processing and assembly in the nucleolus",
+        "B · Exported product",
+        "Cytoplasm: translation"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "8",
+    "correct": [
+      0,
+      0,
+      1
+    ],
+    "fr": [
+      "Complétez les états par cellule pour ce cycle diploïde.",
+      [
+        "2N, 4C",
+        "2N, 2C",
+        "4N, 4C",
+        "N, 2C"
+      ],
+      "La phase S double C et conserve N. La division répartit le matériel dupliqué entre les deux filles."
+    ],
+    "en": [
+      "Complete the per-cell states in this diploid cycle.",
+      [
+        "2N, 4C",
+        "2N, 2C",
+        "4N, 4C",
+        "N, 2C"
+      ],
+      "S phase doubles C and preserves N. Division distributes the duplicated material between the daughters."
+    ],
+    "title": {
+      "fr": "Quantité d’ADN au fil du cycle",
+      "en": "DNA content through the cycle"
+    },
+    "visual": {
+      "fr": [
+        "G1 : 2N, 2C",
+        "A · Fin de réplication",
+        "G2",
+        "B · Métaphase, avant séparation",
+        "C · Chacune des deux cellules filles"
+      ],
+      "en": [
+        "G1: 2N, 2C",
+        "A · End of replication",
+        "G2",
+        "B · Metaphase, before separation",
+        "C · Each daughter cell"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "8–10",
+    "correct": [
+      2,
+      1,
+      0
+    ],
+    "fr": [
+      "Identifiez les contrôles d’après leur position dans le cycle.",
+      [
+        "Contrôle du fuseau",
+        "Contrôle G2",
+        "Point de restriction G1"
+      ],
+      "Le point G1 commande l’entrée en S, G2 l’entrée en mitose, et le contrôle du fuseau la transition vers l’anaphase."
+    ],
+    "en": [
+      "Identify the checkpoints from their positions in the cycle.",
+      [
+        "Spindle checkpoint",
+        "G2 checkpoint",
+        "G1 restriction point"
+      ],
+      "G1 governs entry into S, G2 mitotic entry, and the spindle checkpoint the transition to anaphase."
+    ],
+    "title": {
+      "fr": "Trois points de contrôle",
+      "en": "Three checkpoints"
+    },
+    "visual": {
+      "fr": [
+        "G1 → A → S",
+        "S → G2 → B → entrée en mitose",
+        "Métaphase → C → anaphase"
+      ],
+      "en": [
+        "G1 → A → S",
+        "S → G2 → B → mitotic entry",
+        "Metaphase → C → anaphase"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "11",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Attribuez une fonction à chacune des étapes manquantes.",
+      [
+        "Assemblage du pré-RC",
+        "Formation du complexe de pré-initiation",
+        "Assemblage de la lamina",
+        "Séparation des chromatides"
+      ],
+      "Le pré-RC autorise une origine avant S. S-Cdk favorise l’étape de pré-initiation et limite une nouvelle autorisation pendant S."
+    ],
+    "en": [
+      "Assign a function to each missing step.",
+      [
+        "Pre-RC assembly",
+        "Formation of the pre-initiation complex",
+        "Lamina assembly",
+        "Chromatid separation"
+      ],
+      "Pre-RC licenses the origin before S. S-Cdk promotes pre-initiation and helps prevent relicensing during S."
+    ],
+    "title": {
+      "fr": "Origine de réplication",
+      "en": "Replication origin"
+    },
+    "visual": {
+      "fr": [
+        "Origine disponible, fin de M ou début de G1",
+        "A · Autorisation",
+        "Phase S, activation par S-Cdk",
+        "B · Déclenchement",
+        "Origine déjà utilisée"
+      ],
+      "en": [
+        "Available origin, late M or early G1",
+        "A · Licensing",
+        "S phase, S-Cdk activation",
+        "B · Initiation",
+        "Origin already used"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "10, 13",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Identifiez la conséquence immédiate de chaque branche après activation d’APC/C.",
+      [
+        "Séparase disponible",
+        "Chute de l’activité Cdk",
+        "Assemblage des bivalents",
+        "Activation des cyclines M"
+      ],
+      "Les deux branches sont distinctes. La séparase permet la perte de cohésion, tandis que la diminution des Cdk facilite la sortie de mitose."
+    ],
+    "en": [
+      "Identify each immediate consequence after APC/C activation.",
+      [
+        "Separase released",
+        "Decline in Cdk activity",
+        "Bivalent assembly",
+        "M cyclin activation"
+      ],
+      "These are separate branches. Separase enables loss of cohesion, while declining Cdk activity helps drive mitotic exit."
+    ],
+    "title": {
+      "fr": "Deux branches de sortie de mitose",
+      "en": "Two routes out of mitosis"
+    },
+    "visual": {
+      "fr": [
+        "APC/C → dégradation de la sécurine → A",
+        "APC/C → dégradation des cyclines S et M → B"
+      ],
+      "en": [
+        "APC/C → securin degradation → A",
+        "APC/C → degradation of S and M cyclins → B"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "10–11",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Complétez les deux réponses de cette cellule normale.",
+      [
+        "Freinée",
+        "Favorisée",
+        "Toujours indépendante des signaux"
+      ],
+      "Les deux premières informations sont des signaux de freinage. Les mitogènes et l’espace disponible favorisent la progression dans le modèle du cours."
+    ],
+    "en": [
+      "Complete this normal cell’s two responses.",
+      [
+        "Restrained",
+        "Promoted",
+        "Always independent of signals"
+      ],
+      "The first pair supplies inhibitory signals. Mitogens and available space favour progression in the course model."
+    ],
+    "title": {
+      "fr": "Signaux et progression",
+      "en": "Signals and progression"
+    },
+    "visual": {
+      "fr": [
+        "A · Contact inhibiteur et ADN endommagé → progression",
+        "B · Mitogènes et place disponible → progression"
+      ],
+      "en": [
+        "A · Inhibitory contact and damaged DNA → progression",
+        "B · Mitogens and available space → progression"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "12–13",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Complétez les mécanismes conduisant à la séparation des cellules.",
+      [
+        "Contraction de l’anneau actine–myosine",
+        "Fusion de vésicules guidées par le phragmoplaste",
+        "Activation de l’acrosome",
+        "Assemblage de bivalents"
+      ],
+      "Le sillon animal se creuse par contraction. Chez les végétaux supérieurs, la plaque se forme au centre et s’étend vers la périphérie."
+    ],
+    "en": [
+      "Complete the mechanisms that separate cells.",
+      [
+        "Actin–myosin ring contraction",
+        "Fusion of vesicles guided by the phragmoplast",
+        "Acrosome activation",
+        "Bivalent assembly"
+      ],
+      "The animal furrow deepens through contraction. In higher plants the plate forms centrally and expands towards the edges."
+    ],
+    "title": {
+      "fr": "Deux cytocinèses",
+      "en": "Two kinds of cytokinesis"
+    },
+    "visual": {
+      "fr": [
+        "Cellule animale : surface → A → sillon plus profond",
+        "Cellule végétale : centre → B → nouvelle séparation entre les cellules"
+      ],
+      "en": [
+        "Animal cell: surface → A → deeper furrow",
+        "Plant cell: centre → B → new partition between cells"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "16–17",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Les deux chromatides indiquées échangent leurs segments à droite de la barre. Complétez les produits.",
+      [
+        "A — B — c",
+        "a — b — C",
+        "A — B — C",
+        "a — b — c"
+      ],
+      "Les lettres à gauche restent en place. Les deux fragments distaux, C et c, sont échangés."
+    ],
+    "en": [
+      "The two shown chromatids exchange segments to the right of the bar. Complete the products.",
+      [
+        "A — B — c",
+        "a — b — C",
+        "A — B — C",
+        "a — b — c"
+      ],
+      "The letters to the left stay in place. The distal fragments C and c are exchanged."
+    ],
+    "title": {
+      "fr": "Croisement de chromatides",
+      "en": "Chromatid crossover"
+    },
+    "visual": {
+      "fr": [
+        "Chromatide 1 : A — B │ C → produit A",
+        "Chromatide 2 : a — b │ c → produit B"
+      ],
+      "en": [
+        "Chromatid 1: A — B │ C → product A",
+        "Chromatid 2: a — b │ c → product B"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "17",
+    "correct": [
+      0,
+      0,
+      2,
+      2
+    ],
+    "fr": [
+      "Indiquez ce que reçoit chaque produit si la deuxième division sépare les chromatides normalement.",
+      [
+        "Deux copies",
+        "Une copie",
+        "Aucune copie"
+      ],
+      "Chaque produit de gauche reçoit une copie issue de chaque homologue. Aucun produit de droite ne reçoit ce chromosome."
+    ],
+    "en": [
+      "Indicate what each product receives if the second division separates chromatids normally.",
+      [
+        "Two copies",
+        "One copy",
+        "No copy"
+      ],
+      "Each left product gets one copy from each homologue. Neither right product gets the chromosome."
+    ],
+    "title": {
+      "fr": "Non-disjonction de méiose I",
+      "en": "Meiosis I nondisjunction"
+    },
+    "visual": {
+      "fr": [
+        "Après méiose I : cellule gauche avec les deux homologues, cellule droite sans homologue",
+        "Cellule gauche → produit A et produit B",
+        "Cellule droite → produit C et produit D"
+      ],
+      "en": [
+        "After meiosis I: left cell has both homologues, right cell has none",
+        "Left cell → product A and product B",
+        "Right cell → product C and product D"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "18–19",
+    "correct": [
+      2,
+      0,
+      1
+    ],
+    "fr": [
+      "Complétez le trajet d’un spermatocyte I.",
+      [
+        "Spermatides",
+        "Spermatozoïdes",
+        "Spermatocytes II",
+        "Spermatogonies"
+      ],
+      "Les spermatocytes II donnent des spermatides, qui se différencient en spermatozoïdes sans nouvelle division."
+    ],
+    "en": [
+      "Complete the path from a primary spermatocyte.",
+      [
+        "Spermatids",
+        "Sperm cells",
+        "Secondary spermatocytes",
+        "Spermatogonia"
+      ],
+      "Secondary spermatocytes give rise to spermatids, which differentiate into sperm without another division."
+    ],
+    "title": {
+      "fr": "Spermiogenèse et méiose",
+      "en": "Spermiogenesis and meiosis"
+    },
+    "visual": {
+      "fr": [
+        "Spermatocyte I → méiose I",
+        "A · Deux cellules N, 2C → méiose II",
+        "B · Quatre cellules N, C → différenciation",
+        "C · Quatre cellules flagellées"
+      ],
+      "en": [
+        "Primary spermatocyte → meiosis I",
+        "A · Two N, 2C cells → meiosis II",
+        "B · Four N, C cells → differentiation",
+        "C · Four flagellated cells"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "19–20",
+    "correct": [
+      1,
+      0
+    ],
+    "fr": [
+      "Complétez les arrêts à partir des événements qui les encadrent.",
+      [
+        "Métaphase II",
+        "Diplotène de prophase I",
+        "Télophase I",
+        "G2 mitotique"
+      ],
+      "Le premier arrêt se situe au diplotène. Le second est en métaphase II et se termine lors de la fécondation."
+    ],
+    "en": [
+      "Identify the arrests from the events surrounding them.",
+      [
+        "Metaphase II",
+        "Diplotene of prophase I",
+        "Telophase I",
+        "Mitotic G2"
+      ],
+      "The first arrest is in diplotene. The second is in metaphase II and ends at fertilisation."
+    ],
+    "title": {
+      "fr": "Ovocyte et deux arrêts",
+      "en": "Oocyte and two arrests"
+    },
+    "visual": {
+      "fr": [
+        "Vie fœtale : ovocyte I → A",
+        "Autour de l’ovulation : achèvement de la méiose I → ovocyte II → B",
+        "Fécondation : achèvement de la méiose II"
+      ],
+      "en": [
+        "Fetal life: primary oocyte → A",
+        "Around ovulation: completion of meiosis I → secondary oocyte → B",
+        "Fertilisation: completion of meiosis II"
+      ]
+    }
+  },
+  {
+    "art": "flow",
+    "page": "19–20",
+    "correct": [
+      2,
+      3,
+      1,
+      0
+    ],
+    "fr": [
+      "Associez chaque coupe décrite au stade folliculaire.",
+      [
+        "Tertiaire",
+        "Secondaire",
+        "Primordial",
+        "Primaire"
+      ],
+      "Le passage d’une couche aplatie à une couche cubique précède la granulosa pluristratifiée. L’antrum distingue le stade tertiaire dans le cours."
+    ],
+    "en": [
+      "Match each described section to its follicular stage.",
+      [
+        "Tertiary",
+        "Secondary",
+        "Primordial",
+        "Primary"
+      ],
+      "Flattened cells become cuboidal before the granulosa develops multiple layers. The antrum marks the tertiary stage in the guide."
+    ],
+    "title": {
+      "fr": "Progression du follicule",
+      "en": "Follicle progression"
+    },
+    "visual": {
+      "fr": [
+        "A · Une couche de cellules aplaties",
+        "B · Une couche de cellules cubiques",
+        "C · Plusieurs couches et zone pellucide, sans antrum",
+        "D · Cavité antrale visible"
+      ],
+      "en": [
+        "A · One layer of flattened cells",
+        "B · One layer of cuboidal cells",
+        "C · Several layers and zona pellucida, no antrum",
+        "D · Visible antral cavity"
+      ]
+    }
+  }
+]
 ];
 const figureData = [
   {art:'mixed',correct:[0,2],page:'8',
@@ -3008,7 +3752,1327 @@ const figureData = [
       'Un produit a deux copies, un produit n’en a aucune et les deux autres sont normaux. Une non-disjonction en méiose I aurait affecté les quatre produits.'],
     en:['The marks show copies of one chromosome in each of four products from a single meiosis. Which conclusions are supported if there was only one segregation error?',
       ['All four products have an abnormal copy number','Two products carry one copy','Homologue nondisjunction in meiosis I explains the pattern','Sister-chromatid nondisjunction in meiosis II explains the pattern'],
-      'One product has two copies, one has none and the other two are normal. Nondisjunction in meiosis I would affect all four products.']}
+      'One product has two copies, one has none and the other two are normal. Nondisjunction in meiosis I would affect all four products.']},
+  ...[
+  {
+    "art": "table",
+    "page": "4–5",
+    "correct": [
+      0
+    ],
+    "fr": [
+      "Quelle conclusion est soutenue par ce rapport de fluorescence noyau/cytoplasme ?",
+      [
+        "Le NLS fonctionnel favorise l’enrichissement nucléaire",
+        "Le NLS altéré donne la même distribution que le NLS fonctionnel",
+        "Le rapport montre une synthèse de X dans le noyau",
+        "Les trois groupes ont la même distribution"
+      ],
+      "Le rapport s’élève spécifiquement avec le NLS fonctionnel. Il renseigne sur la distribution de la protéine et ne localise pas sa synthèse."
+    ],
+    "en": [
+      "Which conclusion is supported by this nuclear-to-cytoplasmic fluorescence ratio?",
+      [
+        "The functional NLS promotes nuclear enrichment",
+        "The altered NLS gives the same distribution as the functional NLS",
+        "The ratio shows X is synthesised inside the nucleus",
+        "All three groups have the same distribution"
+      ],
+      "The ratio increases specifically with the functional NLS. It reports protein distribution and does not locate its synthesis."
+    ],
+    "title": {
+      "fr": "Fluorescence et NLS",
+      "en": "Fluorescence and NLS"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Protéine",
+          "Rapport"
+        ],
+        [
+          "Protéine X sans NLS",
+          "0,9"
+        ],
+        [
+          "Même protéine X avec NLS fonctionnel",
+          "4,2"
+        ],
+        [
+          "Même protéine X avec NLS altéré",
+          "1,0"
+        ]
+      ],
+      "en": [
+        [
+          "Protein",
+          "Ratio"
+        ],
+        [
+          "Protein X without NLS",
+          "0.9"
+        ],
+        [
+          "Same protein X with functional NLS",
+          "4.2"
+        ],
+        [
+          "Same protein X with altered NLS",
+          "1.0"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "4–5",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Quelles conclusions sont justifiées par ces mesures relatives ?",
+      [
+        "Le GTP est majoritaire parmi les formes de Ran du noyau",
+        "Le GDP est majoritaire parmi les formes de Ran du cytoplasme",
+        "Les deux compartiments présentent le même profil",
+        "Les valeurs permettent de compter les pores"
+      ],
+      "Les rapports s’inversent entre les deux compartiments. Ces mesures portent sur les formes de Ran et ne mesurent ni le nombre de pores ni un flux."
+    ],
+    "en": [
+      "Which conclusions are justified by these relative measurements?",
+      [
+        "GTP-bound Ran predominates in the nucleus",
+        "GDP-bound Ran predominates in the cytoplasm",
+        "The two compartments have the same profile",
+        "The values reveal the number of pores"
+      ],
+      "The ratios reverse between compartments. The measurements report Ran states rather than pore number or transport flux."
+    ],
+    "title": {
+      "fr": "Ran dans deux compartiments",
+      "en": "Ran in two compartments"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Compartiment",
+          "Ran-GTP",
+          "Ran-GDP"
+        ],
+        [
+          "Noyau",
+          "85",
+          "15"
+        ],
+        [
+          "Cytoplasme",
+          "12",
+          "88"
+        ]
+      ],
+      "en": [
+        [
+          "Compartment",
+          "Ran-GTP",
+          "Ran-GDP"
+        ],
+        [
+          "Nucleus",
+          "85",
+          "15"
+        ],
+        [
+          "Cytoplasm",
+          "12",
+          "88"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "4",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Dans ce modèle, quels résultats étayent l’idée d’une barrière sélective ?",
+      [
+        "A et B montrent un effet compatible avec la taille",
+        "B et C montrent un effet compatible avec la présence d’un récepteur",
+        "A et B échangent au même rythme",
+        "C est plus petit que B"
+      ],
+      "Comparez A et B sans récepteur, puis B et C à taille égale. Les deux comparaisons montrent des dimensions différentes de la sélectivité."
+    ],
+    "en": [
+      "In this model, which results support a selective barrier?",
+      [
+        "A and B suggest an effect of size",
+        "B and C suggest an effect of receptor association",
+        "A and B exchange at the same rate",
+        "C is smaller than B"
+      ],
+      "Compare A and B without a receptor, then B and C at the same size. The two comparisons illustrate different aspects of selectivity."
+    ],
+    "title": {
+      "fr": "Perméabilité du pore",
+      "en": "Pore permeability"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Traceur",
+          "Taille",
+          "Récepteur associé",
+          "Échange mesuré"
+        ],
+        [
+          "A",
+          "Petite",
+          "Non",
+          "Rapide"
+        ],
+        [
+          "B",
+          "Grande",
+          "Non",
+          "Faible"
+        ],
+        [
+          "C",
+          "Même taille que B",
+          "Oui",
+          "Rapide"
+        ]
+      ],
+      "en": [
+        [
+          "Tracer",
+          "Size",
+          "Associated receptor",
+          "Measured exchange"
+        ],
+        [
+          "A",
+          "Small",
+          "No",
+          "Fast"
+        ],
+        [
+          "B",
+          "Large",
+          "No",
+          "Low"
+        ],
+        [
+          "C",
+          "Same as B",
+          "Yes",
+          "Fast"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "5, 12",
+    "correct": [
+      0,
+      2
+    ],
+    "fr": [
+      "À quel moment le signal nucléolaire réapparaît-il et que suggère la série ?",
+      [
+        "Le foyer réapparaît dans l’image 4",
+        "Les foyers sont présents sans interruption",
+        "La série est compatible avec un désassemblage puis un réassemblage du nucléole",
+        "L’image 2 montre deux noyaux fils"
+      ],
+      "Le signal focal disparaît pendant la division et se retrouve dans les deux noyaux en reformation. Cela montre la réorganisation du compartiment au cours du cycle."
+    ],
+    "en": [
+      "When does the nucleolar signal return, and what does the series suggest?",
+      [
+        "Foci return in image 4",
+        "Foci remain present without interruption",
+        "The series is consistent with nucleolar disassembly and reassembly",
+        "Image 2 shows two daughter nuclei"
+      ],
+      "The focal signal disappears during division and returns in both re-forming nuclei. This shows that the compartment reorganises through the cycle."
+    ],
+    "title": {
+      "fr": "Reformation du nucléole",
+      "en": "Nucleolus re-formation"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Image",
+          "Chromosomes",
+          "Signal d’un marqueur nucléolaire"
+        ],
+        [
+          "1",
+          "Non individualisés",
+          "Un foyer dans le noyau"
+        ],
+        [
+          "2",
+          "Alignés à l’équateur",
+          "Pas de foyer"
+        ],
+        [
+          "3",
+          "Deux groupes condensés séparés",
+          "Pas de foyer"
+        ],
+        [
+          "4",
+          "Deux noyaux en reformation",
+          "Un foyer dans chacun"
+        ]
+      ],
+      "en": [
+        [
+          "Image",
+          "Chromosomes",
+          "Nucleolar marker signal"
+        ],
+        [
+          "1",
+          "Not separately visible",
+          "One focus in nucleus"
+        ],
+        [
+          "2",
+          "Aligned at equator",
+          "No focus"
+        ],
+        [
+          "3",
+          "Two separate condensed groups",
+          "No focus"
+        ],
+        [
+          "4",
+          "Two re-forming nuclei",
+          "One focus in each"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "6–7",
+    "correct": [
+      0
+    ],
+    "fr": [
+      "La même région génomique est étudiée dans trois échantillons. Quel changement est compatible avec les deux mesures ?",
+      [
+        "Y est compatible avec un état plus ouvert et plus transcrit",
+        "X est l’échantillon le plus transcrit",
+        "Y prouve que la séquence de la région a changé",
+        "Z est le plus accessible"
+      ],
+      "Y présente l’accessibilité et la transcription les plus élevées. Ces mesures ne déterminent pas si la séquence d’ADN a changé, ni à elles seules le sens de causalité."
+    ],
+    "en": [
+      "The same genomic region is studied in three samples. Which change is consistent with both measurements?",
+      [
+        "Y is consistent with a more open and more highly transcribed state",
+        "X shows the most transcription",
+        "Y proves the region’s sequence changed",
+        "Z is the most accessible"
+      ],
+      "Y shows the highest accessibility and transcription. These measurements establish neither a change in DNA sequence nor, on their own, the direction of causation."
+    ],
+    "title": {
+      "fr": "Accessibilité d’une région",
+      "en": "Accessibility of a region"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Échantillon",
+          "Accès à la région",
+          "Transcrits détectés"
+        ],
+        [
+          "X",
+          "Faible",
+          "2"
+        ],
+        [
+          "Y",
+          "Élevé",
+          "45"
+        ],
+        [
+          "Z",
+          "Faible",
+          "3"
+        ]
+      ],
+      "en": [
+        [
+          "Sample",
+          "Access to region",
+          "Transcripts detected"
+        ],
+        [
+          "X",
+          "Low",
+          "2"
+        ],
+        [
+          "Y",
+          "High",
+          "45"
+        ],
+        [
+          "Z",
+          "Low",
+          "3"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "9–10",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Quelles observations sont compatibles avec une activation périodique de M-Cdk ?",
+      [
+        "L’activité varie sans variation de la Cdk totale",
+        "La cycline M et l’activité culminent au début de M dans cette série",
+        "La quantité totale de Cdk suit le pic d’activité",
+        "Tous les paramètres sont constants"
+      ],
+      "La colonne Cdk totale reste à 10. La quantité de cycline et l’activité évoluent ensemble dans cette série, sans prouver que la cycline explique à elle seule tous les écarts."
+    ],
+    "en": [
+      "Which observations fit periodic activation of M-Cdk?",
+      [
+        "Activity varies while total Cdk stays stable",
+        "M cyclin and activity peak in early M in this series",
+        "Total Cdk tracks the activity peak",
+        "All parameters stay constant"
+      ],
+      "Total Cdk stays at 10. Cyclin levels and activity move together here, without proving that cyclin alone accounts for every difference."
+    ],
+    "title": {
+      "fr": "Cyclines et entrée en mitose",
+      "en": "Cyclins and mitotic entry"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Étape",
+          "Cycline M relative",
+          "Cdk totale relative",
+          "Activité M-Cdk relative"
+        ],
+        [
+          "G1",
+          "1",
+          "10",
+          "1"
+        ],
+        [
+          "G2",
+          "5",
+          "10",
+          "3"
+        ],
+        [
+          "Début M",
+          "9",
+          "10",
+          "8"
+        ],
+        [
+          "Fin M",
+          "2",
+          "10",
+          "1"
+        ]
+      ],
+      "en": [
+        [
+          "Stage",
+          "Relative M cyclin",
+          "Relative total Cdk",
+          "Relative M-Cdk activity"
+        ],
+        [
+          "G1",
+          "1",
+          "10",
+          "1"
+        ],
+        [
+          "G2",
+          "5",
+          "10",
+          "3"
+        ],
+        [
+          "Early M",
+          "9",
+          "10",
+          "8"
+        ],
+        [
+          "Late M",
+          "2",
+          "10",
+          "1"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "10",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Quelles comparaisons isolent l’effet observé de chaque régulateur ?",
+      [
+        "A–B est compatible avec un rôle activateur de Cdc25",
+        "A–C est compatible avec un rôle inhibiteur de Wee1",
+        "B–C isole l’effet de Wee1 seul",
+        "A–B isole l’effet de Wee1 seul"
+      ],
+      "A–B conserve Wee1 et change Cdc25. A–C conserve Cdc25 et change Wee1. B–C change deux variables à la fois."
+    ],
+    "en": [
+      "Which comparisons isolate the observed effect of each regulator?",
+      [
+        "A–B fits an activating role for Cdc25",
+        "A–C fits an inhibitory role for Wee1",
+        "B–C isolates the effect of Wee1 alone",
+        "A–B isolates the effect of Wee1 alone"
+      ],
+      "A–B holds Wee1 constant and changes Cdc25. A–C holds Cdc25 constant and changes Wee1. B–C changes both variables at once."
+    ],
+    "title": {
+      "fr": "Activation de M-Cdk",
+      "en": "M-Cdk activation"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Condition",
+          "Wee1",
+          "Cdc25",
+          "M-Cdk active"
+        ],
+        [
+          "A",
+          "Active",
+          "Active",
+          "Intermédiaire"
+        ],
+        [
+          "B",
+          "Active",
+          "Inactive",
+          "Faible"
+        ],
+        [
+          "C",
+          "Inactive",
+          "Active",
+          "Élevée"
+        ]
+      ],
+      "en": [
+        [
+          "Condition",
+          "Wee1",
+          "Cdc25",
+          "Active M-Cdk"
+        ],
+        [
+          "A",
+          "Active",
+          "Active",
+          "Intermediate"
+        ],
+        [
+          "B",
+          "Active",
+          "Inactive",
+          "Low"
+        ],
+        [
+          "C",
+          "Inactive",
+          "Active",
+          "High"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "10, 13",
+    "correct": [
+      0
+    ],
+    "fr": [
+      "Quelle comparaison soutient le rôle du point de contrôle du fuseau ?",
+      [
+        "A–B montre qu’un seul kinétochore non attaché coïncide ici avec un retard",
+        "B–C montre que trois kinétochores déclenchent l’anaphase",
+        "A ne peut pas entrer en anaphase",
+        "L’absence d’anaphase prouve un blocage définitif"
+      ],
+      "A entre en anaphase pendant l’observation, contrairement à B et C. On observe un retard dans cette fenêtre de temps, sans établir un arrêt définitif."
+    ],
+    "en": [
+      "Which comparison supports the role of the spindle checkpoint?",
+      [
+        "A–B shows that even one unattached kinetochore coincides with a delay here",
+        "B–C shows that three unattached kinetochores trigger anaphase",
+        "A cannot enter anaphase",
+        "Lack of anaphase proves permanent arrest"
+      ],
+      "A enters anaphase during observation, unlike B and C. The data show a delay in this time window, not permanent arrest."
+    ],
+    "title": {
+      "fr": "Point de contrôle du fuseau",
+      "en": "Spindle checkpoint"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Groupe",
+          "Kinétochores non attachés",
+          "Début d’anaphase pendant l’observation"
+        ],
+        [
+          "A",
+          "0",
+          "Oui"
+        ],
+        [
+          "B",
+          "1",
+          "Non"
+        ],
+        [
+          "C",
+          "3",
+          "Non"
+        ]
+      ],
+      "en": [
+        [
+          "Group",
+          "Unattached kinetochores",
+          "Anaphase begins during observation"
+        ],
+        [
+          "A",
+          "0",
+          "Yes"
+        ],
+        [
+          "B",
+          "1",
+          "No"
+        ],
+        [
+          "C",
+          "3",
+          "No"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "10, 13",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Quelles associations distinguent les rôles des deux cibles ?",
+      [
+        "B associe la persistance de la sécurine au défaut de séparation",
+        "C montre que la séparation peut précéder la sortie complète",
+        "C montre que les cyclines persistantes empêchent toujours la séparation",
+        "Les trois conditions donnent la même sortie de mitose"
+      ],
+      "B isole le défaut de séparation lorsque la sécurine persiste. C sépare la question de la ségrégation de celle de la sortie de mitose."
+    ],
+    "en": [
+      "Which comparisons distinguish the roles of the two targets?",
+      [
+        "B links persisting securin to failure of separation",
+        "C shows that separation can occur before full exit",
+        "C shows persisting cyclins always block separation",
+        "All three conditions give the same mitotic exit"
+      ],
+      "B isolates the segregation defect when securin persists. C separates the issue of segregation from the issue of mitotic exit."
+    ],
+    "title": {
+      "fr": "Deux cibles de l’APC/C",
+      "en": "Two APC/C targets"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Condition",
+          "Sécurine",
+          "Cyclines S/M",
+          "Chromatides séparées",
+          "Sortie de mitose"
+        ],
+        [
+          "A",
+          "Dégradée",
+          "Dégradées",
+          "Oui",
+          "Oui"
+        ],
+        [
+          "B",
+          "Persistante",
+          "Dégradées",
+          "Non",
+          "Non achevée"
+        ],
+        [
+          "C",
+          "Dégradée",
+          "Persistantes",
+          "Oui",
+          "Non achevée"
+        ]
+      ],
+      "en": [
+        [
+          "Condition",
+          "Securin",
+          "S/M cyclins",
+          "Chromatids separated",
+          "Mitotic exit"
+        ],
+        [
+          "A",
+          "Degraded",
+          "Degraded",
+          "Yes",
+          "Yes"
+        ],
+        [
+          "B",
+          "Persists",
+          "Degraded",
+          "No",
+          "Incomplete"
+        ],
+        [
+          "C",
+          "Degraded",
+          "Persist",
+          "Yes",
+          "Incomplete"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "10–11",
+    "correct": [
+      0
+    ],
+    "fr": [
+      "On compte les divisions dans deux tissus après une lésion. Quel échantillon correspond le mieux à la réponse transitoire décrite dans le cours ?",
+      [
+        "A, car la prolifération revient près de sa valeur initiale",
+        "B, car la prolifération reste élevée après fermeture",
+        "A et B, car ils reviennent tous deux au niveau initial",
+        "B, avec certitude, révèle une mutation précise"
+      ],
+      "Les deux tissus augmentent leurs divisions pendant la réparation. Seul A revient près du niveau de départ dans la fenêtre observée."
+    ],
+    "en": [
+      "Divisions are counted in two tissues after injury. Which sample best matches the transient response described in the guide?",
+      [
+        "A, because proliferation returns close to its initial value",
+        "B, because proliferation stays elevated after closure",
+        "Both A and B, because both return to baseline",
+        "B definitely reveals a specific mutation"
+      ],
+      "Both tissues increase divisions during repair. Only A returns close to baseline within the observed period."
+    ],
+    "title": {
+      "fr": "Cycle après une lésion",
+      "en": "Cycle after an injury"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Moment",
+          "Tissu A",
+          "Tissu B"
+        ],
+        [
+          "Avant lésion",
+          "3",
+          "3"
+        ],
+        [
+          "Pendant réparation",
+          "20",
+          "20"
+        ],
+        [
+          "Après fermeture",
+          "4",
+          "21"
+        ]
+      ],
+      "en": [
+        [
+          "Time",
+          "Tissue A",
+          "Tissue B"
+        ],
+        [
+          "Before injury",
+          "3",
+          "3"
+        ],
+        [
+          "During repair",
+          "20",
+          "20"
+        ],
+        [
+          "After closure",
+          "4",
+          "21"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "11",
+    "correct": [
+      0
+    ],
+    "fr": [
+      "Un marquage distingue les brins anciens des nouveaux. Quelle conclusion est compatible avec ce résultat ?",
+      [
+        "Chaque duplex de première génération conserve un seul brin parental",
+        "Les deux brins initiaux restent appariés ensemble",
+        "Les quatre duplex de deuxième génération portent un brin initial",
+        "Le nombre de duplex reste constant"
+      ],
+      "La première génération contient exclusivement des duplex hybrides. En deuxième génération, seuls les deux descendants qui héritent d’un brin initial portent ce brin marqué."
+    ],
+    "en": [
+      "A label distinguishes old and new DNA strands. Which conclusion fits this result?",
+      [
+        "Each first-generation duplex retains one parental strand",
+        "The two original strands remain paired together",
+        "All four second-generation duplexes carry an original strand",
+        "Duplex number stays constant"
+      ],
+      "The first generation contains only hybrids. In the second generation, only the two descendants that inherit an original strand carry that label."
+    ],
+    "title": {
+      "fr": "Réplication, deux générations",
+      "en": "Replication across two generations"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Moment",
+          "Duplex ancien/ancien",
+          "Duplex ancien/nouveau",
+          "Duplex nouveau/nouveau"
+        ],
+        [
+          "Départ",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "Après une réplication",
+          "0",
+          "2",
+          "0"
+        ],
+        [
+          "Après deux réplications",
+          "0",
+          "2",
+          "2"
+        ]
+      ],
+      "en": [
+        [
+          "Time",
+          "Old/old duplexes",
+          "Old/new duplexes",
+          "New/new duplexes"
+        ],
+        [
+          "Start",
+          "1",
+          "0",
+          "0"
+        ],
+        [
+          "After one round",
+          "0",
+          "2",
+          "0"
+        ],
+        [
+          "After two rounds",
+          "0",
+          "2",
+          "2"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "16–17",
+    "correct": [
+      1,
+      2
+    ],
+    "fr": [
+      "La figure suit deux marqueurs voisins. Quels produits témoignent d’une recombinaison entre les marqueurs ?",
+      [
+        "Produit 1",
+        "Produit 2",
+        "Produit 3",
+        "Produit 4"
+      ],
+      "Les produits 2 et 3 portent des associations de marqueurs absentes au départ. Les produits 1 et 4 portent les associations parentales."
+    ],
+    "en": [
+      "The figure tracks two nearby markers. Which products show recombination between them?",
+      [
+        "Product 1",
+        "Product 2",
+        "Product 3",
+        "Product 4"
+      ],
+      "Products 2 and 3 carry marker combinations absent at the start. Products 1 and 4 carry parental combinations."
+    ],
+    "title": {
+      "fr": "Chromatides recombinées",
+      "en": "Recombinant chromatids"
+    },
+    "visual": {
+      "fr": [
+        [
+          "État",
+          "Marqueurs"
+        ],
+        [
+          "Chromatides avant échange",
+          "A—B / A—B / a—b / a—b"
+        ],
+        [
+          "Produit 1",
+          "A—B"
+        ],
+        [
+          "Produit 2",
+          "A—b"
+        ],
+        [
+          "Produit 3",
+          "a—B"
+        ],
+        [
+          "Produit 4",
+          "a—b"
+        ]
+      ],
+      "en": [
+        [
+          "State",
+          "Markers"
+        ],
+        [
+          "Chromatids before exchange",
+          "A—B / A—B / a—b / a—b"
+        ],
+        [
+          "Product 1",
+          "A—B"
+        ],
+        [
+          "Product 2",
+          "A—b"
+        ],
+        [
+          "Product 3",
+          "a—B"
+        ],
+        [
+          "Product 4",
+          "a—b"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "17",
+    "correct": [
+      0
+    ],
+    "fr": [
+      "Ces quatre produits proviennent d’une seule méiose et d’une seule erreur. Quelle conclusion est justifiée ?",
+      [
+        "Une non-disjonction en méiose I explique ce profil",
+        "Deux produits sont normaux pour ce chromosome",
+        "Une non-disjonction dans une seule cellule en méiose II donne ce même profil",
+        "Les quatre produits sont chacun triploïdes"
+      ],
+      "Deux produits disomiques et deux nullisomiques sont attendus si les homologues sont allés ensemble en méiose I puis que la méiose II est normale."
+    ],
+    "en": [
+      "These four products come from a single meiosis with one error. Which conclusion is supported?",
+      [
+        "Meiosis I nondisjunction explains this pattern",
+        "Two products have the normal count for this chromosome",
+        "Nondisjunction in one meiosis II cell yields the same pattern",
+        "All four products are triploid"
+      ],
+      "Two disomic and two nullisomic products are expected if homologues move together in meiosis I and meiosis II is normal."
+    ],
+    "title": {
+      "fr": "Origine d’une aneuploïdie",
+      "en": "Origin of aneuploidy"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Produit",
+          "Copies du chromosome suivi"
+        ],
+        [
+          "A",
+          "2"
+        ],
+        [
+          "B",
+          "2"
+        ],
+        [
+          "C",
+          "0"
+        ],
+        [
+          "D",
+          "0"
+        ]
+      ],
+      "en": [
+        [
+          "Product",
+          "Copies of the tracked chromosome"
+        ],
+        [
+          "A",
+          "2"
+        ],
+        [
+          "B",
+          "2"
+        ],
+        [
+          "C",
+          "0"
+        ],
+        [
+          "D",
+          "0"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "18–19",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "D’après les mesures, quelles cellules sont compatibles avec des spermatides ou spermatozoïdes ?",
+      [
+        "C est compatible avec une spermatide",
+        "D est compatible avec un spermatozoïde",
+        "B est un produit ayant achevé la méiose II",
+        "A est haploïde"
+      ],
+      "C et D sont haploïdes et leurs chromosomes ne sont plus dupliqués. Le flagelle distingue D de la spermatide non flagellée dans cette série."
+    ],
+    "en": [
+      "Based on these measurements, which cells fit spermatids or sperm cells?",
+      [
+        "C fits a spermatid",
+        "D fits a sperm cell",
+        "B has completed meiosis II",
+        "A is haploid"
+      ],
+      "C and D are haploid and their chromosomes are no longer duplicated. A flagellum distinguishes D from the non-flagellated spermatid in this series."
+    ],
+    "title": {
+      "fr": "Lignée germinale masculine",
+      "en": "Male germ-cell lineage"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Cellule",
+          "Chromosomes",
+          "Chromatides",
+          "Flagelle"
+        ],
+        [
+          "A",
+          "46",
+          "92",
+          "Absent"
+        ],
+        [
+          "B",
+          "23",
+          "46",
+          "Absent"
+        ],
+        [
+          "C",
+          "23",
+          "23",
+          "Absent"
+        ],
+        [
+          "D",
+          "23",
+          "23",
+          "Présent"
+        ]
+      ],
+      "en": [
+        [
+          "Cell",
+          "Chromosomes",
+          "Chromatids",
+          "Flagellum"
+        ],
+        [
+          "A",
+          "46",
+          "92",
+          "Absent"
+        ],
+        [
+          "B",
+          "23",
+          "46",
+          "Absent"
+        ],
+        [
+          "C",
+          "23",
+          "23",
+          "Absent"
+        ],
+        [
+          "D",
+          "23",
+          "23",
+          "Present"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "19–20",
+    "correct": [
+      0,
+      1
+    ],
+    "fr": [
+      "Les coupes sont présentées dans le désordre. Que permet d’établir la description ?",
+      [
+        "Y est plus précoce que X",
+        "Z correspond à un stade antral",
+        "X est un follicule primordial",
+        "La cavité de Z prouve que la méiose II est achevée"
+      ],
+      "Y correspond à un follicule primordial et X correspond au stade secondaire décrit dans le cours. L’antrum de Z indique un stade tertiaire ou ultérieur, pas l’état de la méiose II."
+    ],
+    "en": [
+      "The sections are shown out of order. What can be inferred from their descriptions?",
+      [
+        "Y represents an earlier stage than X",
+        "Z is an antral stage",
+        "X is a primordial follicle",
+        "The cavity in Z proves meiosis II is complete"
+      ],
+      "Y fits a primordial follicle and X fits the secondary stage described in the guide. Z’s antrum indicates a tertiary or later stage rather than completion of meiosis II."
+    ],
+    "title": {
+      "fr": "Coupes de follicules",
+      "en": "Follicle sections"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Coupe",
+          "Couches autour de l’ovocyte",
+          "Antrum"
+        ],
+        [
+          "X",
+          "Plusieurs couches, zone pellucide visible",
+          "Absent"
+        ],
+        [
+          "Y",
+          "Une couche aplatie",
+          "Absent"
+        ],
+        [
+          "Z",
+          "Granulosa et grande cavité",
+          "Présent"
+        ]
+      ],
+      "en": [
+        [
+          "Section",
+          "Layers around oocyte",
+          "Antrum"
+        ],
+        [
+          "X",
+          "Several layers, visible zona pellucida",
+          "Absent"
+        ],
+        [
+          "Y",
+          "One flattened layer",
+          "Absent"
+        ],
+        [
+          "Z",
+          "Granulosa and large cavity",
+          "Present"
+        ]
+      ]
+    }
+  },
+  {
+    "art": "table",
+    "page": "19–21",
+    "correct": [
+      0,
+      2
+    ],
+    "fr": [
+      "Que montre cette comparaison entre tailles relatives et contenu chromosomique ?",
+      [
+        "Les tailles diffèrent alors que les deux produits sont à N, 2C",
+        "Le petit volume implique l’absence de chromosomes",
+        "Le cytoplasme est réparti de manière asymétrique",
+        "L’ovocyte II possède deux jeux chromosomiques"
+      ],
+      "La méiose I répartit les homologues dans deux produits haploïdes. Le volume cytoplasmique, lui, est réparti de façon très inégale."
+    ],
+    "en": [
+      "What does this comparison between relative sizes and chromosome content show?",
+      [
+        "The products differ in size even though both are N, 2C",
+        "The small volume implies no chromosomes",
+        "The cytoplasm is partitioned asymmetrically",
+        "The secondary oocyte has two chromosome sets"
+      ],
+      "Meiosis I partitions homologues into two haploid products. Cytoplasmic volume, by contrast, is partitioned very unevenly."
+    ],
+    "title": {
+      "fr": "Divisions asymétriques",
+      "en": "Asymmetric divisions"
+    },
+    "visual": {
+      "fr": [
+        [
+          "Produit après méiose I",
+          "Volume relatif illustratif",
+          "Jeux chromosomiques",
+          "ADN"
+        ],
+        [
+          "Ovocyte II",
+          "99",
+          "N",
+          "2C"
+        ],
+        [
+          "Premier globule polaire",
+          "1",
+          "N",
+          "2C"
+        ]
+      ],
+      "en": [
+        [
+          "Product after meiosis I",
+          "Illustrative relative volume",
+          "Chromosome sets",
+          "DNA"
+        ],
+        [
+          "Secondary oocyte",
+          "99",
+          "N",
+          "2C"
+        ],
+        [
+          "First polar body",
+          "1",
+          "N",
+          "2C"
+        ]
+      ]
+    }
+  }
+]
 ];
 
 function exercises() { return mode === 4 ? diagramData : figureData; }
@@ -3042,7 +5106,8 @@ function exerciseScreen() {
   const ex = state.exercise;
   const entry = exercises()[ex.index];
   const [prompt, options, why] = entry[lang];
-  const labels = mode === 4 ? S().diagramLabels : S().figureLabels;
+  const original = mode === 4 ? S().diagramLabels : S().figureLabels;
+  const labels = exercises().map((item,index) => item.title?.[lang] || original[index]);
   const choose = ex.order.map(i => `<option value="${i}">${options[i]}</option>`).join('');
   const rowLabels = entry.art.startsWith('meiosis') ? [S().cellLeft,S().cellRight] :
     entry.correct.map((_,i) => String.fromCharCode(65+i));
@@ -3061,9 +5126,35 @@ function exerciseScreen() {
   }).join('');
   const ready = mode === 4 ? ex.answers.filter(Number.isInteger).length === entry.correct.length : ex.answers.length > 0;
   const examples = entry.correct.map((answer,i) => mode === 4 ? rowLabels[i]+' · '+options[answer] : options[answer]);
-  return `<div class="study-controls">${labels.map((label,i) => `<button data-exercise="${i}" aria-pressed="${i === ex.index}">${label}</button>`).join('')}</div>
+  const visual = entry.visual?.[lang];
+  const picker = `<div class="exercise-picker">
+    <label for="chooseExercise">${S().page} ${ex.index+1}/${labels.length}</label>
+    <select id="chooseExercise">${labels.map((label,i) => `<option value="${i}" ${ex.index===i ? 'selected' : ''}>${i+1}. ${label}</option>`).join('')}</select>
+    <button data-exercise="${ex.index-1}" ${ex.index===0 ? 'disabled' : ''}>${S().previous}</button>
+    <button data-exercise="${ex.index+1}" ${ex.index+1===labels.length ? 'disabled' : ''}>${S().nextExercise}</button>
+  </div>`;
+  let artwork;
+  if (entry.art === 'flow') {
+    artwork = `<div class="study-art"><ol class="flow-steps">${visual.map(step =>
+      `<li class="${/^(?:[A-E] ·)|(?:→ [A-E]$)/.test(step) ? 'gap' : ''}">${step}</li>`).join('')}</ol></div>`;
+  } else if (entry.art === 'table') {
+    const maxima = visual[0].map((_,column) => {
+      if (!column) return 0;
+      const values = visual.slice(1).map(row => Number(row[column].replace(',','.')));
+      return values.every(Number.isFinite) ? Math.max(...values) : 0;
+    });
+    artwork = `<div class="study-art wide"><table class="study-table"><caption>${S().sample}</caption>
+      <thead><tr>${visual[0].map(cell => `<th scope="col">${cell}</th>`).join('')}</tr></thead>
+      <tbody>${visual.slice(1).map(row => `<tr><th scope="row">${row[0]}</th>${row.slice(1).map((cell,i) => {
+        const max = maxima[i+1];
+        return max ? `<td class="numeric" style="--value:${100*Number(cell.replace(',','.'))/max}%">${cell}</td>` : `<td>${cell}</td>`;
+      }).join('')}</tr>`).join('')}</tbody></table></div>`;
+  } else {
+    artwork = `<figure class="study-art study-figure"><canvas id="studyCanvas" width="500" height="215" role="img" aria-label="${figureAlts[lang][entry.art]}"></canvas></figure>`;
+  }
+  return `${picker}
     <h2 class="study-heading" id="focusTarget" tabindex="-1">${prompt}</h2>
-    <figure class="study-art study-figure"><canvas id="studyCanvas" width="500" height="215" role="img" aria-label="${figureAlts[lang][entry.art]}"></canvas></figure>
+    ${artwork}
     <form id="studyForm">${fields}
       ${ex.checked ? `<div class="feedback ${ex.ok ? '' : 'bad'}" id="studyFeedback" tabindex="-1">
         <strong>${ex.ok ? T().correct : T().wrong}</strong><ul>${examples.map(item => '<li>'+item+'</li>').join('')}</ul>
@@ -3093,7 +5184,11 @@ function bindStudy() {
   }
   const entry = exercises()[state.exercise.index];
   const ex = state.exercise;
-  drawStudy(entry.art);
+  if ($('studyCanvas') && !entry.visual) drawStudy(entry.art);
+  $('chooseExercise').onchange = () => {
+    loadExercise(Number($('chooseExercise').value));
+    render(true);
+  };
   for (const button of document.querySelectorAll('[data-exercise]')) {
     button.onclick = () => {loadExercise(Number(button.dataset.exercise)); render(true);};
   }
