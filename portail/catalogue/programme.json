@@ -40,6 +40,10 @@
     "UNIL": {
       "fr": "UNIL",
       "en": "UNIL"
+    },
+    "IB_DP": {
+      "fr": "IB DP",
+      "en": "IB DP"
     }
   },
   "references": {
@@ -472,7 +476,19 @@
         "en": "Explain the nucleus, cell division and gametogenesis"
       },
       "references": [],
-      "courses": ["UNIL"]
+      "courses": [
+        "UNIL"
+      ]
+    },
+    "ib-trig": {
+      "title": {
+        "fr": "Déterminer les valeurs trigonométriques d’angles associés",
+        "en": "Determine trigonometric values of related angles"
+      },
+      "references": [],
+      "courses": [
+        "IB_DP"
+      ]
     }
   },
   "course_overrides": {}

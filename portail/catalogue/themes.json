@@ -222,5 +222,23 @@
         "en": "Biology"
       }
     }
+  },
+  "ib_dp": {
+    "title": {
+      "fr": "IB DP",
+      "en": "IB DP"
+    },
+    "emoji": "🎓",
+    "colors": {
+      "background": "#EEF4FA",
+      "border": "#D2DEEC",
+      "text": "#405D73"
+    },
+    "subthemes": {
+      "mathematics_aa_sl": {
+        "fr": "Mathematics AA SL",
+        "en": "Mathematics AA SL"
+      }
+    }
   }
 }
