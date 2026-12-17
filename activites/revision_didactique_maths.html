@@ -77,11 +77,8 @@ footer a:hover{text-decoration:underline}
 #activityTitle:focus{outline:0}#activityTitle{scroll-margin-top:15px}
 @media(max-width:640px){aside{max-height:34vh;overflow:auto}.actions button{max-width:100%;overflow-wrap:anywhere}.units{height:23px}}
 /* Independent educational resource notice */
-.disclaimer-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 16px;background:var(--accentLight);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:8px 14px;margin:0 0 14px;color:var(--ink);font-size:.9rem}
-.disclaimer-banner a{display:inline-flex;align-items:center;min-height:44px;color:var(--primary);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .disclaimer-full{scroll-margin-top:16px;border-top:1px solid var(--line);margin-top:28px;padding:18px 0 0;color:var(--ink);font-size:.88rem;line-height:1.5}
 .disclaimer-full h2{font-size:1.05rem;margin-bottom:8px}.disclaimer-full p{margin:0 0 10px}.disclaimer-full p:last-child{margin-bottom:0}
-@media(max-width:640px){.disclaimer-banner{padding:9px 12px}.disclaimer-banner a{min-height:44px}}
 </style>
 <script type="application/json" id="fiche-portail">
 {
@@ -130,7 +127,6 @@ footer a:hover{text-decoration:underline}
 </head>
 <body>
 <header><div><div class="kicker" id="kicker">MSMAT31A 2026 · Révision personnelle</div><h1 id="title"></h1></div><div class="actions"><button type="button" id="langBtn"></button><button type="button" id="fsBtn"></button></div></header>
-<div class="disclaimer-banner" role="note"><span id="disclaimerShort">Outil de révision indépendant et non officiel. Contenus non certifiés.</span><a id="disclaimerLink" href="#disclaimer">Lire l’avertissement complet</a></div>
 <div class="instruction" id="intro"></div>
 <details id="review"></details>
 <nav id="modes" aria-label="Modes"></nav>
@@ -661,8 +657,6 @@ function applyLang(){
   $("title").textContent=T().title;
   const warning=DISCLAIMER[lang];
   $("kicker").textContent=warning.kicker;
-  $("disclaimerShort").textContent=warning.short;
-  $("disclaimerLink").textContent=warning.link;
   $("disclaimerTitle").textContent=warning.title;
   warning.paragraphs.forEach((paragraph,i)=>{$("disclaimerP"+i).textContent=paragraph;});
   $("intro").textContent=T().intro;
