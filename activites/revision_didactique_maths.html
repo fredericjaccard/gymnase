@@ -93,6 +93,12 @@ footer a:hover{text-decoration:underline}
 .lessonTable .readableText,.chalkPanel .readableText{line-height:inherit}
 .lessonTable .readingLine+.readingLine,.chalkPanel .readingLine+.readingLine{margin-top:.2em}
 li>.readableText{margin:0 0 .55em}
+
+.resetProgressArea{border-top:1px solid var(--line);margin-top:14px;padding:14px 0 5px}
+#review .resetProgressButton{border-color:#a12626;color:#a12626}
+#review .resetProgressButton:hover{background:#fff0f0}
+.resetProgressArea .meta{margin:6px 0 0}
+#resetProgressStatus:empty{margin:0}
 </style>
 <script type="application/json" id="fiche-portail">
 {
@@ -517,6 +523,31 @@ function exportArea(item,current){
  box.append(node("p",tr("3. Message à copier dans la conversation","3. Message to copy into your chat")),sample,node("p",tr("L’application n’envoie rien. Vérifie chaque citation et chaque calcul de l’IA avant de reporter ton bilan.","Nothing is sent automatically. Check the AI’s quotes and maths before recording your assessment."),"meta"));
  return box;
 }
+function clearProgressInMemory(){
+ Object.keys(progress).forEach(id=>delete progress[id]);
+}
+function resetProgress(){
+ if(!window.confirm(tr(
+  "Effacer définitivement toutes les réponses, autoévaluations, progressions, corrections dévoilées et chronomètres de cette application dans ce navigateur ?",
+  "Permanently clear all answers, self-assessments, progress, revealed solutions and timers for this app in this browser?"
+ )))return;
+ // Delete only this application's storage entry; keep language and other apps intact.
+ try{localStorage.removeItem(key);}
+ catch{window.alert(tr("Le stockage local est inaccessible. La progression de cette page a été effacée, mais l’effacement des données enregistrées ne peut pas être garanti.","Local storage is inaccessible. Progress on this page has been cleared, but saved data may not have been removed."));}
+ clearProgressInMemory();
+ render();
+ $("review").open=true;
+ const status=$("resetProgressStatus");
+ status.textContent=tr("Progression réinitialisée sur cette page.","Progress reset on this page.");
+ $("resetProgressButton").focus();
+}
+// Keep another open tab on the same origin from restoring a deleted revision.
+window.addEventListener("storage",event=>{
+ if(event.key===key&&event.newValue===null){
+  clearProgressInMemory();
+  render();
+ }
+});
 function reviewBox(){
  const box=$("review");box.replaceChildren();
  const full=DATA.items.map((t,i)=>({t,i})).filter(({t})=>t.mode!=="workshop");
@@ -541,6 +572,12 @@ function reviewBox(){
   },weak?"weak":""));
  }
  box.append(links,node("p",tr("Les activités sont des simulations. À la publication des questions annoncée pour le 11 janvier, contrôle les consignes exactes, le niveau et le matériel.","These are simulations. When the questions are released on 11 January, check the exact instructions, level and materials."),"meta"));
+ const resetArea=node("div",undefined,"resetProgressArea");
+ const reset=button(tr("Réinitialiser ma progression","Reset my progress"),resetProgress,"resetProgressButton");
+ reset.id="resetProgressButton";
+ const note=node("p",tr("Efface les données de révision de cette application dans ce navigateur, sans changer la langue.","Clears this app’s revision data in this browser without changing the language."),"meta");
+ const status=node("p","","meta");status.id="resetProgressStatus";status.setAttribute("role","status");
+ resetArea.append(reset,note,status);box.append(resetArea);
 }
 function band(rows){
  const root=node("div",undefined,"strips");
