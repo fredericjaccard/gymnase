@@ -44,6 +44,10 @@
     "IB_DP": {
       "fr": "IB DP",
       "en": "IB DP"
+    },
+    "HEP": {
+      "fr": "HEP",
+      "en": "HEP"
     }
   },
   "references": {
@@ -488,6 +492,16 @@
       "references": [],
       "courses": [
         "IB_DP"
+      ]
+    },
+    "hep-didactique-maths": {
+      "title": {
+        "fr": "Anticiper, planifier et analyser une tâche mathématique",
+        "en": "Anticipate, plan and analyse a mathematics task"
+      },
+      "references": [],
+      "courses": [
+        "HEP"
       ]
     }
   },

@@ -240,5 +240,23 @@
         "en": "Mathematics AA SL"
       }
     }
+  },
+  "hep": {
+    "title": {
+      "fr": "HEP",
+      "en": "HEP"
+    },
+    "emoji": "📚",
+    "colors": {
+      "background": "#F3EEF9",
+      "border": "#E2D6ED",
+      "text": "#624D76"
+    },
+    "subthemes": {
+      "didactique": {
+        "fr": "Didactique",
+        "en": "Didactics"
+      }
+    }
   }
 }
