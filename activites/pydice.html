@@ -86,7 +86,7 @@ body.manualBoard .controls button{flex:1}
 <div class="instruction"><strong data-t="intro"></strong><span id="subintro"></span></div>
 <div id="roomBar" hidden><strong id="roomCode"></strong><span id="roomStatus"></span><button id="share" data-t="share"></button><button id="leave" data-t="leave"></button></div>
 <div class="ruleSummary"><span id="ruleSummary"></span><button id="settingsBtn" data-t="configure"></button></div>
-<section class="panel" id="comparisonPanel" hidden><div class="sectionHead"><h2 data-t="compareTitle"></h2></div><p class="compareIntro" data-t="compareIntro"></p><div class="strategyGrid"><label><strong data-t="strategyA"></strong><textarea id="strategyA" spellcheck="false" aria-label="Python A"></textarea></label><label><strong data-t="strategyB"></strong><textarea id="strategyB" spellcheck="false" aria-label="Python B"></textarea></label></div><form id="compareForm"><label><span data-t="simulationRounds"></span> <select id="compareCount"><option value="100">100</option><option value="1000">1 000</option></select></label><button type="submit" class="primary" id="compareRun" data-t="compareRun"></button></form><p id="compareError" class="dialogError" role="alert"></p><div id="comparisonResult" aria-live="polite"></div></section>
+<section class="panel" id="comparisonPanel" hidden><div class="sectionHead"><h2 data-t="compareTitle"></h2></div><p class="compareIntro" data-t="compareIntro"></p><div class="strategyGrid"><label><strong data-t="strategyA"></strong><textarea id="strategyA" spellcheck="false" aria-label="Python A"></textarea></label><label><strong data-t="strategyB"></strong><textarea id="strategyB" spellcheck="false" aria-label="Python B"></textarea></label></div><form id="compareForm"><label><span data-t="simulationRounds"></span> <select id="compareCount"><option value="10" selected>10</option><option value="100">100</option><option value="1000">1 000</option></select></label><button type="submit" class="primary" id="compareRun" data-t="compareRun"></button></form><p id="compareError" class="dialogError" role="alert"></p><div id="comparisonResult" aria-live="polite"></div></section>
 <main id="gameMain">
 <section id="playArea" class="panel">
 <div class="sectionHead"><div><span class="eyebrow" id="matchLabel"></span><h2 id="roundLabel"></h2></div><span id="progress"></span></div>
@@ -412,7 +412,7 @@ function createGame(sources,seed=Date.now(),settings){
 }
 function battle(sources,seed=Date.now(),settings){const game=createGame(sources,seed,settings);while(!game.done())game.next();return game.frames}
 function compare(sources,count,seed=Date.now(),settings){
- if(sources.length!==2||![100,1000].includes(count))throw Error('invalid comparison');
+ if(sources.length!==2||![10,100,1000].includes(count))throw Error('invalid comparison');
  sources.forEach(compile);const config=rules(settings),random=Engine.rng(seed),totals=sources.map(()=>({score:0,lost:0,errors:0,rounds:0}));
  let remaining=count;
  while(remaining){
