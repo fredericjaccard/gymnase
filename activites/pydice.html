@@ -515,7 +515,7 @@ function confirm(title,text,action){
  modal(title,'<p>'+esc(text)+'</p><div id="confirmActions" class="choice"></div>');
  $('confirmActions').append(b(tr('cancel'),close),b(title,()=>{close();action()},'primary'));
 }
-function inviteURL(){return (portal?home:location.origin+'/pydice')+'?room='+room.code}
+function inviteURL(){return (portal?home:location.origin+'/pydice')+'?room='+room.code+(room.tournament?'&cup=1':'')}
 $('share').onclick=()=>{
  const url=inviteURL();
  modal(tr('share'),'<p>'+tr('copyFallback')+'</p><label class="field">'+tr('manualCopy')+'<input class="shareInput" id="inviteText" readonly></label><div id="copyHere"></div>');
@@ -552,7 +552,7 @@ function schedule(ms=1500){clearTimeout(poller);if(auth)poller=setTimeout(()=>se
 async function send(input){
  const poll=input.op==='poll',entry=['create','join'].includes(input.op);
  if(pending){if(poll)schedule(600);return}
- if(!poll)pending=true;clearTimeout(poller);
+ if(!poll){pending=true;$('controls').querySelectorAll('button').forEach(e=>e.disabled=true)}clearTimeout(poller);
  const req=++reqId,start=Date.now(),controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
  if($('enter'))$('enter').disabled=true;
  try{
@@ -584,7 +584,7 @@ async function send(input){
  }finally{
   clearTimeout(timeout);if(!poll)pending=false;if($('enter'))$('enter').disabled=false;
   if(req===reqId&&auth)schedule(retry?3000:document.hidden?3500:room?.clock?1200:1500);
-  if(room&&!playing)renderControls();
+  if(room)renderControls();
  }
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth)schedule(0)});
@@ -592,7 +592,7 @@ localPlayers=[{name:tr('you'),src:code.value},{name:lang==='fr'?'Prudent':'Cauti
 applyLang();
 let stored;try{stored=JSON.parse(read('pydice-session',sessionStorage))}catch{}
 if(stored?.key&&params.get('room')===stored.code){auth=stored;send({op:'poll'})}
-else if(/^\d{4}$/.test(params.get('room')||''))roomDialog(true,true,params.get('room'));
+else if(/^\d{4}$/.test(params.get('room')||''))roomDialog(params.get('cup')==='1',true,params.get('room'));
 else if(params.get('cup'))roomDialog(true);
 
 </script>
