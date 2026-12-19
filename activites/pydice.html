@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Programmez votre prise de risque avec deux actions. Un jeu de dés Python avec entraînement, multijoueur et tournoi de classe.">
-<title>pyDice · Gymnase — Frédéric Jaccard</title>
+<title>PyDice · Gymnase — Frédéric Jaccard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet">
 <script type="application/json" id="fiche-portail">
-{"id":"pydice","file":"pydice.html","theme":"programmation","sub":"python","emoji":"🎲","objectives":["prog-python","algo-instructions"],"title":{"fr":"pyDice","en":"pyDice"},"description":{"fr":"Lancer ou garder ? Programmez votre stratégie de dés, entraînez-vous, puis défiez vos camarades en multijoueur ou en tournoi.","en":"Roll or bank? Program your dice strategy, practise, then challenge classmates in multiplayer or a class tournament."},"goal":{"fr":"Utiliser une condition Python pour choisir entre lancer un dé et garder ses points.","en":"Use a Python condition to choose between rolling a die and banking points."},"success":{"fr":"Vous expliquez l’effet du seuil choisi et modifiez votre programme après avoir observé dix manches.","en":"Explain how your threshold affects play and revise your program after observing ten rounds."},"keywords":{"fr":["Python","dés","jeu","if","else","condition","tournoi","multijoueur"],"en":["Python","dice","game","if","else","condition","tournament","multiplayer"]}}
+{"id":"pydice","file":"pydice.html","theme":"programmation","sub":"python","emoji":"🎲","objectives":["prog-python","algo-instructions"],"title":{"fr":"PyDice","en":"PyDice"},"description":{"fr":"Lancer ou garder ? Programmez votre stratégie de dés, entraînez-vous, puis défiez vos camarades en multijoueur ou en tournoi.","en":"Roll or bank? Program your dice strategy, practise, then challenge classmates in multiplayer or a class tournament."},"goal":{"fr":"Utiliser une condition Python pour choisir entre lancer un dé et garder ses points.","en":"Use a Python condition to choose between rolling a die and banking points."},"success":{"fr":"Vous expliquez l’effet du seuil choisi et modifiez votre programme après avoir observé dix manches.","en":"Explain how your threshold affects play and revise your program after observing ten rounds."},"keywords":{"fr":["Python","dés","jeu","if","else","condition","tournoi","multijoueur"],"en":["Python","dice","game","if","else","condition","tournament","multiplayer"]}}
 </script>
 <style>:root{--bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;--accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;--mono:Consolas,'SFMono-Regular',monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Quattrocento Sans',sans-serif}.wrap{max-width:1380px;width:94%;margin:auto;padding:22px 0}button,select,input,textarea{font:inherit;color:inherit}button,select{min-height:44px;cursor:pointer}button{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--primary);padding:9px 16px;font-weight:bold}button:hover{background:var(--primaryLight)}button.primary,.modes .on{background:var(--primary);color:var(--bg);border-color:var(--primary)}button:disabled{opacity:.5;cursor:default}button.danger{color:var(--error)}button.small{padding:4px 9px;font-size:.9rem}select,input{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -33,14 +33,47 @@ header,.brand,.hdrBtns,.modes,.sectionHead,#roomBar,.controls,.editorActions,.di
  .classWall .total{padding-top:4px;font-size:.8rem}
  .classWall .total strong{font-size:.95rem}
 }
+/* Rules and standings stay available throughout the game. */
+.ruleSummary{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:16px;background:var(--accentLight);border-radius:11px;color:var(--primary);font-weight:bold}
+.ruleSummary button{flex-shrink:0}
+.faceChoices{border:1px solid var(--line);border-radius:10px;display:flex;gap:8px;flex-wrap:wrap;padding:12px}
+.faceChoices legend{padding:0 5px;color:var(--primary);font-weight:bold}
+.faceChoices label{min-width:58px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:var(--card)}
+.faceChoices label:has(:checked){background:var(--accentLight);border-color:var(--accent)}
+#settingsForm{display:grid;gap:14px;margin-top:18px}
+#settingsForm input{width:19px;height:19px;accent-color:var(--accent)}
+#settingsForm .field{display:grid;gap:6px}
+.diceSet{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:155px;flex-shrink:0}
+.diceSet small{flex-basis:100%;text-align:center;color:var(--muted);font-size:.85rem}
+.diceSet:has(.die:nth-child(2)) .die{width:50px;height:50px;padding:7px;border-radius:11px;gap:2px}
+main{grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr) minmax(175px,.55fr)}
+.scorePanel{position:sticky;top:12px;max-height:calc(100svh - 24px);overflow:auto}
+#rankingWrap{padding:0;border:1px solid var(--line)}
+#rankingTitle{font-size:1.2rem;padding:16px;background:var(--primaryLight)}
+.rankRow{padding:10px;font-size:.96rem;gap:7px;grid-template-columns:24px minmax(0,1fr) auto}
+.rankRow>span:nth-child(2){overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.classWall main{grid-template-columns:minmax(0,1fr) 225px}
+.classWall .ruleSummary{padding:6px 12px;margin-bottom:12px;font-size:.95rem}
+.classWall .diceSet{max-width:90px;gap:3px}
+.classWall .diceSet:has(.die:nth-child(2)) .die{width:32px;height:32px;padding:5px;border-radius:7px}
+@media(min-width:901px) and (max-width:1180px){
+ main{grid-template-columns:minmax(0,1fr) minmax(330px,1fr)}
+ main>.scorePanel{grid-column:1/-1;position:static;max-height:none}
+ .classWall main{grid-template-columns:minmax(0,1fr) 200px}
+ .classWall main>.scorePanel{grid-column:auto;position:sticky;max-height:calc(100svh - 24px)}
+}
+@media(max-width:900px){main,.classWall main{grid-template-columns:1fr}.scorePanel{position:static;max-height:none}.ruleSummary{flex-wrap:wrap}.ruleSummary button{margin-left:auto}}
+@media(max-width:560px){.diceSet{max-width:92px}.diceSet:has(.die:nth-child(2)) .die{width:38px;height:38px;padding:5px;border-radius:8px}.diceSet small{font-size:.75rem}.ruleSummary{font-size:.95rem}.ruleSummary button{padding:7px 10px}.classWall .diceSet{max-width:74px}.gain{font-size:1.6rem}}
+@media(max-width:900px){main>.scorePanel{order:-1;position:sticky;top:0;z-index:2;max-height:180px}.scorePanel #rankingTitle{padding:9px 12px}.scorePanel .rankRow{padding:7px 10px}}
 </style>
 </head>
 <body><div class="wrap">
-<header><div class="brand"><div class="brandDie" aria-hidden="true">⚄</div><div><div class="kicker" data-t="kicker"></div><h1>pyDice<span>_</span></h1></div></div>
+<header><div class="brand"><div class="brandDie" aria-hidden="true">⚄</div><div><div class="kicker" data-t="kicker"></div><h1>PyDice<span>_</span></h1></div></div>
 <div class="hdrBtns"><button id="rulesBtn" data-t="rules"></button><button id="langBtn"></button><button id="fsBtn" data-t="fullscreen"></button></div></header>
 <nav class="modes" aria-label="Modes"><button id="practice" class="on" data-t="practice"></button><button id="multiplayer" data-t="multiplayer"></button><button id="tournament" data-t="tournament"></button></nav>
-<div class="instruction"><strong data-t="intro"></strong><span data-t="subintro"></span></div>
+<div class="instruction"><strong data-t="intro"></strong><span id="subintro"></span></div>
 <div id="roomBar" hidden><strong id="roomCode"></strong><span id="roomStatus"></span><button id="share" data-t="share"></button><button id="leave" data-t="leave"></button></div>
+<div class="ruleSummary"><span id="ruleSummary"></span><button id="settingsBtn" data-t="configure"></button></div>
 <main>
 <section id="playArea" class="panel">
 <div class="sectionHead"><div><span class="eyebrow" id="matchLabel"></span><h2 id="roundLabel"></h2></div><span id="progress"></span></div>
@@ -48,7 +81,7 @@ header,.brand,.hdrBtns,.modes,.sectionHead,#roomBar,.controls,.editorActions,.di
 <div id="players" class="players"></div>
 <div id="podium" class="podium" hidden></div>
 <div id="controls" class="controls"></div>
-<details id="rankingWrap"><summary data-t="ranking"></summary><div id="ranking"></div></details>
+
 </section>
 <section class="panel editorPanel" id="editorPanel">
 <div class="sectionHead"><h2 id="codeTitle" data-t="myCode"></h2><label><span class="sr" data-t="examples"></span><select id="examples"></select></label></div>
@@ -60,6 +93,7 @@ header,.brand,.hdrBtns,.modes,.sectionHead,#roomBar,.controls,.editorActions,.di
 <details class="reference"><summary data-t="variables"></summary><dl id="variables"></dl><p class="muted" data-t="pythonSubset"></p></details>
 <div class="editorActions" id="editorActions"></div>
 </section>
+<aside class="panel scorePanel" id="rankingWrap" aria-labelledby="rankingTitle"><h2 id="rankingTitle" data-t="ranking"></h2><div id="ranking"></div></aside>
 </main>
 <div id="network" role="status" class="network"></div>
 <footer><a href="index.html" id="backLink"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
@@ -332,13 +366,18 @@ function decide(program,p,round,leader){
  if(!['approach','attack'].includes(d.action))throw Object.assign(new Error('noAction'),{key:'noAction',line:d.line||1});
  return {action:d.action==='approach'?'roll':'bank',line:d.line};
 }
-function battle(sources,seed=Date.now()){
- const programs=sources.map(compile),rand=Engine.rng(seed),frames=[],players=sources.map((_,id)=>({id,score:0,gain:0,rolls:0,die:0,action:'waiting',line:0,done:false,error:null}));
+function rules(value={dice:1,losing:[1]}){
+ if(!value||![1,2].includes(value.dice)||!Array.isArray(value.losing)||!value.losing.length||value.losing.length>6||value.losing.some(n=>!Number.isInteger(n)||n<1||n>6))throw Object.assign(new Error('invalidRules'),{key:'invalidRules'});
+ return {dice:value.dice,losing:[...new Set(value.losing)].sort((a,b)=>a-b)};
+}
+function battle(sources,seed=Date.now(),settings){
+ const config=rules(settings);
+ const programs=sources.map(compile),rand=Engine.rng(seed),frames=[],players=sources.map((_,id)=>({id,score:0,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,done:false,error:null}));
  const push=(round,step)=>frames.push({round,step,players:structuredClone(players)});
  push(0,0);
  for(let round=1;round<=10;round++){
-  players.forEach(p=>Object.assign(p,{gain:0,rolls:0,die:0,action:'waiting',line:0,done:false,error:null}));
-  const dice=Array.from({length:60},()=>1+Math.floor(rand()*6));push(round,0);
+  players.forEach(p=>Object.assign(p,{gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,done:false,error:null}));
+  const dice=Array.from({length:60},()=>Array.from({length:config.dice},()=>1+Math.floor(rand()*6)));push(round,0);
   for(let step=1;step<=60;step++){
    const leader=Math.max(...players.map(p=>p.score));
    for(const p of players){
@@ -346,25 +385,45 @@ function battle(sources,seed=Date.now()){
     try{d=decide(programs[p.id],p,round,leader)}catch(e){p.error={key:e.key||'invalid',line:e.line||1,arg:e.arg||''};p.action='error';p.done=true;p.gain=0;continue}
     p.line=d.line;p.action=d.action;
     if(d.action==='bank'||step===60){if(step===60&&d.action!=='bank')p.action='limit';p.score+=p.gain;p.gain=0;p.done=true}
-    else{p.die=dice[p.rolls++];p.gain=p.die===1?0:p.gain+p.die;if(p.die===1){p.done=true;p.action='bust'}}
+    else{p.dice=dice[p.rolls++];p.die=p.dice.reduce((a,b)=>a+b,0);const lost=p.dice.some(d=>config.losing.includes(d));p.gain=lost?0:p.gain+p.die;if(lost){p.done=true;p.action='bust'}}
    }
    push(round,step);if(players.every(p=>p.done))break;
   }
  }return frames;
 }
-return {compile,decide,battle,rng:Engine.rng};
+return {compile,decide,battle,rules,rng:Engine.rng};
 })();
 
 
 const I18N={
 fr:{
- kicker:'Programmation · Python',practice:'Entraînement',multiplayer:'Multijoueur',tournament:'Tournoi',rules:'Règles',fullscreen:'Plein écran',exitFullscreen:'Quitter le plein écran',intro:'Lancer ou garder ? Votre code décide.',subintro:'De 2 à 6, vous gagnez des points. Un 1 fait perdre le gain de la manche. Gardez vos points avant de tout perdre.',myCode:'Mon programme',examples:'Exemples',codeHint:'Changez le nombre 12 pour essayer une autre stratégie.',rollHelp:'Relancer le dé. Risquer le gain de la manche.',bankHelp:'Ajouter le gain au score et finir la manche.',variables:'Les informations disponibles',pythonSubset:'Python simplifié — if, elif, else, and, or, not et comparaisons. Une seule action est exécutée à chaque décision. Les actions roll() et bank() sont aussi acceptées.',vars:['Points provisoires de la manche.','Points déjà gardés depuis le début.','Numéro de la manche, de 1 à 10.','Nombre de lancers dans la manche.','Dernier résultat du dé, 0 avant le premier lancer.','Meilleur score gardé au début de cette décision.'],exampleNames:['Votre stratégie','Prudent · seuil 8','Équilibré · seuil 12','Audacieux · seuil 20','Dernière manche'],valid:'✓ Programme valide',line:'Ligne',edit:'Modifier mon programme',ready:'Je suis prêt',unready:'Modifier ma stratégie',run:'Lancer les 10 manches',pause:'Pause',resume:'Reprendre',next:'Décision suivante',replay:'Revoir la partie',reset:'Nouvelle partie',speed:'Vitesse de lecture',round:'Manche',waiting:'Prêt à jouer',gain:'gain provisoire',score:'Score gardé',points:'pts',you:'Vous',ai:'Ordinateur',startHint:'Préparez votre programme, puis lancez la partie.',playHint:'Chaque programme choisit une action. Observez le gain et le score.',readyHint:'Programme enregistré. Attendez le lancement par l’hôte.',teacherHint:'Partagez le code. Lancez la partie quand tout le monde est prêt.',finishHint:'Dix manches terminées. Comparez les stratégies, puis essayez un autre seuil.',ranking:'Classement',shared:'Victoire partagée',champion:'Victoire de',noAction:'Votre programme doit choisir lancer() ou garder() dans chaque situation.',roll:'Lance le dé',bank:'Garde les points',bust:'Un 1 ! Gain perdu.',limit:'Points gardés après 60 décisions.',error:'Erreur du programme. Manche perdue.',roundWaiting:'Nouvelle manche',finishedRound:'Manche terminée',roundEnd:'Fin de la manche',allReady:'Tout le monde est prêt',editing:'Prépare son code',isReady:'✓ Prêt',noPlayers:'Les participants apparaîtront ici.',host:'Hôte',room:'Salle',share:'Partager le lien',leave:'Quitter',closeRoom:'Fermer la salle',join:'Rejoindre',create:'Créer une salle',createCup:'Créer un tournoi',joinCup:'Rejoindre un tournoi',cupTitle:'Tournoi de classe',multiTitle:'Jouer ensemble',name:'Pseudo',code:'Code à 4 chiffres',capacity:'Nombre de places',teacher:'Animer sans jouer',lobby:'Participants',start:'Lancer la partie',startCup:'Lancer le tournoi',needPlayers:'Il faut au moins deux joueurs prêts, et tous les participants doivent être prêts.',remove:'Retirer',cancel:'Annuler',confirmLeave:'Voulez-vous quitter la salle ?',confirmClose:'Tous les joueurs seront déconnectés.',newRoomHint:'De 2 à 4 joueurs. L’hôte choisit quand lancer la partie.',cupHint:'Un seul classement pour 2 à 24 élèves. Dix manches jouées simultanément. L’enseignant anime sans prendre de place.',privacy:'Utilisez un pseudo. Les programmes sont visibles après la partie. La salle expire après 90 minutes d’inactivité.',fairness:'Dans chaque manche, tous les joueurs reçoivent la même suite de dés. Le code est fixé pendant la partie. Une égalité au score donne une victoire partagée.',rulesText:['Le but est d’avoir le plus de points après dix manches.','lancer() — un résultat de 2 à 6 s’ajoute au gain provisoire. Un 1 efface ce gain et termine la manche.','garder() — le gain est ajouté au score gardé. Vous attendez ensuite la prochaine manche.','Les points déjà gardés ne sont jamais perdus. La même stratégie est relue avant chaque action.'],rulesExtra:'Commencez avec gain. Les autres informations sont facultatives. Changez le seuil 12, observez le résultat, puis expliquez votre choix.',seeCode:'Voir les programmes',hidden:'Les programmes adverses seront visibles après la partie.',choosePlayer:'Programme du joueur',copy:'Copier le lien',copied:'Lien copié',copyFallback:'Copiez ce lien pour inviter les joueurs.',backList:'Toutes les applications',connection:'Connexion en cours…',offline:'Connexion interrompue. Nouvelle tentative en cours…',retry:'Réessayer',closed:'La salle est fermée ou a expiré.',busy:'Cette action n’est plus disponible. La salle va se mettre à jour.',full:'Cette salle est complète.',nick:'Choisissez un pseudo de 1 à 14 lettres ou chiffres.',taken:'Ce pseudo est déjà utilisé.',badRoom:'Ce code ne correspond pas à une salle active de pyDice.',gone:'Votre place n’est plus disponible.',unavailable:'Connexion impossible pour le moment. Réessayez.',invalid:'Action invalide.',newGame:'Rejouer avec la classe',restartConfirm:'Les joueurs restent dans la salle. Chacun pourra modifier son programme et devra se déclarer prêt.',readonly:'Programme enregistré',stepLabel:'Décision',manualCopy:'Lien d’invitation',compileErrors:{long:'Le programme est trop long.',empty:'Écrivez un programme.',unknown:'Ce nom n’est pas disponible',indent:'Vérifiez les quatre espaces au début de la ligne.',colon:'Ajoutez les deux-points après la condition.',compare:'Pour comparer, utilisez ==.',noAction:'Ajoutez lancer() ou garder().',expr:'Vérifiez la condition et les opérateurs.',statement:'Utilisez une condition et lancer() ou garder().',readOnly:'Les informations du jeu se lisent sans les modifier.',call:'Ajoutez les parenthèses de l’action.',paren:'Vérifiez les parenthèses.',number:'Vérifiez les nombres.',zero:'Une division par zéro est impossible.'}
+ kicker:'Programmation · Python',practice:'Entraînement',multiplayer:'Multijoueur',tournament:'Tournoi',rules:'Règles',fullscreen:'Plein écran',exitFullscreen:'Quitter le plein écran',intro:'Lancer ou garder ? Votre code décide.',subintro:'De 2 à 6, vous gagnez des points. Un 1 fait perdre le gain de la manche. Gardez vos points avant de tout perdre.',myCode:'Mon programme',examples:'Exemples',codeHint:'Changez le nombre 12 pour essayer une autre stratégie.',rollHelp:'Relancer le dé. Risquer le gain de la manche.',bankHelp:'Ajouter le gain au score et finir la manche.',variables:'Les informations disponibles',pythonSubset:'Python simplifié — if, elif, else, and, or, not et comparaisons. Une seule action est exécutée à chaque décision. Les actions roll() et bank() sont aussi acceptées.',vars:['Points provisoires de la manche.','Points déjà gardés depuis le début.','Numéro de la manche, de 1 à 10.','Nombre de lancers dans la manche.','Dernier résultat du dé, 0 avant le premier lancer.','Meilleur score gardé au début de cette décision.'],exampleNames:['Votre stratégie','Prudent · seuil 8','Équilibré · seuil 12','Audacieux · seuil 20','Dernière manche'],valid:'✓ Programme valide',line:'Ligne',edit:'Modifier mon programme',ready:'Je suis prêt',unready:'Modifier ma stratégie',run:'Lancer les 10 manches',pause:'Pause',resume:'Reprendre',next:'Décision suivante',replay:'Revoir la partie',reset:'Nouvelle partie',speed:'Vitesse de lecture',round:'Manche',waiting:'Prêt à jouer',gain:'gain provisoire',score:'Score gardé',points:'pts',you:'Vous',ai:'Ordinateur',startHint:'Préparez votre programme, puis lancez la partie.',playHint:'Chaque programme choisit une action. Observez le gain et le score.',readyHint:'Programme enregistré. Attendez le lancement par l’hôte.',teacherHint:'Partagez le code. Lancez la partie quand tout le monde est prêt.',finishHint:'Dix manches terminées. Comparez les stratégies, puis essayez un autre seuil.',ranking:'Classement',shared:'Victoire partagée',champion:'Victoire de',noAction:'Votre programme doit choisir lancer() ou garder() dans chaque situation.',roll:'Lance le dé',bank:'Garde les points',bust:'Un 1 ! Gain perdu.',limit:'Points gardés après 60 décisions.',error:'Erreur du programme. Manche perdue.',roundWaiting:'Nouvelle manche',finishedRound:'Manche terminée',roundEnd:'Fin de la manche',allReady:'Tout le monde est prêt',editing:'Prépare son code',isReady:'✓ Prêt',noPlayers:'Les participants apparaîtront ici.',host:'Hôte',room:'Salle',share:'Partager le lien',leave:'Quitter',closeRoom:'Fermer la salle',join:'Rejoindre',create:'Créer une salle',createCup:'Créer un tournoi',joinCup:'Rejoindre un tournoi',cupTitle:'Tournoi de classe',multiTitle:'Jouer ensemble',name:'Pseudo',code:'Code à 4 chiffres',capacity:'Nombre de places',teacher:'Animer sans jouer',lobby:'Participants',start:'Lancer la partie',startCup:'Lancer le tournoi',needPlayers:'Il faut au moins deux joueurs prêts, et tous les participants doivent être prêts.',remove:'Retirer',cancel:'Annuler',confirmLeave:'Voulez-vous quitter la salle ?',confirmClose:'Tous les joueurs seront déconnectés.',newRoomHint:'De 2 à 4 joueurs. L’hôte choisit quand lancer la partie.',cupHint:'Un seul classement pour 2 à 24 élèves. Dix manches jouées simultanément. L’enseignant anime sans prendre de place.',privacy:'Utilisez un pseudo. Les programmes sont visibles après la partie. La salle expire après 90 minutes d’inactivité.',fairness:'Dans chaque manche, tous les joueurs reçoivent la même suite de dés. Le code est fixé pendant la partie. Une égalité au score donne une victoire partagée.',rulesText:['Le but est d’avoir le plus de points après dix manches.','lancer() — un résultat de 2 à 6 s’ajoute au gain provisoire. Un 1 efface ce gain et termine la manche.','garder() — le gain est ajouté au score gardé. Vous attendez ensuite la prochaine manche.','Les points déjà gardés ne sont jamais perdus. La même stratégie est relue avant chaque action.'],rulesExtra:'Commencez avec gain. Les autres informations sont facultatives. Changez le seuil 12, observez le résultat, puis expliquez votre choix.',seeCode:'Voir les programmes',hidden:'Les programmes adverses seront visibles après la partie.',choosePlayer:'Programme du joueur',copy:'Copier le lien',copied:'Lien copié',copyFallback:'Copiez ce lien pour inviter les joueurs.',backList:'Toutes les applications',connection:'Connexion en cours…',offline:'Connexion interrompue. Nouvelle tentative en cours…',retry:'Réessayer',closed:'La salle est fermée ou a expiré.',busy:'Cette action n’est plus disponible. La salle va se mettre à jour.',full:'Cette salle est complète.',nick:'Choisissez un pseudo de 1 à 14 lettres ou chiffres.',taken:'Ce pseudo est déjà utilisé.',badRoom:'Ce code ne correspond pas à une salle active de PyDice.',gone:'Votre place n’est plus disponible.',unavailable:'Connexion impossible pour le moment. Réessayez.',invalid:'Action invalide.',newGame:'Rejouer avec la classe',restartConfirm:'Les joueurs restent dans la salle. Chacun pourra modifier son programme et devra se déclarer prêt.',readonly:'Programme enregistré',stepLabel:'Décision',manualCopy:'Lien d’invitation',compileErrors:{long:'Le programme est trop long.',empty:'Écrivez un programme.',unknown:'Ce nom n’est pas disponible',indent:'Vérifiez les quatre espaces au début de la ligne.',colon:'Ajoutez les deux-points après la condition.',compare:'Pour comparer, utilisez ==.',noAction:'Ajoutez lancer() ou garder().',expr:'Vérifiez la condition et les opérateurs.',statement:'Utilisez une condition et lancer() ou garder().',readOnly:'Les informations du jeu se lisent sans les modifier.',call:'Ajoutez les parenthèses de l’action.',paren:'Vérifiez les parenthèses.',number:'Vérifiez les nombres.',zero:'Une division par zéro est impossible.'}
 },
 en:{
- kicker:'Programming · Python',practice:'Practice',multiplayer:'Multiplayer',tournament:'Tournament',rules:'Rules',fullscreen:'Fullscreen',exitFullscreen:'Exit fullscreen',intro:'Roll or bank? Your code decides.',subintro:'Roll 2 to 6 to earn points. A 1 loses this round’s unbanked points. Bank before you lose them.',myCode:'My program',examples:'Examples',codeHint:'Change the number 12 to try a different strategy.',rollHelp:'Roll again. Risk this round’s unbanked points.',bankHelp:'Add the gain to your score and end the round.',variables:'Available information',pythonSubset:'Simplified Python — if, elif, else, and, or, not and comparisons. One action is executed per decision. roll() and bank() also work.',vars:['Unbanked points in this round.','Points banked since the start.','Round number, from 1 to 10.','Number of rolls in this round.','Last die result, 0 before the first roll.','Highest banked score at the start of this decision.'],exampleNames:['Your strategy','Cautious · threshold 8','Balanced · threshold 12','Bold · threshold 20','Last round'],valid:'✓ Valid program',line:'Line',edit:'Edit my program',ready:'I’m ready',unready:'Edit my strategy',run:'Play 10 rounds',pause:'Pause',resume:'Resume',next:'Next decision',replay:'Replay match',reset:'New match',speed:'Playback speed',round:'Round',waiting:'Ready to play',gain:'unbanked points',score:'Banked score',points:'pts',you:'You',ai:'Computer',startHint:'Prepare your program, then run the match.',playHint:'Each program chooses an action. Watch the gain and banked score.',readyHint:'Program saved. Wait for the host to start.',teacherHint:'Share the room code. Start when everybody is ready.',finishHint:'Ten rounds complete. Compare strategies, then try another threshold.',ranking:'Standings',shared:'Shared victory',champion:'Winner',noAction:'Your program must choose lancer() or garder() in every situation.',roll:'Rolls the die',bank:'Banks the points',bust:'A 1! Unbanked points lost.',limit:'Points banked after 60 decisions.',error:'Program error. Round lost.',roundWaiting:'New round',finishedRound:'Round complete',roundEnd:'End of round',allReady:'Everybody is ready',editing:'Preparing code',isReady:'✓ Ready',noPlayers:'Participants will appear here.',host:'Host',room:'Room',share:'Share invite',leave:'Leave',closeRoom:'Close room',join:'Join',create:'Create room',createCup:'Create tournament',joinCup:'Join tournament',cupTitle:'Class tournament',multiTitle:'Play together',name:'Nickname',code:'4-digit code',capacity:'Room size',teacher:'Host without playing',lobby:'Players',start:'Start match',startCup:'Start tournament',needPlayers:'At least two players are needed, and everybody must be ready.',remove:'Remove',cancel:'Cancel',confirmLeave:'Leave this room?',confirmClose:'Everyone will be disconnected.',newRoomHint:'Between 2 and 4 players. The host decides when to start.',cupHint:'One leaderboard for 2 to 24 students. Ten rounds played together. The teacher hosts without taking a seat.',privacy:'Use a nickname. Programs become visible after the match. Rooms expire after 90 minutes of inactivity.',fairness:'In each round, all players receive the same sequence of dice. Programs stay fixed during the match. Equal scores share the victory.',rulesText:['Bank the most points over ten rounds.','lancer() — rolling 2 to 6 adds that number to your unbanked points. A 1 clears them and ends the round.','garder() — add the unbanked points to your banked score, then wait for the next round.','Banked points are never lost. Your strategy runs again before each action.'],rulesExtra:'Start with gain. The other information is optional. Change the threshold 12, watch the result and explain your choice.',seeCode:'View programs',hidden:'Opponent programs become visible after the match.',choosePlayer:'Player’s program',copy:'Copy invite',copied:'Invite copied',copyFallback:'Copy this link to invite players.',backList:'All applications',connection:'Connecting…',offline:'Connection lost. Retrying…',retry:'Try again',closed:'The room has closed or expired.',busy:'This action is no longer available. The room will update.',full:'This room is full.',nick:'Choose a nickname with 1 to 14 letters or digits.',taken:'This nickname is already in use.',badRoom:'This code does not match an active pyDice room.',gone:'Your place is no longer available.',unavailable:'Unable to connect right now. Please try again.',invalid:'Invalid action.',newGame:'Play again with the class',restartConfirm:'Players stay in the room. Everybody can edit their program and must mark themselves ready again.',readonly:'Saved program',stepLabel:'Decision',manualCopy:'Invitation link',compileErrors:{long:'The program is too long.',empty:'Write a program.',unknown:'This name is not available',indent:'Check the four spaces at the start of the line.',colon:'Add a colon after the condition.',compare:'Use == to compare.',noAction:'Add lancer() or garder().',expr:'Check the condition and operators.',statement:'Use a condition with lancer() or garder().',readOnly:'Game information can be read but cannot be changed.',call:'Add parentheses to the action.',paren:'Check the parentheses.',number:'Check the numbers.',zero:'Division by zero is not possible.'}
+ kicker:'Programming · Python',practice:'Practice',multiplayer:'Multiplayer',tournament:'Tournament',rules:'Rules',fullscreen:'Fullscreen',exitFullscreen:'Exit fullscreen',intro:'Roll or bank? Your code decides.',subintro:'Roll 2 to 6 to earn points. A 1 loses this round’s unbanked points. Bank before you lose them.',myCode:'My program',examples:'Examples',codeHint:'Change the number 12 to try a different strategy.',rollHelp:'Roll again. Risk this round’s unbanked points.',bankHelp:'Add the gain to your score and end the round.',variables:'Available information',pythonSubset:'Simplified Python — if, elif, else, and, or, not and comparisons. One action is executed per decision. roll() and bank() also work.',vars:['Unbanked points in this round.','Points banked since the start.','Round number, from 1 to 10.','Number of rolls in this round.','Last die result, 0 before the first roll.','Highest banked score at the start of this decision.'],exampleNames:['Your strategy','Cautious · threshold 8','Balanced · threshold 12','Bold · threshold 20','Last round'],valid:'✓ Valid program',line:'Line',edit:'Edit my program',ready:'I’m ready',unready:'Edit my strategy',run:'Play 10 rounds',pause:'Pause',resume:'Resume',next:'Next decision',replay:'Replay match',reset:'New match',speed:'Playback speed',round:'Round',waiting:'Ready to play',gain:'unbanked points',score:'Banked score',points:'pts',you:'You',ai:'Computer',startHint:'Prepare your program, then run the match.',playHint:'Each program chooses an action. Watch the gain and banked score.',readyHint:'Program saved. Wait for the host to start.',teacherHint:'Share the room code. Start when everybody is ready.',finishHint:'Ten rounds complete. Compare strategies, then try another threshold.',ranking:'Standings',shared:'Shared victory',champion:'Winner',noAction:'Your program must choose lancer() or garder() in every situation.',roll:'Rolls the die',bank:'Banks the points',bust:'A 1! Unbanked points lost.',limit:'Points banked after 60 decisions.',error:'Program error. Round lost.',roundWaiting:'New round',finishedRound:'Round complete',roundEnd:'End of round',allReady:'Everybody is ready',editing:'Preparing code',isReady:'✓ Ready',noPlayers:'Participants will appear here.',host:'Host',room:'Room',share:'Share invite',leave:'Leave',closeRoom:'Close room',join:'Join',create:'Create room',createCup:'Create tournament',joinCup:'Join tournament',cupTitle:'Class tournament',multiTitle:'Play together',name:'Nickname',code:'4-digit code',capacity:'Room size',teacher:'Host without playing',lobby:'Players',start:'Start match',startCup:'Start tournament',needPlayers:'At least two players are needed, and everybody must be ready.',remove:'Remove',cancel:'Cancel',confirmLeave:'Leave this room?',confirmClose:'Everyone will be disconnected.',newRoomHint:'Between 2 and 4 players. The host decides when to start.',cupHint:'One leaderboard for 2 to 24 students. Ten rounds played together. The teacher hosts without taking a seat.',privacy:'Use a nickname. Programs become visible after the match. Rooms expire after 90 minutes of inactivity.',fairness:'In each round, all players receive the same sequence of dice. Programs stay fixed during the match. Equal scores share the victory.',rulesText:['Bank the most points over ten rounds.','lancer() — rolling 2 to 6 adds that number to your unbanked points. A 1 clears them and ends the round.','garder() — add the unbanked points to your banked score, then wait for the next round.','Banked points are never lost. Your strategy runs again before each action.'],rulesExtra:'Start with gain. The other information is optional. Change the threshold 12, watch the result and explain your choice.',seeCode:'View programs',hidden:'Opponent programs become visible after the match.',choosePlayer:'Player’s program',copy:'Copy invite',copied:'Invite copied',copyFallback:'Copy this link to invite players.',backList:'All applications',connection:'Connecting…',offline:'Connection lost. Retrying…',retry:'Try again',closed:'The room has closed or expired.',busy:'This action is no longer available. The room will update.',full:'This room is full.',nick:'Choose a nickname with 1 to 14 letters or digits.',taken:'This nickname is already in use.',badRoom:'This code does not match an active PyDice room.',gone:'Your place is no longer available.',unavailable:'Unable to connect right now. Please try again.',invalid:'Invalid action.',newGame:'Play again with the class',restartConfirm:'Players stay in the room. Everybody can edit their program and must mark themselves ready again.',readonly:'Saved program',stepLabel:'Decision',manualCopy:'Invitation link',compileErrors:{long:'The program is too long.',empty:'Write a program.',unknown:'This name is not available',indent:'Check the four spaces at the start of the line.',colon:'Add a colon after the condition.',compare:'Use == to compare.',noAction:'Add lancer() or garder().',expr:'Check the condition and operators.',statement:'Use a condition with lancer() or garder().',readOnly:'Game information can be read but cannot be changed.',call:'Add parentheses to the action.',paren:'Check the parentheses.',number:'Check the numbers.',zero:'Division by zero is not possible.'}
 }
 };
 
+Object.assign(I18N.fr,{
+ configure:'Modifier les règles',viewRules:'Voir les règles',diceCount:'Nombre de dés',oneDie:'dé',twoDice:'dés',losingFaces:'Faces perdantes',applyRules:'Appliquer les règles',defaultRules:'Règles classiques',closeRules:'Fermer',sum:'Somme',
+ invalidRules:'Choisissez un ou deux dés et au moins une face perdante.',
+ rollRule:'Lancez les dés pour augmenter votre gain. Une face perdante fait perdre le gain de la manche. Gardez vos points avant de tout perdre.',
+ sumRule:'Avec deux dés, leurs valeurs sont additionnées. Si au moins un dé affiche une face perdante, le gain de la manche est perdu. Les points déjà gardés restent acquis.',
+ rulesReset:'Changer les règles remet les joueurs en préparation. Chacun doit se déclarer prêt à nouveau.',
+ rulesNext:'Ces règles seront utilisées pour la prochaine partie.',rulesLocked:'Les règles sont fixées pendant la partie. Dans une salle, seul l’hôte peut les modifier avant le départ.',
+ bust:'Face perdante ! Gain perdu.'
+});
+Object.assign(I18N.en,{
+ configure:'Change rules',viewRules:'View rules',diceCount:'Number of dice',oneDie:'die',twoDice:'dice',losingFaces:'Losing faces',applyRules:'Apply rules',defaultRules:'Classic rules',closeRules:'Close',sum:'Sum',
+ invalidRules:'Choose one or two dice and at least one losing face.',
+ rollRule:'Roll the dice to increase your gain. A losing face clears this round’s unbanked points. Bank before you lose them.',
+ sumRule:'With two dice, add their values. If either die shows a losing face, this round’s unbanked points are lost. Banked points are kept.',
+ rulesReset:'Changing the rules returns all players to preparation. Everybody must mark themselves ready again.',
+ rulesNext:'These rules will be used for the next match.',rulesLocked:'Rules stay fixed during a match. In a room, only the host can change them before the start.',
+ bust:'Losing face! Unbanked points lost.'
+});
+I18N.fr.vars[4]='Somme des dés au dernier lancer, 0 avant le premier lancer.';
+I18N.en.vars[4]='Sum of the dice on the last roll, 0 before the first roll.';
 
 const $=id=>document.getElementById(id),remote='https://pybattle-arena-fj.mattebluebell7.chatgpt.site',home='https://gymnase.fredericjaccard.com/pydice.html';
 const portal=true,params=new URLSearchParams(location.search);
@@ -374,6 +433,8 @@ let lang=params.get('lang')||document.cookie.match(/(?:^|;\s*)fj-lang=(fr|en)/)?
 const tr=k=>I18N[lang][k]||k,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sources=[8,12,20].map(n=>'if gain < '+n+':\n    lancer()\nelse:\n    garder()');sources.push('if manche == 10 and score < meilleur_score:\n    lancer()\nelif gain < 12:\n    lancer()\nelse:\n    garder()');
 const code=$('code');code.value=read('pydice-code')||sources[1];
+let localRules;try{localRules=Dice.rules(JSON.parse(read('pydice-rules')||'null'))}catch{localRules=Dice.rules()}
+let matchRules=null;
 let room=null,auth=null,frames=[],localPlayers=[],clock=null,turn=0,playing=false,ended=false,preview=false,selected=0,rate=1,offset=0,poller=null,pending=false,retry=false,received='',lastRevision=-1,reqId=0,lastPaint=-1;
 const now=()=>Date.now()+(room&&!preview?offset:0),teacher=()=>room?.id==='teacher',meIndex=()=>room?room.players.findIndex(p=>p.id===room.id):0;
 const participants=()=>room?.players||localPlayers,drives=()=>!room||room.host||preview,frame=()=>frames[Math.min(turn,frames.length-1)],finished=()=>ended&&(preview||!room||room.over);
@@ -392,8 +453,33 @@ code.oninput=()=>{save('pydice-code',code.value);validation()};
 code.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const a=code.selectionStart,z=code.selectionEnd;code.setRangeText('    ',a,z,'end');code.oninput()}};
 code.onscroll=()=>$('codeLines').scrollTop=code.scrollTop;
 $('examples').onchange=()=>{const n=+$('examples').value;if(n>=0){code.value=sources[n];code.oninput()}$('examples').value='-1'};
-function rules(){modal(tr('rules'),'<div class="ruleBlock">'+tr('rulesText').map(s=>'<p>'+esc(s)+'</p>').join('')+'</div><p>'+esc(tr('fairness'))+'</p><p>'+esc(tr('rulesExtra'))+'</p><p class="muted">'+esc(tr('pythonSubset'))+'</p>')}
-$('rulesBtn').onclick=rules;
+const currentRules=()=>room?Dice.rules(room.rules):playing&&matchRules?matchRules:localRules;
+const canEditRules=()=>room?room.host&&!room.clock:!playing||finished();
+function ruleDescription(config=currentRules()){
+ return config.dice+' '+tr(config.dice===1?'oneDie':'twoDice')+' · '+tr('losingFaces')+' '+config.losing.join(', ');
+}
+function rules(){
+ const config=currentRules(),editable=canEditRules();
+ modal(tr('rules'),'<div class="ruleBlock"><p>'+esc(tr('rulesText')[0])+'</p><p>'+esc(tr('rollRule'))+'</p><p>'+esc(tr('rulesText')[2])+'</p><p>'+esc(tr('rulesText')[3])+'</p></div>'+
+ '<form id="settingsForm"><label class="field">'+tr('diceCount')+'<select id="diceCount"'+(editable?'':' disabled')+'><option value="1">1 '+tr('oneDie')+'</option><option value="2">2 '+tr('twoDice')+'</option></select></label>'+
+ '<fieldset class="faceChoices"><legend>'+tr('losingFaces')+'</legend>'+[1,2,3,4,5,6].map(n=>'<label><input type="checkbox" name="losingFace" value="'+n+'"'+(config.losing.includes(n)?' checked':'')+(editable?'':' disabled')+'><span>'+n+'</span></label>').join('')+'</fieldset>'+
+ '<p class="muted">'+esc(tr('sumRule'))+'</p><div class="dialogError" id="settingsError" role="alert"></div><div id="settingsActions" class="choice"></div></form>'+
+ '<p class="muted">'+esc(tr(editable&&room?'rulesReset':editable?'rulesNext':'rulesLocked'))+'</p><p>'+esc(tr('fairness'))+'</p>');
+ $('diceCount').value=String(config.dice);
+ if(editable){
+  const reset=b(tr('defaultRules'),()=>{$('diceCount').value='1';$('settingsForm').querySelectorAll('input').forEach(e=>e.checked=e.value==='1')});
+  const apply=document.createElement('button');apply.type='submit';apply.className='primary';apply.textContent=tr('applyRules');
+  $('settingsActions').append(reset,apply);
+ }else $('settingsActions').append(b(tr('closeRules'),close));
+ $('settingsForm').onsubmit=async e=>{
+  e.preventDefault();if(!editable||pending)return;
+  let config;try{config=Dice.rules({dice:+$('diceCount').value,losing:[...$('settingsForm').querySelectorAll('input:checked')].map(e=>+e.value)})}catch{$('settingsError').textContent=tr('invalidRules');return}
+  if(room){await send({op:'settings',rules:config});if(JSON.stringify(room.rules)===JSON.stringify(config))close()}
+  else{localRules=config;save('pydice-rules',JSON.stringify(config));preparePractice();close();render()}
+ };
+}
+function preparePractice(){playing=false;ended=false;preview=false;clock=null;frames=[];turn=0;selected=0;matchRules=null}
+$('rulesBtn').onclick=rules;$('settingsBtn').onclick=rules;
 function applyLang(){
  localPlayers.forEach((p,i)=>p.name=i===0?tr('you'):i===1?(lang==='fr'?'Prudent':'Cautious'):(lang==='fr'?'Audacieux':'Bold'));
  document.documentElement.lang=lang;
@@ -405,12 +491,18 @@ function applyLang(){
 }
 $('langBtn').onclick=()=>{lang=lang==='fr'?'en':'fr';save('fj-lang',lang);try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}applyLang()};
 const full=()=>document.fullscreenElement||document.webkitFullscreenElement;
-$('fsBtn').onclick=async()=>{try{if(full())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const f=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(f)await f.call(document.documentElement);else document.body.classList.toggle('classWall')}}catch{document.body.classList.toggle('classWall')}};
+$('fsBtn').onclick=async()=>{try{if(full())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const f=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(f)await f.call(document.documentElement);else $('ruleSummary').textContent=ruleDescription();$('subintro').textContent=tr('rollRule');
+ $('settingsBtn').textContent=tr(canEditRules()?'configure':'viewRules');
+ document.body.classList.toggle('classWall')}}catch{$('ruleSummary').textContent=ruleDescription();$('subintro').textContent=tr('rollRule');
+ $('settingsBtn').textContent=tr(canEditRules()?'configure':'viewRules');
+ document.body.classList.toggle('classWall')}};
 function fsName(){$('fsBtn').textContent=tr(full()?'exitFullscreen':'fullscreen')}
 document.addEventListener('fullscreenchange',fsName);document.addEventListener('webkitfullscreenchange',fsName);
-function pip(die){const spots={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};if(!spots[die])return '<div class="die blank" aria-hidden="true">·</div>';return '<div class="die'+(die===1?' bust':'')+'" role="img" aria-label="'+die+'">'+Array.from({length:9},(_,i)=>'<i'+(spots[die].includes(i)?' class="pip"':'')+'></i>').join('')+'</div>'}
+function pip(die,losing=false){const spots={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};if(!spots[die])return '<div class="die blank" aria-hidden="true">·</div>';return '<div class="die'+(losing?' bust':'')+'" role="img" aria-label="'+die+'">'+Array.from({length:9},(_,i)=>'<i'+(spots[die].includes(i)?' class="pip"':'')+'></i>').join('')+'</div>'}
 function render(){
  const active=playing&&frames.length>0,f=active?frame():null,list=participants(),mine=meIndex(),isHost=teacher(),over=finished();
+ $('ruleSummary').textContent=ruleDescription();$('subintro').textContent=tr('rollRule');
+ $('settingsBtn').textContent=tr(canEditRules()?'configure':'viewRules');
  document.body.classList.toggle('classWall',!!room?.tournament&&(isHost||active));
  for(const [id,on] of [['practice',!room],['multiplayer',room&&!room.tournament],['tournament',room?.tournament]]){$(id).classList.toggle('on',!!on);$(id).setAttribute('aria-pressed',String(!!on))}
  $('roomBar').hidden=!room;
@@ -433,16 +525,16 @@ function render(){
   }else{
    const a=p.action==='waiting'?'roundWaiting':p.action;
    let event=tr(a);if(p.error)event=tr('error')+' '+errMsg(p.error);
-   card.innerHTML='<div class="nameRow"><strong>'+esc(person.name)+'</strong><small>'+(p.id===mine?tr('you'):person.ai?tr('ai'):'')+'</small></div><div class="diceRow">'+pip(p.die)+'<div class="gain">'+p.gain+'<small>'+tr('gain')+'</small></div></div><div class="event">'+esc(event)+'</div><div class="total"><span>'+tr('score')+'</span><strong>'+p.score+'</strong></div>';
+   card.innerHTML='<div class="nameRow"><strong>'+esc(person.name)+'</strong><small>'+(p.id===mine?tr('you'):person.ai?tr('ai'):'')+'</small></div><div class="diceRow">'+'<div class="diceSet">'+(p.dice?.length?p.dice:p.die?[p.die]:Array(currentRules().dice).fill(0)).map(d=>pip(d,currentRules().losing.includes(d))).join('')+(currentRules().dice===2&&p.dice?.length?'<small>'+tr('sum')+' '+p.die+'</small>':'')+'</div>'+'<div class="gain">'+p.gain+'<small>'+tr('gain')+'</small></div></div><div class="event">'+esc(event)+'</div><div class="total"><span>'+tr('score')+'</span><strong>'+p.score+'</strong></div>';
    card.tabIndex=0;card.setAttribute('aria-label',person.name);card.onclick=()=>{selected=p.id;renderEditor()};card.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selected=p.id;renderEditor()}};
   }
   $('players').append(card);
  }
  $('podium').hidden=!over;
  if(over){const best=Math.max(...f.players.map(p=>p.score)),names=f.players.filter(p=>p.score===best).map(p=>list[p.id].name);$('podium').textContent='🏆 '+tr(names.length>1?'shared':'champion')+' · '+names.join(' · ')+' — '+best+' '+tr('points')}
- $('rankingWrap').hidden=!active;$('rankingWrap').open=!!over;
- if(active){
-  const sorted=f.players.slice().sort((a,b)=>b.score-a.score);
+ $('rankingWrap').hidden=false;
+ {
+  const sorted=scores.slice().sort((a,b)=>b.score-a.score);
   $('ranking').innerHTML=sorted.map((p,i)=>'<div class="rankRow'+(over&&p.score===sorted[0].score?' winner':'')+'"><span>'+(sorted.findIndex(q=>q.score===p.score)+1)+'</span><span>'+esc(list[p.id].name)+'</span><strong class="pts">'+p.score+' '+tr('points')+'</strong></div>').join('');
  }
  renderControls();renderEditor();
@@ -466,7 +558,7 @@ function renderEditor(){
   if(room){const ready=!!self?.ready;$('editorActions').append(b(tr(ready?'unready':'ready'),()=>{if(!ready&&!validation())return;send({op:'ready',src:ready?null:code.value})},'primary'))}
   else $('editorActions').append(b(tr('run'),practice,'primary'));
  }else if(finished()){
-  if(!room)$('editorActions').append(b(tr('edit'),()=>{playing=false;frames=[];render()},'primary'));
+  if(!room)$('editorActions').append(b(tr('edit'),()=>{preparePractice();render()},'primary'));
   if(!room||room.over&&!room.tournament&&!teacher())$('editorActions').append(b(tr('seeCode'),programs));
  }
 }
@@ -479,7 +571,7 @@ function renderControls(){
  if(finished()){
   if(room?.over&&(room.tournament||teacher()))controls.append(b(tr('seeCode'),programs));
   controls.append(b(tr('replay'),()=>{preview=true;turn=0;ended=false;clock={pos:0,rate:1,at:Date.now()+300};render()},'primary'));
-  if(!room)controls.append(b(tr('reset'),()=>{playing=false;frames=[];render()}));
+  if(!room)controls.append(b(tr('reset'),practice));
   if(room?.host)controls.append(b(tr('newGame'),()=>confirm(tr('newGame'),tr('restartConfirm'),()=>send({op:'rematch'}))));
  }else if(drives()){
   controls.append(b(tr(clock?.rate?'pause':'resume'),()=>setClock(clock?.rate?0:rate),'primary'),b(tr('next'),()=>setClock(0,true)),b((clock?.rate||rate)+'×',()=>{const rates=[.5,1,2,4];const next=rates[(rates.indexOf(clock?.rate||rate)+1)%4];rate=next;setClock(next)},'rate'));
@@ -496,7 +588,7 @@ function practice(){
  if(room||!validation())return;
  try{
   localPlayers=[{name:tr('you'),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:sources[0],ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:sources[2],ai:true}];
-  frames=Dice.battle(localPlayers.map(p=>p.src),crypto.getRandomValues(new Uint32Array(1))[0]);
+  matchRules=Dice.rules(localRules);frames=Dice.battle(localPlayers.map(p=>p.src),crypto.getRandomValues(new Uint32Array(1))[0],matchRules);
   playing=true;ended=false;preview=false;turn=0;selected=0;rate=1;clock={pos:0,rate:1,at:Date.now()+500};render();$('playArea').scrollIntoView({block:'start',behavior:'smooth'});
  }catch(e){$('validation').textContent=errMsg(e);$('validation').classList.add('error')}
 }
@@ -523,7 +615,7 @@ $('share').onclick=()=>{
  $('copyHere').append(b(tr('copy'),async()=>{try{await navigator.clipboard.writeText(url);$('copyHere').firstChild.textContent=tr('copied')}catch{$('inviteText').select()}},'primary'));
 };
 $('leave').onclick=()=>confirm(tr(room.host?'closeRoom':'leave'),tr(room.host?'confirmClose':'confirmLeave'),()=>send({op:'leave'}));
-$('practice').onclick=()=>{if(room)$('leave').click();else{playing=false;frames=[];render()}};
+$('practice').onclick=()=>{if(room)$('leave').click();else{preparePractice();render()}};
 $('multiplayer').onclick=()=>{if(room){if(room.tournament)$('leave').click();else $('share').click()}else roomDialog(false)};
 $('tournament').onclick=()=>{if(room){if(room.tournament)rules();else $('leave').click()}else roomDialog(true)};
 function roomDialog(cup=false,join=false,roomCode=''){
@@ -542,11 +634,11 @@ function roomDialog(cup=false,join=false,roomCode=''){
   e.preventDefault();if(pending)return;
   const teacherMode=cup&&!join||!!$('teacher')?.checked,nick=$('nickname')?.value.trim()||'';
   save('pydice-name',nick,sessionStorage);
-  send(join?{op:'join',code:$('joinCode').value,name:nick}:{op:'create',tournament:cup,teacher:teacherMode,name:nick,size:+($('size')?.value||4)});
+  send(join?{op:'join',code:$('joinCode').value,name:nick}:{op:'create',tournament:cup,teacher:teacherMode,name:nick,rules:localRules,size:+($('size')?.value||4)});
  };
 }
 function forget(message=''){
- room=null;auth=null;received='';lastRevision=-1;playing=false;ended=false;frames=[];clock=null;localPlayers=[];preview=false;clearTimeout(poller);save('pydice-session',null,sessionStorage);history.replaceState(null,'',location.pathname);$('network').textContent=message;close();render();
+ room=null;auth=null;received='';lastRevision=-1;playing=false;ended=false;frames=[];clock=null;localPlayers=[];preview=false;clearTimeout(poller);save('pydice-session',null,sessionStorage);history.replaceState(null,'',location.pathname);$('network').textContent=message;preparePractice();localPlayers=[{name:tr('you'),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:sources[0],ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:sources[2],ai:true}];close();render();
 }
 function schedule(ms=1500){clearTimeout(poller);if(auth)poller=setTimeout(()=>send({op:'poll'}),ms)}
 async function send(input){
@@ -562,7 +654,7 @@ async function send(input){
   retry=false;$('network').textContent='';
   if(entry){
    auth={code:data.code,key:data.key};save('pydice-session',JSON.stringify(auth),sessionStorage);close();playing=false;preview=false;selected=0;frames=[];lastRevision=-1;
-   history.replaceState(null,'',location.pathname+'?room='+data.code);
+   history.replaceState(null,'',location.pathname+'?room='+data.code+(data.tournament?'&cup=1':''));
   }
   offset=data.now-(Date.now()+start)/2;
   const changed=data.game!==room?.game||data.revision!==lastRevision||data.over!==room?.over;
