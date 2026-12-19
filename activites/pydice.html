@@ -8,7 +8,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial' font-size='28' font-weight='bold' fill='white' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet">
 <script type="application/json" id="fiche-portail">
-{"id":"pydice","file":"pydice.html","theme":"programmation","sub":"python","emoji":"🎲","objectives":["prog-python","algo-instructions"],"title":{"fr":"PyDice","en":"PyDice"},"description":{"fr":"Lancer ou garder ? Programmez votre stratégie de dés, entraînez-vous, puis défiez vos camarades en multijoueur ou en tournoi.","en":"Roll or bank? Program your dice strategy, practise, then challenge classmates in multiplayer or a class tournament."},"goal":{"fr":"Utiliser une condition Python pour choisir entre lancer un dé et garder ses points.","en":"Use a Python condition to choose between rolling a die and banking points."},"success":{"fr":"Vous expliquez l’effet du seuil choisi et modifiez votre programme après avoir observé dix manches.","en":"Explain how your threshold affects play and revise your program after observing ten rounds."},"keywords":{"fr":["Python","dés","jeu","if","else","condition","tournoi","multijoueur"],"en":["Python","dice","game","if","else","condition","tournament","multiplayer"]}}
+{"id":"pydice","file":"pydice.html","theme":"programmation","sub":"python","emoji":"🎲","objectives":["prog-python","algo-instructions"],"title":{"fr":"PyDice","en":"PyDice"},"description":{"fr":"Lancer ou garder ? Programmez votre stratégie de dés, entraînez-vous, puis défiez vos camarades en multijoueur ou en tournoi.","en":"Roll or bank? Program your dice strategy, practise, then challenge classmates in multiplayer or a class tournament."},"goal":{"fr":"Utiliser une condition Python pour choisir entre lancer un dé et garder ses points.","en":"Use a Python condition to choose between rolling a die and banking points."},"success":{"fr":"Vous expliquez l’effet du seuil choisi et modifiez votre programme après avoir observé les manches.","en":"Explain how your threshold affects play and revise your program after observing the rounds."},"keywords":{"fr":["Python","dés","jeu","if","else","condition","tournoi","multijoueur"],"en":["Python","dice","game","if","else","condition","tournament","multiplayer"]}}
 </script>
 <style>:root{--bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;--accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;--mono:Consolas,'SFMono-Regular',monospace}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 'Quattrocento Sans',sans-serif}.wrap{max-width:1380px;width:94%;margin:auto;padding:22px 0}button,select,input,textarea{font:inherit;color:inherit}button,select{min-height:44px;cursor:pointer}button{border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--primary);padding:9px 16px;font-weight:bold}button:hover{background:var(--primaryLight)}button.primary,.modes .on{background:var(--primary);color:var(--bg);border-color:var(--primary)}button:disabled{opacity:.5;cursor:default}button.danger{color:var(--error)}button.small{padding:4px 9px;font-size:.9rem}select,input{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}[hidden]{display:none!important}:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
@@ -65,16 +65,29 @@ main{grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr) minmax(175px,.55fr)
 @media(max-width:900px){main,.classWall main{grid-template-columns:1fr}.scorePanel{position:static;max-height:none}.ruleSummary{flex-wrap:wrap}.ruleSummary button{margin-left:auto}}
 @media(max-width:560px){.diceSet{max-width:92px}.diceSet:has(.die:nth-child(2)) .die{width:38px;height:38px;padding:5px;border-radius:8px}.diceSet small{font-size:.75rem}.ruleSummary{font-size:.95rem}.ruleSummary button{padding:7px 10px}.classWall .diceSet{max-width:74px}.gain{font-size:1.6rem}}
 @media(max-width:900px){main>.scorePanel{order:-1;position:sticky;top:0;z-index:2;max-height:180px}.scorePanel #rankingTitle{padding:9px 12px}.scorePanel .rankRow{padding:7px 10px}}
+.practiceTools{display:flex;align-items:center;gap:7px;margin:0 0 16px;flex-wrap:wrap}
+.practiceTools button{background:transparent}
+.practiceTools .on{border-color:var(--primary);background:var(--primaryLight)}
+body.manualBoard main{grid-template-columns:minmax(0,1fr) 225px}
+.decisionExplanation{margin:0;padding:15px 18px;border-block:1px solid var(--line);background:var(--primaryLight)}
+.decisionExplanation h3{font-size:1.05rem;margin-bottom:10px}.decisionExplanation p{margin-top:10px;font-weight:bold;color:var(--primary)}
+.condition{padding:9px 0;border-bottom:1px solid var(--line)}.condition code{display:block;font:15px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}.condition code:last-child{font-weight:bold}.condition.no code:last-child{color:var(--error)}
+.strategyGrid{padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:18px}.strategyGrid label{min-width:0;display:grid;gap:8px}.strategyGrid textarea{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:13px;min-height:220px;resize:vertical}
+.compareIntro{padding:18px 20px;color:var(--primary)}#compareForm{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:20px;flex-wrap:wrap}#comparisonResult,#compareError{margin:0 20px 18px}#comparisonResult{overflow:auto}#comparisonResult table{width:100%;border-collapse:collapse;text-align:left}#comparisonResult th,#comparisonResult td{padding:12px;border:1px solid var(--line)}#comparisonResult thead{background:var(--primaryLight);color:var(--primary)}.comparisonConclusion{margin:15px 0;font-weight:bold;color:var(--primary)}
+@media(max-width:900px){body.manualBoard main{grid-template-columns:1fr}.strategyGrid{grid-template-columns:1fr}.practiceTools{gap:5px}.practiceTools button{padding:8px 11px}#compareForm button{width:100%}.decisionExplanation{padding:12px}}
+body.manualBoard .controls button{flex:1}
 </style>
 </head>
 <body><div class="wrap">
 <header><div class="brand"><div class="brandDie" aria-hidden="true">⚄</div><div><div class="kicker" data-t="kicker"></div><h1>PyDice<span>_</span></h1></div></div>
 <div class="hdrBtns"><button id="rulesBtn" data-t="rules"></button><button id="langBtn"></button><button id="fsBtn" data-t="fullscreen"></button></div></header>
 <nav class="modes" aria-label="Modes"><button id="practice" class="on" data-t="practice"></button><button id="multiplayer" data-t="multiplayer"></button><button id="tournament" data-t="tournament"></button></nav>
+<div class="practiceTools" id="practiceTools"><button id="programMode" data-t="programMode"></button><button id="manualMode" data-t="manualMode"></button><button id="compareMode" data-t="compareMode"></button></div>
 <div class="instruction"><strong data-t="intro"></strong><span id="subintro"></span></div>
 <div id="roomBar" hidden><strong id="roomCode"></strong><span id="roomStatus"></span><button id="share" data-t="share"></button><button id="leave" data-t="leave"></button></div>
 <div class="ruleSummary"><span id="ruleSummary"></span><button id="settingsBtn" data-t="configure"></button></div>
-<main>
+<section class="panel" id="comparisonPanel" hidden><div class="sectionHead"><h2 data-t="compareTitle"></h2></div><p class="compareIntro" data-t="compareIntro"></p><div class="strategyGrid"><label><strong data-t="strategyA"></strong><textarea id="strategyA" spellcheck="false" aria-label="Python A"></textarea></label><label><strong data-t="strategyB"></strong><textarea id="strategyB" spellcheck="false" aria-label="Python B"></textarea></label></div><form id="compareForm"><label><span data-t="simulationRounds"></span> <select id="compareCount"><option value="100">100</option><option value="1000">1 000</option></select></label><button type="submit" class="primary" id="compareRun" data-t="compareRun"></button></form><p id="compareError" class="dialogError" role="alert"></p><div id="comparisonResult" aria-live="polite"></div></section>
+<main id="gameMain">
 <section id="playArea" class="panel">
 <div class="sectionHead"><div><span class="eyebrow" id="matchLabel"></span><h2 id="roundLabel"></h2></div><span id="progress"></span></div>
 <div id="notice" class="notice"></div>
@@ -87,7 +100,7 @@ main{grid-template-columns:minmax(0,1.4fr) minmax(330px,1fr) minmax(175px,.55fr)
 <div class="sectionHead"><h2 id="codeTitle" data-t="myCode"></h2><label><span class="sr" data-t="examples"></span><select id="examples"></select></label></div>
 <div class="codeHint" data-t="codeHint"></div>
 <div id="codeArea"><div id="codeLines" aria-hidden="true"></div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python"></textarea></div>
-<pre id="readCode" hidden></pre>
+<pre id="readCode" hidden></pre><section id="decisionExplanation" class="decisionExplanation" hidden></section>
 <div id="validation" role="status"></div>
 <div class="actionHelp"><div><code>lancer()</code><span data-t="rollHelp"></span></div><div><code>garder()</code><span data-t="bankHelp"></span></div></div>
 <details class="reference"><summary data-t="variables"></summary><dl id="variables"></dl><p class="muted" data-t="pythonSubset"></p></details>
@@ -352,8 +365,8 @@ return {actions,sensors,compile,decide,battle,initial,winners,state,zone,rng};
 })();
 
 const Dice=(()=>{
-const actions=['lancer','garder','roll','bank'],vars=['gain','score','manche','lancers','dernier_de','meilleur_score'];
-const map={lancer:'approach',garder:'attack',roll:'approach',bank:'attack',gain:'energy',score:'health',manche:'turn',lancers:'distance',dernier_de:'last_damage',meilleur_score:'enemy_health'};
+const actions=['lancer','garder','roll','bank'],vars=['gain','score','manche','lancers','dernier_de','meilleur_score','nb_manches'];
+const map={lancer:'approach',garder:'attack',roll:'approach',bank:'attack',gain:'energy',score:'health',manche:'turn',lancers:'distance',dernier_de:'last_damage',meilleur_score:'enemy_health',nb_manches:'players_left'};
 function compile(source){
  if(typeof source!=='string'||source.length>1500)throw Object.assign(new Error('long'),{key:'long',line:1});
  source.split('\n').forEach((s,i)=>{for(const word of s.split('#')[0].match(/[a-zA-Z_]\w*/g)||[]){
@@ -361,39 +374,81 @@ function compile(source){
  }});
  return Engine.compile(source.replace(/\b[a-zA-Z_]\w*\b/g,w=>map[w]||w));
 }
-function decide(program,p,round,leader){
- const d=Engine.decide(program,{energy:p.gain,health:p.score,turn:round,distance:p.rolls,last_damage:p.die,enemy_health:leader});
+function snapshot(p,round,leader,total){return {energy:p.gain,health:p.score,turn:round,distance:p.rolls,last_damage:p.die,enemy_health:leader,players_left:total}}
+function decide(program,p,round,leader,total=10){
+ const input=snapshot(p,round,leader,total),d=Engine.decide(program,input);
  if(!['approach','attack'].includes(d.action))throw Object.assign(new Error('noAction'),{key:'noAction',line:d.line||1});
- return {action:d.action==='approach'?'roll':'bank',line:d.line};
+ return {action:d.action==='approach'?'roll':'bank',line:d.line,input};
 }
-function rules(value={dice:1,losing:[1]}){
- if(!value||![1,2].includes(value.dice)||!Array.isArray(value.losing)||!value.losing.length||value.losing.length>6||value.losing.some(n=>!Number.isInteger(n)||n<1||n>6))throw Object.assign(new Error('invalidRules'),{key:'invalidRules'});
- return {dice:value.dice,losing:[...new Set(value.losing)].sort((a,b)=>a-b)};
+function rules(value={dice:1,losing:[1],rounds:10}){
+ const rounds=value?.rounds??10;
+ if(!value||![1,2].includes(value.dice)||!Array.isArray(value.losing)||!value.losing.length||value.losing.length>6||value.losing.some(n=>!Number.isInteger(n)||n<1||n>6)||!Number.isInteger(rounds)||rounds<1||rounds>100)throw Object.assign(new Error('invalidRules'),{key:'invalidRules'});
+ return {dice:value.dice,losing:[...new Set(value.losing)].sort((a,b)=>a-b),rounds};
 }
-function battle(sources,seed=Date.now(),settings){
- const config=rules(settings);
- const programs=sources.map(compile),rand=Engine.rng(seed),frames=[],players=sources.map((_,id)=>({id,score:0,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,done:false,error:null}));
- const push=(round,step)=>frames.push({round,step,players:structuredClone(players)});
- push(0,0);
- for(let round=1;round<=10;round++){
-  players.forEach(p=>Object.assign(p,{gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,done:false,error:null}));
-  const dice=Array.from({length:60},()=>Array.from({length:config.dice},()=>1+Math.floor(rand()*6)));push(round,0);
-  for(let step=1;step<=60;step++){
-   const leader=Math.max(...players.map(p=>p.score));
-   for(const p of players){
-    if(p.done)continue;let d;
-    try{d=decide(programs[p.id],p,round,leader)}catch(e){p.error={key:e.key||'invalid',line:e.line||1,arg:e.arg||''};p.action='error';p.done=true;p.gain=0;continue}
-    p.line=d.line;p.action=d.action;
-    if(d.action==='bank'||step===60){if(step===60&&d.action!=='bank')p.action='limit';p.score+=p.gain;p.gain=0;p.done=true}
-    else{p.dice=dice[p.rolls++];p.die=p.dice.reduce((a,b)=>a+b,0);const lost=p.dice.some(d=>config.losing.includes(d));p.gain=lost?0:p.gain+p.die;if(lost){p.done=true;p.action='bust'}}
-   }
-   push(round,step);if(players.every(p=>p.done))break;
+function createGame(sources,seed=Date.now(),settings){
+ const config=rules(settings),programs=sources.map(src=>src===null?null:compile(src)),rand=Engine.rng(seed),frames=[];
+ const players=sources.map((_,id)=>({id,score:0,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
+ let round=0,step=0,dice=[];
+ const push=()=>{const f={round,step,players:structuredClone(players)};frames.push(f);return f};push();
+ const done=()=>round===config.rounds&&players.every(p=>p.done);
+ function next(humanAction){
+  if(done())return frames.at(-1);
+  if(!round||players.every(p=>p.done)){
+   round++;step=0;players.forEach(p=>Object.assign(p,{gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
+   dice=Array.from({length:60},()=>Array.from({length:config.dice},()=>1+Math.floor(rand()*6)));return push();
   }
- }return frames;
+  if(players.some(p=>!p.done&&!programs[p.id])&&!['roll','bank'].includes(humanAction))throw Error('manual action required');
+  step++;const leader=Math.max(...players.map(p=>p.score));
+  for(const p of players){
+   if(p.done)continue;let d;
+   try{d=programs[p.id]?decide(programs[p.id],p,round,leader,config.rounds):{action:humanAction,line:0,input:snapshot(p,round,leader,config.rounds)}}
+   catch(e){p.error={key:e.key||'invalid',line:e.line||1,arg:e.arg||''};p.action='error';p.done=true;p.gain=0;continue}
+   p.line=d.line;p.action=d.action;p.input=d.input;
+   if(d.action==='bank'||step===60){if(step===60&&d.action!=='bank')p.action='limit';p.score+=p.gain;p.gain=0;p.done=true}
+   else{p.dice=dice[p.rolls++];p.die=p.dice.reduce((a,b)=>a+b,0);const lost=p.dice.some(d=>config.losing.includes(d));p.gain=lost?0:p.gain+p.die;if(lost){p.done=true;p.action='bust'}}
+  }return push();
+ }
+ return {frames,players,next,done,rules:config};
 }
-return {compile,decide,battle,rules,rng:Engine.rng};
+function battle(sources,seed=Date.now(),settings){const game=createGame(sources,seed,settings);while(!game.done())game.next();return game.frames}
+function compare(sources,count,seed=Date.now(),settings){
+ if(sources.length!==2||![100,1000].includes(count))throw Error('invalid comparison');
+ sources.forEach(compile);const config=rules(settings),random=Engine.rng(seed),totals=sources.map(()=>({score:0,lost:0,errors:0,rounds:0}));
+ let remaining=count;
+ while(remaining){
+  const take=Math.min(remaining,config.rounds),game=createGame(sources,Math.floor(random()*4294967296),config);
+  while(!game.done()){
+   const f=game.next();if(f.round>take)break;
+   if(f.players.every(p=>p.done))for(const p of f.players){totals[p.id].score+=p.score-(totals[p.id].previous||0);totals[p.id].previous=p.score;totals[p.id].rounds++;totals[p.id].lost+=p.action==='bust';totals[p.id].errors+=p.action==='error'}
+  }
+  totals.forEach(t=>delete t.previous);remaining-=take;
+ }
+ return totals.map(({score,lost,errors,rounds})=>({score,lost,errors,rounds,average:score/rounds,lossRate:lost/rounds}));
+}
+function expression(node,input,values=false){
+ const [op,a,b]=node;
+ if(op==='num')return String(a);
+ if(op==='name')return values?String(input[a]):Object.keys(map).find(k=>map[k]===a)||a;
+ if(op==='compare')return expression(a,input,values)+' '+b.map(([sign,n])=>sign+' '+expression(n,input,values)).join(' ');
+ if(op==='not')return 'not ('+expression(a,input,values)+')';
+ if(op==='negative'||op==='positive')return (op==='negative'?'-':'+')+'('+expression(a,input,values)+')';
+ return '('+expression(a,input,values)+' '+op+' '+expression(b,input,values)+')';
+}
+function explain(program,input){
+ if(!input)return {conditions:[],action:null,line:0};
+ const conditions=[];
+ function walk(body){for(const [line,kind,a] of body){
+  if(kind==='do')return {action:a==='approach'?'roll':'bank',line};
+  if(kind==='if')for(const [test,kids] of a){
+   let yes=true;
+   if(test){const choice=Engine.decide([[line,'if',[[test,[[line,'do','approach']]],[null,[[line,'do','attack']]]]]],input);yes=choice.action==='approach';conditions.push({text:expression(test,input),values:expression(test,input,true),result:yes})}
+   if(yes){const result=walk(kids);if(result)return result;break}
+  }
+ }}
+ return {...walk(program),conditions};
+}
+return {compile,decide,battle,rules,createGame,compare,explain,rng:Engine.rng};
 })();
-
 
 const I18N={
 fr:{
@@ -424,6 +479,22 @@ Object.assign(I18N.en,{
 });
 I18N.fr.vars[4]='Somme des dés au dernier lancer, 0 avant le premier lancer.';
 I18N.en.vars[4]='Sum of the dice on the last roll, 0 before the first roll.';
+Object.assign(I18N.fr,{
+ programMode:'Programmer',manualMode:'Jouer à la main',compareMode:'Comparer',roundCount:'Nombre de manches',roundsLabel:'manches',
+ invalidRules:'Choisissez de 1 à 100 manches, un ou deux dés et au moins une face perdante.',
+ manualRoll:'Lancer',manualBank:'Garder',nextRound:'Manche suivante',manualHint:'Choisissez Lancer ou Garder. Les ordinateurs jouent leur stratégie sur les mêmes dés.',manualPlayer:'Ce joueur a choisi ses actions à la main.',
+ compareTitle:'Comparer deux stratégies',compareIntro:'Modifiez les deux programmes. Ils recevront les mêmes dés à chaque manche, avec les règles sélectionnées.',strategyA:'Stratégie A',strategyB:'Stratégie B',strategy:'Stratégie',simulationRounds:'Manches à simuler',compareRun:'Comparer les stratégies',averageRound:'Points moyens par manche',lostRounds:'Manches perdues',totalPoints:'Total gardé',comparisonTie:'Les deux stratégies ont obtenu le même total.',comparisonBest:'Meilleur total sur cette simulation pour',comparisonNote:'Les manches sont regroupées en parties selon le nombre choisi dans les règles. Une nouvelle simulation utilise de nouveaux dés. Un meilleur résultat ne garantit pas de gagner chaque partie.',comparisonErrors:'Un programme a rencontré une erreur pendant la simulation. Les manches concernées rapportent zéro point.',decisionTitle:'Pourquoi cette action ?',chosenAction:'Action choisie',finishHint:'Partie terminée. Comparez les stratégies, puis essayez un autre seuil.',cupHint:'Un seul classement pour 2 à 24 élèves. Les manches sont jouées simultanément. L’enseignant anime sans prendre de place.'
+});
+Object.assign(I18N.en,{
+ programMode:'Code',manualMode:'Play by hand',compareMode:'Compare',roundCount:'Number of rounds',roundsLabel:'rounds',
+ invalidRules:'Choose 1 to 100 rounds, one or two dice and at least one losing face.',
+ manualRoll:'Roll',manualBank:'Bank',nextRound:'Next round',manualHint:'Choose Roll or Bank. The computers use their strategies with the same dice.',manualPlayer:'This player chose their actions by hand.',
+ compareTitle:'Compare two strategies',compareIntro:'Edit both programs. They receive the same dice each round, using the selected rules.',strategyA:'Strategy A',strategyB:'Strategy B',strategy:'Strategy',simulationRounds:'Rounds to simulate',compareRun:'Compare strategies',averageRound:'Average points per round',lostRounds:'Rounds lost',totalPoints:'Banked total',comparisonTie:'Both strategies achieved the same total.',comparisonBest:'Higher total in this simulation for',comparisonNote:'Rounds are grouped into matches using the number chosen in the rules. A new simulation uses new dice. A higher result does not guarantee winning every match.',comparisonErrors:'A program encountered an error during the simulation. The affected rounds earn zero points.',decisionTitle:'Why this action?',chosenAction:'Chosen action',finishHint:'Match complete. Compare the strategies, then try a different threshold.',cupHint:'One leaderboard for 2 to 24 students. Rounds are played together. The teacher hosts without taking a seat.'
+});
+I18N.fr.rulesText[0]='Le but est d’avoir le plus de points à la fin du nombre de manches choisi.';
+I18N.en.rulesText[0]='Bank the most points over the chosen number of rounds.';
+I18N.fr.vars.push('Nombre total de manches prévu dans les règles.');
+I18N.en.vars.push('Total number of rounds selected in the rules.');
 
 const $=id=>document.getElementById(id),remote='https://pybattle-arena-fj.mattebluebell7.chatgpt.site',home='https://gymnase.fredericjaccard.com/pydice.html';
 const portal=true,params=new URLSearchParams(location.search);
@@ -431,11 +502,15 @@ function read(k,storage=localStorage){try{return storage.getItem(k)}catch{return
 function save(k,v,storage=localStorage){try{if(v===null)storage.removeItem(k);else storage.setItem(k,v)}catch{}}
 let lang=params.get('lang')||document.cookie.match(/(?:^|;\s*)fj-lang=(fr|en)/)?.[1]||read('fj-lang')||'fr';if(!['fr','en'].includes(lang))lang='fr';
 const tr=k=>I18N[lang][k]||k,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const sources=[8,12,20].map(n=>'if gain < '+n+':\n    lancer()\nelse:\n    garder()');sources.push('if manche == 10 and score < meilleur_score:\n    lancer()\nelif gain < 12:\n    lancer()\nelse:\n    garder()');
+const sources=[8,12,20].map(n=>'if gain < '+n+':\n    lancer()\nelse:\n    garder()');sources.push('if manche == nb_manches and score < meilleur_score:\n    lancer()\nelif gain < 12:\n    lancer()\nelse:\n    garder()');
 const code=$('code');code.value=read('pydice-code')||sources[1];
 let localRules;try{localRules=Dice.rules(JSON.parse(read('pydice-rules')||'null'))}catch{localRules=Dice.rules()}
-let matchRules=null;
-let room=null,auth=null,frames=[],localPlayers=[],clock=null,turn=0,playing=false,ended=false,preview=false,selected=0,rate=1,offset=0,poller=null,pending=false,retry=false,received='',lastRevision=-1,reqId=0,lastPaint=-1;
+let matchRules=null,manualGame=null,manualMode=false,practiceView='program',comparisonResult=null;
+let rememberedSpeed=Number(read('pydice-speed'));if(![.5,1,2,4].includes(rememberedSpeed))rememberedSpeed=1;
+function rememberSpeed(value){if([.5,1,2,4].includes(value)){rememberedSpeed=value;save('pydice-speed',String(value))}}
+function runText(){return lang==='fr'?'Lancer '+currentRules().rounds+' manches':'Play '+currentRules().rounds+' rounds'}
+
+let room=null,auth=null,frames=[],localPlayers=[],clock=null,turn=0,playing=false,ended=false,preview=false,selected=0,rate=rememberedSpeed,offset=0,poller=null,pending=false,retry=false,received='',lastRevision=-1,reqId=0,lastPaint=-1;
 const now=()=>Date.now()+(room&&!preview?offset:0),teacher=()=>room?.id==='teacher',meIndex=()=>room?room.players.findIndex(p=>p.id===room.id):0;
 const participants=()=>room?.players||localPlayers,drives=()=>!room||room.host||preview,frame=()=>frames[Math.min(turn,frames.length-1)],finished=()=>ended&&(preview||!room||room.over);
 function b(text,action,cls=''){const e=document.createElement('button');e.type='button';e.textContent=text;e.className=cls;e.onclick=action;return e}
@@ -456,29 +531,29 @@ $('examples').onchange=()=>{const n=+$('examples').value;if(n>=0){code.value=sou
 const currentRules=()=>room?Dice.rules(room.rules):playing&&matchRules?matchRules:localRules;
 const canEditRules=()=>room?room.host&&!room.clock:!playing||finished();
 function ruleDescription(config=currentRules()){
- return config.dice+' '+tr(config.dice===1?'oneDie':'twoDice')+' · '+tr('losingFaces')+' '+config.losing.join(', ');
+ return config.rounds+' '+tr('roundsLabel')+' · '+config.dice+' '+tr(config.dice===1?'oneDie':'twoDice')+' · '+tr('losingFaces')+' '+config.losing.join(', ');
 }
 function rules(){
  const config=currentRules(),editable=canEditRules();
  modal(tr('rules'),'<div class="ruleBlock"><p>'+esc(tr('rulesText')[0])+'</p><p>'+esc(tr('rollRule'))+'</p><p>'+esc(tr('rulesText')[2])+'</p><p>'+esc(tr('rulesText')[3])+'</p></div>'+
- '<form id="settingsForm"><label class="field">'+tr('diceCount')+'<select id="diceCount"'+(editable?'':' disabled')+'><option value="1">1 '+tr('oneDie')+'</option><option value="2">2 '+tr('twoDice')+'</option></select></label>'+
+ '<form id="settingsForm"><label class="field">'+tr('roundCount')+'<input id="roundCount" type="number" min="1" max="100" step="1" required'+(editable?'':' disabled')+'></label><label class="field">'+tr('diceCount')+'<select id="diceCount"'+(editable?'':' disabled')+'><option value="1">1 '+tr('oneDie')+'</option><option value="2">2 '+tr('twoDice')+'</option></select></label>'+
  '<fieldset class="faceChoices"><legend>'+tr('losingFaces')+'</legend>'+[1,2,3,4,5,6].map(n=>'<label><input type="checkbox" name="losingFace" value="'+n+'"'+(config.losing.includes(n)?' checked':'')+(editable?'':' disabled')+'><span>'+n+'</span></label>').join('')+'</fieldset>'+
  '<p class="muted">'+esc(tr('sumRule'))+'</p><div class="dialogError" id="settingsError" role="alert"></div><div id="settingsActions" class="choice"></div></form>'+
  '<p class="muted">'+esc(tr(editable&&room?'rulesReset':editable?'rulesNext':'rulesLocked'))+'</p><p>'+esc(tr('fairness'))+'</p>');
- $('diceCount').value=String(config.dice);
+ $('diceCount').value=String(config.dice);$('roundCount').value=String(config.rounds);
  if(editable){
-  const reset=b(tr('defaultRules'),()=>{$('diceCount').value='1';$('settingsForm').querySelectorAll('input').forEach(e=>e.checked=e.value==='1')});
+  const reset=b(tr('defaultRules'),()=>{$('diceCount').value='1';$('roundCount').value='10';$('settingsForm').querySelectorAll('input[type=checkbox]').forEach(e=>e.checked=e.value==='1')});
   const apply=document.createElement('button');apply.type='submit';apply.className='primary';apply.textContent=tr('applyRules');
   $('settingsActions').append(reset,apply);
  }else $('settingsActions').append(b(tr('closeRules'),close));
  $('settingsForm').onsubmit=async e=>{
   e.preventDefault();if(!editable||pending)return;
-  let config;try{config=Dice.rules({dice:+$('diceCount').value,losing:[...$('settingsForm').querySelectorAll('input:checked')].map(e=>+e.value)})}catch{$('settingsError').textContent=tr('invalidRules');return}
+  let config;try{config=Dice.rules({dice:+$('diceCount').value,rounds:+$('roundCount').value,losing:[...$('settingsForm').querySelectorAll('input[type=checkbox]:checked')].map(e=>+e.value)})}catch{$('settingsError').textContent=tr('invalidRules');return}
   if(room){await send({op:'settings',rules:config});if(JSON.stringify(room.rules)===JSON.stringify(config))close()}
-  else{localRules=config;save('pydice-rules',JSON.stringify(config));preparePractice();close();render()}
+  else{localRules=config;save('pydice-rules',JSON.stringify(config));const keepCompare=practiceView==='compare';preparePractice();practiceView=keepCompare?'compare':'program';comparisonResult=null;close();render();renderComparison()}
  };
 }
-function preparePractice(){playing=false;ended=false;preview=false;clock=null;frames=[];turn=0;selected=0;matchRules=null}
+function preparePractice(){playing=false;ended=false;preview=false;clock=null;frames=[];turn=0;selected=0;matchRules=null;manualGame=null;manualMode=false;practiceView='program'}
 $('rulesBtn').onclick=rules;$('settingsBtn').onclick=rules;
 function applyLang(){
  localPlayers.forEach((p,i)=>p.name=i===0?tr('you'):i===1?(lang==='fr'?'Prudent':'Cautious'):(lang==='fr'?'Audacieux':'Bold'));
@@ -486,21 +561,21 @@ function applyLang(){
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
  $('langBtn').textContent=lang==='fr'?'English':'Français';$('closeDialog').setAttribute('aria-label',lang==='fr'?'Fermer':'Close');
  $('backLink').textContent=tr('backList');$('examples').innerHTML=tr('exampleNames').map((n,i)=>'<option value="'+(i-1)+'">'+esc(n)+'</option>').join('');
- $('variables').innerHTML=['gain','score','manche','lancers','dernier_de','meilleur_score'].map((v,i)=>'<dt>'+v+'</dt><dd>'+esc(tr('vars')[i])+'</dd>').join('');
- validation();render();if($('dialog').open)close();
+ $('variables').innerHTML=['gain','score','manche','lancers','dernier_de','meilleur_score','nb_manches'].map((v,i)=>'<dt>'+v+'</dt><dd>'+esc(tr('vars')[i])+'</dd>').join('');
+ validation();render();renderComparison();if($('dialog').open)close();
 }
 $('langBtn').onclick=()=>{lang=lang==='fr'?'en':'fr';save('fj-lang',lang);try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}applyLang()};
 const full=()=>document.fullscreenElement||document.webkitFullscreenElement;
-$('fsBtn').onclick=async()=>{try{if(full())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const f=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(f)await f.call(document.documentElement);else $('ruleSummary').textContent=ruleDescription();$('subintro').textContent=tr('rollRule');
- $('settingsBtn').textContent=tr(canEditRules()?'configure':'viewRules');
- document.body.classList.toggle('classWall')}}catch{$('ruleSummary').textContent=ruleDescription();$('subintro').textContent=tr('rollRule');
- $('settingsBtn').textContent=tr(canEditRules()?'configure':'viewRules');
- document.body.classList.toggle('classWall')}};
+$('fsBtn').onclick=async()=>{try{if(full())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const f=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;if(f)await f.call(document.documentElement);else document.body.classList.toggle('classWall')}}catch{document.body.classList.toggle('classWall')}};
 function fsName(){$('fsBtn').textContent=tr(full()?'exitFullscreen':'fullscreen')}
 document.addEventListener('fullscreenchange',fsName);document.addEventListener('webkitfullscreenchange',fsName);
 function pip(die,losing=false){const spots={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};if(!spots[die])return '<div class="die blank" aria-hidden="true">·</div>';return '<div class="die'+(losing?' bust':'')+'" role="img" aria-label="'+die+'">'+Array.from({length:9},(_,i)=>'<i'+(spots[die].includes(i)?' class="pip"':'')+'></i>').join('')+'</div>'}
 function render(){
  const active=playing&&frames.length>0,f=active?frame():null,list=participants(),mine=meIndex(),isHost=teacher(),over=finished();
+ document.body.classList.toggle('manualBoard',manualMode&&!preview);$('practiceTools').hidden=!!room;
+ if(manualMode&&!preview){if($('controls').previousElementSibling!==$('notice'))$('notice').after($('controls'))}else if($('controls').previousElementSibling!==$('podium'))$('podium').after($('controls'));
+ $('comparisonPanel').hidden=!!room||practiceView!=='compare';$('gameMain').hidden=!room&&practiceView==='compare';
+ for(const [id,view] of [['programMode','program'],['manualMode','manual'],['compareMode','compare']]){$(id).classList.toggle('on',practiceView===view);$(id).setAttribute('aria-pressed',String(practiceView===view))}
  $('ruleSummary').textContent=ruleDescription();$('subintro').textContent=tr('rollRule');
  $('settingsBtn').textContent=tr(canEditRules()?'configure':'viewRules');
  document.body.classList.toggle('classWall',!!room?.tournament&&(isHost||active));
@@ -508,9 +583,9 @@ function render(){
  $('roomBar').hidden=!room;
  if(room){$('roomCode').textContent=tr('room')+' '+room.code;$('leave').textContent=tr(room.host?'closeRoom':'leave');$('share').hidden=active;$('roomStatus').textContent=retry?tr('offline'):active?room.over?tr('finishHint'):room.host?tr('host'):tr('playHint'):room.players.filter(p=>p.ready).length+' / '+room.players.length+' '+tr('isReady')}
  $('matchLabel').textContent=tr(room?.tournament?'cupTitle':room?'multiplayer':'practice');
- $('roundLabel').textContent=f?(f.round?tr('round')+' '+f.round+' / 10':tr('waiting')):room?tr('lobby')+' · '+list.length+' / '+room.size:tr('waiting');
- $('progress').textContent=f?tr('stepLabel')+' '+f.step:'10 '+tr('round').toLowerCase()+'s';
- $('notice').textContent=over?tr('finishHint'):active?tr('playHint'):isHost?tr('teacherHint'):room?.players[mine]?.ready?tr('readyHint'):tr('startHint');
+ $('roundLabel').textContent=f?(f.round?tr('round')+' '+f.round+' / '+currentRules().rounds:tr('waiting')):room?tr('lobby')+' · '+list.length+' / '+room.size:tr('waiting');
+ $('progress').textContent=f?tr('stepLabel')+' '+f.step:currentRules().rounds+' '+tr('roundsLabel');
+ $('notice').textContent=over?tr('finishHint'):active?tr(manualMode&&!preview?'manualHint':'playHint'):isHost?tr('teacherHint'):room?.players[mine]?.ready?tr('readyHint'):tr('startHint');
  $('players').classList.toggle('lobby',!!room&&!active);
  $('players').innerHTML='';
  const scores=f?.players||list.map((_,id)=>({id,score:0,gain:0,die:0,action:'waiting',done:false}));
@@ -541,22 +616,23 @@ function render(){
 }
 function renderEditor(){
  const active=playing&&frames.length>0,mine=meIndex(),self=room?.players[mine],f=frame();
- $('editorPanel').hidden=teacher()&&!active;
+ $('editorPanel').hidden=teacher()&&!active||manualMode&&!preview;
+ $('decisionExplanation').hidden=true;
  $('codeTitle').textContent=tr('myCode');$('editorActions').replaceChildren();
  const showInput=!active&&(!room||!self?.ready)&&!teacher();
  $('codeArea').hidden=!showInput;$('readCode').hidden=showInput;$('examples').hidden=!showInput;
  if(!showInput){
   const i=Math.max(0,Math.min(selected,participants().length-1)),person=participants()[i];
-  const source=room?person?.src:person?.src||code.value;
-  $('codeTitle').textContent=(person?.name||'')+' · Python';$('readCode').textContent=source||tr('hidden');
+  const source=room||manualMode?person?.src:person?.src||code.value;
+  $('codeTitle').textContent=(person?.name||'')+' · Python';$('readCode').textContent=source||tr(manualMode?'manualPlayer':'hidden');
   if(!active&&self?.src){$('codeTitle').textContent=tr('readonly');$('readCode').textContent=self.src}
-  if(active&&source){const n=f?.players[i]?.line; $('readCode').replaceChildren(...source.split('\n').map((text,j)=>{const el=document.createElement('span');el.textContent=(j+1)+'  '+text+'\n';if(j+1===n)el.className='executed';return el}))}
+  if(active&&source){showDecision(source,f?.players[i]?.error?null:f?.players[i]?.input);const n=f?.players[i]?.line; $('readCode').replaceChildren(...source.split('\n').map((text,j)=>{const el=document.createElement('span');el.textContent=(j+1)+'  '+text+'\n';if(j+1===n)el.className='executed';return el}))}
  }
  const line=f?.players[Math.max(0,mine)]?.line||0;
  [...$('codeLines').children].forEach((e,i)=>e.classList.toggle('active',line===i+1));
  if(!active&&!teacher()){
   if(room){const ready=!!self?.ready;$('editorActions').append(b(tr(ready?'unready':'ready'),()=>{if(!ready&&!validation())return;send({op:'ready',src:ready?null:code.value})},'primary'))}
-  else $('editorActions').append(b(tr('run'),practice,'primary'));
+  else $('editorActions').append(b(runText(),practice,'primary'));
  }else if(finished()){
   if(!room)$('editorActions').append(b(tr('edit'),()=>{preparePractice();render()},'primary'));
   if(!room||room.over&&!room.tournament&&!teacher())$('editorActions').append(b(tr('seeCode'),programs));
@@ -565,13 +641,14 @@ function renderEditor(){
 function renderControls(){
  const controls=$('controls');controls.replaceChildren();
  if(!playing){
-  if(room?.host){const start=b(tr(room.tournament?'startCup':'start'),()=>send({op:'start'}),'primary');start.disabled=room.players.length<2||room.players.some(p=>!p.ready)||pending;controls.append(start)}
+  if(room?.host){const start=b(tr(room.tournament?'startCup':'start'),()=>send({op:'start',rate:rememberedSpeed}),'primary');start.disabled=room.players.length<2||room.players.some(p=>!p.ready)||pending;controls.append(start)}
   return;
  }
+ if(manualMode&&!preview&&!finished()){const done=manualGame.players[0].done;controls.append(done?b(tr('nextRound'),manualNext,'primary'):b(tr('manualRoll'),()=>manualChoice('roll'),'primary'));if(!done)controls.append(b(tr('manualBank'),()=>manualChoice('bank')));return}
  if(finished()){
   if(room?.over&&(room.tournament||teacher()))controls.append(b(tr('seeCode'),programs));
-  controls.append(b(tr('replay'),()=>{preview=true;turn=0;ended=false;clock={pos:0,rate:1,at:Date.now()+300};render()},'primary'));
-  if(!room)controls.append(b(tr('reset'),practice));
+  controls.append(b(tr('replay'),()=>{preview=true;turn=0;ended=false;clock={pos:0,rate:rememberedSpeed,at:Date.now()+300};render()},'primary'));
+  if(!room)controls.append(b(tr('reset'),manualMode?startManual:practice));
   if(room?.host)controls.append(b(tr('newGame'),()=>confirm(tr('newGame'),tr('restartConfirm'),()=>send({op:'rematch'}))));
  }else if(drives()){
   controls.append(b(tr(clock?.rate?'pause':'resume'),()=>setClock(clock?.rate?0:rate),'primary'),b(tr('next'),()=>setClock(0,true)),b((clock?.rate||rate)+'×',()=>{const rates=[.5,1,2,4];const next=rates[(rates.indexOf(clock?.rate||rate)+1)%4];rate=next;setClock(next)},'rate'));
@@ -580,7 +657,7 @@ function renderControls(){
 }
 function currentPos(){return clock?Math.min(frames.length-1,Math.max(0,clock.pos+(now()-clock.at)*clock.rate/900)):turn}
 function setClock(speed,next=false){
- if(!drives())return;
+ if(!drives())return;if(speed>0){rate=speed;rememberSpeed(speed)}
  if(room&&!preview)return send({op:'clock',rate:speed,next});
  clock={pos:next?Math.min(frames.length-1,Math.floor(currentPos())+1):currentPos(),rate:next?0:speed,at:Date.now()};renderControls();tick();
 }
@@ -589,7 +666,7 @@ function practice(){
  try{
   localPlayers=[{name:tr('you'),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:sources[0],ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:sources[2],ai:true}];
   matchRules=Dice.rules(localRules);frames=Dice.battle(localPlayers.map(p=>p.src),crypto.getRandomValues(new Uint32Array(1))[0],matchRules);
-  playing=true;ended=false;preview=false;turn=0;selected=0;rate=1;clock={pos:0,rate:1,at:Date.now()+500};render();$('playArea').scrollIntoView({block:'start',behavior:'smooth'});
+  manualMode=false;manualGame=null;practiceView='program';playing=true;ended=false;preview=false;turn=0;selected=0;rate=rememberedSpeed;clock={pos:0,rate,at:Date.now()+500};render();$('playArea').scrollIntoView({block:'start',behavior:'smooth'});
  }catch(e){$('validation').textContent=errMsg(e);$('validation').classList.add('error')}
 }
 function tick(){
@@ -601,7 +678,7 @@ setInterval(tick,100);
 function programs(){
  const people=participants();
  modal(tr('seeCode'),'<label class="field">'+tr('choosePlayer')+'<select id="sourcePick">'+people.map((p,i)=>'<option value="'+i+'">'+esc(p.name)+'</option>').join('')+'</select></label><pre id="sourceView" style="white-space:pre-wrap;font-family:var(--mono)"></pre>');
- const pick=$('sourcePick');pick.onchange=()=>$('sourceView').textContent=people[+pick.value]?.src||tr('hidden');pick.onchange();
+ const pick=$('sourcePick');pick.onchange=()=>$('sourceView').textContent=people[+pick.value]?.src||tr(manualMode?'manualPlayer':'hidden');pick.onchange();
 }
 function confirm(title,text,action){
  modal(title,'<p>'+esc(text)+'</p><div id="confirmActions" class="choice"></div>');
@@ -634,7 +711,7 @@ function roomDialog(cup=false,join=false,roomCode=''){
   e.preventDefault();if(pending)return;
   const teacherMode=cup&&!join||!!$('teacher')?.checked,nick=$('nickname')?.value.trim()||'';
   save('pydice-name',nick,sessionStorage);
-  send(join?{op:'join',code:$('joinCode').value,name:nick}:{op:'create',tournament:cup,teacher:teacherMode,name:nick,rules:localRules,size:+($('size')?.value||4)});
+  send(join?{op:'join',code:$('joinCode').value,name:nick}:{op:'create',tournament:cup,rate:rememberedSpeed,teacher:teacherMode,name:nick,rules:localRules,size:+($('size')?.value||4)});
  };
 }
 function forget(message=''){
@@ -653,7 +730,7 @@ async function send(input){
   if(data.left){forget();return}
   retry=false;$('network').textContent='';
   if(entry){
-   auth={code:data.code,key:data.key};save('pydice-session',JSON.stringify(auth),sessionStorage);close();playing=false;preview=false;selected=0;frames=[];lastRevision=-1;
+   auth={code:data.code,key:data.key};save('pydice-session',JSON.stringify(auth),sessionStorage);close();preparePractice();selected=0;frames=[];lastRevision=-1;
    history.replaceState(null,'',location.pathname+'?room='+data.code+(data.tournament?'&cup=1':''));
   }
   offset=data.now-(Date.now()+start)/2;
@@ -663,7 +740,7 @@ async function send(input){
   if(!room.clock){playing=false;frames=[];clock=null;ended=false;preview=false;received='';if(changed)render()}
   else{
    if(!playing||previousGame!==data.game){preview=false;turn=0;selected=Math.max(0,meIndex())}
-   playing=true;if(!preview){clock={...room.clock};ended=room.over;turn=Math.floor(currentPos())}
+   playing=true;if(!preview){clock={...room.clock};if(room.host&&clock.rate>0){rate=clock.rate;rememberSpeed(rate)}ended=room.over;turn=Math.floor(currentPos())}
    if(changed){render();if(room.over&&$('dialog').open&&$('sourcePick')===null)close()}
    tick();
   }
@@ -679,6 +756,45 @@ async function send(input){
   if(room)renderControls();
  }
 }
+function showDecision(source,input){
+ const box=$('decisionExplanation');box.replaceChildren();box.hidden=true;if(!input)return;
+ try{const decision=Dice.explain(Dice.compile(source),input);if(!decision.action)return;
+  box.hidden=false;const title=document.createElement('h3');title.textContent=tr('decisionTitle');box.append(title);
+  for(const c of decision.conditions){const row=document.createElement('div');row.className='condition '+(c.result?'yes':'no');const original=document.createElement('code');original.textContent=c.text;const values=document.createElement('code');values.textContent=c.values+' → '+(c.result?'True':'False');row.append(original,values);box.append(row)}
+  const action=document.createElement('p');action.textContent=tr('chosenAction')+' '+(decision.action==='roll'?'lancer()':'garder()');box.append(action);
+ }catch{}
+}
+function startManual(){
+ if(room)return;preparePractice();practiceView='manual';manualMode=true;matchRules=Dice.rules(localRules);
+ localPlayers=[{name:tr('you'),src:null},{name:lang==='fr'?'Prudent':'Cautious',src:sources[0],ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:sources[2],ai:true}];
+ manualGame=Dice.createGame(localPlayers.map(p=>p.src),crypto.getRandomValues(new Uint32Array(1))[0],matchRules);manualGame.next();frames=manualGame.frames;turn=frames.length-1;playing=true;clock=null;render();$('playArea').scrollIntoView({block:'start'});
+}
+function manualChoice(action){
+ if(!manualGame||manualGame.done()||manualGame.players[0].done)return;
+ manualGame.next(action);
+ while(manualGame.players[0].done&&!manualGame.players.every(p=>p.done))manualGame.next();
+ turn=frames.length-1;ended=manualGame.done();render();
+}
+function manualNext(){if(!manualGame||manualGame.done())return;manualGame.next();turn=frames.length-1;ended=manualGame.done();render()}
+$('programMode').onclick=()=>{if(room)return;preparePractice();render()};
+$('manualMode').onclick=startManual;
+$('compareMode').onclick=()=>{if(room)return;preparePractice();practiceView='compare';render();renderComparison()};
+$('strategyA').value=read('pydice-compare-a')||code.value;$('strategyB').value=read('pydice-compare-b')||sources[2];
+for(const [id,key] of [['strategyA','pydice-compare-a'],['strategyB','pydice-compare-b']])$(id).oninput=()=>save(key,$(id).value);
+function renderComparison(){
+ const target=$('comparisonResult');target.replaceChildren();if(!comparisonResult)return;
+ const {totals,count}=comparisonResult,format=n=>n.toLocaleString(lang==='fr'?'fr-CH':'en-GB',{maximumFractionDigits:2});
+ const table=document.createElement('table');table.innerHTML='<thead><tr><th>'+tr('strategy')+'</th><th>'+tr('averageRound')+'</th><th>'+tr('lostRounds')+'</th><th>'+tr('totalPoints')+'</th></tr></thead><tbody>'+totals.map((r,i)=>'<tr><th>'+(i?'B':'A')+'</th><td>'+format(r.average)+'</td><td>'+r.lost+' / '+count+' ('+format(100*r.lossRate)+' %)</td><td>'+format(r.score)+'</td></tr>').join('')+'</tbody>';target.append(table);
+ const best=totals[0].score===totals[1].score?tr('comparisonTie'):tr('comparisonBest')+' '+(totals[0].score>totals[1].score?'A':'B');const caption=document.createElement('p');caption.className='comparisonConclusion';caption.textContent=best;target.append(caption);
+ if(totals.some(t=>t.errors)){const e=document.createElement('p');e.className='dialogError';e.textContent=tr('comparisonErrors');target.append(e)}
+ const note=document.createElement('p');note.className='muted';note.textContent=tr('comparisonNote');target.append(note);
+}
+$('compareForm').onsubmit=async e=>{
+ e.preventDefault();$('compareRun').disabled=true;$('compareError').textContent='';
+ await new Promise(resolve=>setTimeout(resolve,0));
+ try{const totals=Dice.compare([$('strategyA').value,$('strategyB').value],+$('compareCount').value,crypto.getRandomValues(new Uint32Array(1))[0],localRules);comparisonResult={totals,count:+$('compareCount').value};renderComparison()}
+ catch(error){$('compareError').textContent=errMsg(error)}finally{$('compareRun').disabled=false}
+};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth)schedule(0)});
 localPlayers=[{name:tr('you'),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:sources[0],ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:sources[2],ai:true}];
 applyLang();
