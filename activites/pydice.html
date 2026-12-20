@@ -87,6 +87,8 @@ body.manualBoard .controls button{flex:1}
 #settingsForm input[type=checkbox]{min-height:19px;min-width:19px}
 
 .bonusChoices{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:16px}.bonusChoices legend{color:var(--primary);font-weight:bold}.bonusChoices label{display:flex;gap:12px;align-items:flex-start}.bonusChoices input{flex:none}.bonusChoices small{display:block;color:var(--muted);margin-top:5px;line-height:1.45}.bonusNotice{padding:12px 18px;background:var(--accentLight);color:var(--primary);font-weight:bold}.shieldStatus{text-align:center;color:var(--primary);font-size:.85rem;margin:6px 0}
+
+.shieldModes{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:14px}.shieldModes legend{font-weight:bold;color:var(--primary)}.shieldModes label{display:flex;align-items:flex-start;gap:12px;min-height:44px}.shieldModes input[type=radio]{width:20px!important;height:20px;min-height:20px!important;flex:none;accent-color:var(--accent);margin:3px 0}.shieldModes small{display:block;margin-top:4px;color:var(--muted);line-height:1.4}.shieldExample{font:14px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);padding:12px;border-radius:8px}.shieldGuide{padding:14px 18px;background:var(--accentLight);color:var(--primary);font-size:1rem}.shieldGuide p+p{margin-top:8px}.shieldGuide button{margin-top:12px}.player.shieldPending{border-color:var(--accent);background:var(--accentLight)}#shieldModeHelp button{width:100%}
 </style>
 </head>
 <body><div class="wrap">
@@ -112,11 +114,12 @@ body.manualBoard .controls button{flex:1}
 <section class="panel editorPanel" id="editorPanel">
 <div class="sectionHead"><h2 id="codeTitle" data-t="myCode"></h2><label><span class="sr" data-t="examples"></span><select id="examples"></select></label></div>
 <div class="codeHint" data-t="codeHint"></div>
-<div id="codeArea"><div id="codeLines" aria-hidden="true"></div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python"></textarea></div>
+<div id="shieldGuide" class="shieldGuide" hidden><p data-t="programShieldHelp"></p><p data-t="binaryHelp"></p><button type="button" id="shieldInsert" data-t="insertShieldExample"></button></div><div id="codeArea"><div id="codeLines" aria-hidden="true"></div><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Python"></textarea></div>
 <pre id="readCode" hidden></pre><section id="decisionExplanation" class="decisionExplanation" hidden></section>
 <div id="validation" role="status"></div>
 <div class="actionHelp"><div><code>continuer()</code><span data-t="rollHelp"></span></div><div><code>arreter()</code><span data-t="bankHelp"></span></div></div>
-<details class="reference"><summary data-t="variables"></summary><dl id="variables"></dl><p class="muted" data-t="pythonSubset"></p></details>
+<div class="actionHelp" id="advancedActions" hidden><div><code>proteger()</code><span data-t="protectHelp"></span></div><div><code>accepter()</code><span data-t="acceptHelp"></span></div></div>
+<details class="reference"><summary data-t="variables"></summary><dl id="variables"></dl><p class="muted" data-t="binaryHelp"></p><p class="muted" data-t="pythonSubset"></p></details>
 <div class="editorActions" id="editorActions"></div>
 </section>
 <aside class="panel scorePanel" id="rankingWrap" aria-labelledby="rankingTitle"><h2 id="rankingTitle" data-t="ranking"></h2><div id="ranking"></div></aside>
@@ -378,8 +381,8 @@ return {actions,sensors,compile,decide,battle,initial,winners,state,zone,rng};
 })();
 
 const Dice=(()=>{
-const actions=['continuer','arreter'],vars=['gain','score','manche','lancers','dernier_de','meilleur_score','nb_manches','multiplicateur','bouclier','six_dore'];
-const map={continuer:'approach',arreter:'attack',gain:'energy',score:'health',manche:'turn',lancers:'distance',dernier_de:'last_damage',meilleur_score:'enemy_health',nb_manches:'players_left',multiplicateur:'bonus_distance',bouclier:'danger',six_dore:'edge'};
+const actions=['continuer','arreter','proteger','accepter'],vars=['gain','score','manche','lancers','dernier_de','meilleur_score','nb_manches','multiplicateur','bouclier','six_dore','danger'];
+const map={continuer:'approach',arreter:'attack',proteger:'defend',accepter:'retreat',gain:'energy',score:'health',manche:'turn',lancers:'distance',dernier_de:'last_damage',meilleur_score:'enemy_health',nb_manches:'players_left',multiplicateur:'bonus_distance',bouclier:'danger',six_dore:'edge',danger:'enemy_energy'};
 function rename(source){
  if(typeof source!=='string')return source;
  return source.replace(/\b(?:lancer|roll)\s*(?=\()/g,'continuer').replace(/\b(?:garder|bank)\s*(?=\()/g,'arreter').replace(/if manche == 10 and score < meilleur_score:/g,'if manche == nb_manches and score < meilleur_score:');
@@ -396,40 +399,61 @@ function compile(source){
  }});
  return Engine.compile(source.replace(/\b[a-zA-Z_]\w*\b/g,w=>map[w]||w));
 }
-function snapshot(p,round,leader,total){return {energy:p.gain,health:p.score,turn:round,distance:p.rolls,last_damage:p.die,enemy_health:leader,players_left:total,bonus_distance:p.multiplier??1,danger:p.shield??0,edge:p.golden?1:0}}
+function snapshot(p,round,leader,total){return {energy:p.gain,health:p.score,turn:round,distance:p.rolls,last_damage:p.die,enemy_health:leader,players_left:total,bonus_distance:p.multiplier??1,danger:p.shield??0,edge:p.golden?1:0,enemy_energy:p.pendingShield?1:0}}
+const actionNames={approach:'roll',attack:'bank',defend:'protect',retreat:'accept'};
+function shieldProgram(source){return 'if danger == 1:\n    if gain >= 10:\n        proteger()\n    else:\n        accepter()\nelse:\n'+source.split('\n').map(line=>'    '+line).join('\n')}
+const shieldExample='if danger == 1:\n    if gain >= 10:\n        proteger()\n    else:\n        accepter()\nelif gain < 20:\n    continuer()\nelse:\n    arreter()';
 function decide(program,p,round,leader,total=10){
- const input=snapshot(p,round,leader,total),d=Engine.decide(program,input);
- if(!['approach','attack'].includes(d.action))throw Object.assign(new Error('noAction'),{key:'noAction',line:d.line||1});
- return {action:d.action==='approach'?'roll':'bank',line:d.line,input};
+ const input=snapshot(p,round,leader,total),d=Engine.decide(program,input),action=actionNames[d.action];
+ const allowed=p.pendingShield?['protect','accept']:['roll','bank'];
+ if(!allowed.includes(action))throw Object.assign(new Error('phaseAction'),{key:p.pendingShield?'shieldAction':'normalAction',line:d.line||1});
+ return {action,line:d.line,input};
 }
 function rules(value={dice:1,losing:[1],rounds:10}){
  const rounds=value?.rounds??10;
  if(!value||![1,2].includes(value.dice)||!Array.isArray(value.losing)||!value.losing.length||value.losing.length>6||value.losing.some(n=>!Number.isInteger(n)||n<1||n>6)||!Number.isInteger(rounds)||rounds<1||rounds>100)throw Object.assign(new Error('invalidRules'),{key:'invalidRules'});
  for(const key of ['doubleRound','shield','goldenSix'])if(value[key]!==undefined&&typeof value[key]!=='boolean')throw Object.assign(new Error('invalidRules'),{key:'invalidRules'});
- return {doubleRound:value.doubleRound??false,shield:value.shield??false,goldenSix:value.goldenSix??false,dice:value.dice,losing:[...new Set(value.losing)].sort((a,b)=>a-b),rounds};
+ if(value.shieldMode!==undefined&&!['automatic','program'].includes(value.shieldMode))throw Object.assign(new Error('invalidRules'),{key:'invalidRules'});
+ return {shieldMode:value.shield?(value.shieldMode??'automatic'):'automatic',doubleRound:value.doubleRound??false,shield:value.shield??false,goldenSix:value.goldenSix??false,dice:value.dice,losing:[...new Set(value.losing)].sort((a,b)=>a-b),rounds};
 }
 function createGame(sources,seed=Date.now(),settings){
  const config=rules(settings),programs=sources.map(src=>src===null?null:compile(src)),rand=Engine.rng(seed),frames=[];
  const bonuses={doubleRound:config.doubleRound?1+Math.floor(rand()*config.rounds):0,goldenRound:config.goldenSix?1+Math.floor(rand()*config.rounds):0};
- const players=sources.map((_,id)=>({id,shield:config.shield?1:0,multiplier:1,golden:false,score:0,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
- let round=0,step=0,dice=[];
+ const players=sources.map((_,id)=>({id,pendingShield:false,shield:config.shield?1:0,multiplier:1,golden:false,score:0,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
+ let round=0,step=0,decisions=0,dice=[];
  const push=()=>{const f={round,step,bonuses,players:structuredClone(players)};frames.push(f);return f};push();
  const done=()=>round===config.rounds&&players.every(p=>p.done);
  function next(humanAction){
   if(done())return frames.at(-1);
   if(!round||players.every(p=>p.done)){
-   round++;step=0;players.forEach(p=>Object.assign(p,{multiplier:round===bonuses.doubleRound?2:1,golden:round===bonuses.goldenRound,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
+   round++;step=0;decisions=0;players.forEach(p=>Object.assign(p,{pendingShield:false,multiplier:round===bonuses.doubleRound?2:1,golden:round===bonuses.goldenRound,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
    dice=Array.from({length:60},()=>Array.from({length:config.dice},()=>1+Math.floor(rand()*6)));return push();
   }
-  if(players.some(p=>!p.done&&!programs[p.id])&&!['roll','bank'].includes(humanAction))throw Error('manual action required');
-  step++;const leader=Math.max(...players.map(p=>p.score));
-  for(const p of players){
-   if(p.done)continue;let d;
+  // Resolve shield choices in their own frame. Other players wait, so the losing
+  // throw stays visible and every active player resumes on the same dice index.
+  const shieldPhase=players.some(p=>!p.done&&p.pendingShield);
+  const moving=players.filter(p=>!p.done&&(!shieldPhase||p.pendingShield));
+  const allowed=shieldPhase?['protect','accept']:['roll','bank'];
+  if(moving.some(p=>!programs[p.id])&&!allowed.includes(humanAction))throw Error('manual action required');
+  step++;if(!shieldPhase)decisions++;const leader=Math.max(...players.map(p=>p.score));
+  for(const p of moving){
+   let d;
    try{d=programs[p.id]?decide(programs[p.id],p,round,leader,config.rounds):{action:humanAction,line:0,input:snapshot(p,round,leader,config.rounds)}}
-   catch(e){p.error={key:e.key||'invalid',line:e.line||1,arg:e.arg||''};p.action='error';p.done=true;p.gain=0;continue}
+   catch(e){p.error={key:e.key||'invalid',line:e.line||1,arg:e.arg||''};p.action='error';p.done=true;p.gain=0;p.pendingShield=false;continue}
    p.line=d.line;p.action=d.action;p.input=d.input;
-   if(d.action==='bank'||step===60){if(step===60&&d.action!=='bank')p.action='limit';p.score+=p.gain*p.multiplier;p.gain=0;p.done=true}
-   else{p.dice=dice[p.rolls++];p.die=p.dice.reduce((a,b)=>a+b,0);const lost=p.dice.some(d=>config.losing.includes(d));if(lost){if(p.shield){p.shield=0;p.action='shield'}else{p.gain=0;p.done=true;p.action='bust'}}else p.gain+=p.dice.reduce((sum,n)=>sum+(p.golden&&n===6?12:n),0)}
+   if(shieldPhase){
+    p.pendingShield=false;
+    if(d.action==='protect'){p.shield=0;p.action='protected'}
+    else{p.gain=0;p.done=true;p.action='accepted'}
+   }else if(d.action==='bank'||decisions===60){if(decisions===60&&d.action!=='bank')p.action='limit';p.score+=p.gain*p.multiplier;p.gain=0;p.done=true}
+   else{
+    p.dice=dice[p.rolls++];p.die=p.dice.reduce((a,b)=>a+b,0);
+    if(p.dice.some(d=>config.losing.includes(d))){
+     if(p.shield&&config.shieldMode==='program'){p.pendingShield=true;p.action='shieldPending'}
+     else if(p.shield){p.shield=0;p.action='shield'}
+     else{p.gain=0;p.done=true;p.action='bust'}
+    }else p.gain+=p.dice.reduce((sum,n)=>sum+(p.golden&&n===6?12:n),0);
+   }
   }return push();
  }
  return {frames,players,next,done,rules:config};
@@ -443,7 +467,7 @@ function compare(sources,count,seed=Date.now(),settings){
   const take=Math.min(remaining,config.rounds),game=createGame(sources,Math.floor(random()*4294967296),config);
   while(!game.done()){
    const f=game.next();if(f.round>take)break;
-   if(f.players.every(p=>p.done))for(const p of f.players){totals[p.id].score+=p.score-(totals[p.id].previous||0);totals[p.id].previous=p.score;totals[p.id].rounds++;totals[p.id].lost+=p.action==='bust';totals[p.id].errors+=p.action==='error'}
+   if(f.players.every(p=>p.done))for(const p of f.players){totals[p.id].score+=p.score-(totals[p.id].previous||0);totals[p.id].previous=p.score;totals[p.id].rounds++;totals[p.id].lost+=['bust','accepted'].includes(p.action);totals[p.id].errors+=p.action==='error'}
   }
   totals.forEach(t=>delete t.previous);remaining-=take;
  }
@@ -462,7 +486,7 @@ function explain(program,input){
  if(!input)return {conditions:[],action:null,line:0};
  const conditions=[];
  function walk(body){for(const [line,kind,a] of body){
-  if(kind==='do')return {action:a==='approach'?'roll':'bank',line};
+  if(kind==='do')return {action:actionNames[a],line};
   if(kind==='if')for(const [test,kids] of a){
    let yes=true;
    if(test){const choice=Engine.decide([[line,'if',[[test,[[line,'do','approach']]],[null,[[line,'do','attack']]]]]],input);yes=choice.action==='approach';conditions.push({text:expression(test,input),values:expression(test,input,true),result:yes})}
@@ -471,7 +495,7 @@ function explain(program,input){
  }}
  return {...walk(program),conditions};
 }
-return {compile,decide,battle,rules,createGame,compare,explain,rename,sharedRoll,rng:Engine.rng};
+return {shieldExample,shieldProgram,compile,decide,battle,rules,createGame,compare,explain,rename,sharedRoll,rng:Engine.rng};
 })();
 
 const I18N={
@@ -547,6 +571,28 @@ I18N.en.vars.push('Normally 1, or 2 during the double-points round.','1 if your 
 I18N.fr.shieldSaved='Bouclier utilisé ! Gain conservé, vous pouvez continuer.';
 I18N.en.shieldSaved='Shield used! Gain preserved, you can continue.';
 
+Object.assign(I18N.fr,{
+ advanced:'Avancé',shieldUse:'Utilisation du bouclier',automaticShield:'Automatique',automaticShieldHelp:'Protège la première perte.',programShield:'Décidée par le programme · Avancé',programShieldHelp:'Après une face perdante, danger vaut 1. Choisissez proteger() ou accepter(). Après proteger(), le programme choisit à nouveau entre continuer() et arreter(), sans lancer immédiatement.',
+ shieldHelp:'Un bouclier par joueur pour toute la partie. Choisissez une utilisation automatique ou décidée par le programme.',binaryHelp:'Pour danger, bouclier et six_dore, 1 signifie oui et 0 signifie non.',
+ shieldExampleName:'Exemple avec bouclier avancé',insertShieldExample:'Insérer un exemple dans mon code',replaceShieldCode:'Cet exemple remplacera votre programme actuel. Voulez-vous continuer ?',
+ protectHelp:'Utiliser le bouclier, conserver le gain et reprendre la décision normale. Aucun dé n’est relancé immédiatement.',acceptHelp:'Perdre le gain et terminer la manche. Le bouclier est conservé pour la suite de la partie.',
+ manualProtect:'Utiliser le bouclier',manualAccept:'Accepter la perte',resolveShields:'Voir la décision des boucliers',shieldPendingNotice:'Face perdante — décision du bouclier. Les autres joueurs attendent.',shieldPending:'Face perdante — utiliser le bouclier ?',protected:'🛡 Gain sauvé · bouclier utilisé',accepted:'Gain perdu · bouclier conservé',
+ shieldAction:'Face perdante : choisissez proteger() ou accepter().',normalAction:'Pour jouer, choisissez continuer() ou arreter(). Les actions du bouclier s’utilisent uniquement lorsque danger vaut 1.'
+});
+Object.assign(I18N.en,{
+ advanced:'Advanced',shieldUse:'Shield use',automaticShield:'Automatic',automaticShieldHelp:'Protects against the first loss.',programShield:'Chosen by the program · Advanced',programShieldHelp:'After a losing throw, danger is 1. Choose proteger() or accepter(). After proteger(), the program chooses between continuer() and arreter() again, without immediately rolling.',
+ shieldHelp:'One shield per player for the whole match. Choose automatic use or let the program decide.',binaryHelp:'For danger, bouclier and six_dore, 1 means yes and 0 means no.',
+ shieldExampleName:'Advanced shield example',insertShieldExample:'Insert an example into my code',replaceShieldCode:'This example will replace your current program. Do you want to continue?',
+ protectHelp:'Use the shield, preserve the gain and return to the normal decision. No dice are rolled immediately.',acceptHelp:'Lose the gain and end this round. Keep the shield for later in the match.',
+ manualProtect:'Use the shield',manualAccept:'Accept the loss',resolveShields:'View shield decisions',shieldPendingNotice:'Losing throw — shield decision. Other players wait.',shieldPending:'Losing throw — use the shield?',protected:'🛡 Gain saved · shield used',accepted:'Gain lost · shield preserved',
+ shieldAction:'Losing throw: choose proteger() or accepter().',normalAction:'To play, choose continuer() or arreter(). Shield actions are only available when danger is 1.'
+});
+I18N.fr.vars.push('1 si une face perdante vient de sortir et que vous devez choisir d’utiliser le bouclier, 0 sinon. Uniquement en mode avancé.');
+I18N.en.vars.push('1 if a losing throw requires a shield decision, otherwise 0. Advanced mode only.');
+
+I18N.fr.pythonSubset='Python simplifié — if, elif, else, and, or, not et comparaisons. Une seule action par décision. Actions normales : continuer() et arreter(). Avec le bouclier avancé et danger égal à 1 : proteger() ou accepter().';
+I18N.en.pythonSubset='Simplified Python — if, elif, else, and, or, not and comparisons. One action per decision. Normal actions: continuer() and arreter(). With the advanced shield and danger equal to 1: proteger() or accepter().';
+
 const $=id=>document.getElementById(id),remote='https://pybattle-arena-fj.mattebluebell7.chatgpt.site',home='https://gymnase.fredericjaccard.com/pydice.html';
 const portal=true,params=new URLSearchParams(location.search);
 function read(k,storage=localStorage){try{return storage.getItem(k)}catch{return null}}
@@ -580,41 +626,54 @@ function validation(){
 code.oninput=()=>{save('pydice-code',code.value);validation()};
 code.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();const a=code.selectionStart,z=code.selectionEnd;code.setRangeText('    ',a,z,'end');code.oninput()}};
 code.onscroll=()=>$('codeLines').scrollTop=code.scrollTop;
-$('examples').onchange=()=>{const n=+$('examples').value;if(n>=0){code.value=sources[n];code.oninput()}$('examples').value='-1'};
+$('examples').onchange=()=>{const n=+$('examples').value;if(n>=0){if(n===4){insertShieldExample()}else{code.value=exampleSource(n);code.oninput()}}$('examples').value='-1'};
 const currentRules=()=>room?Dice.rules(room.rules):playing&&matchRules?matchRules:localRules;
+const advancedShield=()=>currentRules().shield&&currentRules().shieldMode==='program';
+const exampleSource=n=>advancedShield()?Dice.shieldProgram(sources[n]):sources[n];
+function insertShieldExample(){
+ const apply=()=>{code.value=Dice.shieldExample;code.oninput();render();code.focus()};
+ if(code.value.trim()&&code.value.trim()!==Dice.shieldExample)confirm(tr('insertShieldExample'),tr('replaceShieldCode'),apply);else apply();
+}
+function updateExamples(){
+ $('examples').innerHTML=tr('exampleNames').map((n,i)=>'<option value="'+(i-1)+'">'+esc(n)+'</option>').join('')+(advancedShield()?'<option value="4">'+esc(tr('shieldExampleName'))+'</option>':'');
+}
 const canEditRules=()=>room?room.host&&!room.clock:!playing||finished();
 function ruleDescription(config=currentRules()){
- return config.rounds+' '+tr('roundsLabel')+' · '+config.dice+' '+tr(config.dice===1?'oneDie':'twoDice')+' · '+tr('losingFaces')+' '+config.losing.join(', ')+['doubleRound','shield','goldenSix'].filter(k=>config[k]).map(k=>' · '+tr(k)).join('');
+ return config.rounds+' '+tr('roundsLabel')+' · '+config.dice+' '+tr(config.dice===1?'oneDie':'twoDice')+' · '+tr('losingFaces')+' '+config.losing.join(', ')+['doubleRound','shield','goldenSix'].filter(k=>config[k]).map(k=>' · '+tr(k)+(k==='shield'&&config.shieldMode==='program'?' ('+tr('advanced')+')':'')).join('');
 }
 function rules(){
  const config=currentRules(),editable=canEditRules();
  modal(tr('rules'),'<div class="ruleBlock"><p>'+esc(tr('rulesText')[0])+'</p><p>'+esc(tr('rollRule'))+'</p><p>'+esc(tr('rulesText')[2])+'</p><p>'+esc(tr('rulesText')[3])+'</p></div>'+
  '<form id="settingsForm"><label class="field">'+tr('roundCount')+'<input id="roundCount" type="number" min="1" max="100" step="1" required'+(editable?'':' disabled')+'></label><label class="field">'+tr('diceCount')+'<select id="diceCount"'+(editable?'':' disabled')+'><option value="1">1 '+tr('oneDie')+'</option><option value="2">2 '+tr('twoDice')+'</option></select></label>'+
  '<fieldset class="faceChoices"><legend>'+tr('losingFaces')+'</legend>'+[1,2,3,4,5,6].map(n=>'<label><input type="checkbox" name="losingFace" value="'+n+'"'+(config.losing.includes(n)?' checked':'')+(editable?'':' disabled')+'><span>'+n+'</span></label>').join('')+'</fieldset>'+
- '<fieldset class="bonusChoices"><legend>'+tr('optionalBonuses')+'</legend>'+['doubleRound','shield','goldenSix'].map(k=>'<label><input type="checkbox" id="'+k+'"'+(config[k]?' checked':'')+(editable?'':' disabled')+'><span><strong>'+tr(k)+'</strong><small>'+tr(k+'Help')+'</small></span></label>').join('')+'</fieldset><p class="muted">'+esc(tr('sumRule'))+'</p><div class="dialogError" id="settingsError" role="alert"></div><div id="settingsActions" class="choice"></div></form>'+
+ '<fieldset class="bonusChoices"><legend>'+tr('optionalBonuses')+'</legend>'+['doubleRound','shield','goldenSix'].map(k=>'<label><input type="checkbox" id="'+k+'"'+(config[k]?' checked':'')+(editable?'':' disabled')+'><span><strong>'+tr(k)+'</strong><small>'+tr(k+'Help')+'</small></span></label>').join('')+'</fieldset><fieldset id="shieldModeChoices" class="shieldModes"'+(config.shield?'':' hidden')+'><legend>'+tr('shieldUse')+'</legend>'+['automatic','program'].map(mode=>'<label><input type="radio" name="shieldMode" value="'+mode+'"'+(config.shieldMode===mode?' checked':'')+(editable?'':' disabled')+'><span><strong>'+tr(mode==='automatic'?'automaticShield':'programShield')+'</strong><small>'+tr(mode==='automatic'?'automaticShieldHelp':'programShieldHelp')+'</small></span></label>').join('')+'<div id="shieldModeHelp"'+(config.shieldMode==='program'?'':' hidden')+'><p>'+tr('binaryHelp')+'</p><details><summary>'+tr('shieldExampleName')+'</summary><pre class="shieldExample"></pre></details>'+(editable&&!teacher()?'<button type="submit" id="settingsExample">'+tr('insertShieldExample')+'</button>':'')+'</div></fieldset><p class="muted">'+esc(tr('sumRule'))+'</p><div class="dialogError" id="settingsError" role="alert"></div><div id="settingsActions" class="choice"></div></form>'+
  '<p class="muted">'+esc(tr(editable&&room?'rulesReset':editable?'rulesNext':'rulesLocked'))+'</p><p>'+esc(tr('fairness'))+'</p>');
  $('diceCount').value=String(config.dice);$('roundCount').value=String(config.rounds);
+ const updateShieldMode=()=>{$('shieldModeChoices').hidden=!$('shield').checked;$('shieldModeHelp').hidden=!$('settingsForm').querySelector('input[name=shieldMode][value=program]').checked};
+ $('shield').onchange=updateShieldMode;for(const e of $('settingsForm').querySelectorAll('input[name=shieldMode]'))e.onchange=updateShieldMode;
+ $('settingsForm').querySelector('.shieldExample').textContent=Dice.shieldExample;
  if(editable){
-  const reset=b(tr('defaultRules'),()=>{$('diceCount').value='1';$('roundCount').value='10';$('settingsForm').querySelectorAll('input[type=checkbox]').forEach(e=>e.checked=e.name==='losingFace'&&e.value==='1')});
+  const reset=b(tr('defaultRules'),()=>{$('diceCount').value='1';$('roundCount').value='10';$('settingsForm').querySelectorAll('input[type=checkbox]').forEach(e=>e.checked=e.name==='losingFace'&&e.value==='1');$('settingsForm').querySelector('input[name=shieldMode][value=automatic]').checked=true;updateShieldMode()});
   const apply=document.createElement('button');apply.type='submit';apply.className='primary';apply.textContent=tr('applyRules');
   $('settingsActions').append(reset,apply);
  }else $('settingsActions').append(b(tr('closeRules'),close));
  $('settingsForm').onsubmit=async e=>{
-  e.preventDefault();if(!editable||pending)return;
-  let config;try{config=Dice.rules({dice:+$('diceCount').value,rounds:+$('roundCount').value,doubleRound:$('doubleRound').checked,shield:$('shield').checked,goldenSix:$('goldenSix').checked,losing:[...$('settingsForm').querySelectorAll('input[name=losingFace]:checked')].map(e=>+e.value)})}catch{$('settingsError').textContent=tr('invalidRules');return}
-  if(room){await send({op:'settings',rules:config});if(JSON.stringify(room.rules)===JSON.stringify(config))close()}
-  else{localRules=config;save('pydice-rules',JSON.stringify(config));const keepCompare=practiceView==='compare';preparePractice();practiceView=keepCompare?'compare':'program';comparisonResult=null;close();render();renderComparison()}
+  e.preventDefault();if(!editable||pending)return;const insert=e.submitter?.id==='settingsExample';
+  let config;try{config=Dice.rules({dice:+$('diceCount').value,rounds:+$('roundCount').value,doubleRound:$('doubleRound').checked,shield:$('shield').checked,shieldMode:$('settingsForm').querySelector('input[name=shieldMode]:checked').value,goldenSix:$('goldenSix').checked,losing:[...$('settingsForm').querySelectorAll('input[name=losingFace]:checked')].map(e=>+e.value)})}catch{$('settingsError').textContent=tr('invalidRules');return}
+  if(room){await send({op:'settings',rules:config});if(JSON.stringify(room.rules)===JSON.stringify(config)){close();if(insert)insertShieldExample()}}
+  else{localRules=config;save('pydice-rules',JSON.stringify(config));const keepCompare=practiceView==='compare';preparePractice();practiceView=keepCompare?'compare':'program';comparisonResult=null;close();render();renderComparison();if(insert)insertShieldExample()}
  };
 }
 function preparePractice(){playing=false;ended=false;preview=false;clock=null;frames=[];turn=0;selected=0;matchRules=null;manualGame=null;manualMode=false;practiceView='program'}
+$('shieldInsert').onclick=insertShieldExample;
 $('rulesBtn').onclick=rules;$('settingsBtn').onclick=rules;
 function applyLang(){
  localPlayers.forEach((p,i)=>p.name=i===0?displayPracticeName():i===1?(lang==='fr'?'Prudent':'Cautious'):(lang==='fr'?'Audacieux':'Bold'));
  document.documentElement.lang=lang;
  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=tr(e.dataset.t));
  $('langBtn').textContent=lang==='fr'?'English':'Français';$('closeDialog').setAttribute('aria-label',lang==='fr'?'Fermer':'Close');
- $('backLink').textContent=tr('backList');$('examples').innerHTML=tr('exampleNames').map((n,i)=>'<option value="'+(i-1)+'">'+esc(n)+'</option>').join('');
- $('variables').innerHTML=['gain','score','manche','lancers','dernier_de','meilleur_score','nb_manches','multiplicateur','bouclier','six_dore'].map((v,i)=>'<dt>'+v+'</dt><dd>'+esc(tr('vars')[i])+'</dd>').join('');
+ $('backLink').textContent=tr('backList');updateExamples();
+ $('variables').innerHTML=['gain','score','manche','lancers','dernier_de','meilleur_score','nb_manches','multiplicateur','bouclier','six_dore','danger'].map((v,i)=>'<dt>'+v+'</dt><dd>'+esc(tr('vars')[i])+'</dd>').join('');
  validation();render();renderComparison();if($('dialog').open)close();
 }
 $('langBtn').onclick=()=>{lang=lang==='fr'?'en':'fr';save('fj-lang',lang);try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}applyLang()};
@@ -639,6 +698,7 @@ function render(){
  $('roundLabel').textContent=f?(f.round?tr('round')+' '+f.round+' / '+currentRules().rounds:tr('waiting')):room?tr('lobby')+' · '+list.length+' / '+room.size:tr('waiting');
  $('progress').textContent=f?tr('stepLabel')+' '+f.step:currentRules().rounds+' '+tr('roundsLabel');
  $('notice').textContent=over?tr('finishHint'):active?tr(manualMode&&!preview?'manualHint':'playHint'):isHost?tr('teacherHint'):room?.players[mine]?.ready?tr('readyHint'):tr('startHint');
+ if(f?.players.some(p=>p.pendingShield))$('notice').textContent=tr('shieldPendingNotice');
  $('players').classList.toggle('lobby',!!room&&!active);
  $('players').innerHTML='';
  $('sharedRoll').hidden=!!room&&!active;
@@ -654,7 +714,7 @@ function render(){
  if(!list.length){$('players').innerHTML='<p class="empty">'+esc(tr('noPlayers'))+'</p>'}
  for(const p of scores){
   const person=list[p.id];if(!person)continue;
-  const card=document.createElement('article');card.className='player'+(p.id===mine?' me':'')+(p.action==='bust'?' bust':'')+(['bank','limit'].includes(p.action)?' bank':'')+(!active&&person.ready?' ready':'');
+  const card=document.createElement('article');card.className='player'+(p.id===mine?' me':'')+(['bust','accepted'].includes(p.action)?' bust':p.pendingShield?' shieldPending':'')+(['bank','limit'].includes(p.action)?' bank':'')+(!active&&person.ready?' ready':'');
   if(room&&!active){
    const row=document.createElement('div');row.className='lobbyName';row.innerHTML='<span><strong>'+esc(person.name)+'</strong>'+(p.id===mine?' · '+tr('you'):'')+'</span>';
    if(room.host&&person.id!==room.id)row.append(b('×',()=>confirm(tr('remove')+' '+person.name,tr('remove')+' '+person.name,()=>send({op:'kick',id:person.id})),'small'));
@@ -680,8 +740,10 @@ function renderEditor(){
  const active=playing&&frames.length>0,mine=meIndex(),self=room?.players[mine],f=frame();
  $('editorPanel').hidden=teacher()&&!active||manualMode&&!preview;
  $('decisionExplanation').hidden=true;
+ updateExamples();$('advancedActions').hidden=!advancedShield();$('shieldGuide').hidden=!advancedShield();
  $('codeTitle').textContent=tr('myCode');$('editorActions').replaceChildren();
  const showInput=!active&&(!room||!self?.ready)&&!teacher();
+ $('shieldInsert').hidden=!showInput;
  $('codeArea').hidden=!showInput;$('readCode').hidden=showInput;$('examples').hidden=!showInput;
  if(!showInput){
   const i=Math.max(0,Math.min(selected,participants().length-1)),person=participants()[i];
@@ -706,7 +768,13 @@ function renderControls(){
   if(room?.host){const start=b(tr(room.tournament?'startCup':'start'),()=>send({op:'start',rate:rememberedSpeed}),'primary');start.disabled=room.players.length<2||room.players.some(p=>!p.ready)||pending;controls.append(start)}
   return;
  }
- if(manualMode&&!preview&&!finished()){const done=manualGame.players[0].done;controls.append(done?b(tr('nextRound'),manualNext,'primary'):b(tr('manualRoll'),()=>manualChoice('roll'),'primary'));if(!done)controls.append(b(tr('manualBank'),()=>manualChoice('bank')));return}
+ if(manualMode&&!preview&&!finished()){
+  const human=manualGame.players[0];
+  if(human.pendingShield)controls.append(b(tr('manualProtect'),()=>manualChoice('protect'),'primary'),b(tr('manualAccept'),()=>manualChoice('accept')));
+  else if(manualGame.players.some(p=>p.pendingShield))controls.append(b(tr('resolveShields'),resolveManualShields,'primary'));
+  else{controls.append(human.done?b(tr('nextRound'),manualNext,'primary'):b(tr('manualRoll'),()=>manualChoice('roll'),'primary'));if(!human.done)controls.append(b(tr('manualBank'),()=>manualChoice('bank')))}
+  return;
+ }
  if(finished()){
   if(room?.over&&(room.tournament||teacher()))controls.append(b(tr('seeCode'),programs));
   controls.append(b(tr('replay'),()=>{preview=true;turn=0;ended=false;clock={pos:0,rate:rememberedSpeed,at:Date.now()+300};render()},'primary'));
@@ -726,7 +794,7 @@ function setClock(speed,next=false){
 function practice(){
  if(room||!validation())return;
  try{
-  localPlayers=[{name:displayPracticeName(),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:sources[0],ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:sources[2],ai:true}];
+  localPlayers=[{name:displayPracticeName(),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:exampleSource(0),ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:exampleSource(2),ai:true}];
   matchRules=Dice.rules(localRules);frames=Dice.battle(localPlayers.map(p=>p.src),crypto.getRandomValues(new Uint32Array(1))[0],matchRules);
   manualMode=false;manualGame=null;practiceView='program';playing=true;ended=false;preview=false;turn=0;selected=0;rate=rememberedSpeed;clock={pos:0,rate,at:Date.now()+500};render();$('playArea').scrollIntoView({block:'start',behavior:'smooth'});
  }catch(e){$('validation').textContent=errMsg(e);$('validation').classList.add('error')}
@@ -777,7 +845,7 @@ function roomDialog(cup=false,join=false,roomCode=''){
  };
 }
 function forget(message=''){
- room=null;auth=null;received='';lastRevision=-1;playing=false;ended=false;frames=[];clock=null;localPlayers=[];preview=false;clearTimeout(poller);save('pydice-session',null,sessionStorage);history.replaceState(null,'',location.pathname);$('network').textContent=message;preparePractice();localPlayers=[{name:displayPracticeName(),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:sources[0],ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:sources[2],ai:true}];close();render();
+ room=null;auth=null;received='';lastRevision=-1;playing=false;ended=false;frames=[];clock=null;localPlayers=[];preview=false;clearTimeout(poller);save('pydice-session',null,sessionStorage);history.replaceState(null,'',location.pathname);$('network').textContent=message;preparePractice();localPlayers=[{name:displayPracticeName(),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:exampleSource(0),ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:exampleSource(2),ai:true}];close();render();
 }
 function schedule(ms=1500){clearTimeout(poller);if(auth)poller=setTimeout(()=>send({op:'poll'}),ms)}
 async function send(input){
@@ -823,12 +891,12 @@ function showDecision(source,input){
  try{const decision=Dice.explain(Dice.compile(source),input);if(!decision.action)return;
   box.hidden=false;const title=document.createElement('h3');title.textContent=tr('decisionTitle');box.append(title);
   for(const c of decision.conditions){const row=document.createElement('div');row.className='condition '+(c.result?'yes':'no');const original=document.createElement('code');original.textContent=c.text;const values=document.createElement('code');values.textContent=c.values+' → '+(c.result?'True':'False');row.append(original,values);box.append(row)}
-  const action=document.createElement('p');action.textContent=tr('chosenAction')+' '+(decision.action==='roll'?'continuer()':'arreter()');box.append(action);
+  const action=document.createElement('p');action.textContent=tr('chosenAction')+' '+({roll:'continuer()',bank:'arreter()',protect:'proteger()',accept:'accepter()'}[decision.action]);box.append(action);
  }catch{}
 }
 function startManual(){
  if(room)return;preparePractice();practiceView='manual';manualMode=true;matchRules=Dice.rules(localRules);
- localPlayers=[{name:displayPracticeName(),src:null},{name:lang==='fr'?'Prudent':'Cautious',src:sources[0],ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:sources[2],ai:true}];
+ localPlayers=[{name:displayPracticeName(),src:null},{name:lang==='fr'?'Prudent':'Cautious',src:exampleSource(0),ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:exampleSource(2),ai:true}];
  manualGame=Dice.createGame(localPlayers.map(p=>p.src),crypto.getRandomValues(new Uint32Array(1))[0],matchRules);manualGame.next();frames=manualGame.frames;turn=frames.length-1;playing=true;clock=null;render();$('playArea').scrollIntoView({block:'start'});
 }
 function manualChoice(action){
@@ -837,11 +905,12 @@ function manualChoice(action){
  while(manualGame.players[0].done&&!manualGame.players.every(p=>p.done))manualGame.next();
  turn=frames.length-1;ended=manualGame.done();render();
 }
+function resolveManualShields(){if(!manualGame||manualGame.players[0].pendingShield)return;manualGame.next();turn=frames.length-1;ended=manualGame.done();render()}
 function manualNext(){if(!manualGame||manualGame.done())return;manualGame.next();turn=frames.length-1;ended=manualGame.done();render()}
 $('programMode').onclick=()=>{if(room)return;preparePractice();render()};
 $('manualMode').onclick=startManual;
 $('compareMode').onclick=()=>{if(room)return;preparePractice();practiceView='compare';render();renderComparison()};
-$('strategyA').value=Dice.rename(read('pydice-compare-a'))||code.value;$('strategyB').value=Dice.rename(read('pydice-compare-b'))||sources[2];
+$('strategyA').value=Dice.rename(read('pydice-compare-a'))||code.value;$('strategyB').value=Dice.rename(read('pydice-compare-b'))||exampleSource(2);
 for(const [id,key] of [['strategyA','pydice-compare-a'],['strategyB','pydice-compare-b']])$(id).oninput=()=>save(key,$(id).value);
 function renderComparison(){
  const target=$('comparisonResult');target.replaceChildren();if(!comparisonResult)return;
@@ -862,7 +931,7 @@ $('practiceNickname').oninput=()=>{
  practiceName=$('practiceNickname').value.trim().slice(0,14);save('pydice-practice-name',practiceName);if(localPlayers[0])localPlayers[0].name=displayPracticeName();render();
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&auth)schedule(0)});
-localPlayers=[{name:displayPracticeName(),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:sources[0],ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:sources[2],ai:true}];
+localPlayers=[{name:displayPracticeName(),src:code.value},{name:lang==='fr'?'Prudent':'Cautious',src:exampleSource(0),ai:true},{name:lang==='fr'?'Audacieux':'Bold',src:exampleSource(2),ai:true}];
 applyLang();
 let stored;try{stored=JSON.parse(read('pydice-session',sessionStorage))}catch{}
 if(stored?.key&&params.get('room')===stored.code){auth=stored;send({op:'poll'})}
