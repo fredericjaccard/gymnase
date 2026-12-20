@@ -419,15 +419,31 @@ function rules(value={dice:1,losing:[1],rounds:10}){
 function createGame(sources,seed=Date.now(),settings){
  const config=rules(settings),programs=sources.map(src=>src===null?null:compile(src)),rand=Engine.rng(seed),frames=[];
  const bonuses={doubleRound:config.doubleRound?1+Math.floor(rand()*config.rounds):0,goldenRound:config.goldenSix?1+Math.floor(rand()*config.rounds):0};
- const players=sources.map((_,id)=>({id,pendingShield:false,shield:config.shield?1:0,multiplier:1,golden:false,score:0,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
+ const players=sources.map((_,id)=>({id,pendingShield:false,forcedRoll:false,shield:config.shield?1:0,multiplier:1,golden:false,score:0,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
  let round=0,step=0,decisions=0,dice=[];
  const push=()=>{const f={round,step,bonuses,players:structuredClone(players)};frames.push(f);return f};push();
  const done=()=>round===config.rounds&&players.every(p=>p.done);
+ function roll(p,automatic=false){
+  p.dice=dice[p.rolls++];p.die=p.dice.reduce((a,b)=>a+b,0);
+  if(p.dice.some(d=>config.losing.includes(d))){
+   if(p.shield&&config.shieldMode==='program'){p.pendingShield=true;p.action='shieldPending'}
+   else if(p.shield){p.shield=0;p.action='shield'}
+   else{p.gain=0;p.done=true;p.action='bust'}
+  }else{p.gain+=p.dice.reduce((sum,n)=>sum+(p.golden&&n===6?12:n),0);if(automatic)p.action='shieldRoll'}
+ }
  function next(humanAction){
   if(done())return frames.at(-1);
   if(!round||players.every(p=>p.done)){
-   round++;step=0;decisions=0;players.forEach(p=>Object.assign(p,{pendingShield:false,multiplier:round===bonuses.doubleRound?2:1,golden:round===bonuses.goldenRound,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
+   round++;step=0;decisions=0;players.forEach(p=>Object.assign(p,{pendingShield:false,forcedRoll:false,multiplier:round===bonuses.doubleRound?2:1,golden:round===bonuses.goldenRound,gain:0,rolls:0,die:0,dice:[],action:'waiting',line:0,input:null,done:false,error:null}));
    dice=Array.from({length:60},()=>Array.from({length:config.dice},()=>1+Math.floor(rand()*6)));return push();
+  }
+  const forced=players.filter(p=>!p.done&&p.forcedRoll);
+  if(forced.length){
+   // A second frame shows the next shared throw. Do not read the program again
+   // between protection and this roll, even if the new gain would trigger bank.
+   step++;
+   for(const p of forced){p.forcedRoll=false;p.input=null;p.line=0;roll(p,true)}
+   return push();
   }
   // Resolve shield choices in their own frame. Other players wait, so the losing
   // throw stays visible and every active player resumes on the same dice index.
@@ -443,17 +459,10 @@ function createGame(sources,seed=Date.now(),settings){
    p.line=d.line;p.action=d.action;p.input=d.input;
    if(shieldPhase){
     p.pendingShield=false;
-    if(d.action==='protect'){p.shield=0;p.action='protected'}
+    if(d.action==='protect'){p.shield=0;p.forcedRoll=true;p.action='protected'}
     else{p.gain=0;p.done=true;p.action='accepted'}
    }else if(d.action==='bank'||decisions===60){if(decisions===60&&d.action!=='bank')p.action='limit';p.score+=p.gain*p.multiplier;p.gain=0;p.done=true}
-   else{
-    p.dice=dice[p.rolls++];p.die=p.dice.reduce((a,b)=>a+b,0);
-    if(p.dice.some(d=>config.losing.includes(d))){
-     if(p.shield&&config.shieldMode==='program'){p.pendingShield=true;p.action='shieldPending'}
-     else if(p.shield){p.shield=0;p.action='shield'}
-     else{p.gain=0;p.done=true;p.action='bust'}
-    }else p.gain+=p.dice.reduce((sum,n)=>sum+(p.golden&&n===6?12:n),0);
-   }
+   else roll(p);
   }return push();
  }
  return {frames,players,next,done,rules:config};
@@ -572,18 +581,18 @@ I18N.fr.shieldSaved='Bouclier utilisé ! Gain conservé, vous pouvez continuer.'
 I18N.en.shieldSaved='Shield used! Gain preserved, you can continue.';
 
 Object.assign(I18N.fr,{
- advanced:'Avancé',shieldUse:'Utilisation du bouclier',automaticShield:'Automatique',automaticShieldHelp:'Protège la première perte.',programShield:'Décidée par le programme · Avancé',programShieldHelp:'Après une face perdante, danger vaut 1. Choisissez proteger() ou accepter(). Après proteger(), le programme choisit à nouveau entre continuer() et arreter(), sans lancer immédiatement.',
+ advanced:'Avancé',shieldUse:'Utilisation du bouclier',automaticShield:'Automatique',automaticShieldHelp:'Protège la première perte.',programShield:'Décidée par le programme · Avancé',programShieldHelp:'Après une face perdante, danger vaut 1. Choisissez proteger() ou accepter(). proteger() sauve le gain puis relance automatiquement les dés. Le programme choisit à nouveau entre continuer() et arreter() seulement après ce lancer.',
  shieldHelp:'Un bouclier par joueur pour toute la partie. Choisissez une utilisation automatique ou décidée par le programme.',binaryHelp:'Pour danger, bouclier et six_dore, 1 signifie oui et 0 signifie non.',
  shieldExampleName:'Exemple avec bouclier avancé',insertShieldExample:'Insérer un exemple dans mon code',replaceShieldCode:'Cet exemple remplacera votre programme actuel. Voulez-vous continuer ?',
- protectHelp:'Utiliser le bouclier, conserver le gain et reprendre la décision normale. Aucun dé n’est relancé immédiatement.',acceptHelp:'Perdre le gain et terminer la manche. Le bouclier est conservé pour la suite de la partie.',
+ protectHelp:'Utiliser le bouclier, conserver le gain et relancer automatiquement. Une nouvelle face perdante fait perdre le gain.',acceptHelp:'Perdre le gain et terminer la manche. Le bouclier est conservé pour la suite de la partie.',
  manualProtect:'Utiliser le bouclier',manualAccept:'Accepter la perte',resolveShields:'Voir la décision des boucliers',shieldPendingNotice:'Face perdante — décision du bouclier. Les autres joueurs attendent.',shieldPending:'Face perdante — utiliser le bouclier ?',protected:'🛡 Gain sauvé · bouclier utilisé',accepted:'Gain perdu · bouclier conservé',
  shieldAction:'Face perdante : choisissez proteger() ou accepter().',normalAction:'Pour jouer, choisissez continuer() ou arreter(). Les actions du bouclier s’utilisent uniquement lorsque danger vaut 1.'
 });
 Object.assign(I18N.en,{
- advanced:'Advanced',shieldUse:'Shield use',automaticShield:'Automatic',automaticShieldHelp:'Protects against the first loss.',programShield:'Chosen by the program · Advanced',programShieldHelp:'After a losing throw, danger is 1. Choose proteger() or accepter(). After proteger(), the program chooses between continuer() and arreter() again, without immediately rolling.',
+ advanced:'Advanced',shieldUse:'Shield use',automaticShield:'Automatic',automaticShieldHelp:'Protects against the first loss.',programShield:'Chosen by the program · Advanced',programShieldHelp:'After a losing throw, danger is 1. Choose proteger() or accepter(). proteger() preserves the gain and automatically rolls again. The program chooses between continuer() and arreter() only after that roll.',
  shieldHelp:'One shield per player for the whole match. Choose automatic use or let the program decide.',binaryHelp:'For danger, bouclier and six_dore, 1 means yes and 0 means no.',
  shieldExampleName:'Advanced shield example',insertShieldExample:'Insert an example into my code',replaceShieldCode:'This example will replace your current program. Do you want to continue?',
- protectHelp:'Use the shield, preserve the gain and return to the normal decision. No dice are rolled immediately.',acceptHelp:'Lose the gain and end this round. Keep the shield for later in the match.',
+ protectHelp:'Use the shield, preserve the gain and automatically roll again. Another losing throw loses the gain.',acceptHelp:'Lose the gain and end this round. Keep the shield for later in the match.',
  manualProtect:'Use the shield',manualAccept:'Accept the loss',resolveShields:'View shield decisions',shieldPendingNotice:'Losing throw — shield decision. Other players wait.',shieldPending:'Losing throw — use the shield?',protected:'🛡 Gain saved · shield used',accepted:'Gain lost · shield preserved',
  shieldAction:'Losing throw: choose proteger() or accepter().',normalAction:'To play, choose continuer() or arreter(). Shield actions are only available when danger is 1.'
 });
@@ -592,6 +601,9 @@ I18N.en.vars.push('1 if a losing throw requires a shield decision, otherwise 0. 
 
 I18N.fr.pythonSubset='Python simplifié — if, elif, else, and, or, not et comparaisons. Une seule action par décision. Actions normales : continuer() et arreter(). Avec le bouclier avancé et danger égal à 1 : proteger() ou accepter().';
 I18N.en.pythonSubset='Simplified Python — if, elif, else, and, or, not and comparisons. One action per decision. Normal actions: continuer() and arreter(). With the advanced shield and danger equal to 1: proteger() or accepter().';
+
+Object.assign(I18N.fr,{automaticRoll:'Relance automatique…',shieldRollNotice:'🛡 Gain sauvé — les dés vont être relancés automatiquement.',shieldRoll:'Relance automatique après le bouclier'});
+Object.assign(I18N.en,{automaticRoll:'Rolling again automatically…',shieldRollNotice:'🛡 Gain saved — the dice will roll again automatically.',shieldRoll:'Automatic roll after using the shield'});
 
 const $=id=>document.getElementById(id),remote='https://pybattle-arena-fj.mattebluebell7.chatgpt.site',home='https://gymnase.fredericjaccard.com/pydice.html';
 const portal=true,params=new URLSearchParams(location.search);
@@ -604,6 +616,7 @@ let practiceName=read('pydice-practice-name')||'';
 const displayPracticeName=()=>practiceName||tr('playerName');
 const code=$('code');code.value=Dice.rename(read('pydice-code'))||sources[1];save('pydice-code',code.value);
 let localRules;try{localRules=Dice.rules(JSON.parse(read('pydice-rules')||'null'))}catch{localRules=Dice.rules()}
+let manualAutoTimer=null;
 let matchRules=null,manualGame=null,manualMode=false,practiceView='program',comparisonResult=null;
 let rememberedSpeed=Number(read('pydice-speed'));if(![.5,1,2,4].includes(rememberedSpeed))rememberedSpeed=1;
 function rememberSpeed(value){if([.5,1,2,4].includes(value)){rememberedSpeed=value;save('pydice-speed',String(value))}}
@@ -664,7 +677,7 @@ function rules(){
   else{localRules=config;save('pydice-rules',JSON.stringify(config));const keepCompare=practiceView==='compare';preparePractice();practiceView=keepCompare?'compare':'program';comparisonResult=null;close();render();renderComparison();if(insert)insertShieldExample()}
  };
 }
-function preparePractice(){playing=false;ended=false;preview=false;clock=null;frames=[];turn=0;selected=0;matchRules=null;manualGame=null;manualMode=false;practiceView='program'}
+function preparePractice(){clearTimeout(manualAutoTimer);manualAutoTimer=null;playing=false;ended=false;preview=false;clock=null;frames=[];turn=0;selected=0;matchRules=null;manualGame=null;manualMode=false;practiceView='program'}
 $('shieldInsert').onclick=insertShieldExample;
 $('rulesBtn').onclick=rules;$('settingsBtn').onclick=rules;
 function applyLang(){
@@ -698,6 +711,7 @@ function render(){
  $('roundLabel').textContent=f?(f.round?tr('round')+' '+f.round+' / '+currentRules().rounds:tr('waiting')):room?tr('lobby')+' · '+list.length+' / '+room.size:tr('waiting');
  $('progress').textContent=f?tr('stepLabel')+' '+f.step:currentRules().rounds+' '+tr('roundsLabel');
  $('notice').textContent=over?tr('finishHint'):active?tr(manualMode&&!preview?'manualHint':'playHint'):isHost?tr('teacherHint'):room?.players[mine]?.ready?tr('readyHint'):tr('startHint');
+ if(f?.players.some(p=>p.forcedRoll))$('notice').textContent=tr('shieldRollNotice');
  if(f?.players.some(p=>p.pendingShield))$('notice').textContent=tr('shieldPendingNotice');
  $('players').classList.toggle('lobby',!!room&&!active);
  $('players').innerHTML='';
@@ -770,7 +784,8 @@ function renderControls(){
  }
  if(manualMode&&!preview&&!finished()){
   const human=manualGame.players[0];
-  if(human.pendingShield)controls.append(b(tr('manualProtect'),()=>manualChoice('protect'),'primary'),b(tr('manualAccept'),()=>manualChoice('accept')));
+  if(manualGame.players.some(p=>p.forcedRoll)){const waiting=b(tr('automaticRoll'),()=>{});waiting.disabled=true;controls.append(waiting);scheduleManualRoll()}
+  else if(human.pendingShield)controls.append(b(tr('manualProtect'),()=>manualChoice('protect'),'primary'),b(tr('manualAccept'),()=>manualChoice('accept')));
   else if(manualGame.players.some(p=>p.pendingShield))controls.append(b(tr('resolveShields'),resolveManualShields,'primary'));
   else{controls.append(human.done?b(tr('nextRound'),manualNext,'primary'):b(tr('manualRoll'),()=>manualChoice('roll'),'primary'));if(!human.done)controls.append(b(tr('manualBank'),()=>manualChoice('bank')))}
   return;
@@ -900,10 +915,19 @@ function startManual(){
  manualGame=Dice.createGame(localPlayers.map(p=>p.src),crypto.getRandomValues(new Uint32Array(1))[0],matchRules);manualGame.next();frames=manualGame.frames;turn=frames.length-1;playing=true;clock=null;render();$('playArea').scrollIntoView({block:'start'});
 }
 function manualChoice(action){
+ if(manualGame?.players.some(p=>p.forcedRoll))return;
  if(!manualGame||manualGame.done()||manualGame.players[0].done)return;
  manualGame.next(action);
  while(manualGame.players[0].done&&!manualGame.players.every(p=>p.done))manualGame.next();
  turn=frames.length-1;ended=manualGame.done();render();
+}
+function scheduleManualRoll(){
+ if(manualAutoTimer!==null)return;const game=manualGame;
+ manualAutoTimer=setTimeout(()=>{
+  manualAutoTimer=null;if(manualGame!==game||!manualMode||preview||game.done())return;
+  game.next();while(game.players[0].done&&!game.players.every(p=>p.done))game.next();
+  turn=frames.length-1;ended=game.done();render();
+ },900/rememberedSpeed);
 }
 function resolveManualShields(){if(!manualGame||manualGame.players[0].pendingShield)return;manualGame.next();turn=frames.length-1;ended=manualGame.done();render()}
 function manualNext(){if(!manualGame||manualGame.done())return;manualGame.next();turn=frames.length-1;ended=manualGame.done();render()}
