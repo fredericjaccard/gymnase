@@ -64,6 +64,8 @@ def validate_card(card, themes, program):
 
 
 def source_path(card):
+    if "/" in card["file"]:
+        return ROOT/"public"/card["file"]
     full=ACTIVITES/card["id"]/"activite.html"
     return full if full.is_file() else ACTIVITES/card["file"]
 
@@ -102,16 +104,34 @@ def load_data():
         check(source.is_file(),f"{folder.name} : activite.html absent")
         card=read_json(fiche) if fiche.is_file() else embedded_card(source.read_text(encoding="utf-8-sig"))
         check(card is not None,f"{folder.name} : ajoutez fiche.json ou une fiche embarquée au HTML")
-        entries.append((folder.name,card))
+        entries.append((folder.name,card,None))
     # Un HTML déposé seul avec sa fiche embarquée est également découvert.
     for source in sorted(ACTIVITES.glob("*.html")):
         card=embedded_card(source.read_text(encoding="utf-8-sig"))
         check(card is not None,f"{source.name} : intégrez la fiche au HTML ou utilisez ajouter avec --fiche")
         check(card.get("file")==source.name,f"{source.name} : adresse de la fiche différente du nom du fichier")
-        entries.append((card.get("id"),card))
+        entries.append((card.get("id"),card,None))
+    # Un parcours autonome est déjà prêt à servir dans public/<dossier>/.
+    # Le manifeste fixe l’ordre des cartes. Le sommaire reste hors du catalogue.
+    for theme,settings in themes.items():
+        if "overview" not in settings:
+            continue
+        overview=settings["overview"]
+        folder=overview["folder"]
+        check(SLUG.fullmatch(folder),f"{theme} : dossier de parcours invalide")
+        for key in ("label","intro"):
+            localized(overview[key],f"{theme} / {key}")
+        check((ROOT/"public"/folder/"index.html").is_file(),f"{theme} : sommaire introuvable")
+        manifest=read_json(CAT/(folder+".json"))
+        check(isinstance(manifest,list) and manifest,f"{theme} : parcours vide")
+        for item in manifest:
+            check(item.get("theme")==theme,f"{theme} : thème de carte incorrect")
+            entries.append((item.get("id"),item,folder))
     cards=[]; files=set(); ids=set()
-    for storage_id,card in entries:
+    for storage_id,card,folder in entries:
         validate_card(card,themes,program)
+        if folder:
+            card["file"]=folder+"/"+card["file"]
         ident, filename=card["id"],card["file"]
         check(ident==storage_id and ident not in ids and filename not in files,f"{storage_id} : identifiant ou adresse en double")
         check(source_path(card).is_file(),f"{filename} : HTML introuvable")
@@ -168,7 +188,9 @@ def catalog_html(theme,all_data,template,styles,common,script):
     def french_title(card):
         title = card["title"]["fr"].casefold().replace("œ", "oe").replace("æ", "ae")
         return ''.join(ch for ch in unicodedata.normalize("NFD", title) if not unicodedata.combining(ch))
-    listed = sorted((a for a in cards if not theme or a["theme"] == theme), key=french_title)
+    listed = [a for a in cards if not theme or a["theme"] == theme]
+    if not themes.get(theme,{}).get("overview"):
+        listed.sort(key=french_title)
     links=''.join('<li><a href="'+escape(a["file"])+'"><span aria-hidden="true">'+escape(a["emoji"])+'</span> '+escape(a["title"]["fr"])+'</a></li>' for a in listed)
     noscript='<noscript><h2>Activités</h2><ul>'+links+'</ul></noscript>'
     data={"activities":cards,"themes":themes,"program":program,"config":config}
@@ -193,6 +215,8 @@ def build(out, preview_api=False):
     with tempfile.TemporaryDirectory(dir=target.parent) as tmp:
         built=Path(tmp)/"site";built.mkdir()
         for card in cards:
+            if "/" in card["file"]:
+                continue  # Copie intégrale de public/ ci-dessous, sans seconde interface.
             (built/card["file"]).write_text(activity_html(card,program,config,styles,common,act_js),encoding="utf-8")
         for theme in ["",*themes]:
             (built/((theme or "index")+".html")).write_text(catalog_html(theme,(cards,themes,program,config),template,styles+"\n"+cat_css,common,cat_js),encoding="utf-8")
@@ -317,6 +341,13 @@ def main():
         check(card,"Activité inconnue")
         check(not a.sortie.exists(),"Le fichier de destination existe déjà")
         domain=(ROOT/"CNAME").read_text(encoding="utf-8").strip()
+        if "/" in card["file"]:
+            folder=card["file"].split("/")[0]
+            html=source_path(card).read_text(encoding="utf-8")
+            html=html.replace('href="index.html"',f'href="https://{domain}/{folder}/"')
+            html=html.replace('href="../"',f'href="https://{domain}/"')
+            a.sortie.write_text(html,encoding="utf-8")
+            return
         html=activity_html(card,program,{**site,"stats_url":"","preview_api":False,"catalogue_url":f"https://{domain}/index.html"},interface("charte.css"),interface("commun.js"),interface("activite.js"))
         routes={a["file"] for a in cards}|{k+".html" for k in themes}|{"index.html"}
         def public_link(match):

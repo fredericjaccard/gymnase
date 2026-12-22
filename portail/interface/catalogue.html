@@ -28,7 +28,7 @@
     <section id="catalogue-view" aria-labelledby="catalogue-title">
       <header class="catalogue-hero intro">
         <h1 id="catalogue-title" data-i18n="heroTitle">Activités interactives</h1>
-        <p data-i18n="heroIntro">Construisez des circuits, comparez des algorithmes et explorez les usages du numérique dans des activités pour le gymnase.</p>
+        <p id="catalogue-intro" data-i18n="heroIntro">Construisez des circuits, comparez des algorithmes et explorez les usages du numérique dans des activités pour le gymnase.</p>
       </header>
 
       <div class="catalogue-filters" role="search" aria-labelledby="search-label">
@@ -47,6 +47,13 @@
       </div>
 
       <div class="results-bar">
+        <a id="course-overview" class="course-overview" hidden>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+          </svg>
+          <span id="course-label"></span>
+        </a>
         <p id="resultat-compte" role="status" aria-live="polite" aria-atomic="true"></p>
         <label class="sort-field"><span data-i18n="sortLabel">Trier par</span><select id="tri"><option value="alpha">Titre de A à Z</option></select></label>
       </div>
