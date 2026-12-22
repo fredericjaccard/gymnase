@@ -1,0 +1,575 @@
+[
+  {
+    "id": "ia_comprendre_prediction",
+    "file": "comprendre_prediction.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-cours",
+    "title": {
+      "fr": "Qu’est-ce qui fait changer une prédiction ?",
+      "en": "What makes a prediction change?"
+    },
+    "description": {
+      "fr": "Comparez deux programmes de morpion, puis faites changer une prédiction en ajoutant un exemple au vestiaire d’un club de hockey.",
+      "en": "Compare two noughts and crosses programs, then change a jersey prediction by adding a single example."
+    },
+    "emoji": "🏒",
+    "objectives": [
+      "algo-simulation"
+    ],
+    "goal": {
+      "fr": "Distinguer une règle écrite à l’avance d’une prédiction fondée sur des exemples.",
+      "en": "Distinguish a fixed rule from a prediction based on examples."
+    },
+    "success": {
+      "fr": "Vous ajoutez un exemple qui change la taille de maillot proposée et justifiez ce changement par la distance au voisin le plus proche.",
+      "en": "You add an example that changes the predicted jersey size and explain why using the distance to the nearest neighbour."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "morpion",
+        "hockey",
+        "maillot",
+        "distance",
+        "apprentissage automatique",
+        "prédiction"
+      ],
+      "en": [
+        "AI",
+        "noughts and crosses",
+        "hockey",
+        "jersey",
+        "distance",
+        "machine learning",
+        "prediction"
+      ]
+    }
+  },
+  {
+    "id": "ia_comprendre_pixels",
+    "file": "comprendre_pixels.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-cours",
+    "title": {
+      "fr": "Que voit une machine ?",
+      "en": "What does a machine see?"
+    },
+    "description": {
+      "fr": "Transformez un dessin en nombres, déplacez un filtre de contours et vérifiez les calculs sur vos propres images.",
+      "en": "Turn a drawing into numbers, slide an edge filter across it and check each calculation on your own images."
+    },
+    "emoji": "🖼️",
+    "objectives": [
+      "algo-simulation"
+    ],
+    "goal": {
+      "fr": "Calculer la réponse d’un filtre sur une petite zone de pixels.",
+      "en": "Calculate the response of a filter on a small patch of pixels."
+    },
+    "success": {
+      "fr": "Vous retrouvez la valeur affichée pour une case et expliquez ce qui change lorsque le filtre traverse un contour.",
+      "en": "You reproduce the value in one cell and explain what changes as the filter crosses an edge."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "vision",
+        "matrice",
+        "convolution",
+        "filtre",
+        "pixel",
+        "image",
+        "contour"
+      ],
+      "en": [
+        "AI",
+        "vision",
+        "matrix",
+        "convolution",
+        "filter",
+        "pixel",
+        "image",
+        "edge"
+      ]
+    }
+  },
+  {
+    "id": "ia_apprendre_par_exemples",
+    "file": "apprendre_par_exemples.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-tp",
+    "title": {
+      "fr": "Apprendre à partir d’exemples",
+      "en": "Learning from examples"
+    },
+    "description": {
+      "fr": "Comparez deux règles de classement, entraînez un programme à trier des colis et expérimentez le vote des plus proches voisins.",
+      "en": "Compare two classification rules, train a program to sort parcels and investigate how nearest neighbours vote."
+    },
+    "emoji": "📦",
+    "objectives": [
+      "algo-simulation"
+    ],
+    "goal": {
+      "fr": "Classer un colis à partir des exemples étiquetés les plus proches.",
+      "en": "Classify a parcel using the nearest labelled examples."
+    },
+    "success": {
+      "fr": "Vous repérez les trois voisins les plus proches et expliquez pourquoi leur vote peut différer du choix d’un seul voisin.",
+      "en": "You identify the three nearest neighbours and explain why their vote may differ from the closest neighbour’s prediction."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "TP",
+        "tri",
+        "vote",
+        "colis",
+        "classification",
+        "apprentissage supervisé",
+        "k-NN"
+      ],
+      "en": [
+        "AI",
+        "lab",
+        "sorting",
+        "vote",
+        "parcels",
+        "classification",
+        "supervised learning",
+        "k-NN"
+      ]
+    }
+  },
+  {
+    "id": "ia_comprendre_neurone",
+    "file": "comprendre_neurone.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-cours",
+    "title": {
+      "fr": "Comment fonctionne un neurone ?",
+      "en": "How does a neuron work?"
+    },
+    "description": {
+      "fr": "Réglez deux poids et un biais pour allumer une lampe, reproduire des portes logiques et découvrir les limites d’un neurone.",
+      "en": "Adjust two weights and a bias to turn on a lamp, reproduce logic gates and explore the limits of a single neuron."
+    },
+    "emoji": "💡",
+    "objectives": [
+      "algo-simulation"
+    ],
+    "goal": {
+      "fr": "Prédire la sortie d’un neurone à partir de ses entrées, de ses poids et de son biais.",
+      "en": "Predict a neuron’s output from its inputs, weights and bias."
+    },
+    "success": {
+      "fr": "Vous réglez le neurone pour reproduire la porte OU et vérifiez sa réponse pour les quatre combinaisons possibles.",
+      "en": "You set the neuron to reproduce an OR gate and check its output for all four input combinations."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "poids",
+        "biais",
+        "somme pondérée",
+        "seuil",
+        "perceptron",
+        "portes logiques",
+        "XOR"
+      ],
+      "en": [
+        "AI",
+        "weights",
+        "bias",
+        "weighted sum",
+        "threshold",
+        "perceptron",
+        "logic gates",
+        "XOR"
+      ]
+    }
+  },
+  {
+    "id": "ia_comprendre_jetons",
+    "file": "comprendre_jetons.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-cours",
+    "title": {
+      "fr": "Comment représenter des mots ?",
+      "en": "How can we represent words?"
+    },
+    "description": {
+      "fr": "Découpez une phrase en jetons et reconstituez-la à partir de nombres. Essayez vos propres textes avec un vocabulaire simplifié.",
+      "en": "Split text into tokens and rebuild it from numbers. Test your own sentences with a simplified vocabulary."
+    },
+    "emoji": "💬",
+    "objectives": [
+      "algo-simulation"
+    ],
+    "goal": {
+      "fr": "Expliquer comment un vocabulaire transforme du texte en une suite d’identifiants.",
+      "en": "Explain how a vocabulary turns text into a sequence of identifiers."
+    },
+    "success": {
+      "fr": "Vous encodez puis décodez la même phrase avec deux vocabulaires et expliquez la différence de longueur des séquences.",
+      "en": "You encode and decode the same sentence with two vocabularies and account for the difference in sequence length."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "jetons",
+        "tokenisation",
+        "langage",
+        "vocabulaire",
+        "encodage",
+        "vecteurs"
+      ],
+      "en": [
+        "AI",
+        "tokens",
+        "tokenisation",
+        "language",
+        "vocabulary",
+        "encoding",
+        "vectors"
+      ]
+    }
+  },
+  {
+    "id": "ia_du_neurone_au_reseau",
+    "file": "du_neurone_au_reseau.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-tp",
+    "title": {
+      "fr": "Du neurone au réseau",
+      "en": "From one neuron to a network"
+    },
+    "description": {
+      "fr": "Réglez un neurone, assemblez trois portes logiques et entraînez un réseau pour détecter le désaccord de deux capteurs.",
+      "en": "Adjust a neuron, connect three logic gates and train a network to detect when two sensors disagree."
+    },
+    "emoji": "🔗",
+    "objectives": [
+      "algo-simulation"
+    ],
+    "goal": {
+      "fr": "Assembler plusieurs neurones pour détecter le désaccord entre deux capteurs.",
+      "en": "Combine neurons to detect when two sensors disagree."
+    },
+    "success": {
+      "fr": "Votre réseau déclenche l’alerte pour 01 et 10 uniquement. Vous expliquez comment la couche intermédiaire écarte les deux autres cas.",
+      "en": "Your network raises the alarm only for 01 and 10. You explain how the hidden layer rules out the other cases."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "TP",
+        "réseau de neurones",
+        "apprentissage",
+        "XOR",
+        "portes logiques",
+        "poids",
+        "capteurs"
+      ],
+      "en": [
+        "AI",
+        "lab",
+        "neural network",
+        "training",
+        "XOR",
+        "logic gates",
+        "weights",
+        "sensors"
+      ]
+    }
+  },
+  {
+    "id": "ia_verifier_prediction",
+    "file": "verifier_prediction.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-cours",
+    "title": {
+      "fr": "Comment vérifier une prédiction ?",
+      "en": "How can we check a prediction?"
+    },
+    "description": {
+      "fr": "Comparez les erreurs d’entraînement et de validation, choisissez une version et vérifiez sa réussite sur des cartes inédites.",
+      "en": "Compare training and validation errors, choose a version and measure accuracy on unseen cards."
+    },
+    "emoji": "📈",
+    "objectives": [
+      "algo-simulation"
+    ],
+    "goal": {
+      "fr": "Utiliser la validation pour choisir un modèle et réserver le test à son évaluation finale.",
+      "en": "Choose a model using validation data and reserve the test set for its final evaluation."
+    },
+    "success": {
+      "fr": "Vous justifiez votre choix avant d’ouvrir le test et calculez le taux de réussite sur les cartes inédites.",
+      "en": "You justify your choice before opening the test set and calculate accuracy on previously unseen cards."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "entraînement",
+        "validation",
+        "test",
+        "surapprentissage",
+        "généralisation",
+        "erreur"
+      ],
+      "en": [
+        "AI",
+        "training",
+        "validation",
+        "testing",
+        "overfitting",
+        "generalisation",
+        "error"
+      ]
+    }
+  },
+  {
+    "id": "ia_generer_image",
+    "file": "generer_image.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-cours",
+    "title": {
+      "fr": "Comment générer une image ?",
+      "en": "How can we generate an image?"
+    },
+    "description": {
+      "fr": "Comparez deux voiliers issus de bruits différents. Suivez le débruitage, explorez une grille de quatre pixels et testez le rôle de la consigne.",
+      "en": "Compare sailboats generated from different starting noise. Follow the denoising process, explore a four-pixel grid and test how the prompt affects the result."
+    },
+    "emoji": "🎨",
+    "objectives": [
+      "algo-simulation"
+    ],
+    "goal": {
+      "fr": "Distinguer les effets du bruit initial et de la consigne sur une image générée.",
+      "en": "Distinguish the effects of initial noise and the prompt on a generated image."
+    },
+    "success": {
+      "fr": "Vous comparez deux images à la même étape en faisant varier un seul paramètre et décrivez la différence observée.",
+      "en": "You compare two images at the same step, changing only one parameter, and describe the difference."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "diffusion",
+        "bruit",
+        "débruitage",
+        "consigne",
+        "IA générative",
+        "espace latent",
+        "musique"
+      ],
+      "en": [
+        "AI",
+        "diffusion",
+        "noise",
+        "denoising",
+        "prompt",
+        "generative AI",
+        "latent space",
+        "music"
+      ]
+    }
+  },
+  {
+    "id": "ia_reconnaitre_et_tester",
+    "file": "reconnaitre_et_tester.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-tp",
+    "title": {
+      "fr": "Reconnaître et mettre à l’épreuve",
+      "en": "Recognise and put to the test"
+    },
+    "description": {
+      "fr": "Tracez un chiffre pour un réseau de neurones, cherchez ce qui trompe un classificateur et comparez les résultats de deux groupes d’écritures.",
+      "en": "Draw a digit for a neural network, investigate what misleads a classifier and compare results for two handwriting styles."
+    },
+    "emoji": "🔎",
+    "objectives": [
+      "algo-simulation",
+      "soc-ia"
+    ],
+    "goal": {
+      "fr": "Mettre en évidence un indice trompeur et comparer les résultats d’un modèle sur deux styles d’écriture.",
+      "en": "Identify a misleading feature and compare a model’s performance on two handwriting styles."
+    },
+    "success": {
+      "fr": "Vous isolez l’effet du décor et expliquez comment un taux global peut masquer des écarts entre les deux styles.",
+      "en": "You isolate the effect of the background and explain how overall accuracy can hide differences between styles."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "TP",
+        "classification",
+        "réseau",
+        "biais",
+        "chiffres",
+        "reconnaissance",
+        "taux de réussite"
+      ],
+      "en": [
+        "AI",
+        "lab",
+        "classification",
+        "network",
+        "bias",
+        "digits",
+        "recognition",
+        "accuracy"
+      ]
+    }
+  },
+  {
+    "id": "ia_comprendre_chatgpt",
+    "file": "comprendre_chatgpt.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-cours",
+    "title": {
+      "fr": "Comment fonctionne ChatGPT ?",
+      "en": "How does ChatGPT work?"
+    },
+    "description": {
+      "fr": "Changez un mot dans une phrase et suivez le calcul de l’attention jusqu’au prochain jeton. Explorez un petit modèle, puis testez vos prédictions.",
+      "en": "Change one word in a sentence and follow the calculation from attention to the next token. Explore a small model and test your predictions."
+    },
+    "emoji": "🧩",
+    "objectives": [
+      "algo-simulation"
+    ],
+    "goal": {
+      "fr": "Relier le contexte, les poids d’attention et le choix du prochain jeton dans un modèle simplifié.",
+      "en": "Relate context, attention weights and next-token selection in a simplified model."
+    },
+    "success": {
+      "fr": "Vous remplacez un mot, comparez les poids d’attention et expliquez comment le contexte modifie la prédiction.",
+      "en": "You replace one word, compare attention weights and explain how the context changes the prediction."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "ChatGPT",
+        "LLM",
+        "modèle de langage",
+        "attention",
+        "Transformer",
+        "masque causal",
+        "jetons"
+      ],
+      "en": [
+        "AI",
+        "ChatGPT",
+        "LLM",
+        "language model",
+        "attention",
+        "Transformer",
+        "causal mask",
+        "tokens"
+      ]
+    }
+  },
+  {
+    "id": "ia_partager_donnees",
+    "file": "partager_donnees.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-cours",
+    "title": {
+      "fr": "Quelles données partager ?",
+      "en": "What data should you share?"
+    },
+    "description": {
+      "fr": "Croisez des indices dans une liste fictive, allégez un message destiné à une IA et vérifiez sa réponse avant de prendre une décision.",
+      "en": "Combine clues in a fictional roster, trim a prompt and check an AI response before acting on it."
+    },
+    "emoji": "✉️",
+    "objectives": [
+      "soc-ia",
+      "soc-citoyennete"
+    ],
+    "goal": {
+      "fr": "Repérer les indices qui permettent d’identifier une personne et vérifier une réponse générée.",
+      "en": "Identify details that can reveal someone’s identity and verify a generated answer."
+    },
+    "success": {
+      "fr": "Vous reformulez une demande en conservant les seules informations utiles et citez la source qui permet de contrôler une affirmation.",
+      "en": "You rewrite a prompt using only relevant details and cite a source to check a claim."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "données personnelles",
+        "confidentialité",
+        "anonymat",
+        "hallucinations",
+        "vérification",
+        "sources"
+      ],
+      "en": [
+        "AI",
+        "personal data",
+        "privacy",
+        "anonymity",
+        "hallucinations",
+        "verification",
+        "sources"
+      ]
+    }
+  },
+  {
+    "id": "ia_generer_texte",
+    "file": "generer_texte.html",
+    "theme": "intelligence_artificielle",
+    "sub": "ia-tp",
+    "title": {
+      "fr": "Générer du texte",
+      "en": "Generating text"
+    },
+    "description": {
+      "fr": "Prédisez ce qu’Inès attend. Comptez les mots d’un petit corpus, changez la température, puis générez une phrase et vérifiez-la.",
+      "en": "Predict what Inès is waiting for. Count words in a tiny corpus, change the temperature, then generate and check a sentence."
+    },
+    "emoji": "🚉",
+    "objectives": [
+      "algo-simulation",
+      "soc-ia"
+    ],
+    "goal": {
+      "fr": "Relier la fréquence des mots et la température aux probabilités de génération.",
+      "en": "Relate word frequencies and temperature to generation probabilities."
+    },
+    "success": {
+      "fr": "Vous retrouvez une probabilité à partir du corpus, observez l’effet de la température et vérifiez la phrase produite dans la source.",
+      "en": "You derive a probability from the corpus, observe the effect of temperature and check the generated sentence against the source."
+    },
+    "keywords": {
+      "fr": [
+        "IA",
+        "TP",
+        "langage",
+        "probabilités",
+        "température",
+        "génération",
+        "corpus",
+        "tirage",
+        "jetons"
+      ],
+      "en": [
+        "AI",
+        "lab",
+        "language",
+        "probability",
+        "temperature",
+        "generation",
+        "corpus",
+        "sampling",
+        "tokens"
+      ]
+    }
+  }
+]

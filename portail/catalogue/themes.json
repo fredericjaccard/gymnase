@@ -123,9 +123,24 @@
       "text": "#155E4C"
     },
     "subthemes": {
-      "parcours-ia": {
-        "fr": "Parcours interactif",
-        "en": "Interactive course"
+      "ia-cours": {
+        "fr": "Cours",
+        "en": "Lessons"
+      },
+      "ia-tp": {
+        "fr": "Travaux pratiques",
+        "en": "Practical labs"
+      }
+    },
+    "overview": {
+      "folder": "ia",
+      "label": {
+        "fr": "Vue d’ensemble du parcours IA",
+        "en": "AI course overview"
+      },
+      "intro": {
+        "fr": "Explorez les prédictions, les images et le langage grâce aux cours et aux travaux pratiques.",
+        "en": "Explore predictions, images and language through lessons and practical labs."
       }
     }
   },

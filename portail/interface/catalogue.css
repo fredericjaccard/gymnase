@@ -198,6 +198,25 @@
 #reset:disabled { color: var(--fj-muted); opacity: .75; cursor: default; }
 .results-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-block: 1.8rem .82rem; }
 #resultat-compte { color: var(--fj-ink); font-size: 1.32rem; font-weight: 700; line-height: 1.2; }
+.catalogue-page .course-overview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  min-height: 2.75rem;
+  padding: .55rem 1rem;
+  background: var(--fj-primary);
+  color: var(--fj-bg);
+  border-radius: .6rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.course-overview:hover span { text-decoration: underline; text-underline-offset: .18rem; }
+.course-overview:not([hidden]) + #resultat-compte { margin-right: auto; }
+@media (max-width: 50rem) {
+  .results-bar:has(.course-overview:not([hidden])) { flex-wrap: wrap; }
+  .course-overview { width: 100%; }
+}
 .sort-field { display: flex; align-items: center; gap: .58rem; }
 .sort-field span { white-space: nowrap; }
 .sort-field select { max-width: 18rem; min-width: 9rem; }
@@ -240,6 +259,7 @@
   letter-spacing: -.025em;
   overflow-wrap: anywhere;
 }
+.activity-card h2:has(.card-title[href^="ia/"]) { text-wrap: balance; }
 .card-title:hover { text-decoration: underline; text-underline-offset: .17rem; }
 .activity-card .card-desc { margin: .5rem 0 .9rem; color: var(--fj-muted); font-size: 1rem; line-height: 1.43; }
 .card-meta { display: flex; gap: .3rem .45rem; align-items: center; flex-wrap: wrap; margin-top: auto; }

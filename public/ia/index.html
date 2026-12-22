@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Ouvrez les huit cours de théorie et les quatre travaux pratiques. Consultez directement le résumé de chaque séance.">
+<meta name="description" content="Choisissez un cours ou un travail pratique et accédez à son résumé et à ses exercices.">
 <title>Intelligence artificielle · Gymnase — Frédéric Jaccard</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -386,60 +386,53 @@ dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
  .sheet .math{font-size:13pt;padding:2.5mm}
 }
 
-.total{margin-left:auto;font-weight:bold;font-size:16px;color:var(--green)}
-.cols{display:grid;grid-template-columns:1fr 2.65fr 1.98fr;align-items:center;gap:2.6%}
-.headings{color:var(--green);font-size:16px;font-weight:bold;padding:24px 0 12px}
+.cols{display:grid;grid-template-columns:1.08fr 2.52fr 1.98fr;align-items:center;gap:2.5%}
+.headings{color:var(--green);font-size:17px;font-weight:bold;padding:22px 0 10px}
 .headings span:nth-child(2){padding-left:9px}
 .headings span:last-child{padding-left:17px}
-.unit{border-top:var(--hair);padding:12px 0}
+.unit{border-top:var(--hair);padding:14px 0}
 .unit:last-child{border-bottom:var(--hair)}
-.unit h2{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:13px;font-size:20px;letter-spacing:-.02em}
-.unit h2 small{font-size:13px;font-weight:400;display:block;margin-bottom:5px;letter-spacing:normal;color:var(--ink)}
-.motif{width:100%;border-radius:15px;padding:7px;background:var(--mint)}
-.theory{display:grid;gap:5px}
+.unit h2{display:flex;align-items:center;gap:14px;font-size:21px;letter-spacing:-.02em}
+.motif{width:59px;flex-shrink:0;border-radius:15px;padding:7px;background:var(--mint)}
+.theory{display:grid;gap:6px}
 .entry{display:flex;align-items:center;gap:8px}
-.entry a{color:var(--green);text-decoration:none;border-radius:10px}
-.open{display:block;flex:1;padding:6px 9px}
-.open span{display:flex;gap:12px;font-size:14px;align-items:center;color:var(--ink);margin-bottom:4px}
-.open span b{color:var(--green);line-height:1.1}
-.open strong{display:block;line-height:1.24;letter-spacing:-.01em}
-.sum{display:inline-flex;justify-content:center;align-items:center;gap:5px;min-width:44px;min-height:44px;padding:8px;font-size:14px}
+.entry a{color:var(--green);text-decoration:none;border-radius:10px;min-height:44px}
+.open{display:flex;flex-direction:column;justify-content:center;flex:1;padding:8px 9px}
+.open span{display:none;font-weight:bold;font-size:13px;line-height:1.1;margin-bottom:5px}
+.open strong{display:block;text-wrap:balance;line-height:1.24;letter-spacing:-.01em}
+.sum{display:inline-flex;justify-content:center;align-items:center;gap:6px;min-width:44px;padding:8px;font-size:15px}
 .open:hover,.sum:hover{background:var(--mint)}
 .entry a:hover strong,.entry .sum:hover span{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
-.labEntry{background:var(--card);border:var(--hair);border-radius:14px;padding:14px 8px;align-self:stretch}
-.labEntry .open span{flex-wrap:wrap;gap:6px 12px;margin-bottom:9px}
-.labEntry .open span b{background:var(--soft);padding:5px 9px;border-radius:6px;color:var(--ink)}
-.guide{display:flex;align-items:center;gap:9px;color:var(--green);font-size:15px;margin:14px auto}
-.guide svg{flex-shrink:0}
-@media(max-width:1240px){.cols{grid-template-columns:1fr 2.25fr 1.63fr;gap:1.6%}.unit h2{grid-template-columns:47px 1fr;gap:9px;font-size:18px}.entry .sum span{display:none}.open strong{font-size:17px}.labEntry{padding:10px}}
-@media(max-width:900px){
- .total{font-size:14px}.unit{grid-template-columns:1.15fr 1fr;gap:12px;align-items:center}
+.labEntry{background:var(--card);border:var(--hair);border-radius:14px;padding:12px 8px;align-self:stretch}
+.labEntry .open span{background:var(--soft);padding:5px 9px;border-radius:6px;color:var(--ink);align-self:flex-start}
+@media(max-width:1240px){
+ .cols{grid-template-columns:1fr 2.25fr 1.63fr;gap:1.6%}
+ .unit h2{gap:9px;font-size:18px}.motif{width:47px}
+ .entry .sum span{display:none}.entry .sum{background:var(--mint)}.entry .sum:hover{background:var(--soft)}
+ .open strong{font-size:17px}.labEntry{padding:10px}
+}
+@media screen and (max-width:900px){
+ .unit{grid-template-columns:1.15fr 1fr;gap:12px;align-items:center}
  .headings{display:none}.unit:first-of-type{border:0}
- .unit h2{grid-column:1/-1;display:flex;font-size:20px}
- .unit h2 small{margin:0 0 2px}.motif{width:45px;padding:5px;border-radius:10px}
- .entry a.open{padding:6px 1px}.entry .sum{background:var(--mint)}
+ .unit h2{grid-column:1/-1;font-size:20px}.motif{width:45px;padding:5px;border-radius:10px}
+ .entry a.open{padding:6px 1px}.open span{display:block}
  .labEntry{padding:12px 8px}
 }
-@media(max-width:690px){
- .total{display:none}nav{display:flex;gap:6px}.tab{flex:1;padding-inline:3px;font-size:14px}
- .unit{grid-template-columns:1fr;padding:19px 0;gap:8px}
+@media screen and (max-width:690px){
+ .unit{grid-template-columns:1fr;padding:16px 0;gap:8px}
  .unit h2{font-size:21px}.open strong{font-size:16px}.theory{gap:0}
  .theory .entry{padding-block:5px}.theory .entry+.entry{border-top:var(--hair)}
- .open span{font-size:13px}
- .labEntry .open span{margin-bottom:5px}
- .guide{font-size:14px}
+ .labEntry{padding:7px 9px}
 }
 @media print{
  .shell{display:block!important;padding:0}
- nav,footer,.hdrBtns,#bar,#printOnly,.sum{display:none!important}
+ nav,footer,.hdrBtns,#bar,#printOnly,.sum,.instruction{display:none!important}
  .cols{grid-template-columns:1fr 2.3fr 1.85fr;gap:3mm}
  .unit{padding-block:3mm;break-inside:avoid}
  .headings{display:grid;padding:5mm 0 2mm;font-size:11pt}
  .unit h2{grid-column:auto;display:block;font-size:12pt}
  .motif{display:block;width:12mm;margin-bottom:2mm}
- .instruction{font-size:10pt}.entry a.open{padding:1mm}
- .entry .open strong{font-size:11pt}
- .entry .open span,.unit h2 small{font-size:9pt}
+ .entry a.open{padding:1mm}.entry .open strong{font-size:11pt}
  .labEntry{padding:2mm}
 }
 </style>
@@ -461,7 +454,7 @@ dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
 <div aria-live="polite" id="toast" role="status"></div>
 <script>
 'use strict';
-const I18N = {"fr":{"title":"Intelligence artificielle","kicker":"Gymnase · Informatique","backList":"Portail du gymnase","description":"Ouvrez les huit cours de théorie et les quatre travaux pratiques. Consultez directement le résumé de chaque séance.","fs":"Plein écran","fsExit":"Quitter","blocks":[[["comprendre_prediction.html","Qu’est-ce qui fait changer une prédiction ?"],["comprendre_pixels.html","Que voit une machine ?"],["apprendre_par_exemples.html","Apprendre à partir d’exemples"]],[["comprendre_neurone.html","Comment fonctionne un neurone ?"],["comprendre_jetons.html","Comment représenter des mots ?"],["du_neurone_au_reseau.html","Du neurone au réseau"]],[["verifier_prediction.html","Comment vérifier une prédiction ?"],["generer_image.html","Comment générer une image ?"],["reconnaitre_et_tester.html","Reconnaître et mettre à l’épreuve"]],[["comprendre_chatgpt.html","Comment fonctionne ChatGPT ?"],["partager_donnees.html","Quelles données partager ?"],["generer_texte.html","Générer du texte"]]],"phrases":["Affichage agrandi. Le plein écran natif est indisponible.","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Résumé","Semaine","Groupe","semaine","semaine","Semaine","TP","Cours","Les deux groupes","Groupe A","Groupe B","Prédire","Représenter","Tester et créer","Générer et vérifier","Demi-classe","8 cours · 4 TP · 12 h par élève","Chaque semaine, toute la classe suit le cours. Le même TP a lieu en semaine impaire pour le groupe A, puis en semaine paire pour le groupe B.","Vous suivez les huit cours. Vos TP ont lieu les semaines 1, 3, 5 et 7, après le cours.","Vous suivez les huit cours. Vos TP ont lieu les semaines 2, 4, 6 et 8, après le cours.","Parcours","Théorie · 45 min par cours","Travaux pratiques · 90 min","Semaines","Accès direct aux fiches de révision et aux exercices imprimables."]},"en":{"title":"Artificial intelligence","kicker":"Gymnase · Computer science","backList":"School portal","description":"Open eight lessons and four practical labs. Go straight to the summary for each session.","fs":"Fullscreen","fsExit":"Exit","blocks":[[["comprendre_prediction.html","What makes a prediction change?"],["comprendre_pixels.html","What does a machine see?"],["apprendre_par_exemples.html","Learning from examples"]],[["comprendre_neurone.html","How does a neuron work?"],["comprendre_jetons.html","How can we represent words?"],["du_neurone_au_reseau.html","From one neuron to a network"]],[["verifier_prediction.html","How can we check a prediction?"],["generer_image.html","How can we generate an image?"],["reconnaitre_et_tester.html","Recognise and put to the test"]],[["comprendre_chatgpt.html","How does ChatGPT work?"],["partager_donnees.html","What data should you share?"],["generer_texte.html","Generating text"]]],"phrases":["Expanded view. Native fullscreen is unavailable.","Code copied","Code copied","Code selected. Use the Copy command.","Summary","Week","Group","week","week","Week","Lab","Lesson","Both groups","Group A","Group B","Predicting","Representing","Testing and creating","Generating and checking","Half-class","8 lessons · 4 labs · 12 hours per pupil","Everyone attends the weekly lesson. Each lab runs in the odd week for group A and in the even week for group B.","Attend all eight lessons. Your labs follow the lessons in weeks 1, 3, 5 and 7.","Attend all eight lessons. Your labs follow the lessons in weeks 2, 4, 6 and 8.","Unit","Theory · 45 min per lesson","Practical lab · 90 min","Weeks","Open revision sheets and printable exercises directly."]}};
+const I18N = {"fr":{"title":"Intelligence artificielle","kicker":"Gymnase · Informatique","backList":"Portail du gymnase","description":"Choisissez un cours ou un travail pratique et accédez à son résumé et à ses exercices.","fs":"Plein écran","fsExit":"Quitter","blocks":[[["comprendre_prediction.html","Qu’est-ce qui fait changer une prédiction ?"],["comprendre_pixels.html","Que voit une machine ?"],["apprendre_par_exemples.html","Apprendre à partir d’exemples"]],[["comprendre_neurone.html","Comment fonctionne un neurone ?"],["comprendre_jetons.html","Comment représenter des mots ?"],["du_neurone_au_reseau.html","Du neurone au réseau"]],[["verifier_prediction.html","Comment vérifier une prédiction ?"],["generer_image.html","Comment générer une image ?"],["reconnaitre_et_tester.html","Reconnaître et mettre à l’épreuve"]],[["comprendre_chatgpt.html","Comment fonctionne ChatGPT ?"],["partager_donnees.html","Quelles données partager ?"],["generer_texte.html","Générer du texte"]]],"phrases":["Affichage agrandi. Le plein écran natif est indisponible.","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","TP","Cours","Résumé","Prédire","Représenter","Tester et créer","Générer et vérifier","Choisissez un titre pour ouvrir l’activité. L’icône de fiche donne accès au résumé et aux exercices à imprimer.","Notion","Cours","Travaux pratiques"]},"en":{"title":"Artificial intelligence","kicker":"Gymnase · Computer science","backList":"School portal","description":"Choose a lesson or a practical lab and open its summary and exercises.","fs":"Fullscreen","fsExit":"Exit","blocks":[[["comprendre_prediction.html","What makes a prediction change?"],["comprendre_pixels.html","What does a machine see?"],["apprendre_par_exemples.html","Learning from examples"]],[["comprendre_neurone.html","How does a neuron work?"],["comprendre_jetons.html","How can we represent words?"],["du_neurone_au_reseau.html","From one neuron to a network"]],[["verifier_prediction.html","How can we check a prediction?"],["generer_image.html","How can we generate an image?"],["reconnaitre_et_tester.html","Recognise and put to the test"]],[["comprendre_chatgpt.html","How does ChatGPT work?"],["partager_donnees.html","What data should you share?"],["generer_texte.html","Generating text"]]],"phrases":["Expanded view. Native fullscreen is unavailable.","Code copied","Code copied","Code selected. Use the Copy command.","Lab","Lesson","Summary","Predicting","Representing","Testing and creating","Generating and checking","Select a title to open an activity. The sheet icon opens the summary and printable exercises.","Topic","Lessons","Practical labs"]}};
 const codes = {};
 const glyph = {
  play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
@@ -545,11 +538,7 @@ $('langBtn').onclick=()=>{
  applyLang();
 };
 
-let lang=startLanguage(),selectedGroup=0;
-try{
- const n=Number(sessionStorage.getItem('fj-ia-groupe'));
- if(n===1||n===2)selectedGroup=n
-}catch{}
+let lang=startLanguage();
 function motif(k){
  const line=(x,y,u,v)=>`<path d="M${x} ${y}L${u} ${v}" stroke="var(--green)" stroke-width="2.5"/>`;
  const dot=(x,y,r,c='green')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--${c})"/>`;
@@ -561,33 +550,19 @@ function motif(k){
  ];
  return `<svg class="motif" viewBox="0 0 72 72" aria-hidden="true">${shapes[k]}</svg>`
 }
-function entry(item,i,j){
- const [url,title]=item,lab=j===2,n=lab?i+1:i*2+j+1;
- const summary=T().phrases[4];
- const time=lab?(selectedGroup?(T().phrases[5]+' '+(i*2+selectedGroup)+' · '+T().phrases[6]+' '+(selectedGroup===1?'A':'B')):`A · ${T().phrases[7]} ${2*i+1}  B · ${T().phrases[8]} ${2*i+2}`):T().phrases[9]+' '+n;
- const label=(lab?T().phrases[10]:T().phrases[11])+' '+n;
- return `<div class="entry ${lab?'labEntry':''}"><a href="${url}" class="open"><span><b>${label}</b> ${time}</span><strong>${title}</strong></a>
- <a class="sum" href="${url}#resume" aria-label="${summary} · ${label}">${icon('summary')}<span>${summary}</span></a></div>`
+function entry([url,title],lab=false){
+ const label=lab?T().phrases[4]:T().phrases[5];
+ const summary=T().phrases[6];
+ return `<div class="entry ${lab?'labEntry':''}"><a href="${url}" class="open" aria-label="${label} · ${title}"><span>${label}</span><strong>${title}</strong></a>
+ <a class="sum" href="${url}#resume" aria-label="${summary} · ${title}">${icon('summary')}<span>${summary}</span></a></div>`
 }
 function render(){
- const names=[T().phrases[12],T().phrases[13],T().phrases[14]];
- const themes=[T().phrases[15],T().phrases[16],T().phrases[17],T().phrases[18]];
- $('nav').setAttribute('aria-label',T().phrases[19]);
- $('nav').innerHTML=names.map((name,i)=>btn('group-'+i,name,'tab','',i===selectedGroup?'aria-current="page"':'')).join('')+`<span class="total">${T().phrases[20]}</span>`;
- $('instruction').innerHTML=icon('light',21)+`<span>${[T().phrases[21],T().phrases[22],T().phrases[23]][selectedGroup]}</span>`;
- $('main').innerHTML=`<div class="cols headings"><span>${T().phrases[24]}</span><span>${T().phrases[25]}</span><span>${T().phrases[26]}</span></div>`+
- T().blocks.map((block,i)=>`<section class="cols unit"><h2>${motif(i)}<span><small>${T().phrases[27]} ${2*i+1}–${2*i+2}</small>${themes[i]}</span></h2>
- <div class="theory">${entry(block[0],i,0)+entry(block[1],i,1)}</div>${entry(block[2],i,2)}</section>`).join('');
- $('bar').innerHTML=`<div class="guide">${icon('summary',19)} ${T().phrases[28]}</div>`
+ const themes=[T().phrases[7],T().phrases[8],T().phrases[9],T().phrases[10]];
+ $('instruction').innerHTML=icon('light',21)+`<span>${T().phrases[11]}</span>`;
+ $('main').innerHTML=`<div class="cols headings" aria-hidden="true"><span>${T().phrases[12]}</span><span>${T().phrases[13]}</span><span>${T().phrases[14]}</span></div>`+
+ T().blocks.map(([first,second,lab],i)=>`<section class="cols unit"><h2>${motif(i)}<span>${themes[i]}</span></h2>
+ <div class="theory">${entry(first)+entry(second)}</div>${entry(lab,true)}</section>`).join('')
 }
-$('nav').addEventListener('click',ev=>{
- const b=ev.target.closest('[data-act]');
- if(!b)return;
- selectedGroup=+b.dataset.act.split('-')[1];
- try{sessionStorage.setItem('fj-ia-groupe',selectedGroup)}catch{}
- render();
- $('nav').querySelector('[aria-current]').focus({preventScroll:true})
-});
 $('fsBtn').onclick=toggleFS;
 for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('fallback'))toggleFS()});

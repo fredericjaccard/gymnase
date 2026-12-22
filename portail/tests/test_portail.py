@@ -65,10 +65,30 @@ class Pages(unittest.TestCase):
                 with self.subTest(card=card["id"]):
                     source = portail.source_path(card).read_text(encoding="utf-8-sig")
                     built = (out / card["file"]).read_text(encoding="utf-8")
+                    if "/" in card["file"]:
+                        self.assertEqual(built, source)
+                        self.assertEqual(PageHTML(built).icon, expected_icon)
+                        continue
                     old, new = PageHTML(source).blocks, PageHTML(built).blocks
                     self.assertEqual(new[:-1], old)
                     self.assertIn("window.FJ_ACTIVITY=", "".join(new[-1][1]))
                     self.assertEqual(built.count("<style data-fj-theme>"), 1)
+
+    def test_parcours_ia(self):
+        cards, themes, _, _ = portail.load_data()
+        theme = "intelligence_artificielle"
+        ia = [card for card in cards if card["theme"] == theme]
+        order = portail.read_json(portail.CAT / "ia.json")
+        self.assertEqual(len(ia), 12)
+        self.assertEqual([c["file"] for c in ia], ["ia/"+c["file"] for c in order])
+        self.assertEqual([c["sub"] for c in ia], ["ia-cours", "ia-cours", "ia-tp"]*4)
+        self.assertTrue(all(c["courses"] == ["1M", "2M"] for c in ia))
+        self.assertEqual(themes[theme]["overview"]["folder"], "ia")
+        self.assertTrue((ROOT/"public/parcours_ia.html").is_file())
+        self.assertTrue((ROOT/"public/ia/index.html").is_file())
+        self.assertFalse(any(c["file"] in ("parcours_ia.html", "ia/index.html") for c in cards))
+        self.assertEqual({c["file"] for c in ia},
+                         {"ia/"+f.name for f in (ROOT/"public/ia").glob("*.html") if f.name != "index.html"})
 
     def test_sortie_protegee(self):
         with TemporaryDirectory() as tmp:

@@ -67,11 +67,15 @@ Pour **mettre à jour une activité existante**, modifiez son `activite.html` da
 | Mise en page de l’accueil et des cartes | `portail/interface/catalogue.css` et `catalogue.html` |
 | Ordre du tri facultatif « Sélection du catalogue », service d’avis | `portail/catalogue/site.json` |
 
-Les cartes sont classées par titre de A à Z dans la langue affichée. Dans `themes.json`, `colors.background` règle le fond pastel, `colors.border` la bordure et `colors.text` le libellé du thème. Le champ facultatif `emoji` de chaque fiche personnalise sa carte. Si vous l’omettez pour une nouvelle activité, la carte reprend l’émoji de son thème.
+Les cartes sont classées par titre de A à Z dans la langue affichée. Lorsqu’un thème possède un champ `overview`, le tri par défaut suit l’ordre pédagogique de son manifeste. Dans `themes.json`, `colors.background` règle le fond pastel, `colors.border` la bordure et `colors.text` le libellé du thème. Le champ facultatif `emoji` de chaque fiche personnalise sa carte. Si vous l’omettez pour une nouvelle activité, la carte reprend l’émoji de son thème.
 
 Les regroupements **1M, 2M, 1C et 2C** constituent une progression pédagogique modifiable. « Mathématiques » rassemble les prolongements. Les liens EM et ECG renvoient aux plans vaudois indiqués dans `programme.json`. Les objectifs en tête des activités sont formulés pour les exercices. Pour déplacer toutes les activités liées à un objectif, éditez son champ `courses`. Pour affecter une activité à des cours précis, renseignez par exemple `"course_overrides": {"kruskal": ["1M", "2M"]}`. L’onglet **Objectifs** affiche le nombre d’activités associées à chaque objectif du catalogue.
 
 Une nouvelle génération intègre les réglages graphiques aux HTML diffusés. Les graphiques, couleurs porteuses de sens (circuits, pixels, graphes) et mises en page propres aux simulateurs restent éditables dans leur source. Un HTML distribué séparément correspond à la version exportée ce jour-là.
+
+### Parcours Intelligence artificielle
+
+Les cartes bilingues de `portail/catalogue/ia.json` correspondent aux HTML autonomes de `public/ia/`. Leur ordre suit celui du sommaire. Le bouton de vue d’ensemble ouvre `/ia/` et l’ancienne adresse `parcours_ia.html` reste utilisable. Ces deux points d’entrée sont exclus des compteurs. Pour actualiser le parcours, copier ensemble les pages reconstruites et le manifeste généré avec les sources IA.
 
 ## Publier avec GitHub
 
