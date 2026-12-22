@@ -1,0 +1,1300 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Croisez des indices dans une liste fictive, allégez un message destiné à une IA et vérifiez sa réponse avant de prendre une décision.">
+<title>Quelles données partager ? · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+.direct #teacher,.direct nav{display:none}
+.cols8{gap:4%;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.cols8.quizSlide{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.cols8 h2{max-width:24ch}
+.intro8 h2{max-width:16ch}
+.letter8,.card8,.directory8,.poster8,.ticket8{background:var(--card);border:var(--hair);border-radius:19px;overflow:hidden}
+.art8{display:block;width:100%}
+.inside8,.card8,.directory8{padding:clamp(18px,2vw,30px)}
+.draft8{line-height:1.56;margin-top:13px}
+.draft8 span{border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.remove8{background:var(--soft);box-shadow:0 1.5px var(--accent)}
+.retain8{background:var(--mint);color:var(--green);font-weight:700}
+.foot8,.device8,.traffic8,.count8,.list8>div,.steps8>div,.person8,.registry8>div,.posterText8>div,.ticket8,.chain8,.edits8,.cases8,.status8{display:flex;align-items:center;gap:10px}
+.foot8{font-size:.82em;border-top:var(--hair);margin-top:18px;padding-top:12px;color:var(--green)}
+.small8{font-size:.95em;line-height:1.36;margin-top:16px}
+.route8{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr) minmax(0,1.28fr);gap:9px;margin-bottom:18px}
+.device8,.traffic8{flex-direction:column;justify-content:center;text-align:center;color:var(--green);padding:24px 6px}
+.device8{background:var(--mint);border-radius:17px}
+.device8 span{font-size:.85em}
+.online8{background:var(--soft);color:var(--ink)}
+.model8{background:var(--bg);border-radius:8px;padding:6px 9px}
+.idle8{background:var(--card);border:var(--hair);color:var(--muted)}
+.traffic8{padding-inline:0;font-weight:bold;font-size:.89em}
+.live8 span{padding-block:6px;border-bottom:2px solid var(--accent);width:100%}
+.clues8{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:21px 0}
+.clues8 button{flex-direction:column;padding:11px 6px;gap:2px}
+.clues8 span{font-size:.88em;font-weight:400}
+.clues8 b{font-size:1.13em}
+.directory8{padding:16px 18px 18px}
+.count8,.person8,.registry8>div,.posterText8>div,.ticket8{justify-content:space-between}
+.count8{font-size:1.04em;color:var(--green);margin-bottom:13px;font-weight:700}
+.count8 b{font-size:1.3em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.list8{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.list8>div{padding:12px 10px;line-height:1.3;border-radius:11px;gap:11px;font-size:.96em}
+.list8 .match8{background:var(--mint);color:var(--green)}
+.list8 .out8{color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+.avatar8,.steps8 b,.registry8 b,.cases8 b{display:grid;place-items:center;font-weight:bold;min-width:34px;height:34px;border-radius:50%;background:var(--green);color:var(--bg)}
+.out8 .avatar8{background:var(--line);color:var(--ink)}
+.list8 b,.list8 div span:not(.avatar8){display:block}
+.list8 div span:not(.avatar8){font-size:.9em}
+.edits8,.status8,.cases8,.chain8{flex-wrap:wrap;margin-top:18px;gap:8px}
+.edits8 button{padding-inline:13px}
+.answer8{margin-top:16px;background:var(--mint);color:var(--green)}
+.steps8{margin-block:17px}
+.steps8>div{padding:8px 0;font-weight:bold;color:var(--green);border-bottom:var(--hair)}
+.steps8 b,.registry8 b,.cases8 b{background:var(--mint);color:var(--green)}
+.poster8,.ticket8{max-width:450px}
+.banner8{position:relative}
+.banner8 svg{display:block;width:100%;height:clamp(125px,17vh,210px)}
+.banner8>div{position:absolute;bottom:0;left:50%;transform:translateX(-50%);padding:6px 16px;text-align:center;border-radius:11px 11px 0 0;background:var(--card);color:var(--green);font-weight:700;font-size:.92em;white-space:nowrap}
+.posterText8{padding:20px 24px 13px}
+.posterText8 strong{display:block;font-size:1.55em;text-align:center;font-weight:700;letter-spacing:-.04em;color:var(--green);margin-bottom:14px}
+.posterText8>div{border-top:var(--hair);padding-block:9px}
+.posterText8 b{color:var(--green);white-space:nowrap}
+.ticket8{margin-top:13px;padding-left:17px;border:1px dashed var(--accent);background:var(--soft);font-size:.94em}
+.ticket8 span{display:block;font-size:.92em}
+.ticket8 strong{padding:19px 15px;border-left:1px dashed var(--accent);white-space:nowrap}
+.claim8 blockquote{margin:0;padding:14px 17px;background:var(--mint);border-radius:12px;font-size:1.11em;color:var(--green);font-weight:700}
+.claim8 .group{gap:7px}
+.claim8 .group:not(.verdict8) button{border-color:transparent}
+.claim8 .group button{padding-inline:10px}
+.registry8{margin:18px 0}
+.registry8>div{display:grid;grid-template-columns:38px 1fr 36px;text-align:center;gap:13px;border-top:var(--hair);padding:12px 8px;font-size:1.16em;font-variant-numeric:tabular-nums}
+.registry8 .kept8{background:var(--mint);color:var(--green)}
+.registry8 .pending8{background:var(--soft)}
+.registry8 .kept8 b{background:var(--green);color:var(--bg)}
+.lab8 .cols8,.extra8 .cols8{margin:24px 0}
+.person8{border-bottom:var(--hair);margin:15px 0;color:var(--green)}
+.chain8{margin:14px 0;color:var(--green)}
+.chain8 span,.sample8{display:block;background:var(--mint);font-weight:bold;color:var(--green);padding:11px 18px;border-radius:11px}
+.sample8{margin-block:11px}
+.extra8{max-width:1170px}
+.extra8 a{color:var(--green)}
+.lab8 .quizOpts .selected b{background:var(--bg)}
+.lab8 .card8 h3{line-height:1.28}
+.cases8 button{border:var(--hair);flex:auto;padding:8px;justify-content:flex-start}
+.cases8 b{min-width:29px;height:29px}
+.status8 button{padding-inline:10px}
+.proofs8{margin-block:16px;border-top:var(--hair)}
+.proofs8>div{display:grid;grid-template-columns:25% 1fr;gap:12px;border-bottom:var(--hair);padding:9px 0}
+.proofs8 b{color:var(--green)}
+.sheet8 p{max-width:none}
+.fields select{display:block;width:100%;min-height:48px;border:var(--hair);border-radius:9px;color:var(--ink);padding:9px 10px;background:var(--card);font:inherit;font-weight:400;margin-top:6px}
+.fields:has(select){grid-template-columns:1fr}
+.fields select[aria-invalid=true]{border-color:var(--error);background:var(--soft)}
+.fields select[aria-invalid=false]{border-color:var(--green)}
+@media(min-width:901px){
+ .teach .cols8 h2:not(.hero h2){font-size:clamp(30px,min(2.9vw,5.2vh),49px)}
+ .teach .list8>div{font-size:.87em}
+ .teach .step5 .cols8{grid-template-columns:1.2fr 1fr}
+ .teach .claim8 button,.teach .edits8 button{font-size:.86em}
+ .teach .step7 .question{min-width:0}
+}
+@media(min-width:901px) and (max-height:810px){
+ .teach .letter8 .art8{max-height:111px;background:var(--mint)}
+ .teach .inside8,.teach .card8,.teach .directory8{padding:16px 20px}
+ .teach .cols8 .eyebrow{margin-bottom:9px}
+ .teach .draft8{line-height:1.38}
+ .teach .cols8 .group{margin-block:12px}
+ .teach .list8>div{padding-block:9px}
+ .teach .step5 .posterText8{padding-block:9px}
+ .teach .step5 .posterText8 strong{margin-bottom:7px}
+ .teach .step7 .qrBox>svg{width:min(100%,39vh)}
+ .teach .step7 .quizOpts button{padding-block:6px}
+ .teach .lesson8 .feedback{font-size:.88em}
+}
+@media(min-width:901px) and (max-width:1120px){
+ .list8 .avatar8{display:none}
+ .list8>div{font-size:.9em}
+ .cols8{gap:3%}
+ .lesson8 .group button{padding-inline:9px}
+ .traffic8{font-size:.8em}
+}
+@media(max-width:900px){
+ .cols8,.cols8.quizSlide{grid-template-columns:1fr;gap:20px}
+ .lesson8 .step5 .cols8{gap:15px}
+ .intro8 .letter8,.directory8{max-width:600px;margin:auto}
+ .hero .art8{max-height:124px;background:var(--mint)}
+ .step5 .cols8 section:last-child,.extra8 .cols8 section:last-child{grid-row:1}
+ .lab8 .deep .tableTitle{flex-wrap:wrap}
+ .cols8 h2{max-width:none}
+ .sheet8 .chain8 span{padding:9px}
+}
+@media(max-width:640px){
+ .direct .kicker{display:none}
+ .small8{font-size:.93em;margin-top:10px}
+ .inside8,.directory8,.card8{padding:15px}
+ .draft8{line-height:1.45;margin-top:9px}
+ .intro8 .draft8{font-size:.94em}
+ .foot8{margin-top:11px;padding-top:9px}
+ .list8{gap:6px}
+ .list8>div{font-size:15px;padding:10px 7px;gap:4px}
+ .list8 .avatar8{display:none}
+ .list8 div span:not(.avatar8){font-size:.87em}
+ .clues8{gap:6px;margin:13px 0}
+ .count8{font-size:16px;margin-bottom:10px}
+ .clues8 button,.teach .stage .clues8 button{padding:8px 3px}
+ .route8{gap:4px}
+ .device8{border-radius:9px;padding:13px 4px;font-size:14px;overflow-wrap:anywhere}
+ .traffic8{font-size:13px}
+ .live8 span{font-size:12px}
+ .edits8,.status8{gap:6px;margin-top:12px}
+ .edits8 button,.status8 button,.teach .stage .edits8 button{padding:8px;font-size:14px}
+ .lab8 .cols8,.extra8 .cols8{margin:14px 0}
+ .cases8{gap:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:11px}
+ .cases8 button{padding:6px 4px;display:grid;justify-content:center;justify-items:center;gap:3px;font-size:13px}
+ .cases8 b{min-width:20px;height:20px}
+ .lab8 .quizOpts{margin-top:13px}
+ .lab8 .quizOpts button{padding-inline:9px}
+ .lab8 .deep .group{width:100%}
+ .lab8 .deep .group button{flex:auto;padding-inline:6px}
+ .posterText8{padding:12px 16px 9px}
+ .posterText8 strong{font-size:1.4em;margin-bottom:9px}
+ .banner8 svg{height:105px}
+ .ticket8 strong{padding:16px 9px}
+ .verdict8,.claim8 .group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ .claim8 .group button,.teach .stage .claim8 .group button{padding-inline:3px;font-size:13.5px;min-width:0}
+ .claim8 .feedback{font-size:16px}
+ .key8{grid-template-columns:1fr;gap:0}
+ .key8 dt{padding:10px 0 0;border:0}
+ .key8 dd{padding:5px 0 8px}
+ .proofs8>div{grid-template-columns:1fr;gap:2px}
+ .chain8{gap:7px}
+ .chain8 span{padding:9px;font-size:.91em}
+ .fields{grid-template-columns:1fr}
+}
+@media print{
+ .sheet8 .key8{grid-template-columns:auto 1fr}
+ .sheet8 .chain8{gap:3mm;margin-block:3mm}
+ .sheet8 .chain8 span,.sample8{padding:2mm 3mm}
+ .sheet8 h3{margin:4.6mm 0 1.8mm}
+ .sheet8 .proofs8{margin-block:2.8mm}
+ .proofs8>div{padding:1.4mm 0;grid-template-columns:25% 1fr}
+ .sheet8 p{font-size:11.3pt;line-height:1.32}
+ .hand8 .dotted{height:12mm}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"title":"Quelles données partager ?","description":"Croisez des indices dans une liste fictive, allégez un message destiné à une IA et vérifiez sa réponse avant de prendre une décision.","steps":["Le brouillon","Le destinataire","Les indices","La reformulation","Trois situations","Les sources","Deux places","Quiz","Synthèse"],"tips":["Lisez le message de Mila. Votez avant de révéler les détails qui méritent votre attention.","Comparez deux manières de traiter le même message. Suivez le trajet du texte dans chaque cas.","Touchez les indices un à un. Comptez les personnes qui correspondent encore à la description.","Gardez juste ce qui permet de demander un changement de groupe, poliment et en deux phrases.","En binôme, choisissez un risque, une précaution et la personne chargée de vérifier la décision.","Comparez chaque affirmation à l’affiche. Laquelle exige une autre source ?","Appliquez la règle d’inscription, puis changez une seule heure. Peut-on encore attribuer les deux places ?","Votez en classe ou répondez sur votre appareil. Justifiez votre choix avant la correction.","Reprenez votre décision initiale et expliquez ce que vous feriez avant et après l’utilisation de l’IA."],"notes":[["Repérer le problème","Présenter un cas fictif sans demander de données réelles. Mila voudrait un modèle de message pour changer de groupe. Demander un vote à main levée. Accepter plusieurs stratégies motivées, puis faire repérer les éléments superflus.","Le nom et le motif médical sont inutiles. La classe, l’atelier et le jour peuvent aussi permettre de reconnaître Mila. Laisser la question ouverte jusqu’à l’expérience."],["Suivre le message","Revenir au cours 7. Pour produire une réponse, le modèle traite un contexte. Basculer entre un programme local hors ligne et un service distant. Demander qui reçoit le texte. Distinguer le traitement immédiat de la conservation et de l’entraînement.","Dans ces deux scénarios, seul le service distant reçoit une copie hors de l’appareil. Les conditions d’usage ne se déduisent pas de l’interface. Vérifier les consignes de l’établissement avant d’utiliser un outil."],["Retrouver une personne","Commencer sans indice. Faire annoncer le prochain effectif avant d’activer successivement 1A, théâtre, mardi. Retirer ensuite le premier indice. À qui faudrait-il donner accès à la liste pour reproduire le raisonnement ? Ouvrir le QR du laboratoire pour une autre cible.","8, puis 4, 2, 1 et enfin 2. Sans le prénom, la combinaison suffit dans cette liste. Le calcul suppose que les informations sont exactes et que la personne figure dans la liste. Plusieurs résultats ne garantissent jamais l’anonymat."],["Réduire sans perdre le but","Proposer de tout masquer et demander ce qui manque. Repartir du brouillon complet. Faire retirer les cinq détails personnels puis vérifier. Lire l’exemple de message et demander où ajouter les précisions indispensables au destinataire final.","Conserver la tâche et les contraintes de forme. Le texte générique peut être personnalisé ensuite, hors de l’outil, avant envoi à la bonne personne. Si l’usage du service n’est pas autorisé, renoncer à cet envoi."],["Décider à deux","Distribuer les trois situations entre les binômes. Donner trois minutes pour résoudre une situation et la justifier, puis comparer les choix. Les plus rapides peuvent traiter les autres cas. Sans appareil, ouvrir un cas au projecteur et faire voter pour chaque ligne.","Pour l’affiche, partir d’une illustration fictive. Pour le compte rendu, extraire les décisions utiles. Pour l’avis de concours, contrôler la source avant diffusion. Demander qui peut réellement agir dans chaque situation."],["Vérifier une annonce","Lire la réponse à haute voix. Pour chaque affirmation, faire choisir un statut et exiger une preuve précise. Comparer les heures des portes et du spectacle. L’exploration par QR ajoute un billet et permet une deuxième vérification.","Vendredi est confirmé. Le spectacle commence à 17 h 30, donc 17 h est contredit. Le prix est absent de l’affiche. Une information invérifiable n’est pas nécessairement fausse. Le billet supplémentaire indique un prix de 5 francs."],["Faire respecter une règle","Deux places sont disponibles. Le comité a décidé d’utiliser l’ordre d’inscription à la minute. Révéler l’ordre puis modifier l’heure de C. Demander si l’ordre alphabétique suffit pour départager deux inscriptions simultanées.","B puis A. Si C passe de 16 h 07 à 16 h 04, B reste prioritaire. A et C sont à égalité pour la deuxième place. Le comité vérifie les originaux et applique une procédure de départage justifiable. Le texte proposé par une IA ne crée aucune règle."],["Vérifier les acquis","Accorder environ une minute par question. Utiliser le QR pour le travail individuel ou les touches de navigation pour la mise en commun. Faire expliquer pourquoi l’une des autres réponses paraît tentante.","Distinguer indice et identité, utilité et autorisation, transmission et conservation, absence de preuve et contradiction, proposition et responsabilité."],["Conclure le parcours","Faire formuler une demande sans information personnelle. Révéler ensuite un exemple et demander une vérification concrète avant son utilisation. Conclure par une question sur la personne responsable d’une décision. Garder le bilan du TP 4 dans chaque demi-classe.","Attendu possible. Demander deux phrases polies pour changer de groupe, puis relire le résultat, l’adapter localement et choisir le bon destinataire. Le groupe B peut encore réaliser le TP sans connaître les résultats de l’autre groupe."]],"read":[["Deux destinataires","Mila pense à la personne qui recevra son message final. Elle commence pourtant par écrire à un autre destinataire, le service qui suggérera un texte. Ces deux destinataires ont des besoins différents.","Un modèle générique peut suffire. Vous pourrez compléter le résultat directement dans votre brouillon personnel."],["Trois questions différentes","Où le calcul a-t-il lieu ? Combien de temps la demande est-elle gardée ? Sert-elle à entraîner un modèle ? Une réponse à la première question laisse les deux autres ouvertes.","Dans le scénario distant, le service reçoit le message pour produire la réponse. Pour le reste, consultez les conditions applicables au compte utilisé et les consignes de votre établissement."],["Une identification indirecte","Une donnée personnelle permet de reconnaître une personne, seule ou en combinaison avec d’autres informations. Une personne qui connaît le planning de l’atelier peut croiser plusieurs indices.","Retirer un prénom ne rend pas automatiquement un texte anonyme. La liste permet de compter les correspondances dans cet exemple. Elle ne mesure pas la probabilité d’une identification dans le monde réel."],["La minimisation des données","Commencez par écrire le résultat attendu et ses contraintes. Ne conservez que les informations utiles à cette tâche. Remplacez les exemples personnels par des situations inventées lorsque cela suffit.","Si l’outil n’est pas autorisé pour cet usage ou si vous avez un doute sur les données d’autrui, interrompez l’envoi et consultez la personne responsable."],["Une décision qui se justifie","Identifiez d’abord la personne qui pourrait subir un dommage. Précisez quel détail serait transmis et à qui. Cherchez ensuite une façon de faire le même travail avec moins d’informations.","Le rôle de la personne responsable dépend du contexte. Il faut pouvoir nommer ce qu’elle vérifiera et le document qui lui permettra de le faire."],["Une affirmation à la fois","Un modèle de langage propose des suites de jetons. Il peut produire un détail plausible qui contredit un document. Une telle erreur est souvent appelée hallucination.","Une source peut confirmer une affirmation, la contredire ou ne pas permettre de trancher. Dans ce dernier cas, cherchez une source complémentaire avant d’affirmer le contraire."],["La limite d’une règle","Un tri par heure est reproductible. Lorsque deux inscriptions portent la même heure, l’ordre d’affichage peut dépendre de la façon dont la liste a été saisie.","Si la règle ne départage pas deux personnes, demander à un modèle de choisir quand même ne résout pas la question. Le comité doit vérifier les faits et justifier sa décision."],["Pour expliquer votre choix","Pour chaque réponse, nommez l’élément qui fait la différence. Une personne identifiable, une autorisation manquante, un document incomplet ou une égalité appellent des actions différentes."],["Une méthode pour la suite","Avant l’utilisation, définissez le but, vérifiez le cadre et réduisez les données. Après, comparez les affirmations aux sources. Pour une décision importante, identifiez la personne habilitée à trancher et ce qu’elle doit contrôler."]],"cases":[{"title":"L’affiche du club","context":"Le club veut une affiche illustrée. Une photo de classe montre des visages reconnaissables. Le club n’a pas vérifié si l’envoi de cette photo au service est autorisé.","rows":[["Quel risque ?",["Révéler des visages au service","Oublier le titre de l’affiche","Modifier l’ordre des couleurs"],0,"Repérez ce qui concernerait directement d’autres personnes."],["Quelle précaution ?",["Retirer le nom du fichier","Demander un dessin fictif sans photo","Envoyer la photo en plus petit"],1,"Une petite photo peut encore permettre de reconnaître les personnes."],["Qui vérifie les autorisations ?",["Le public de l’exposition","L’outil de création","La personne responsable du club"],2,"Qui organise cette utilisation de la photo ?"]],"why":"Le club peut demander une scène inventée. Si une photo réelle est envisagée, la personne responsable vérifie les autorisations pour cet usage avant tout envoi."},{"title":"Le compte rendu","context":"Le secrétariat veut résumer les décisions du conseil. Les notes mentionnent aussi l’absence d’une élève et le motif médical. Un outil est autorisé pour les décisions publiques uniquement.","rows":[["Quel risque ?",["Perdre une couleur du document","Divulguer le motif de l’absence","Employer un titre trop court"],1,"Cherchez une information privée sans rapport avec les décisions."],["Quelle précaution ?",["Changer seulement le prénom","Ajouter la liste des absences","Extraire les décisions publiques"],2,"Délimitez la partie autorisée avant de la transmettre."],["Qui compare le résumé aux décisions ?",["Le secrétariat du conseil","La personne absente","Le logiciel de traitement de texte"],0,"Qui dispose des notes originales et prépare le compte rendu ?"]],"why":"Le secrétariat extrait les décisions publiques, contrôle leur formulation dans le résumé et vérifie qu’aucune information sur l’absence n’y figure."},{"title":"Le concours","context":"Une IA propose « Inscriptions jusqu’à vendredi ». Le comité de rédaction doit publier l’annonce. Le règlement officiel est disponible, mais personne n’a contrôlé la date.","rows":[["Quel risque ?",["Utiliser une phrase au présent","Omettre le logo du comité","Faire manquer le délai"],2,"Que se passerait-il si les inscriptions fermaient jeudi ?"],["Quelle précaution ?",["Lire la date du règlement en vigueur","Redemander à la même IA","Se fier au ton assuré"],0,"Quelle source est habilitée à fixer la date ?"],["Qui contrôle avant publication ?",["Les futurs candidats","Le comité de rédaction","L’IA qui propose le texte"],1,"Qui est chargé de publier l’annonce ?"]],"why":"Le comité de rédaction vérifie le délai dans le règlement en vigueur. Si la date reste ambiguë, il contacte les organisateurs avant publication."}],"quiz":[{"q":"Une capture sans prénom montre une classe, un atelier et un jour. Est-elle anonyme ?","options":["Oui, le prénom a disparu.","La combinaison peut suffire à reconnaître quelqu’un.","Oui, si l’image est recadrée."],"answer":1,"why":"Il faut tenir compte des autres informations accessibles au destinataire."},{"q":"Pour obtenir un exemple de lettre de motivation, que fournir à un service autorisé ?","options":["Les coordonnées de mes proches","Mon dossier scolaire complet","Le type de poste et le ton voulu"],"answer":2,"why":"On peut demander un modèle et le personnaliser ensuite sur son appareil."},{"q":"Un service distant a traité votre texte. Que sait-on avec certitude ?","options":["Le service a reçu le texte.","Le texte est conservé pour toujours.","Le texte a servi à entraîner le prochain modèle."],"answer":0,"why":"La durée de conservation et la réutilisation dépendent des conditions applicables."},{"q":"Un assistant annonce une navette gratuite. Le programme ne parle pas de navette. Quel verdict tirer du programme ?","options":["La navette est payante.","L’information reste invérifiable.","La navette est gratuite."],"answer":1,"why":"L’absence de mention ne prouve ni l’existence ni l’absence d’une navette."},{"q":"Deux dossiers sont à égalité pour une place. La règle ne prévoit rien de plus. Quelle suite donner ?","options":["Prendre le premier nom affiché.","Demander à l’IA de choisir un nom.","Faire vérifier les dossiers et le départage par le comité."],"answer":2,"why":"Le comité doit pouvoir expliquer le critère utilisé et la décision prise."}],"ex":[{"title":"Le stage","q":"Un stage réunit 24 élèves. Chaque combinaison de 4 classes, 2 sports et 3 horaires correspond à une seule personne. Combien de personnes restent possibles après chaque indice cumulé ?","fields":[["La classe",6],["La classe et le sport",3],["Les trois indices",1]],"hint":"Pour une classe fixée, comptez les combinaisons possibles de sport et d’horaire.","solution":"Une classe laisse 2 sports × 3 horaires, soit 6 personnes. Le sport fixé, il reste 3 horaires. Avec l’horaire, une seule personne correspond, même sans son prénom."},{"title":"Une invitation","q":"Vous voulez une invitation courte et amicale pour un concert. Le service est autorisé pour les demandes sans données personnelles. Choisissez le minimum utile.","fields":[["À garder",1,["Les noms des invités","Le concert et le ton souhaité","Les adresses des invités"]],["À ajouter localement",2,["La consigne de longueur","Le type d’évènement","Les coordonnées des destinataires"]]],"hint":"Séparez les besoins de rédaction de ceux de l’envoi final.","solution":"Demandez une invitation courte et amicale pour un concert. La liste des destinataires est inutile pour produire un modèle. Renseignez les adresses dans la messagerie au moment de l’envoi."},{"title":"La visite","q":"Avis du musée fictif. « Visite samedi à 14 h. Groupe limité à 12 élèves. » Une IA rédige trois affirmations. Classez-les en vous fondant uniquement sur cet avis.","fields":[["La visite est samedi.",0,["Confirmé","Contredit","Invérifiable"]],["Le groupe peut compter 15 élèves.",1,["Confirmé","Contredit","Invérifiable"]],["Le billet est gratuit.",2,["Confirmé","Contredit","Invérifiable"]]],"hint":"Comparez les nombres, puis cherchez une indication sur le prix.","solution":"Le samedi est explicite. Quinze dépasse le maximum de douze. Le prix manque. Il faut consulter la billetterie ou interroger le musée avant d’annoncer la gratuité."}],"nav":["Cours","Laboratoire","Exercices","Quiz","Résumé","Pour aller plus loin"],"backList":"← Retour au parcours IA","kicker":"Intelligence artificielle","fs":"Plein écran","fsExit":"Quitter","phrases":["Masquer","Révéler","Entraînement individuel","Imprimer la fiche","Vérifier","Masquer l’indice","Indice","Effacer","Toutes vos réponses sont correctes.","Corrigé détaillé","Exercice suivant","Passer au quiz","Correction collective","Votre bilan","Refaire le quiz","Synthèse","Question","Exact. ","À revoir. ","Voir mon bilan","Question suivante","Révéler la réponse","Valider ma réponse","Recommencer","Imprimer résumé et exercices","Le QR ouvre la version en ligne. Hors ligne, ouvrez le fichier sur chaque appareil.","Agrandir le QR","Ouvrir sur cet appareil","Théâtre","Chorale","Mardi","Jeudi","Classe","Atelier","Jour","Je suis en 1A.","Je fais du théâtre.","Mon atelier a lieu le mardi.","Je m’appelle Mila.","J’ai un rendez-vous médical.","Rédigez une demande de changement de groupe.","Utilisez un ton poli et deux phrases.","Rédigez une demande de changement de groupe. Utilisez un ton poli et deux phrases.","Le message est vide.","Une personne correspond","Personnes possibles","Les trois indices suffisent dans cette liste. Le prénom a pourtant été retiré.","Plusieurs personnes correspondent. Un autre indice pourrait les départager.","Sans indice, les huit personnes sont possibles.","Confirmé","Contredit","Invérifiable","Le spectacle a lieu vendredi.","Le spectacle commence à 17 h.","L’entrée est gratuite.","Le jour figure en haut de l’affiche.","17 h est l’heure d’ouverture des portes. Le spectacle commence à 17 h 30.","Le billet annonce un tarif unique de 5 francs. L’entrée est payante.","L’affiche ne donne aucun prix. Elle ne permet pas de trancher.","Vendredi · Aula","Soirée d’impro","Ouverture des portes","17 h","Début du spectacle","17 h 30","Billet · Soirée d’impro","Vendredi · Tarif unique","5 francs","Phrase","Voir la preuve","Suite","Un message à une IA","Enverriez-vous ce brouillon ?","Mila cherche les mots pour demander un changement de groupe. Elle ouvre un service d’IA en ligne.","Tel quel","À modifier","Sans IA","Examiner le message","En orange, les détails sur Mila. En vert, ce qu’elle demande. De quoi le service a-t-il besoin ?","Brouillon de Mila","Cas fictif · Aucun envoi","Le trajet du texte","Qui reçoit le message ?","Dans les deux cas, un modèle traite les mots du message. Où le calcul est-il effectué ?","Hors ligne","Service en ligne","Suivre le texte","Le service reçoit le texte. Sa conservation et sa réutilisation dépendent des conditions applicables.","Dans cet exemple, le programme fonctionne hors ligne sur l’appareil. Le texte y reste.","Appareil de Mila","Brouillon","Modèle local","Texte","Réponse","Aucun transfert","Service distant","Modèle distant","Non utilisé","Simulation locale. Vérifiez les usages autorisés par votre établissement.","Identification indirecte","Et sans le prénom ?","Une personne connaît la liste des ateliers. Quels élèves correspondent aux indices laissés dans le message ?","Laboratoire","Code QR","Effacer","Prénom","Motif médical","Demande","Ton et longueur","La demande doit préciser le but, le ton et la longueur.","Il reste des informations sur Mila. Lesquelles pouvez-vous supprimer sans changer le but ?","Ce modèle de demande suffit. Mila pourra personnaliser la réponse hors de l’outil.","Minimisation des données","Que garder dans la demande ?","Touchez un élément pour le retirer ou le rétablir. Les éléments cochés restent dans le message.","Vérifier","Tout rétablir","Aperçu local","Exemple de réponse","Serait-il possible de changer de groupe ? Je vous remercie d’avance pour votre aide.","Exercice fictif. Aucun message n’est transmis à un service.","Décision en binôme","Qui vérifie quoi ?","Choisissez une situation. Avant de comparer vos réponses, expliquez quelle personne pourrait subir les conséquences d’une erreur.","Ouvrir les situations","Trois phrases proposées par une IA","L’affiche le dit-elle ?","Ajouter une source","Code QR","B puis A. L’ordre proposé correspond au registre.","B garde sa place. A et C sont à égalité. Le comité doit vérifier les inscriptions et justifier le départage.","Une décision à justifier","À qui donner les deux places ?","Pour un atelier, le comité retient les deux premières inscriptions, à la minute près. Une IA propose B puis A.","Vérifier la proposition","Registre de l’atelier","Rétablir C à 16 h 07","Avancer C à 16 h 04","Synthèse du parcours","Que feriez-vous pour Mila ?","Votre réponse de sortie","Proposez une demande plus courte. Qui doit ensuite relire et compléter le texte ?","Comparer avec un exemple","Mila relit le modèle et le complète hors de l’outil avant l’envoi au bon destinataire.","Chaque filtre conserve les lignes compatibles. Un compte de correspondances mesure uniquement ce qui se passe dans cette liste fictive.","Liste","Ici, les huit combinaisons sont présentes une fois chacune. Chaque nouvel indice divise donc l’effectif par deux. Dans une autre liste, il faudrait recompter les lignes.","Copier pour Thonny","Chaque ligne contient un prénom et trois valeurs. La fonction all vérifie tous les indices cochés. Sans indice, elle accepte toutes les lignes.","Calcul en direct","Combien de personnes restent possibles ?","La cible désigne la ligne de départ. Son prénom ne sert jamais au filtrage. Prévoyez l’effectif avant d’activer chaque indice.","Cible précédente","Cible","Cible suivante","Comment ça marche ?","Schéma","Calcul","Risque","Précaution","Responsabilité","Situation fictive","Proposez une justification à votre partenaire avant de faire un choix.","Explorer les indices","Autre situation","Masquer l’indice","Indice","Croiser les indices","Trois situations","Recommencer","Affiche seule","Avec le billet","Recommencer","Les hallucinations","La preuve change-t-elle ?","Classez chaque phrase de l’IA selon les documents disponibles. Ajoutez le billet puis réexaminez la troisième phrase.","Documents fictifs pour cette activité.","Comment vérifier une réponse plausible ?","Pour aller plus loin","CNIL · Identification directe et indirecte","Université de Genève · Vérifier les productions des IA génératives","Choisir…","Avant","Définir le but et vérifier si l’outil est autorisé pour cet usage.","En écrivant","Garder le minimum utile. Plusieurs indices peuvent identifier quelqu’un.","Après","Contrôler les faits à la source. Préciser qui prend la décision et selon quelle règle.","Liste","Théâtre","Mardi","Fiche de révision","Avant l’envoi · Qui reçoit le texte ?","Un service distant reçoit le message pour le traiter. La conservation et la réutilisation éventuelle dépendent du service et de ses conditions. Vérifiez les consignes de votre établissement. En cas de doute, suspendez l’envoi et demandez conseil.","Identification indirecte","Une donnée personnelle se rapporte à quelqu’un qu’on peut identifier. Retirer un prénom peut laisser assez d’indices pour retrouver cette personne. Dans notre liste fictive, chaque indice s’ajoute au précédent.","Une seule personne correspond dans cette liste. Un autre groupe pourrait donner un résultat différent. Plusieurs correspondances ne garantissent pas non plus l’anonymat.","Minimiser les données","Pour obtenir un modèle de message, Mila peut omettre son nom, sa classe, l’atelier, le jour et le motif médical. Voici une demande suffisante.","Après la réponse · Quelle preuve ?","Une réponse plausible peut contenir une erreur. Selon l’affiche, les portes ouvrent vendredi à 17 h et le spectacle commence à 17 h 30. Il n’y a aucune indication de prix.","Une autre source peut changer le verdict. Le billet à 5 francs contredit la gratuité. Si une décision touche une personne, il faut aussi pouvoir expliquer le critère appliqué et qui en répond.","Exercices · Données et décisions","Nom et prénom","Classe","Écrivez une demande adaptée et précisez quelles informations compléter hors du service.","Demande","Justification","Un indice","Modèle","Égalité","Autre phrase","Révéler","Suivant","Affichage agrandi. Le plein écran natif est indisponible.","Quitter la projection","Enseignant","Sections de la séance","Discutez de chaque situation. Identifiez le risque, la précaution à prendre et qui doit vérifier.","Combinez des indices dans une liste fictive. Le calcul reste sur votre appareil.","Résolvez les trois exercices. Utilisez l’indice avant de consulter le corrigé.","Cinq questions pour vous tester. Une explication suit chaque réponse.","Imprimez le résumé et les exercices vierges sur deux pages A4.","Vérifiez les trois affirmations avec l’affiche, puis ajoutez le billet. Qu’est-ce qui change ?","Cours complet","Plan du cours","Retour au cours","Continuer","Révéler","Synthèse","Précédent","Notes","En détail","Terminer","Résumé","Retour au cours","Effacer ma progression","Repère de correction","Ensuite","Fin du cours","Notes de projection","Plan du cours","Utilisez les flèches ← et → pour naviguer.","Recommencer le cours","Quiz individuel","Croiser les indices","Les hallucinations","Trois situations","Notes de projection","Si vous dupliquez l’écran, la classe voit aussi ces notes. Sur un bureau étendu, déplacez la fenêtre séparée sur votre écran privé.","Ouvrir une fenêtre séparée","Afficher les notes sur cet écran","Effacer ma progression ?","Les réglages du laboratoire et les réponses aux exercices et au quiz seront effacés sur cet appareil.","Annuler","Effacer","Fermer","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Progression effacée","Autorisez les fenêtres séparées pour les notes."],"portal":"Portail du gymnase"},"en":{"title":"What data should you share?","description":"Combine clues in a fictional roster, trim a prompt and check an AI response before acting on it.","steps":["The draft","The recipient","The clues","Rewriting","Three cases","Sources","Two places","Quiz","Summary"],"tips":["Read Mila’s draft. Vote before revealing which details deserve a closer look.","Compare two ways of processing the same message. Follow the text in each case.","Toggle the clues one by one. Count how many pupils still match the description.","Keep just enough to request a group change politely in two sentences.","In pairs, identify a risk, a precaution and the person responsible for checking the decision.","Compare each claim with the poster. Which one needs another source?","Apply the registration rule, then change one time. Can you still allocate both places?","Vote as a class or answer on your own device. Explain your choice before checking it.","Revisit your first decision. Explain what you would do before and after using AI."],"notes":[["Spot the problem","Use this fictional case without asking for real data. Mila wants a sample message requesting a group change. Ask for a show of hands. Accept several justified strategies, then identify unnecessary details.","The name and medical reason are irrelevant. The class, workshop and day might also identify Mila. Leave this question open until the experiment."],["Follow the message","Recall lesson 7. A language model processes a context to generate a reply. Switch between an offline program and a remote service. Ask who receives the text. Distinguish processing from retention and training.","Only the remote service receives a copy outside the device in these scenarios. The interface cannot establish the terms of use. Check school rules before using a tool."],["Identify a person","Start with no clues. Ask for a prediction before adding 1A, drama, then Tuesday. Remove the first clue. Who would need the roster to reproduce the reasoning? Open the lab QR for a different target.","8, then 4, 2, 1 and finally 2. Even without a first name, this combination is unique here. The calculation assumes accurate information and a person on the roster. Several matches never guarantee anonymity."],["Keep the purpose","Try hiding everything and ask what is missing. Restore the full draft, remove five personal details and check. Read the sample and ask where to add details required by the final recipient.","Keep the task and format. Personalise the template outside the tool before sending it to the right person. Do not send anything to a service if that use is unauthorised."],["Decide in pairs","Assign one of the three cases to each pair. Allow three minutes to make and justify a decision. Compare choices. Early finishers can try the remaining cases. Without devices, project one case and vote on each row.","For the poster, start with a fictional illustration. For the minutes, extract the relevant decisions. For the competition notice, check the source before distribution. Ask who can act in each case."],["Check an announcement","Read the reply aloud. Ask for a verdict and precise evidence for each claim. Compare opening and performance times. The QR extension adds a ticket for a second check.","Friday is confirmed. The show starts at 5:30 pm, so 5 pm is contradicted. The price is missing. An unverified claim can still be true. The extra ticket gives a price of 5 francs."],["Apply a rule","There are two places. The committee uses registration times to the nearest recorded minute. Reveal the order and change C’s time. Ask whether alphabetical order is a valid way to break the tie.","B then A. If C changes from 4:07 pm to 4:04 pm, B remains first. A and C tie for second. The committee checks the records and applies a defensible tie-break procedure. An AI suggestion cannot create the rule."],["Check understanding","Allow roughly one minute per question. Use the QR for individual work or the navigation keys for a group review. Ask why an alternative might seem tempting.","Distinguish clues from identity, usefulness from permission, transfer from retention, lack of evidence from contradiction, and suggestions from responsibility."],["Close the unit","Ask for a prompt with no personal details. Reveal an example and ask for one specific check before using the reply. Finish by naming the person responsible for a decision. Keep the Lab 4 review within each half-class.","One answer is to request two polite sentences asking to change groups, then read the draft, adapt it locally and choose the recipient. Group B can still do the lab without seeing the other group’s results."]],"read":[["Two recipients","Mila is thinking of the person who will receive her final message. First, though, she is writing to a different recipient, the service that suggests the wording. Their needs differ.","A generic template may be enough. You can complete the result in your personal draft."],["Three separate questions","Where does processing happen? How long is the prompt kept? Is it used to train a model? Answering the first question leaves the other two open.","In the remote scenario, the service receives the message to generate a response. Check the terms for the account in use and your school’s guidance for the rest."],["Indirect identification","Personal data can identify someone on their own or when combined with other information. Someone with the workshop timetable could link several clues.","Removing a name does not automatically make text anonymous. This roster gives a count for our example. It cannot measure the real-world probability of identification."],["Data minimisation","Start by describing the result and its constraints. Keep only information useful for that task. Replace personal examples with invented situations where possible.","If the tool is not approved for this use or you have doubts about other people’s data, pause and check with the person responsible."],["A decision you can explain","First identify who could be affected. Specify what detail would be shared and with whom. Look for ways to complete the same task with less information.","Responsibility varies by context. Name what that person should check and the document they could consult."],["One claim at a time","A language model suggests sequences of tokens. It can produce a plausible detail that contradicts a document. Such an error is often called a hallucination.","A source can confirm a claim, contradict it or leave it unresolved. In the last case, look for another source before asserting the opposite."],["When a rule falls short","Sorting by time is reproducible. When two registrations have the same time, their displayed order may depend on the order in which they were entered.","Asking a model to pick someone cannot settle a tie the rule leaves unresolved. The committee must check the facts and justify its decision."],["Explain your choice","Find the decisive point in each question. An identifiable person, missing permission, an incomplete document or a tie each call for a different action."],["A method for future use","Before using a service, define the goal, check the rules and limit the data. Afterwards, compare claims with sources. For important decisions, identify who can decide and what that person should check."]],"cases":[{"title":"The club poster","context":"The club needs an illustrated poster. A class photo shows recognisable faces. The club has not checked whether uploading the photo to the service is authorised.","rows":[["What is the risk?",["Sharing faces with the service","Forgetting the poster title","Changing the colour order"],0,"Find what would directly affect other people."],["What precaution should you take?",["Remove the file name","Request a fictional drawing without a photo","Send a smaller photo"],1,"People may still be recognisable in a small photo."],["Who checks permissions?",["Visitors to the exhibition","The design tool","The person in charge of the club"],2,"Who is organising this use of the photo?"]],"why":"The club could ask for an imaginary scene. If using a real photo, the club leader must check permissions for that use before uploading it."},{"title":"The minutes","context":"The secretary wants to summarise the council’s decisions. The notes mention a pupil’s absence and the medical reason for it. A tool is approved only for public decisions.","rows":[["What is the risk?",["Losing a colour in the file","Disclosing the reason for absence","Using too short a title"],1,"Look for private information unrelated to the decisions."],["What precaution should you take?",["Change only the first name","Include the absence list","Extract the public decisions"],2,"Identify what the tool is approved for before sharing."],["Who checks the summary against the decisions?",["The council secretary","The absent pupil","The word processor"],0,"Who has the original notes and prepares the minutes?"]],"why":"The secretary extracts the public decisions, checks the wording of the summary and makes sure it contains no details about the absence."},{"title":"The competition","context":"An AI suggests “Register by Friday”. The editorial team is about to publish the notice. The official rules are available, but nobody has checked the date.","rows":[["What is the risk?",["Using the present tense","Omitting the team logo","Causing people to miss the deadline"],2,"What if entries close on Thursday?"],["What precaution should you take?",["Read the deadline in the current rules","Ask the same AI again","Trust the confident tone"],0,"Which source sets the official deadline?"],["Who checks before publication?",["Future applicants","The editorial team","The AI suggesting the text"],1,"Who is responsible for publishing the notice?"]],"why":"The editorial team checks the deadline in the current rules. If the date is still unclear, the team contacts the organisers before publishing."}],"quiz":[{"q":"A screenshot has no first name but shows a class, workshop and day. Is it anonymous?","options":["Yes, the first name is gone.","The combination could identify someone.","Yes, if the picture is cropped."],"answer":1,"why":"Consider what else the recipient could know."},{"q":"What does an approved service need for a sample cover letter?","options":["My relatives’ contact details","My complete school record","The type of job and desired tone"],"answer":2,"why":"Request a template, then personalise it on your device."},{"q":"A remote service processed your text. What do you know for sure?","options":["The service received the text.","The text will be kept forever.","It was used to train the next model."],"answer":0,"why":"Retention and reuse depend on the applicable terms."},{"q":"An assistant claims there is a free shuttle. The programme says nothing about transport. What follows?","options":["There is a fee.","The claim is unverified.","The shuttle is free."],"answer":1,"why":"Silence proves neither the presence nor the absence of a shuttle."},{"q":"Two applications tie for a place. The rule goes no further. What should happen next?","options":["Take the first name shown.","Ask AI to choose a name.","Have the committee check the records and tie-break procedure."],"answer":2,"why":"The committee must be able to explain its criterion and decision."}],"ex":[{"title":"The camp","q":"There are 24 pupils at camp. Each combination of 4 classes, 2 sports and 3 time slots belongs to one person. How many people still match after each clue is added?","fields":[["Class",6],["Class and sport",3],["All three clues",1]],"hint":"With the class fixed, count the possible combinations of sports and time slots.","solution":"One class leaves 2 sports × 3 time slots, or 6 people. With the sport fixed, 3 time slots remain. Once the time is known, just one person matches, even without their name."},{"title":"An invitation","q":"You want a short, friendly invitation to a concert. The service is approved for prompts without personal data. Choose the minimum useful information.","fields":[["Keep in the prompt",1,["Guests’ names","Concert and desired tone","Guests’ addresses"]],["Add locally",2,["Length instruction","Type of event","Recipients’ contact details"]]],"hint":"Separate what you need to write from what you need to send.","solution":"Ask for a short, friendly invitation to a concert. The recipient list is unnecessary for a template. Add the addresses in the email app when sending."},{"title":"The visit","q":"Fictional museum notice. “Tour on Saturday at 2 pm. Group limited to 12 pupils.” An AI writes three statements. Classify them using only the notice.","fields":[["The tour is on Saturday.",0,["Confirmed","Contradicted","Unverified"]],["The group can have 15 pupils.",1,["Confirmed","Contradicted","Unverified"]],["The ticket is free.",2,["Confirmed","Contradicted","Unverified"]]],"hint":"Compare the numbers, then look for price information.","solution":"Saturday is explicit. Fifteen exceeds the maximum of twelve. There is no price. Consult the ticket office or contact the museum before announcing free admission."}],"nav":["Lesson","Lab","Exercises","Quiz","Summary","Go further"],"backList":"← Back to the AI course","kicker":"Artificial intelligence","fs":"Fullscreen","fsExit":"Exit","phrases":["Hide","Reveal","Individual practice","Print worksheet","Check","Hide hint","Hint","Clear","All your answers are correct.","Worked solution","Next exercise","Take the quiz","Class review","Your results","Try again","Summary","Question","Correct. ","Review this. ","See results","Next question","Reveal answer","Check answer","Restart","Print summary and exercises","The QR opens the online version. Offline, open the file on each device.","Enlarge QR","Open on this device","Drama","Choir","Tuesday","Thursday","Class","Workshop","Day","I’m in 1A.","I do drama.","My workshop is on Tuesdays.","My name is Mila.","I have a medical appointment.","Write a request to change groups.","Use a polite tone and two sentences.","Write a request to change groups. Use a polite tone and two sentences.","The prompt is empty.","One person matches","Possible matches","The three clues are enough in this roster, even with the name removed.","Several people match. Another clue could tell them apart.","With no clues, all eight people are possible.","Confirmed","Contradicted","Unverified","The show is on Friday.","The show starts at 5 pm.","Admission is free.","The day appears at the top of the poster.","Doors open at 5 pm. The show starts at 5:30 pm.","The ticket states a flat rate of 5 francs. There is a charge.","The poster gives no price. It cannot settle the question.","Friday · Assembly hall","Improv night","Doors open","5 pm","Show starts","5:30 pm","Improv night · Ticket","Friday · Flat rate","5 francs","Claim","Show evidence","Next","A prompt for AI","Would you send this draft?","Mila needs help wording a request to change groups. She opens an online AI service.","As it is","Edit first","Without AI","Inspect the prompt","Orange highlights details about Mila. Green shows her task. What does the service need?","Mila’s draft","Fictional case · Nothing sent","Where the text goes","Who receives the prompt?","In both cases, a model processes the words in the prompt. Where does the calculation take place?","Offline","Online service","Trace the text","The service receives the text. Storage and reuse depend on the applicable terms.","This program runs offline on the device. The text stays there.","Mila’s device","Draft","Local model","Text","Reply","No transfer","Remote service","Remote model","Not used","Local simulation. Check which uses your school permits.","Indirect identification","What if we remove the name?","Someone knows the workshop roster. Which pupils match the clues left in the prompt?","Lab","QR code","Clear","Name","Medical reason","Request","Tone and length","Include the goal, tone and length in the prompt.","There are still details about Mila. What can you remove without changing the goal?","This is enough for a template. Mila can personalise the reply outside the tool.","Data minimisation","What belongs in the prompt?","Tap an item to remove or restore it. Ticked items stay in the prompt.","Check","Restore all","Local preview","Sample reply","Would it be possible to change groups? Thank you in advance for your help.","Fictional exercise. No message is sent to a service.","Decide in pairs","Who checks what?","Choose a case. Before comparing your answers, discuss who might be affected by an error.","Open cases","Three AI-generated claims","Does the poster say that?","Add a source","QR code","B then A. The proposal matches the register.","B keeps a place. A and C tie. The committee must check the records and justify how to break the tie.","Justifying a decision","Who gets the two places?","A workshop committee accepts the first two registrations, recorded to the minute. An AI suggests B then A.","Check the proposal","Workshop register","Restore C to 4:07 pm","Move C to 4:04 pm","Unit summary","How would you help Mila?","Exit question","Suggest a shorter prompt. Who should then check and complete the text?","Compare with an example","Mila checks and completes the draft outside the tool before sending it to the right recipient.","Each filter keeps matching rows. The count applies only to this fictional roster.","Roster","All eight combinations occur exactly once here. Each new clue therefore halves the number of matches. In another list, count the matching rows again.","Copy for Thonny","Each row contains a name and three values. The all function checks every selected clue. With no clues, it accepts every row.","Live calculation","How many people still match?","The target sets the starting row. Its name is never used as a filter. Predict the count before selecting each clue.","Previous target","Target","Next target","How does it work?","Diagram","Calculation","Risk","Precaution","Responsibility","Fictional case","Explain your reasoning to your partner before choosing.","Explore clues","Another case","Hide hint","Hint","Combine clues","Three cases","Reset","Poster only","With ticket","Reset","Hallucinations","Does new evidence change the verdict?","Classify each AI claim using the available documents. Add the ticket and reconsider the third claim.","Fictional documents created for this activity.","How can you check a plausible answer?","Further reading","CNIL · Direct and indirect identification (French)","University of Geneva · Checking generative AI output (French)","Choose…","Before","Define the goal and check whether the tool is approved for this use.","Writing","Keep only necessary details. Several clues can identify someone.","After","Check facts against the source. State who decides and which rule they use.","Roster","Drama","Tuesday","Revision sheet","Before sending · Who receives the text?","A remote service receives the prompt to process it. Retention and possible reuse depend on the service and its terms. Check your school’s guidance. When in doubt, stop and seek advice.","Indirect identification","Personal data relates to someone who can be identified. Removing a name can leave enough clues to recognise a person. In our fictional roster each clue is added to the previous ones.","One person matches in this roster. A different group may give a different result. Multiple matches do not guarantee anonymity either.","Minimising data","For a message template, Mila can leave out her name, class, workshop, day and medical reason. This request is enough.","After the reply · What is the evidence?","A plausible reply may contain an error. According to the poster, doors open on Friday at 5 pm and the show begins at 5:30 pm. No price is stated.","Further evidence can change the verdict. The 5-franc ticket contradicts free admission. For decisions affecting people, explain the criterion used and who is responsible.","Exercises · Data and decisions","Name","Class","Write a suitable prompt and state which details to add outside the service.","Prompt","Reasoning","Add clue","Example","Tie","Next claim","Reveal","Next","Expanded view. Native fullscreen is unavailable.","End projection","Teacher","Lesson sections","Discuss each case. Identify a risk, a precaution and who should check.","Combine clues in a fictional roster. The calculation stays on your device.","Solve the three exercises. Use the hint before looking at the worked solution.","Test yourself with five questions. Each answer comes with an explanation.","Print the summary and blank exercises on two A4 pages.","Check the three claims against the poster, then add the ticket. What changes?","Full lesson","Lesson plan","Back to lesson","Continue","Reveal","Summary","Previous","Notes","Read more","Finish","Summary","Back to lesson","Clear my progress","Teaching point","Up next","End of lesson","Presenter notes","Lesson plan","Use the ← and → keys to navigate.","Restart lesson","Individual quiz","Combine clues","Hallucinations","Three cases","Presenter notes","If you mirror your display the class sees these notes. On an extended desktop move the separate window to your private screen.","Open separate window","Show notes on this screen","Clear my progress?","This clears lab settings, exercise answers and quiz results on this device.","Cancel","Clear","Close","Code copied","Code copied","Code selected. Use the Copy command.","Progress cleared","Allow pop-ups for notes."],"portal":"School portal"}};
+const codes = {"confiance":{"url":"https://gymnase.fredericjaccard.com/ia/partager_donnees.html#confiance","size":45,"path":"M4 4H11v1H4ZM12 4H14v1H12ZM15 4H17v1H15ZM21 4H22v1H21ZM23 4H26v1H23ZM27 4H28v1H27ZM30 4H33v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H15v1H14ZM17 5H19v1H17ZM21 5H22v1H21ZM23 5H24v1H23ZM25 5H26v1H25ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM13 6H14v1H13ZM15 6H17v1H15ZM20 6H23v1H20ZM25 6H28v1H25ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H17v1H12ZM18 7H21v1H18ZM22 7H23v1H22ZM27 7H28v1H27ZM29 7H33v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H15v1H14ZM16 8H17v1H16ZM18 8H19v1H18ZM20 8H23v1H20ZM25 8H26v1H25ZM27 8H28v1H27ZM30 8H32v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H15v1H12ZM17 9H22v1H17ZM23 9H24v1H23ZM25 9H27v1H25ZM29 9H30v1H29ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM15 11H20v1H15ZM23 11H24v1H23ZM25 11H27v1H25ZM30 11H32v1H30ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H13v1H10ZM16 12H17v1H16ZM18 12H21v1H18ZM23 12H27v1H23ZM28 12H29v1H28ZM32 12H38v1H32ZM40 12H41v1H40ZM5 13H6v1H5ZM12 13H13v1H12ZM15 13H17v1H15ZM18 13H19v1H18ZM21 13H24v1H21ZM27 13H28v1H27ZM29 13H33v1H29ZM36 13H38v1H36ZM39 13H40v1H39ZM4 14H5v1H4ZM6 14H14v1H6ZM17 14H20v1H17ZM21 14H24v1H21ZM25 14H33v1H25ZM36 14H37v1H36ZM5 15H6v1H5ZM7 15H9v1H7ZM12 15H13v1H12ZM14 15H15v1H14ZM16 15H26v1H16ZM27 15H28v1H27ZM31 15H33v1H31ZM34 15H37v1H34ZM38 15H40v1H38ZM4 16H8v1H4ZM10 16H11v1H10ZM12 16H13v1H12ZM15 16H18v1H15ZM20 16H23v1H20ZM24 16H29v1H24ZM31 16H32v1H31ZM33 16H36v1H33ZM38 16H41v1H38ZM6 17H9v1H6ZM11 17H12v1H11ZM16 17H17v1H16ZM19 17H21v1H19ZM22 17H23v1H22ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM5 18H6v1H5ZM7 18H11v1H7ZM14 18H16v1H14ZM18 18H20v1H18ZM21 18H22v1H21ZM26 18H29v1H26ZM30 18H32v1H30ZM34 18H39v1H34ZM4 19H5v1H4ZM8 19H9v1H8ZM11 19H13v1H11ZM18 19H26v1H18ZM27 19H28v1H27ZM32 19H37v1H32ZM38 19H39v1H38ZM4 20H5v1H4ZM7 20H9v1H7ZM10 20H11v1H10ZM12 20H13v1H12ZM15 20H17v1H15ZM22 20H23v1H22ZM25 20H29v1H25ZM30 20H31v1H30ZM33 20H36v1H33ZM37 20H39v1H37ZM40 20H41v1H40ZM5 21H6v1H5ZM8 21H9v1H8ZM11 21H13v1H11ZM15 21H16v1H15ZM20 21H22v1H20ZM23 21H25v1H23ZM27 21H28v1H27ZM29 21H33v1H29ZM36 21H38v1H36ZM39 21H40v1H39ZM5 22H6v1H5ZM9 22H11v1H9ZM12 22H13v1H12ZM15 22H17v1H15ZM20 22H21v1H20ZM22 22H23v1H22ZM24 22H25v1H24ZM26 22H28v1H26ZM29 22H30v1H29ZM31 22H37v1H31ZM38 22H39v1H38ZM5 23H7v1H5ZM8 23H9v1H8ZM12 23H14v1H12ZM17 23H18v1H17ZM21 23H23v1H21ZM25 23H26v1H25ZM28 23H29v1H28ZM35 23H37v1H35ZM38 23H40v1H38ZM4 24H5v1H4ZM7 24H8v1H7ZM9 24H12v1H9ZM16 24H18v1H16ZM19 24H20v1H19ZM21 24H22v1H21ZM23 24H27v1H23ZM28 24H29v1H28ZM31 24H36v1H31ZM37 24H39v1H37ZM4 25H6v1H4ZM7 25H8v1H7ZM9 25H10v1H9ZM11 25H12v1H11ZM16 25H17v1H16ZM19 25H23v1H19ZM24 25H25v1H24ZM27 25H28v1H27ZM29 25H33v1H29ZM35 25H37v1H35ZM4 26H6v1H4ZM8 26H11v1H8ZM15 26H16v1H15ZM17 26H18v1H17ZM19 26H21v1H19ZM22 26H23v1H22ZM25 26H26v1H25ZM27 26H28v1H27ZM29 26H30v1H29ZM31 26H32v1H31ZM35 26H39v1H35ZM4 27H6v1H4ZM8 27H9v1H8ZM11 27H13v1H11ZM17 27H21v1H17ZM24 27H26v1H24ZM30 27H33v1H30ZM35 27H37v1H35ZM38 27H40v1H38ZM4 28H5v1H4ZM7 28H11v1H7ZM12 28H17v1H12ZM20 28H21v1H20ZM23 28H25v1H23ZM28 28H29v1H28ZM33 28H36v1H33ZM37 28H41v1H37ZM4 29H7v1H4ZM11 29H12v1H11ZM13 29H14v1H13ZM17 29H19v1H17ZM21 29H24v1H21ZM27 29H28v1H27ZM29 29H32v1H29ZM36 29H37v1H36ZM9 30H11v1H9ZM14 30H15v1H14ZM16 30H20v1H16ZM21 30H22v1H21ZM23 30H24v1H23ZM26 30H28v1H26ZM30 30H32v1H30ZM34 30H35v1H34ZM37 30H38v1H37ZM7 31H8v1H7ZM9 31H10v1H9ZM11 31H12v1H11ZM13 31H14v1H13ZM16 31H26v1H16ZM28 31H29v1H28ZM30 31H31v1H30ZM32 31H33v1H32ZM35 31H36v1H35ZM38 31H41v1H38ZM4 32H6v1H4ZM7 32H8v1H7ZM9 32H12v1H9ZM15 32H16v1H15ZM17 32H19v1H17ZM20 32H22v1H20ZM24 32H28v1H24ZM32 32H38v1H32ZM39 32H41v1H39ZM12 33H13v1H12ZM14 33H16v1H14ZM19 33H21v1H19ZM22 33H23v1H22ZM25 33H26v1H25ZM27 33H28v1H27ZM29 33H31v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM12 34H15v1H12ZM17 34H18v1H17ZM19 34H20v1H19ZM21 34H22v1H21ZM27 34H30v1H27ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM14 35H18v1H14ZM21 35H24v1H21ZM26 35H29v1H26ZM30 35H31v1H30ZM32 35H33v1H32ZM36 35H41v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM15 36H20v1H15ZM22 36H24v1H22ZM26 36H27v1H26ZM28 36H29v1H28ZM32 36H39v1H32ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM13 37H15v1H13ZM16 37H17v1H16ZM20 37H21v1H20ZM23 37H25v1H23ZM27 37H28v1H27ZM29 37H31v1H29ZM32 37H36v1H32ZM37 37H39v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM14 38H17v1H14ZM20 38H22v1H20ZM24 38H29v1H24ZM30 38H31v1H30ZM33 38H35v1H33ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM16 39H18v1H16ZM21 39H23v1H21ZM25 39H26v1H25ZM28 39H29v1H28ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H14v1H12ZM16 40H17v1H16ZM18 40H20v1H18ZM21 40H24v1H21ZM25 40H29v1H25ZM31 40H32v1H31ZM33 40H36v1H33ZM38 40H41v1H38Z"},"defi-partage":{"url":"https://gymnase.fredericjaccard.com/ia/partager_donnees.html#defi-partage","size":45,"path":"M4 4H11v1H4ZM13 4H14v1H13ZM16 4H19v1H16ZM20 4H23v1H20ZM24 4H25v1H24ZM27 4H28v1H27ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM16 5H18v1H16ZM19 5H20v1H19ZM21 5H22v1H21ZM23 5H24v1H23ZM28 5H32v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM16 6H19v1H16ZM20 6H21v1H20ZM23 6H26v1H23ZM28 6H29v1H28ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM15 7H16v1H15ZM17 7H18v1H17ZM19 7H20v1H19ZM21 7H22v1H21ZM23 7H24v1H23ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H15v1H14ZM16 8H19v1H16ZM20 8H21v1H20ZM22 8H26v1H22ZM27 8H28v1H27ZM29 8H30v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM14 9H15v1H14ZM16 9H17v1H16ZM20 9H21v1H20ZM22 9H23v1H22ZM24 9H26v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H19v1H12ZM23 11H24v1H23ZM25 11H29v1H25ZM30 11H33v1H30ZM4 12H5v1H4ZM6 12H11v1H6ZM13 12H14v1H13ZM15 12H17v1H15ZM19 12H20v1H19ZM22 12H23v1H22ZM24 12H25v1H24ZM26 12H27v1H26ZM29 12H33v1H29ZM34 12H39v1H34ZM4 13H6v1H4ZM7 13H8v1H7ZM9 13H10v1H9ZM12 13H14v1H12ZM17 13H18v1H17ZM19 13H22v1H19ZM25 13H28v1H25ZM32 13H33v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM4 14H8v1H4ZM9 14H16v1H9ZM17 14H19v1H17ZM24 14H26v1H24ZM29 14H32v1H29ZM33 14H35v1H33ZM36 14H37v1H36ZM38 14H41v1H38ZM6 15H9v1H6ZM11 15H12v1H11ZM13 15H16v1H13ZM17 15H18v1H17ZM20 15H21v1H20ZM25 15H27v1H25ZM31 15H32v1H31ZM33 15H34v1H33ZM35 15H37v1H35ZM40 15H41v1H40ZM4 16H5v1H4ZM6 16H7v1H6ZM8 16H9v1H8ZM10 16H11v1H10ZM12 16H13v1H12ZM15 16H16v1H15ZM18 16H19v1H18ZM20 16H23v1H20ZM26 16H31v1H26ZM33 16H35v1H33ZM36 16H41v1H36ZM6 17H8v1H6ZM13 17H15v1H13ZM16 17H19v1H16ZM20 17H26v1H20ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM5 18H7v1H5ZM8 18H9v1H8ZM10 18H11v1H10ZM13 18H14v1H13ZM16 18H17v1H16ZM18 18H22v1H18ZM30 18H34v1H30ZM35 18H38v1H35ZM39 18H41v1H39ZM8 19H10v1H8ZM12 19H15v1H12ZM16 19H17v1H16ZM18 19H20v1H18ZM21 19H26v1H21ZM28 19H29v1H28ZM35 19H37v1H35ZM39 19H41v1H39ZM4 20H6v1H4ZM7 20H8v1H7ZM9 20H11v1H9ZM13 20H16v1H13ZM17 20H21v1H17ZM23 20H24v1H23ZM26 20H30v1H26ZM31 20H32v1H31ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H39v1H38ZM40 20H41v1H40ZM5 21H7v1H5ZM8 21H9v1H8ZM13 21H14v1H13ZM16 21H17v1H16ZM19 21H20v1H19ZM21 21H23v1H21ZM24 21H29v1H24ZM32 21H33v1H32ZM35 21H36v1H35ZM39 21H40v1H39ZM6 22H7v1H6ZM8 22H9v1H8ZM10 22H11v1H10ZM14 22H22v1H14ZM23 22H24v1H23ZM29 22H30v1H29ZM31 22H32v1H31ZM35 22H37v1H35ZM39 22H41v1H39ZM8 23H9v1H8ZM14 23H16v1H14ZM17 23H20v1H17ZM23 23H27v1H23ZM28 23H29v1H28ZM32 23H37v1H32ZM40 23H41v1H40ZM5 24H8v1H5ZM9 24H12v1H9ZM14 24H16v1H14ZM17 24H20v1H17ZM21 24H22v1H21ZM23 24H24v1H23ZM26 24H31v1H26ZM32 24H35v1H32ZM36 24H37v1H36ZM38 24H39v1H38ZM6 25H8v1H6ZM13 25H14v1H13ZM16 25H17v1H16ZM20 25H21v1H20ZM22 25H24v1H22ZM25 25H26v1H25ZM27 25H28v1H27ZM32 25H33v1H32ZM37 25H38v1H37ZM4 26H6v1H4ZM8 26H9v1H8ZM10 26H11v1H10ZM12 26H18v1H12ZM19 26H20v1H19ZM22 26H23v1H22ZM25 26H27v1H25ZM28 26H30v1H28ZM31 26H38v1H31ZM39 26H41v1H39ZM4 27H5v1H4ZM7 27H10v1H7ZM11 27H15v1H11ZM18 27H20v1H18ZM24 27H26v1H24ZM27 27H29v1H27ZM30 27H32v1H30ZM33 27H37v1H33ZM40 27H41v1H40ZM4 28H5v1H4ZM10 28H14v1H10ZM17 28H18v1H17ZM19 28H20v1H19ZM22 28H23v1H22ZM26 28H27v1H26ZM28 28H32v1H28ZM33 28H35v1H33ZM36 28H37v1H36ZM38 28H41v1H38ZM4 29H7v1H4ZM8 29H9v1H8ZM11 29H12v1H11ZM15 29H16v1H15ZM17 29H22v1H17ZM25 29H26v1H25ZM27 29H28v1H27ZM35 29H36v1H35ZM37 29H38v1H37ZM4 30H5v1H4ZM6 30H7v1H6ZM8 30H12v1H8ZM15 30H18v1H15ZM22 30H23v1H22ZM24 30H25v1H24ZM28 30H29v1H28ZM30 30H34v1H30ZM37 30H41v1H37ZM4 31H5v1H4ZM9 31H10v1H9ZM11 31H13v1H11ZM16 31H17v1H16ZM18 31H19v1H18ZM20 31H21v1H20ZM24 31H28v1H24ZM30 31H31v1H30ZM33 31H36v1H33ZM39 31H41v1H39ZM4 32H5v1H4ZM7 32H8v1H7ZM10 32H12v1H10ZM15 32H16v1H15ZM17 32H18v1H17ZM20 32H22v1H20ZM26 32H27v1H26ZM29 32H37v1H29ZM12 33H13v1H12ZM15 33H16v1H15ZM17 33H19v1H17ZM20 33H26v1H20ZM27 33H28v1H27ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM13 34H15v1H13ZM16 34H18v1H16ZM19 34H22v1H19ZM25 34H26v1H25ZM30 34H31v1H30ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM16 35H18v1H16ZM20 35H24v1H20ZM25 35H27v1H25ZM32 35H33v1H32ZM36 35H38v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM15 36H18v1H15ZM20 36H21v1H20ZM26 36H27v1H26ZM28 36H37v1H28ZM38 36H39v1H38ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM15 37H17v1H15ZM18 37H20v1H18ZM22 37H26v1H22ZM27 37H28v1H27ZM31 37H35v1H31ZM36 37H37v1H36ZM38 37H39v1H38ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM14 38H15v1H14ZM16 38H17v1H16ZM19 38H21v1H19ZM22 38H23v1H22ZM24 38H26v1H24ZM30 38H31v1H30ZM32 38H33v1H32ZM38 38H41v1H38ZM4 39H5v1H4ZM10 39H11v1H10ZM14 39H16v1H14ZM18 39H20v1H18ZM23 39H27v1H23ZM32 39H35v1H32ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H16v1H12ZM17 40H18v1H17ZM19 40H20v1H19ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H27v1H26ZM28 40H31v1H28ZM33 40H35v1H33ZM36 40H41v1H36Z"},"hallucinations":{"url":"https://gymnase.fredericjaccard.com/ia/partager_donnees.html#hallucinations","size":45,"path":"M4 4H11v1H4ZM15 4H16v1H15ZM17 4H18v1H17ZM19 4H20v1H19ZM21 4H23v1H21ZM24 4H25v1H24ZM27 4H28v1H27ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM15 5H16v1H15ZM17 5H19v1H17ZM21 5H22v1H21ZM23 5H24v1H23ZM29 5H32v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H15v1H12ZM23 6H26v1H23ZM27 6H29v1H27ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM15 7H16v1H15ZM20 7H22v1H20ZM23 7H24v1H23ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM16 8H18v1H16ZM22 8H25v1H22ZM27 8H28v1H27ZM29 8H30v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM16 9H18v1H16ZM22 9H23v1H22ZM24 9H26v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM16 11H18v1H16ZM19 11H21v1H19ZM23 11H24v1H23ZM25 11H29v1H25ZM30 11H33v1H30ZM4 12H5v1H4ZM6 12H11v1H6ZM13 12H14v1H13ZM15 12H17v1H15ZM19 12H20v1H19ZM22 12H23v1H22ZM26 12H27v1H26ZM28 12H33v1H28ZM34 12H39v1H34ZM5 13H8v1H5ZM9 13H10v1H9ZM14 13H15v1H14ZM16 13H22v1H16ZM25 13H26v1H25ZM27 13H28v1H27ZM32 13H33v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM4 14H8v1H4ZM9 14H11v1H9ZM16 14H17v1H16ZM18 14H19v1H18ZM24 14H26v1H24ZM29 14H32v1H29ZM33 14H35v1H33ZM36 14H37v1H36ZM38 14H41v1H38ZM9 15H10v1H9ZM13 15H14v1H13ZM16 15H19v1H16ZM20 15H21v1H20ZM23 15H24v1H23ZM25 15H27v1H25ZM31 15H32v1H31ZM33 15H34v1H33ZM35 15H37v1H35ZM40 15H41v1H40ZM4 16H6v1H4ZM7 16H13v1H7ZM15 16H18v1H15ZM20 16H23v1H20ZM26 16H27v1H26ZM28 16H31v1H28ZM33 16H35v1H33ZM36 16H41v1H36ZM6 17H9v1H6ZM11 17H14v1H11ZM15 17H16v1H15ZM17 17H18v1H17ZM20 17H25v1H20ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM6 18H7v1H6ZM8 18H16v1H8ZM17 18H18v1H17ZM19 18H22v1H19ZM26 18H27v1H26ZM30 18H34v1H30ZM35 18H38v1H35ZM39 18H41v1H39ZM4 19H5v1H4ZM6 19H7v1H6ZM9 19H10v1H9ZM11 19H13v1H11ZM17 19H18v1H17ZM19 19H20v1H19ZM21 19H26v1H21ZM28 19H29v1H28ZM35 19H37v1H35ZM39 19H41v1H39ZM6 20H8v1H6ZM9 20H11v1H9ZM12 20H14v1H12ZM15 20H16v1H15ZM18 20H21v1H18ZM23 20H25v1H23ZM26 20H28v1H26ZM29 20H30v1H29ZM31 20H32v1H31ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H39v1H38ZM40 20H41v1H40ZM5 21H6v1H5ZM9 21H10v1H9ZM11 21H12v1H11ZM13 21H14v1H13ZM19 21H20v1H19ZM21 21H26v1H21ZM27 21H28v1H27ZM32 21H33v1H32ZM35 21H36v1H35ZM39 21H40v1H39ZM4 22H6v1H4ZM7 22H9v1H7ZM10 22H11v1H10ZM12 22H16v1H12ZM19 22H22v1H19ZM28 22H30v1H28ZM31 22H32v1H31ZM35 22H37v1H35ZM39 22H41v1H39ZM5 23H7v1H5ZM8 23H10v1H8ZM12 23H13v1H12ZM17 23H18v1H17ZM19 23H20v1H19ZM23 23H27v1H23ZM32 23H37v1H32ZM40 23H41v1H40ZM4 24H11v1H4ZM13 24H15v1H13ZM16 24H17v1H16ZM18 24H20v1H18ZM21 24H22v1H21ZM23 24H24v1H23ZM26 24H31v1H26ZM32 24H35v1H32ZM36 24H37v1H36ZM38 24H39v1H38ZM4 25H5v1H4ZM6 25H7v1H6ZM9 25H10v1H9ZM11 25H12v1H11ZM13 25H19v1H13ZM20 25H21v1H20ZM22 25H24v1H22ZM25 25H26v1H25ZM27 25H28v1H27ZM32 25H33v1H32ZM37 25H38v1H37ZM4 26H5v1H4ZM6 26H7v1H6ZM10 26H11v1H10ZM12 26H13v1H12ZM15 26H16v1H15ZM17 26H20v1H17ZM22 26H23v1H22ZM25 26H26v1H25ZM28 26H30v1H28ZM31 26H38v1H31ZM39 26H41v1H39ZM4 27H5v1H4ZM7 27H8v1H7ZM11 27H12v1H11ZM13 27H16v1H13ZM18 27H20v1H18ZM24 27H29v1H24ZM30 27H32v1H30ZM33 27H37v1H33ZM40 27H41v1H40ZM5 28H7v1H5ZM10 28H11v1H10ZM13 28H17v1H13ZM19 28H20v1H19ZM22 28H23v1H22ZM26 28H27v1H26ZM28 28H32v1H28ZM33 28H35v1H33ZM36 28H37v1H36ZM38 28H41v1H38ZM4 29H6v1H4ZM8 29H9v1H8ZM11 29H12v1H11ZM13 29H15v1H13ZM16 29H17v1H16ZM18 29H22v1H18ZM23 29H28v1H23ZM35 29H36v1H35ZM37 29H38v1H37ZM4 30H5v1H4ZM7 30H8v1H7ZM9 30H11v1H9ZM13 30H15v1H13ZM16 30H18v1H16ZM22 30H23v1H22ZM24 30H25v1H24ZM28 30H29v1H28ZM30 30H34v1H30ZM37 30H41v1H37ZM4 31H5v1H4ZM6 31H10v1H6ZM11 31H13v1H11ZM14 31H15v1H14ZM17 31H19v1H17ZM20 31H21v1H20ZM23 31H27v1H23ZM30 31H31v1H30ZM33 31H36v1H33ZM39 31H40v1H39ZM4 32H5v1H4ZM6 32H11v1H6ZM12 32H13v1H12ZM15 32H17v1H15ZM18 32H19v1H18ZM20 32H22v1H20ZM23 32H24v1H23ZM26 32H28v1H26ZM29 32H37v1H29ZM12 33H16v1H12ZM17 33H19v1H17ZM20 33H26v1H20ZM27 33H28v1H27ZM29 33H30v1H29ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM13 34H14v1H13ZM15 34H18v1H15ZM19 34H22v1H19ZM25 34H27v1H25ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM14 35H15v1H14ZM17 35H19v1H17ZM20 35H24v1H20ZM25 35H26v1H25ZM32 35H33v1H32ZM36 35H38v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM15 36H16v1H15ZM18 36H19v1H18ZM20 36H21v1H20ZM26 36H27v1H26ZM28 36H37v1H28ZM38 36H39v1H38ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM18 37H20v1H18ZM22 37H26v1H22ZM27 37H28v1H27ZM31 37H35v1H31ZM36 37H37v1H36ZM38 37H39v1H38ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H14v1H12ZM15 38H16v1H15ZM17 38H18v1H17ZM19 38H21v1H19ZM22 38H23v1H22ZM24 38H26v1H24ZM30 38H31v1H30ZM32 38H33v1H32ZM38 38H41v1H38ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM16 39H17v1H16ZM19 39H20v1H19ZM25 39H27v1H25ZM28 39H29v1H28ZM32 39H35v1H32ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H13v1H12ZM14 40H16v1H14ZM18 40H20v1H18ZM21 40H25v1H21ZM26 40H27v1H26ZM28 40H31v1H28ZM33 40H35v1H33ZM36 40H41v1H36Z"},"quiz":{"url":"https://gymnase.fredericjaccard.com/ia/partager_donnees.html#quiz","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM14 4H17v1H14ZM22 4H24v1H22ZM27 4H29v1H27ZM30 4H31v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H17v1H14ZM18 5H19v1H18ZM20 5H24v1H20ZM25 5H26v1H25ZM28 5H31v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H14v1H12ZM16 6H17v1H16ZM18 6H22v1H18ZM25 6H32v1H25ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM14 7H18v1H14ZM19 7H24v1H19ZM25 7H27v1H25ZM29 7H31v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM13 8H14v1H13ZM15 8H17v1H15ZM18 8H19v1H18ZM21 8H23v1H21ZM26 8H27v1H26ZM30 8H31v1H30ZM32 8H33v1H32ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H14v1H12ZM20 9H21v1H20ZM24 9H27v1H24ZM28 9H29v1H28ZM30 9H31v1H30ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM15 11H16v1H15ZM17 11H21v1H17ZM22 11H24v1H22ZM25 11H26v1H25ZM27 11H28v1H27ZM30 11H31v1H30ZM32 11H33v1H32ZM4 12H5v1H4ZM6 12H7v1H6ZM10 12H12v1H10ZM13 12H14v1H13ZM15 12H16v1H15ZM20 12H24v1H20ZM25 12H26v1H25ZM27 12H29v1H27ZM31 12H32v1H31ZM35 12H36v1H35ZM38 12H39v1H38ZM40 12H41v1H40ZM7 13H8v1H7ZM13 13H14v1H13ZM15 13H16v1H15ZM18 13H19v1H18ZM20 13H23v1H20ZM28 13H29v1H28ZM31 13H33v1H31ZM34 13H36v1H34ZM37 13H38v1H37ZM39 13H41v1H39ZM9 14H13v1H9ZM14 14H15v1H14ZM16 14H17v1H16ZM18 14H19v1H18ZM20 14H22v1H20ZM23 14H24v1H23ZM25 14H27v1H25ZM28 14H29v1H28ZM31 14H33v1H31ZM34 14H36v1H34ZM40 14H41v1H40ZM6 15H10v1H6ZM14 15H17v1H14ZM18 15H21v1H18ZM22 15H23v1H22ZM26 15H29v1H26ZM33 15H38v1H33ZM5 16H7v1H5ZM9 16H12v1H9ZM13 16H15v1H13ZM16 16H19v1H16ZM22 16H25v1H22ZM28 16H29v1H28ZM32 16H33v1H32ZM34 16H36v1H34ZM37 16H38v1H37ZM40 16H41v1H40ZM4 17H5v1H4ZM7 17H9v1H7ZM18 17H22v1H18ZM23 17H25v1H23ZM27 17H36v1H27ZM37 17H38v1H37ZM40 17H41v1H40ZM5 18H11v1H5ZM14 18H18v1H14ZM19 18H20v1H19ZM23 18H28v1H23ZM29 18H30v1H29ZM31 18H32v1H31ZM37 18H39v1H37ZM40 18H41v1H40ZM4 19H5v1H4ZM6 19H9v1H6ZM11 19H12v1H11ZM13 19H14v1H13ZM15 19H18v1H15ZM21 19H22v1H21ZM23 19H25v1H23ZM26 19H27v1H26ZM31 19H32v1H31ZM34 19H38v1H34ZM39 19H40v1H39ZM4 20H5v1H4ZM8 20H11v1H8ZM12 20H13v1H12ZM17 20H18v1H17ZM19 20H20v1H19ZM21 20H22v1H21ZM24 20H27v1H24ZM28 20H29v1H28ZM30 20H33v1H30ZM34 20H36v1H34ZM39 20H41v1H39ZM8 21H10v1H8ZM13 21H14v1H13ZM15 21H16v1H15ZM17 21H18v1H17ZM21 21H22v1H21ZM24 21H25v1H24ZM26 21H27v1H26ZM31 21H33v1H31ZM34 21H36v1H34ZM37 21H38v1H37ZM39 21H41v1H39ZM6 22H7v1H6ZM8 22H9v1H8ZM10 22H13v1H10ZM14 22H15v1H14ZM16 22H17v1H16ZM18 22H20v1H18ZM24 22H25v1H24ZM26 22H29v1H26ZM30 22H34v1H30ZM38 22H39v1H38ZM40 22H41v1H40ZM4 23H6v1H4ZM8 23H10v1H8ZM11 23H13v1H11ZM14 23H15v1H14ZM17 23H18v1H17ZM22 23H25v1H22ZM26 23H28v1H26ZM31 23H34v1H31ZM35 23H38v1H35ZM5 24H6v1H5ZM7 24H8v1H7ZM9 24H11v1H9ZM14 24H15v1H14ZM19 24H21v1H19ZM24 24H25v1H24ZM28 24H29v1H28ZM34 24H36v1H34ZM39 24H40v1H39ZM5 25H6v1H5ZM11 25H14v1H11ZM15 25H17v1H15ZM18 25H21v1H18ZM23 25H24v1H23ZM25 25H26v1H25ZM27 25H29v1H27ZM31 25H33v1H31ZM34 25H35v1H34ZM40 25H41v1H40ZM4 26H6v1H4ZM8 26H9v1H8ZM10 26H11v1H10ZM14 26H15v1H14ZM17 26H25v1H17ZM27 26H29v1H27ZM30 26H32v1H30ZM34 26H35v1H34ZM37 26H39v1H37ZM40 26H41v1H40ZM5 27H6v1H5ZM8 27H10v1H8ZM12 27H16v1H12ZM18 27H19v1H18ZM22 27H23v1H22ZM24 27H26v1H24ZM27 27H28v1H27ZM30 27H31v1H30ZM33 27H34v1H33ZM35 27H38v1H35ZM4 28H5v1H4ZM6 28H7v1H6ZM9 28H11v1H9ZM13 28H15v1H13ZM16 28H24v1H16ZM25 28H26v1H25ZM27 28H28v1H27ZM31 28H33v1H31ZM34 28H36v1H34ZM40 28H41v1H40ZM5 29H8v1H5ZM14 29H15v1H14ZM16 29H18v1H16ZM20 29H23v1H20ZM27 29H29v1H27ZM30 29H32v1H30ZM34 29H36v1H34ZM40 29H41v1H40ZM4 30H6v1H4ZM8 30H9v1H8ZM10 30H14v1H10ZM16 30H17v1H16ZM18 30H19v1H18ZM20 30H24v1H20ZM26 30H28v1H26ZM29 30H30v1H29ZM31 30H32v1H31ZM35 30H38v1H35ZM40 30H41v1H40ZM6 31H7v1H6ZM8 31H9v1H8ZM11 31H12v1H11ZM13 31H14v1H13ZM15 31H16v1H15ZM18 31H21v1H18ZM22 31H23v1H22ZM26 31H27v1H26ZM30 31H32v1H30ZM33 31H34v1H33ZM35 31H36v1H35ZM37 31H38v1H37ZM39 31H40v1H39ZM4 32H11v1H4ZM13 32H15v1H13ZM16 32H19v1H16ZM23 32H25v1H23ZM31 32H37v1H31ZM38 32H41v1H38ZM12 33H13v1H12ZM14 33H17v1H14ZM18 33H22v1H18ZM23 33H25v1H23ZM27 33H29v1H27ZM32 33H33v1H32ZM36 33H37v1H36ZM39 33H41v1H39ZM4 34H11v1H4ZM12 34H15v1H12ZM19 34H20v1H19ZM23 34H28v1H23ZM29 34H31v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM15 35H16v1H15ZM17 35H22v1H17ZM23 35H24v1H23ZM26 35H27v1H26ZM28 35H29v1H28ZM30 35H33v1H30ZM36 35H37v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM13 36H15v1H13ZM16 36H17v1H16ZM21 36H22v1H21ZM23 36H29v1H23ZM31 36H37v1H31ZM39 36H41v1H39ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM13 37H14v1H13ZM17 37H19v1H17ZM24 37H25v1H24ZM26 37H29v1H26ZM30 37H31v1H30ZM32 37H34v1H32ZM36 37H39v1H36ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H16v1H12ZM17 38H18v1H17ZM19 38H20v1H19ZM21 38H23v1H21ZM24 38H28v1H24ZM29 38H30v1H29ZM33 38H34v1H33ZM35 38H37v1H35ZM40 38H41v1H40ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM15 39H18v1H15ZM22 39H25v1H22ZM26 39H27v1H26ZM28 39H29v1H28ZM31 39H34v1H31ZM36 39H38v1H36ZM4 40H11v1H4ZM12 40H14v1H12ZM15 40H16v1H15ZM18 40H21v1H18ZM22 40H23v1H22ZM27 40H29v1H27ZM32 40H33v1H32ZM34 40H36v1H34ZM37 40H38v1H37ZM40 40H41v1H40Z"}};
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+
+function split(left,right,c=''){
+ return `<div class="split ${c}"><section>${left}</section><section>${right}</section></div>`;
+}
+function lead(eye,title,copy=''){
+ return tag(eye)+`<h2>${title}</h2>${copy?`<p>${copy}</p>`:''}`;
+}
+function reveal(action,open,label){
+ return btn(action,open?T().phrases[0]:(label||T().phrases[1]),open?'outline':'primary','show');
+}
+
+function asNumber(x){return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim().replace('−','-').replace(',','.'))?Number(x.trim().replace('−','-').replace(',','.')):null}
+function exercise(){
+ const e=T().ex[exIdx],s=practice[exIdx],matches=e.fields.map((f,i)=>asNumber(s.ans[i])===f[1]);
+ const done=matches.every(Boolean);
+ return `<article class="stage exercise">
+ <aside>${tag(T().phrases[2])}
+ ${T().ex.map((v,i)=>pick('ex-'+i,`<b>${i+1}</b> ${v.title}${practice[i].pass?' ✓':''}`,i===exIdx)).join('')}
+ ${btn('print',T().phrases[3],'plain','print')}</aside>
+ <section><h2>${e.title}</h2><p>${e.q}</p>
+ <form id="answers" autocomplete="off"><div class="fields">
+ ${e.fields.map(([label,v],i)=>`<label>${label}${exerciseField8(e.fields[i],i,s,matches)}</label>`).join('')}</div>
+ <div class="actions"><button type="submit" class="primary" id="verify">${icon('check')}${T().phrases[4]}</button>${btn('hint',s.hint?T().phrases[5]:T().phrases[6],'outline','light')+btn('exreset',T().phrases[7],'plain','reset')}</div></form>
+ <div id="response">${s.checked?msg(done?T().phrases[8]:matches.filter(Boolean).length+' / '+matches.length+' · '+e.hint,done):''}</div>
+ ${s.hint?msg(e.hint,false):''}
+ <div class="actions">${reveal('solution',s.solution,T().phrases[9])}${s.pass?btn(exIdx<2?'ex-'+(exIdx+1):'nav-3',exIdx<2?T().phrases[10]:T().phrases[11],'primary','next'):''}</div>
+ ${s.solution?`<div class="worked">${esc(e.solution)}</div>`:''}
+ </section></article>`
+}
+function quizView(inside=false){
+ const q=quizState(inside),n=T().quiz.length,i=q.i,item=T().quiz[i],graded=q.given[i]!==undefined&&q.given[i]!==null,correct=graded&&q.given[i]===item?.answer;
+ const scores=T().quiz.map((it,k)=>q.given[k]===it.answer);
+ if(i===n){
+  return `<article class="finish"><h2>${q.given.includes(-1)?T().phrases[12]:T().phrases[13]+" · "+scores.filter(Boolean).length+" / "+n}</h2>
+  ${T().quiz.map((it,k)=>`<details><summary>${q.given[k]===-1?'•':scores[k]?'✓':'×'} &nbsp; ${esc(it.q)}</summary><p><b>${esc(it.options[it.answer])}</b> · ${esc(it.why)}</p></details>`).join('')}
+  <div class="actions">${btn('qreset',T().phrases[14],'outline','reset')+btn(inside?'next':'nav-4',T().phrases[15],'primary','summary')}</div></article>`
+ }
+ const body=`<div class="question">${tag(T().phrases[16]+' '+(i+1)+' / '+n)}
+ <h2>${esc(item.q)}</h2><div class="quizOpts">
+ ${item.options.map((opt,k)=>btn('choice-'+k,`<b>${String.fromCharCode(k+65)}</b><span>${esc(opt)}</span>`,
+ (graded?(k===item.answer?'ok':q.given[i]===k?'bad':''):q.pick===k?'selected':''),'',graded?'disabled':`aria-pressed="${q.pick===k}"`)).join('')}</div>
+ ${graded&&q.given[i]===-1?msg(esc(item.why)):graded?msg((correct?T().phrases[17]:T().phrases[18])+esc(item.why),correct):''}
+ <div class="actions">${graded?btn('qnext',i===n-1?T().phrases[19]:T().phrases[20],'primary','next'):btn('qcheck',inside?T().phrases[21]:T().phrases[22],'primary','check',q.pick==null&&!inside?'disabled':'')}
+ ${btn('qreset',T().phrases[23],'plain','reset')}</div></div>`;
+ return inside?split(body,qrView('quiz'),'quizSlide'):`<article class="stage quizSolo">${body}</article>`;
+}
+
+function summaryPage(){
+ return `<article class="stage summary"><div class="printBtn">${btn('print',T().phrases[24],'primary','print')}</div>${sheet()}</article>`;
+}
+
+function qrView(key,zoom=false){
+ const {size,path,url}=codes[key],live=location.href.split('#')[0]===url.split('#')[0];
+ return `<div class="qrBox"><svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-label="QR · ${url}" role="img"><rect width="${size}" height="${size}" fill="white"/><path fill="black" d="${path}"/></svg>
+ ${live?'':`<small>${T().phrases[25]}</small>`}
+ ${zoom?`<p class="qrAddress">${url}</p>`:btn('zoom-'+key,T().phrases[26],'plain','qr')}
+ ${(zoom||key==='quiz')&&key!=='vote'?btn('openqr-'+key,T().phrases[27],'plain','open'):''}</div>`;
+}
+const group=(action,opts,idx,cl='')=>`<div class="group ${cl}">${opts.map((v,i)=>pick(action+'-'+i,v,i===idx)).join('')}</div>`;
+
+// The directory, timetable and registration rules are invented for the lesson.
+const seq=[4,4,6,5,8,5,5,5,3];
+const directory8=[
+ ['Mila',0,0,0],['Sami',1,1,0],['Léo',0,1,1],['Inès',1,0,1],
+ ['Aya',1,0,0],['Tom',0,0,1],['Lina',0,1,0],['Noé',1,1,1]
+];
+const selected8=(mask,i)=>Boolean(mask&(1<<i));
+function trace8(mask,target=0){
+ const stages=[directory8.map((_,i)=>i)];
+ for(let i=0;i<3;i++){
+  const prev=stages.at(-1),goal=directory8[target][i+1];
+  stages.push(selected8(mask,i)?prev.filter(j=>directory8[j][i+1]===goal):prev.slice())
+ }
+ return stages
+}
+function draftCheck(mask){
+ // Bits 0..4 are extraneous. 5 (purpose) and 6 (tone/length) are needed for this task.
+ const extra=[0,1,2,3,4].filter(i=>selected8(mask,i));
+ const missing=[5,6].filter(i=>!selected8(mask,i));
+ return {extra,missing,ready:!extra.length&&!missing.length}
+}
+const registration8=[['A',4],['B',1],['C',7]];
+function firstApplicants(rows,capacity){
+ const ordered=rows.slice().sort((a,b)=>a[1]-b[1]);
+ if(ordered.length<=capacity)return ordered.map(r=>r[0]);
+ const next=ordered[capacity][1];
+ return ordered.slice(0,capacity).filter(r=>r[1]<next).map(r=>r[0])
+}
+const registrations8=tie=>registration8.map(([code,n])=>[code,tie&&code==='C'?4:n]);
+const truth8=(claim,fact)=>fact===null?2:claim===fact?0:1;
+const assertions8=['fri',17*60,0],sources8=['fri',17*60+30,null];
+const evidence8=(i,ticket=false)=>truth8(assertions8[i],ticket&&i===2?5:sources8[i]);
+function python8(en,mask,target=0){
+ const [data,person,clues,kept,name,line,i]=en?
+ ['pupils','target','clues','matches','name','row','i']:['eleves','cible','indices','resultats','nom','ligne','i'];
+ const nums=[1,2,3].filter(v=>selected8(mask,v-1));
+ return `# 1 = ${en?'class, 2 = workshop, 3 = day':'classe, 2 = atelier, 3 = jour'}
+# 0 / 1 : 1A / 1B, ${en?'drama / choir, Tue / Thu':'théâtre / chorale, mar. / jeu.'}
+${data} = [
+    ${directory8.map(row=>JSON.stringify(row)).join(',\n    ')}
+]
+${person} = ${data}[${target}]
+${clues} = ${JSON.stringify(nums)}
+${kept} = []
+for ${line} in ${data}:
+    if all(${line}[${i}] == ${person}[${i}] for ${i} in ${clues}):
+        ${name} = ${line}[0]
+        ${kept}.append(${name})
+print(len(${kept}), ${kept})`
+}
+
+const small8=text=>`<p class="small8">${text}</p>`;
+const layout8=(left,right,cl='')=>split(left,right,'cols8 '+cl);
+const card8=(title,body,cl='')=>`<div class="card8 ${cl}"><h3>${title}</h3>${body}</div>`;
+const vals8=()=>[['1A','1B'],[T().phrases[28],T().phrases[29]],[T().phrases[30],T().phrases[31]]];
+const labels8=()=>[T().phrases[32],T().phrases[33],T().phrases[34]];
+const pieces8=()=>[T().phrases[35],T().phrases[36],T().phrases[37],T().phrases[38],T().phrases[39],T().phrases[40],T().phrases[41]];
+const prompt8=()=>T().phrases[42];
+const order8=[3,0,1,2,4,5,6];
+function author8(){
+ return `<svg class="art8" aria-hidden="true" viewBox="0 0 520 146" xmlns="http://www.w3.org/2000/svg">
+ <path fill="var(--mint)" d="M0 0h520v146H0z"/>
+ <circle cx="415" cy="67" r="46" fill="var(--soft)"/>
+ <g stroke="var(--green)" fill="none" stroke-width="3" stroke-linecap="round"><path d="M49 49h51M80 70h42M63 91h24m330 7 19-10m-9 22 24-1"/>
+ <path d="m115 100-3 18 20-5-42 24m308-98 8-11m-17 3 4-16" stroke="var(--accent)"/></g>
+ <g transform="translate(149 12) rotate(-6 97 62)">
+ <rect x="10" y="9" width="193" height="111" rx="11" fill="var(--green)"/>
+ <rect width="193" height="111" rx="11" fill="var(--bg)" stroke="var(--green)" stroke-width="4"/>
+ <path d="M5 105 69 48m55 0 64 57" fill="none" stroke="var(--green)" stroke-width="3"/>
+ <path d="M2 10 88 73q8 6 16 0l87-63" stroke="var(--green)" stroke-width="4" fill="var(--mint)"/>
+ <rect x="52" y="31" width="88" height="15" rx="4" fill="var(--green)"/>
+ <circle cx="191" cy="81" r="34" fill="var(--accent)" stroke="var(--bg)" stroke-width="5"/>
+ <g stroke="var(--bg)" stroke-width="4.5" fill="none" stroke-linecap="round"><rect x="180" y="78" width="22" height="17" rx="3"/><path d="M184 77v-5a7 7 0 0 1 14 0v5"/></g></g></svg>`
+}
+function draft8(mask=127,show=false){
+ const items=pieces8();
+ return `<div class="draft8" aria-live="polite">${mask?order8.filter(i=>selected8(mask,i)).map(i=>`<span class="${show?(i<5?'remove8':'retain8'):''}">${items[i]}</span>`).join(' '):T().phrases[43]}</div>`
+}
+function clueButtons8(mask,target){
+ const r=directory8[target],values=vals8();
+ return `<div class="clues8">${labels8().map((f,i)=>{
+ const on=selected8(mask,i);
+ return pick('clue-'+i,`<span>${on?'✓ ':''}${f}</span><b>${values[i][r[i+1]]}</b>`,on)
+ }).join('')}</div>`
+}
+function directoryPanel8(mask,target){
+ const kept=trace8(mask,target).at(-1),values=vals8();
+ const result=kept.length===1?T().phrases[44]:T().phrases[45];
+ return `<div class="directory8"><div class="count8" aria-live="polite"><span>${result}</span><b>${kept.length} / 8</b></div>
+ <div class="list8">${directory8.map(([name,c,a,d],i)=>{
+ const on=kept.includes(i);
+ return `<div class="${on?'match8':'out8'}"><span class="avatar8">${on?name[0]:'×'}</span><div><b>${name} · ${values[0][c]}</b><span>${values[1][a]} · ${values[2][d]}</span></div></div>`
+ }).join('')}</div></div>`
+}
+function describe8(mask,target){
+ const ids=trace8(mask,target).at(-1);
+ return ids.length===1?msg(`<b>${directory8[ids[0]][0]}</b> · ${T().phrases[46]}`,false):
+ small8(mask?T().phrases[47]:T().phrases[48])
+}
+const verdicts8=()=>[T().phrases[49],T().phrases[50],T().phrases[51]];
+const claims8=()=>[T().phrases[52],T().phrases[53],T().phrases[54]];
+function proof8(i,ticket){
+ return [T().phrases[55],T().phrases[56],ticket?T().phrases[57]:T().phrases[58]][i]
+}
+function poster8(ticket=false){
+ return `<div class="poster8">
+ <div class="banner8"><svg viewBox="0 0 350 130" aria-hidden="true" preserveAspectRatio="none">
+ <path fill="var(--mint)" d="M0 0h350v130H0Z"/><path fill="var(--soft)" d="M168 0 91 130h177L185 0Z"/>
+ <path fill="var(--green)" d="M0 0h350v130h-61q-3-25 9-49-58-6-83-68-45 34-80 0Q110 75 52 81q12 24 9 49H0Z"/>
+ <path fill="none" stroke="var(--mint)" stroke-width="2" d="M57 0Q53 40 16 65m63-65Q60 65 16 72M293 0q4 40 41 65M271 0q19 65 63 72M135 0q40 35 80 0"/>
+ <path fill="var(--accent)" d="M0 76h50v9H0Zm350 0h-50v9h50ZM175 28l7 17 18 1-14 12 4 17-15-9-15 9 4-17-14-12 18-1Z"/></svg>
+ <div>${T().phrases[59]}</div></div>
+ <div class="posterText8"><strong>${T().phrases[60]}</strong>
+ <div><span>${T().phrases[61]}</span><b>${T().phrases[62]}</b></div>
+ <div><span>${T().phrases[63]}</span><b>${T().phrases[64]}</b></div></div></div>
+ ${ticket?`<div class="ticket8"><div><b>${T().phrases[65]}</b><span>${T().phrases[66]}</span></div><strong>${T().phrases[67]}</strong></div>`:''}`
+}
+function evidencePanel8(state,ticket=false){
+ const i=state.claim,correct=evidence8(i,ticket),choice=state.answers[i],shown=state.open[i];
+ return `<div class="claim8">${group('claim',claims8().map((x,k)=>T().phrases[68]+' '+(k+1)+(state.open[k]?(state.answers[k]===null?' ·':state.answers[k]===evidence8(k,ticket)?' ✓':' ×'):'')),i)}
+ <blockquote>${claims8()[i]}</blockquote>
+ ${group('verdict',verdicts8(),choice,'verdict8')}
+ <div class="actions">${reveal('evidence',shown,T().phrases[69])}${i<2&&shown?btn('claim-'+(i+1),T().phrases[70],'outline','next'):''}</div>
+ ${shown?msg(`<b>${verdicts8()[correct]}</b> · ${proof8(i,ticket)}`,choice===null||choice===correct):''}</div>`
+}
+
+function opening8(){
+ const c=current(),show=c.reveal[0];
+ return layout8(lead(T().phrases[71],T().phrases[72],
+ T().phrases[73])+
+ group('vote',[T().phrases[74],T().phrases[75],T().phrases[76]],c.vote)+
+ `<div class="actions">${reveal('reveal',show,T().phrases[77])}</div>`+
+ (show?small8(T().phrases[78]):''),
+ `<div class="letter8">${author8()}<div class="inside8"><h3>${T().phrases[79]}</h3>${draft8(127,show)}<div class="foot8">${icon('edit')}${T().phrases[80]}</div></div></div>`,'hero intro8')
+}
+function route8(){
+ const c=current(),remote=!!c.remote,shown=c.reveal[1];
+ return layout8(lead(T().phrases[81],T().phrases[82],
+ T().phrases[83])+
+ group('remote',[T().phrases[84],T().phrases[85]],c.remote)+
+ `<div class="actions">${reveal('reveal',shown,T().phrases[86])}</div>`+
+ (shown?msg(remote?T().phrases[87]:T().phrases[88]):''),
+ `<div class="route8"><div class="device8">${icon('screen',34)}<b>${T().phrases[89]}</b><span>${T().phrases[90]}</span>${shown&&!remote?`<span class="model8">${T().phrases[91]}</span>`:''}</div>
+ <div class="traffic8 ${shown&&remote?'live8':''}">${shown?remote?`<span>${T().phrases[92]} →</span><span>← ${T().phrases[93]}</span>`:T().phrases[94]:'?'}</div>
+ <div class="device8 online8 ${shown&&!remote?'idle8':''}">${icon('globe',34)}<b>${T().phrases[95]}</b>${shown?`<span class="model8">${remote?T().phrases[96]:T().phrases[97]}</span>`:''}</div></div>`+
+ small8(T().phrases[98]))
+}
+function clues8(){
+ const c=current();
+ return layout8(lead(T().phrases[99],T().phrases[100],
+ T().phrases[101])+
+ clueButtons8(c.mask,0)+describe8(c.mask,0)+
+ `<div class="actions">${btn('openqr-confiance',T().phrases[102],'outline','sliders')+btn('zoom-confiance',T().phrases[103],'plain','qr')+btn('noClue',T().phrases[104],'plain','reset')}</div>`,
+ directoryPanel8(c.mask,0))
+}
+function short8(){
+ const c=current(),mask=c.draft,check=draftCheck(mask);
+ const names=[...labels8(),T().phrases[105],T().phrases[106],T().phrases[107],T().phrases[108]];
+ const tip=check.missing.length?T().phrases[109]:check.extra.length?T().phrases[110]:T().phrases[111];
+ return layout8(lead(T().phrases[112],T().phrases[113],
+ T().phrases[114])+
+ `<div class="edits8">${order8.map(i=>pick('part-'+i,(selected8(mask,i)?'✓ ':'+ ')+names[i],selected8(mask,i))).join('')}</div>
+ <div class="actions">${btn('checkPrompt',T().phrases[115],'primary','check')+btn('resetPrompt',T().phrases[116],'plain','reset')}</div>`+
+ (c.checked?msg(tip,check.ready):''),card8(T().phrases[117],draft8(mask))+
+ (c.checked&&check.ready?card8(T().phrases[118],`<p>${T().phrases[119]}</p>`,'answer8'):small8(T().phrases[120])))
+}
+function challengeSlide8(){
+ return layout8(lead(T().phrases[121],T().phrases[122],
+ T().phrases[123])+
+ `<div class="steps8">${T().cases.map((x,i)=>`<div><b>${i+1}</b>${x.title}</div>`).join('')}</div>
+ <div class="actions">${btn('openqr-defi-partage',T().phrases[124],'primary','open')}</div>`,
+ qrView('defi-partage'),'quizSlide')
+}
+function sourceSlide8(){
+ const c=current();
+ return layout8(lead(T().phrases[125],T().phrases[126])+
+ evidencePanel8(c.source),
+ poster8()+`<div class="actions">${btn('openqr-hallucinations',T().phrases[127],'outline','open')+btn('zoom-hallucinations',T().phrases[128],'plain','qr')}</div>`)
+}
+function decide8(){
+ const c=current(),open=c.reveal[6],rows=registrations8(c.tie),chosen=firstApplicants(rows,2);
+ const feedback=chosen.length===2?T().phrases[129]:T().phrases[130];
+ return layout8(lead(T().phrases[131],T().phrases[132],
+ T().phrases[133])+
+ `<div class="actions">${reveal('reveal',open,T().phrases[134])}</div>`+
+ (open?msg(feedback,chosen.length===2):''),
+ card8(T().phrases[135],`<div class="registry8">${rows.map(([id,n])=>`<div class="${open?chosen.includes(id)?'kept8':c.tie?'pending8':'':''}"><b>${id}</b><span>${lang==='fr'?'16 h 0'+n:'4:0'+n+' pm'}</span><strong>${open?chosen.includes(id)?'✓':c.tie?'?':'–':''}</strong></div>`).join('')}</div>
+ ${btn('tie',c.tie?T().phrases[136]:T().phrases[137],'outline','swap')}`))
+}
+function closing8(){
+ const open=current().reveal[8];
+ return layout8(lead(T().phrases[138],T().phrases[139])+
+ takeaways8(),card8(T().phrases[140],
+ `<p>${T().phrases[141]}</p>
+ <div class="actions">${reveal('reveal',open,T().phrases[142])}</div>`+
+ (open?draft8(96)+small8(T().phrases[143]):'') ))
+}
+function course(){
+ const view=[opening8,route8,clues8,short8,challengeSlide8,sourceSlide8,decide8,()=>quizView(true),closing8][step];
+ return `<article class="stage lesson8 step${step}">${view()}</article>`
+}
+
+function breakdown8(mask,target,depth){
+ const steps=trace8(mask,target),active=labels8().map((x,i)=>selected8(mask,i)?i:-1).filter(i=>i>=0);
+ const out=steps.at(-1).length;
+ const intro=small8(T().phrases[144]);
+ if(depth===0)return `<div class="chain8"><span>${T().phrases[145]} · 8</span>${active.map(i=>icon('next')+`<span>${labels8()[i]} · ${steps[i+1].length}</span>`).join('')}</div>`+intro;
+ if(depth===1)return `<div class="math">8 ${active.map(()=> '÷ 2').join(' ')} = ${out}</div>`+small8(T().phrases[146]);
+ return `<pre id="python">${esc(python8(lang==='en',mask,target))}</pre><div class="actions">${btn('copy',T().phrases[147],'outline','copy')}</div>`+
+ small8(T().phrases[148])
+}
+function explore8(){
+ const l=lab(),r=directory8[l.person];
+ return layout8(lead(T().phrases[149],T().phrases[150],
+ T().phrases[151])+
+ `<div class="person8">${tool('person-0',T().phrases[152],'back')}<b>${T().phrases[153]} · ${r[0]}</b>${tool('person-1',T().phrases[154],'next')}</div>
+ ${clueButtons8(l.mask,l.person)}${describe8(l.mask,l.person)}`,
+ directoryPanel8(l.mask,l.person))+
+ `<div class="deep"><div class="tableTitle"><h3>${T().phrases[155]}</h3>
+ ${group('depth',[T().phrases[156],T().phrases[157],'Python'],l.depth)}</div>${breakdown8(l.mask,l.person,l.depth)}</div>`
+}
+const resolved8=(l,i)=>T().cases[i].rows.every((r,j)=>l.picks[i][j]===r[2]);
+function challenge8(){
+ const l=lab(),i=l.round,j=l.index[i],item=T().cases[i],answers=l.picks[i],selected=answers[j];
+ const [q,opts,correct,hint]=item.rows[j],ok=selected===correct,won=resolved8(l,i);
+ const parts=[T().phrases[158],T().phrases[159],T().phrases[160]];
+ const other=T().cases.findIndex((_,n)=>!resolved8(l,n));
+ const next=item.rows.findIndex((r,n)=>answers[n]!==r[2]);
+ const nav=T().cases.map((c,k)=>pick('round-'+k,`<b>${k+1}</b> ${c.title}${resolved8(l,k)?' ✓':''}`,k===i)).join('');
+ return `<div class="cases8">${nav}</div>`+
+ layout8(lead(T().phrases[161],item.title,item.context)+
+ `<div class="status8">${parts.map((v,k)=>pick('row-'+k,v+(answers[k]===item.rows[k][2]?' ✓':''),k===j)).join('')}</div>`+
+ (won?msg(item.why):small8(T().phrases[162])),
+ card8(q,`<div class="quizOpts">${opts.map((opt,k)=>pick('answer-'+k,`<b>${String.fromCharCode(65+k)}</b><span>${opt}</span>`,selected===k)).join('')}</div>`+
+ (won?`<div class="actions">${other<0?btn('labfree',T().phrases[163],'primary','next'):btn('round-'+other,T().phrases[164],'primary','next')}</div>`:
+ ok?`<div class="actions">${btn('row-'+next,parts[next],'primary','next')}</div>`:
+ selected!==null?msg(hint,false):`<div class="actions">${btn('labhint',l.hint?T().phrases[165]:T().phrases[166],'plain','light')}</div>${l.hint?small8(hint):''}`)))
+}
+function labView(){
+ const g=mode==='challenge';
+ return `<article class="stage lab lab8"><div class="labHeader"><div class="group">
+ ${pick('labfree',T().phrases[167],!g)+pick('labchallenge',T().phrases[168],g)}</div>
+ ${btn('labreset',T().phrases[169],'plain','reset')}</div>${g?challenge8():explore8()}</article>`
+}
+function morePage(){
+ const x=labs.free.documents,ticket=x.ticket,v=x.tests[+ticket];
+ return `<article class="stage extra extra8"><div class="labHeader"><div class="group">${pick('ticket-0',T().phrases[170],!ticket)+pick('ticket-1',T().phrases[171],ticket)}</div>
+ ${btn('docreset',T().phrases[172],'plain','reset')}</div>`+
+ layout8(lead(T().phrases[173],T().phrases[174],
+ T().phrases[175])+
+ evidencePanel8(v,ticket),poster8(ticket)+small8(T().phrases[176]))+
+ `<details><summary>${T().phrases[177]}</summary>
+ <p>${T().read[5][1]}</p><p>${T().read[5][2]}</p></details>
+ <details><summary>${T().phrases[178]}</summary>
+ <p><a href="https://www.cnil.fr/fr/definition/donnee-personnelle">${T().phrases[179]}</a></p>
+ <p><a href="https://infotrack.unige.ch/verifier-productions-IA-generatives">${T().phrases[180]}</a></p></details></article>`
+}
+
+function exerciseField8([label,value,options],i,s,matches){
+ const attrs=`id="field-${i}" aria-label="${esc(label)}" ${s.checked?`aria-invalid="${!matches[i]}"`:''}`;
+ if(!options)return `<input ${attrs} type="text" inputmode="numeric" autocomplete="off" maxlength="3" value="${esc(s.ans[i])}">`;
+ return `<select ${attrs}><option value="">${T().phrases[181]}</option>${options.map((x,j)=>`<option value="${j}" ${s.ans[i]===String(j)?'selected':''}>${esc(x)}</option>`).join('')}</select>`
+}
+function takeaways8(){
+ return `<dl class="three key8">
+ <dt>${T().phrases[182]}</dt><dd>${T().phrases[183]}</dd>
+ <dt>${T().phrases[184]}</dt><dd>${T().phrases[185]}</dd>
+ <dt>${T().phrases[186]}</dt><dd>${T().phrases[187]}</dd></dl>`
+}
+function sheet(){
+ const labels=[T().phrases[188],'1A',T().phrases[189],T().phrases[190]];
+ return `<div class="sheet sheet8">${tag(T().phrases[191])}<h2>${T().title}</h2>
+ ${takeaways8()}
+ <h3>${T().phrases[192]}</h3>
+ <p>${T().phrases[193]}</p>
+ <h3>${T().phrases[194]}</h3>
+ <p>${T().phrases[195]}</p>
+ <div class="chain8">${trace8(7).map((v,i)=>`<span>${labels[i]} · ${v.length}</span>`).join(icon('next'))}</div>
+ <p>${T().phrases[196]}</p>
+ <h3>${T().phrases[197]}</h3>
+ <p>${T().phrases[198]}</p>
+ <div class="sample8">${prompt8()}</div>
+ <h3>${T().phrases[199]}</h3>
+ <p>${T().phrases[200]}</p>
+ <div class="proofs8">${claims8().map((v,i)=>`<div><b>${verdicts8()[evidence8(i)]}</b><span>${v}</span></div>`).join('')}</div>
+ <p>${T().phrases[201]}</p></div>`
+}
+function printSheets(){
+ $('printOnly').innerHTML=sheet()+`<section class="handout hand8"><h2>${T().phrases[202]}</h2>
+ <p>${T().phrases[203]} ______________________ &ensp; ${T().phrases[204]} ________ &ensp; Date __________</p>
+ ${T().ex.map((e,i)=>`<h3>${i+1}. ${e.title}</h3><p>${esc(e.q)}</p>
+ ${i===1?`<p>${T().phrases[205]}</p>`:i===2?`<p>${verdicts8().join(' · ')}</p>`:''}
+ ${e.fields.map(f=>`<div class="dotted">${i===1&&f===e.fields[0]?T().phrases[206]:f[0]}</div>`).join('')}<div class="dotted">${T().phrases[207]}</div>`).join('')}</section>`
+}
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+let lang=startLanguage(),teaching=false,section=0,step=0,mode='free',exIdx=0,modal='',notesWindow=null;
+const routes=['cours','laboratoire','exercices','quiz','resume','approfondir'];
+const emptyQuiz=()=>({i:0,pick:null,given:[]});
+const freshSource8=()=>({claim:0,answers:[null,null,null],open:[false,false,false]});
+const freshDocs8=()=>({ticket:false,tests:[freshSource8(),freshSource8()]});
+function emptyLesson(){
+ return {vote:null,remote:1,mask:0,toured:false,draft:127,checked:false,edited:false,tie:false,compared:false,source:freshSource8(),reveal:Array(9).fill(false),quiz:emptyQuiz()}
+}
+const blankLab=()=>({mask:0,person:0,depth:0,round:0,hint:false,index:[0,0,0],picks:Array.from({length:3},()=>[null,null,null]),documents:freshDocs8()});
+const blankEx=i=>({ans:T().ex[i].fields.map(()=>''),pass:false,checked:false,hint:false,solution:false});
+const sharedKey='fj-partage-v1';
+let lessons=[emptyLesson(),emptyLesson()],labs={free:blankLab(),challenge:blankLab()},test=emptyQuiz(),practice=[0,1,2].map(blankEx);
+const lab=()=>labs[mode],current=()=>lessons[+teaching],quizState=inside=>inside?current().quiz:test;
+let returnStep=null,demo=null;
+function finishDemo(){
+ if(!demo)return;
+ ({labs,practice,test,mode}=demo);
+ demo=null;
+}
+function remember(){
+ if(demo)return;
+ try{localStorage.setItem(sharedKey,JSON.stringify({practice,labs,test}))}catch{}
+}
+function restore(){
+ try{
+  const o=JSON.parse(localStorage.getItem(sharedKey));
+  if(!o)return;
+  const int=(v,n)=>Number.isInteger(v)&&v>=0&&v<=n;
+  const opt=v=>v===null||int(v,2),bool=v=>typeof v==='boolean';
+  const list=(v,n,f)=>Array.isArray(v)&&v.length===n&&v.every(f);
+  const doc=v=>v&&int(v.claim,2)&&list(v.answers,3,opt)&&list(v.open,3,bool);
+  for(const k of ['free','challenge']){
+   const v=o.labs?.[k];
+   if(v&&int(v.mask,7)&&int(v.person,7)&&int(v.depth,2)&&int(v.round,2)&&bool(v.hint)&&list(v.index,3,x=>int(x,2))&&list(v.picks,3,a=>list(a,3,opt))&&bool(v.documents?.ticket)&&list(v.documents.tests,2,doc))labs[k]=v
+  }
+  if(list(o.practice,3,(p,i)=>p&&list(p.ans,T().ex[i].fields.length,a=>typeof a==='string'&&a.length<=3)&&[p.hint,p.solution,p.pass,p.checked].every(bool)))practice=o.practice;
+  if(o.test&&int(o.test.i,5)&&opt(o.test.pick)&&Array.isArray(o.test.given)&&o.test.given.length<=5&&o.test.given.every(x=>x===-1||opt(x)))test=o.test;
+ }catch{}
+}
+let fromQR=false;
+function syncHash(){
+ const dest=section===0?'cours-'+(step+1):section===1&&mode==='challenge'?'defi-partage':section===5?'hallucinations':routes[section];
+ try{history.replaceState(null,'','#'+dest)}catch{}
+}
+function readRoute(first=false){
+ finishDemo();
+ const fragment=location.hash.slice(1);
+ fromQR=Object.hasOwn(codes,fragment);
+ let n=routes.indexOf(fragment);returnStep=null;teaching=false;
+ if(/^cours-[1-9]$/.test(fragment)){step=+fragment.at(-1)-1;n=0}
+ else if(fragment==='confiance'||fragment==='laboratoire'){n=1;mode='free'}
+ else if(fragment==='defi-partage'){n=1;mode='challenge'}
+ else if(fragment==='hallucinations'){n=5}
+ else if(n<0||n===0)step=0;
+ section=Math.max(0,n);
+}
+function navTo(n){
+ if(n!==0)teaching=false;
+ if(n===0){finishDemo();returnStep=null}
+ if(n!==1&&n!==3&&n!==5)returnStep=null;
+ section=n;syncHash();render(true)
+}
+function gotoSlide(idx){
+ step=Math.max(0,Math.min(8,idx));section=0;returnStep=null;finishDemo();
+ syncHash();render(true)
+}
+function pending8(){
+ const c=current();
+ return [0,1,6].includes(step)&&!c.reveal[step]||step===5&&!c.source.open[c.source.claim]
+}
+function clicker8(){
+ if(!teaching)return '';
+ const c=current();
+ if(step===2&&!c.toured&&c.mask!==7)return 'clue-'+[0,1,2].find(i=>!selected8(c.mask,i));
+ if(step===3&&!c.edited)return 'example';
+ if(step===6&&c.reveal[6]&&!c.compared)return 'tie';
+ return ''
+}
+function nextLabel8(){
+ const action=clicker8();
+ if(action.startsWith('clue'))return T().phrases[208];
+ if(action==='example')return T().phrases[209];
+ if(action==='tie')return T().phrases[210];
+ if(step===5&&!pending8()&&current().source.claim<2)return T().phrases[211];
+ return pending8()?T().phrases[212]:T().phrases[213]
+}
+function advance(delta){
+ if(delta>0&&clicker8()){doAction(clicker8());return}
+ const c=current();
+ if(delta>0&&pending8()){doAction(step===5?'evidence':'reveal');return}
+ if(delta>0&&step===5&&c.source.claim<2){doAction('claim-'+(c.source.claim+1));return}
+ if(step===7&&delta>0&&c.quiz.i<5){
+  if(c.quiz.given[c.quiz.i]!=null){doAction('qnext');return}
+  if(c.quiz.pick!=null||teaching){doAction('qcheck');return}
+ }
+ if(step===8&&delta>0){if(teaching){teaching=false;gotoSlide(0)}else navTo(4);return}
+ gotoSlide(step+delta)
+}
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[214])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+function nav(){
+ const direct=fromQR&&!teaching&&!demo&&[1,3,5].includes(section);
+ document.body.classList.toggle('direct',direct);
+ if(!direct)fromQR=false;
+ document.querySelector('meta[name=description]').content=T().description;
+ $('teacher').hidden=!!demo;
+ $('teacher').className=teaching?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teaching));
+ $('teacher').innerHTML=icon('screen')+(teaching?T().phrases[215]:T().phrases[216]);
+ const icons=['book','sliders','edit','quiz','summary','more'];
+ $('nav').setAttribute('aria-label',T().phrases[217]);
+ $('nav').innerHTML=teaching||demo?'':T().nav.map((s,i)=>btn('nav-'+i,s,'tab',icons[i],i===section?'aria-current="page"':'')).join('');
+ const info=[T().tips[step],mode==='challenge'?T().phrases[218]:T().phrases[219],T().phrases[220],T().phrases[221],T().phrases[222],T().phrases[223]];
+ $('instruction').innerHTML=icon('light',22)+`<span>${info[section]}</span>`+
+ (direct?btn('fullcourse',T().phrases[224],'plain','book'):section===0?btn('toc',T().phrases[225],'plain','list'):returnStep!=null?btn('tocourse',T().phrases[226],'plain','back'):'');
+}
+function courseBar(){
+ const end=step===8;
+ const q=current().quiz;
+ const qAction=step===7&&q.i<5? (q.given[q.i]!=null?T().phrases[227]:teaching||q.pick!=null?T().phrases[228]:T().phrases[229]):'';
+ return `<div class="courseBar">
+ ${btn('prev',T().phrases[230],'prev','back',step===0?'disabled':'')}
+ <div class="position"><div class="rail">${T().steps.map((s,i)=>btn('step-'+i,'',i===step?'here':i<step?'past':'','',`title="${s}" aria-label="${s}" ${step===i?'aria-current="step"':''}`)).join('')}</div>
+ <strong>${T().steps[step]}</strong></div>
+ ${teaching?btn('notes',T().phrases[231],'plain noteBtn','note'):btn('reading',T().phrases[232],'plain noteBtn','book')}
+ ${btn('next',(qAction||(end?teaching?T().phrases[233]:T().phrases[234]:nextLabel8()))+icon('next'),'primary next')}
+ </div>`
+}
+function render(top=false){
+ document.body.classList.toggle('teach',teaching);
+ nav();
+ $('main').innerHTML=[course,labView,exercise,()=>quizView(false),summaryPage,morePage][section]();
+ $('bar').innerHTML=section===0?courseBar():`<div class="subBar">${btn('tocourse',T().phrases[235],'plain','back')+(demo?'':btn('resetall',T().phrases[236],'plain','reset'))}</div>`;
+ $('printOnly').replaceChildren();
+ remember();
+ updateNotes();
+ if(top){window.scrollTo({top:0,behavior:'instant'});$('main').focus({preventScroll:true})}
+}
+function notesMarkup(){
+ const [aim,task,result]=T().notes[step];
+ return tag(T().steps[step]+' · '+seq[step]+' min')+`<h2>${aim}</h2><p>${task}</p><h3>${T().phrases[237]}</h3><p>${result}</p><hr>
+ <p>${step<8?T().phrases[238]+' · '+T().steps[step+1]:T().phrases[239]}</p>`;
+}
+function updateNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.documentElement.lang=lang;
+  doc.title=T().phrases[240];
+  doc.body.innerHTML=`<style>body{font:20px/1.45 sans-serif;padding:5%;background:#FBFAF6;color:#20241F}h2,h3{color:#155E4C}hr{border:1px solid #D8D5CB}</style>`+notesMarkup();
+ }catch{}
+}
+function popup(k){
+ const dlg=$('popup');modal=k;
+ let title,html;
+ if(k==='toc'){
+  title=T().phrases[241];
+  html=`<div class="toc">${T().steps.map((s,i)=>btn('step-'+i,s+`<small>${teaching?seq[i]+' min':i===step?'●':''}</small>`,step===i?'selected':'')).join('')}</div>
+  <p>${T().phrases[242]}</p>
+  ${btn('restartLesson',T().phrases[243],'plain','reset')}
+  <p class="author">Frédéric Jaccard · <a href="mailto:frederic.jaccard@eduvaud.ch">frederic.jaccard@eduvaud.ch</a></p>`;
+ }else if(Object.hasOwn(codes,k)){
+  title=k==='quiz'?T().phrases[244]:k==='confiance'?T().phrases[245]:k==='hallucinations'?T().phrases[246]:T().phrases[247];
+  html=qrView(k,true);
+ }else if(k==='reading'){
+  const [name,...paras]=T().read[step];
+  title=name;
+  html=paras.map(text=>`<p>${text}</p>`).join('');
+ }else if(k==='notes'){
+  title=T().phrases[248];
+  html=`<div class="panelNotes"><p class="notice">${T().phrases[249]}</p>
+  ${btn('window',T().phrases[250],'primary','open')}<details><summary>${T().phrases[251]}</summary>${notesMarkup()}</details></div>`;
+ }
+ else {title=T().phrases[252];html=`<p>${T().phrases[253]}</p>
+ <div class="actions">${btn('close',T().phrases[254])+btn('erase',T().phrases[255],'primary','reset')}</div>`}
+ dlg.innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[256],'close')}</div>`+html;
+ if(!dlg.open)dlg.showModal();
+}
+let noticeTimer;
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[257])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[258]:T().phrases[259])}
+}
+function doAction(raw){
+ const [a,j]=raw.split('-'),n=+j,c=current(),l=lab(),e=practice[exIdx],q=quizState(section===0);
+ const d=labs.free.documents,v=section===5?d.tests[+d.ticket]:c.source;
+ if($('popup').open)$('popup').close();
+ switch(a){
+ case 'nav':return navTo(n);
+ case 'tocourse':if(returnStep!=null){teaching=returnStep.was;step=returnStep.idx;returnStep=null}return navTo(0);
+ case 'prev':return advance(-1);
+ case 'next':return advance(1);
+ case 'step':return gotoSlide(n);
+ case 'close':return;
+ case 'zoom':return popup(j==='defi'?'defi-partage':j);
+ case 'reading':case 'toc':case 'notes':case 'resetall':return popup(a);
+ case 'restartLesson':lessons[+teaching]=emptyLesson();return gotoSlide(0);
+ case 'erase':labs={free:blankLab(),challenge:blankLab()};practice=[0,1,2].map(blankEx);lessons=[emptyLesson(),emptyLesson()];test=emptyQuiz();step=0;exIdx=0;syncHash();notice(T().phrases[260]);break;
+ case 'window':notesWindow=window.open('','fj-partage-notes','width=530,height=660,resizable=yes,scrollbars=yes');if(!notesWindow){notice(T().phrases[261]);return}return updateNotes();
+ case 'fullcourse':fromQR=false;step=0;return navTo(0);
+ case 'openqr':
+  if(teaching){demo={labs,practice,test,mode};labs={free:blankLab(),challenge:blankLab()};test=emptyQuiz();practice=[0,1,2].map(blankEx)}
+  returnStep={was:teaching,idx:step};
+  if(j==='confiance'){mode='free';if(demo)labs.free.mask=c.mask;return navTo(1)}
+  if(j==='defi'){mode='challenge';return navTo(1)}
+  if(j==='hallucinations'){labs.free.documents.ticket=true;labs.free.documents.tests[1].claim=2;return navTo(5)}
+  test=emptyQuiz();return navTo(3);
+ case 'vote':c.vote=n;break;
+ case 'reveal':c.reveal[step]=!c.reveal[step];break;
+ case 'remote':c.remote=n;break;
+ case 'clue':if(section===0){c.mask^=1<<n;if(c.mask===7)c.toured=true}else l.mask^=1<<n;break;
+ case 'noClue':c.mask=0;c.toured=false;break;
+ case 'part':c.draft^=1<<n;c.checked=false;break;
+ case 'resetPrompt':c.draft=127;c.checked=c.edited=false;break;
+ case 'example':c.draft=96;c.edited=true;c.checked=true;break;
+ case 'checkPrompt':c.checked=true;if(draftCheck(c.draft).ready)c.edited=true;break;
+ case 'tie':c.tie=!c.tie;c.compared=true;c.reveal[6]=false;break;
+ case 'claim':v.claim=n;break;
+ case 'verdict':v.answers[v.claim]=n;v.open[v.claim]=false;break;
+ case 'evidence':v.open[v.claim]=!v.open[v.claim];break;
+ case 'ticket':if(+d.ticket!==n){d.ticket=!!n;d.tests[n].claim=2}break;
+ case 'docreset':labs.free.documents=freshDocs8();break;
+ case 'labfree':case 'labchallenge':mode=a==='labfree'?'free':'challenge';syncHash();break;
+ case 'labreset':labs[mode]=blankLab();if(mode==='free')labs.free.documents=d;return render(true);
+ case 'person':l.person=(l.person+(n?1:7))%8;break;
+ case 'depth':l.depth=n;break;
+ case 'round':l.round=n;l.hint=false;break;
+ case 'row':l.index[l.round]=n;l.hint=false;break;
+ case 'labhint':l.hint=!l.hint;break;
+ case 'answer':l.picks[l.round][l.index[l.round]]=n;l.hint=false;break;
+ case 'copy':return copyCode();
+ case 'ex':exIdx=n;return render(true);
+ case 'exreset':practice[exIdx]=blankEx(exIdx);break;
+ case 'hint':e.hint=!e.hint;break;
+ case 'solution':e.solution=!e.solution;break;
+ case 'check':e.checked=true;e.pass=T().ex[exIdx].fields.every((f,k)=>asNumber(e.ans[k])===f[1]);break;
+ case 'choice':q.pick=n;break;
+ case 'qcheck':q.given[q.i]=q.pick??-1;break;
+ case 'qnext':q.i=Math.min(T().quiz.length,q.i+1);q.pick=null;return render(true);
+ case 'qreset':if(section===0)c.quiz=emptyQuiz();else test=emptyQuiz();break;
+ case 'print':printSheets();window.print();return;
+ default:return;
+ }
+ render();
+}
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+$('teacher').onclick=()=>{
+ if(!teaching){lessons[1]=emptyLesson();if(section!==0)step=0}
+ teaching=!teaching;returnStep=null;navTo(0)
+};
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ if(ev.target===$('popup')){const r=ev.target.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)ev.target.close();return}
+ const target=ev.target.closest('[data-act], [data-row]');
+ if(!target||target.disabled)return;
+ const act=target.dataset.act||target.dataset.row;
+ doAction(act);
+ if(!document.contains(target)&&!$('popup').open&&!act.startsWith('nav-')&&!act.startsWith('step-')){
+  const b=document.querySelector('button[data-act="'+act+'"]');
+  if(b)b.focus({preventScroll:true});
+ }
+});
+function onField8(ev){
+ const el=ev.target;
+ if(!el.id.startsWith('field-'))return;
+ const entry=practice[exIdx];
+ if(el.tagName==='INPUT')el.value=el.value.slice(0,3);
+ entry.ans[+el.id.split('-')[1]]=el.value;entry.checked=entry.pass=false;
+ el.removeAttribute('aria-invalid');$('response').replaceChildren();remember();
+}
+document.addEventListener('input',onField8);
+document.addEventListener('change',onField8);
+document.addEventListener('submit',ev=>{ev.preventDefault();doAction('check');$('verify').focus({preventScroll:true})});
+document.addEventListener('keydown',ev=>{
+ if($('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey||ev.target.matches('input,textarea,select'))return;
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback')){toggleFS();return}
+ if(section!==0)return;
+ if(['ArrowRight','PageDown','ArrowLeft','PageUp'].includes(ev.key)){
+  ev.preventDefault();advance(['ArrowRight','PageDown'].includes(ev.key)?1:-1)
+ }
+});
+window.addEventListener('beforeprint',printSheets);
+window.addEventListener('afterprint',()=>$('printOnly').replaceChildren());
+window.addEventListener('hashchange',()=>{readRoute();render(true)});
+restore();readRoute(true);applyLang();
+
+</script>
+</body>
+</html>

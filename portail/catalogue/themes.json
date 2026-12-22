@@ -111,6 +111,24 @@
       }
     }
   },
+  "intelligence_artificielle": {
+    "title": {
+      "fr": "Intelligence artificielle",
+      "en": "Artificial intelligence"
+    },
+    "emoji": "🤖",
+    "colors": {
+      "background": "#E3F0EA",
+      "border": "#B9D7CB",
+      "text": "#155E4C"
+    },
+    "subthemes": {
+      "parcours-ia": {
+        "fr": "Parcours interactif",
+        "en": "Interactive course"
+      }
+    }
+  },
   "enjeux_sociaux": {
     "title": {
       "fr": "Enjeux sociaux",

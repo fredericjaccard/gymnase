@@ -1,0 +1,1177 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Comparez deux programmes de morpion, puis faites changer une prédiction en ajoutant un exemple au vestiaire d’un club de hockey.">
+<title>Qu’est-ce qui fait changer une prédiction ? · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+.caseTabs{justify-content:center;margin:0 0 9px}
+.caseArt{border-radius:24px;background:radial-gradient(circle,var(--line) .9px,transparent 1.1px) 50% 50% / 19px 19px}
+.caseArt svg,.ruler,.jersey{display:block;width:100%;margin:auto}
+.caseArt svg{max-height:365px}
+.opening .feedback{margin-top:10px}
+.opening:has(.feedback) .caseArt svg{max-height:260px}
+.opening .options,.opening .group,.match .group{gap:8px}
+.caption,.sample{font-size:.95em;color:var(--ink);margin:14px auto}
+.board{display:grid;width:100%;grid-template-columns:repeat(3,1fr);aspect-ratio:1;gap:3px;background:var(--green);margin:18px auto;border-radius:3px}
+.board.big{max-width:380px;margin:0 auto}
+.board .tile{display:grid;place-items:center;background:var(--bg);border:0;min-width:0;min-height:0;padding:0;aspect-ratio:1;color:var(--muted);border-radius:0;font-weight:400}
+.board .tile.vacant{font-size:clamp(16px,1.7vw,26px)}
+.board button.tile:hover{color:var(--green);background:var(--mint)}
+.board .tile svg{width:86%;height:86%;stroke:var(--green);fill:none;stroke-width:7;stroke-linecap:round}
+.board .tile.X svg{stroke:var(--accent)}
+.board .tile.latest{background:var(--mint)}
+.board .tile.winning{background:var(--soft)}
+.twins{display:grid;grid-template-columns:1fr 1fr;gap:10%;text-align:center;max-width:550px;margin:auto}
+.sample{text-align:center}
+.sample>div{display:flex;justify-content:center;gap:6px;margin:9px auto}
+.sample span{background:var(--card);color:var(--green);font-weight:bold;border:var(--hair);border-radius:9px;padding:4px 11px}
+.sample .common{color:var(--bg);background:var(--green)}
+.locker{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:5%;font-size:1.1em;margin-bottom:14px;color:var(--green);font-weight:700}
+.locker ~ .caption{text-align:center}
+.locker .jersey{max-width:155px}
+.locker:has(+.ruler) .jersey{max-width:110px}
+.ruler{max-width:590px}
+.outcomes{margin-top:18px}
+.resultLine{display:flex;gap:12px;justify-content:space-between;align-items:center;border-bottom:var(--hair);padding:9px 0;color:var(--green)}
+.resultLine strong{border-radius:9px;padding:6px 13px;background:var(--mint);text-align:center}
+.lab .param{grid-template-columns:auto 1fr 84px}
+.lab .extraChoices{gap:7px;margin:12px 0}
+.lab .extraChoices button{padding:7px 11px}
+.lab .deep .tableTitle,.lab .labHeader{flex-wrap:wrap;gap:10px}
+.lab .deep .group{gap:4px}
+.lab #detail{min-width:0}
+.lab h2{font-size:clamp(26px,2.35vw,36px)}
+.labGrid{gap:4%}
+.teach .board.big{max-width:min(54vh,410px)}
+.teach .caseArt svg{max-height:45vh}
+.teach .opening:has(.feedback) .caseArt svg{max-height:29vh}
+.teach .twins{max-width:min(72vh,670px)}
+.teach .match:has(.sample) .twins{max-width:min(66vh,640px)}
+.teach .match:has(.sample) .board{margin:9px auto}
+.teach .group{gap:8px}
+@media screen and (min-width:901px) and (max-height:820px){
+ .teach .opening h2{font-size:min(4vw,6vh)}
+ .teach .caseTabs{margin:0 0 4px}
+ .teach .opening .group button,.teach .match .group button{padding:7px 12px}
+ .teach .match h2,.teach .lesson5 h2,.teach .lesson6 h2{font-size:1.55em}
+ .teach .match .actions{gap:7px}
+ .teach .match .actions button{padding:6px 11px}
+ .teach .locker:has(+.ruler) .jersey{max-width:13vh}
+ .teach .ruler{max-height:31vh}
+ .teach .lesson8 .three>*{padding-block:9px}
+}
+@media(max-width:900px){
+ .opening,.teach .opening{gap:12px}
+ .opening .caseArt svg{max-height:250px}
+ .opening .caseTabs{margin:8px auto 0}
+ .board.big,.teach .board.big{max-width:320px}
+ .twins{max-width:440px;gap:7%}
+ .locker{max-width:490px;margin:auto}
+ .labGrid{gap:15px}
+ .lab .extraChoices button{flex-grow:1}
+}
+@media(max-width:640px){
+ .caseTabs button{flex:1}
+ .opening h3{font-size:1.09em}
+ .opening .group button{padding-inline:8px}
+ .board.big{max-width:275px}
+ .sample span{padding:4px 8px}
+ .sample>div{gap:5px}
+ .lab .param{grid-template-columns:auto 1fr 64px;gap:4px}
+ .lab #heightLabel,.lab .param label{font-size:15px}
+ .lab .deep .group button{padding-inline:10px}
+ .lab .adjust button{width:34px}
+ .lab .ruler{width:100%}
+ .locker .jersey{width:100%}
+ .opening .actions{gap:6px}
+ .twins .board{margin:10px auto}
+ .lesson3 .caption{margin-top:15px}
+ .lesson5 .group button{flex-grow:1}
+ .lab pre{font-size:13px}
+}
+@media print{
+ .sheet .ruler{width:100%;height:auto;margin:3mm auto}
+ .sheet .sheetGrid{margin-block:3mm}
+ .sheetGrid h3:first-child{margin-top:0}
+ .handout .dotted{height:11mm}
+ .sheet>h2{margin-bottom:4mm}
+ .sheet .three{margin-top:4mm}
+}
+
+.tile.latest{position:relative}
+.tile.latest small{position:absolute;left:5%;top:3%;font-size:clamp(12px,1.1vw,17px);color:var(--green);font-weight:700}
+.narrowFeedback,.direct nav,.direct button[data-act="zoom-vote"]{display:none}
+@media(max-width:900px){
+ .wideFeedback{display:none}.narrowFeedback{display:block}
+ .opening .caseArt svg,.opening:has(.feedback) .caseArt svg{max-height:190px}
+ .match .twins .board{margin:6px auto}
+ .tile.latest small{font-size:11px}
+}
+@media(max-width:640px){
+ .opening .caseArt svg,.opening:has(.feedback) .caseArt svg{max-height:154px}
+ .opening .caseTabs,.opening .group{margin-block:5px}
+ .direct .kicker{display:none}
+ .direct .labGrid{display:flex;flex-direction:column;align-items:stretch}
+ .direct .labGrid h2{font-size:23px}
+ .direct .labGrid>section:last-child{padding-top:0}
+ .direct .labGrid .eyebrow{display:none}
+ .direct .extraChoices{margin:.5em 0}
+ .lab .param{grid-template-columns:1fr auto}
+ .opening .actions{margin-top:10px}
+ .lesson1 .split>section:last-child{grid-row:1}
+ .lesson1 .board.big{max-width:230px}
+ .lesson2 .match>section:last-child{grid-row:1}
+ .lesson2 .twins{max-width:285px}
+ .match:has(.sample) .twins{max-width:230px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"title":"Qu’est-ce qui fait changer une prédiction ?","description":"Comparez deux programmes de morpion, puis faites changer une prédiction en ajoutant un exemple au vestiaire d’un club de hockey.","steps":["IA au quotidien","À vous de jouer","Deux programmes","Le vestiaire","Défi du maillot","Deux méthodes","À égalité","Quiz","Synthèse"],"tips":["Votez pour chaque situation. Quelle information vous permet de décider ?","Choisissez une case pour O, puis testez ce que X peut faire.","Observez les deux coups avant de révéler les mécanismes.","Prévoyez le choix de Sam, puis vérifiez les distances.","Modifiez un exemple à la fois. Gardez Sam à 158 cm.","Comparez la règle écrite du club et les prédictions du plus proche voisin.","Prévoyez le résultat pour 158 cm, puis essayez 157 et 159 cm.","Choisissez une réponse. Justifiez votre choix avant de regarder la correction.","Expliquez pourquoi une même entrée peut donner deux prédictions différentes."],"cases":[["Musique","Qui a choisi ce morceau ?","À la patinoire, le morceau suivant démarre automatiquement à la fin d’une chanson.",2,"On ne sait pas. Le lecteur pourrait suivre une liste fixée à l’avance ou utiliser les préférences du public."],["Chrono","Quand faut-il sonner ?","Un compte à rebours déclenche un signal à zéro. Le programme applique toujours cette consigne écrite par une personne.",1,"Cette règle suffit. Aucun exemple n’a servi à choisir le moment du signal."],["Photos","Où ranger cette photo ?","Une application a ajusté son modèle avec des photos étiquetées. Elle classe une nouvelle photo dans l’album « Chats ».",0,"Le modèle a appris à partir d’exemples. Il peut encore se tromper sur une nouvelle photo."]],"notes":[["Faire préciser les indices","Faire voter pour la musique avant de montrer le chrono et les photos. Utiliser le QR ou un vote à main levée. Les réponses sur téléphone restent individuelles.","Distinguer le résultat et la méthode. La question porte sur l’apprentissage. Une IA peut aussi chercher une solution sans apprendre."],["Faire anticiper une réponse","Rappeler qu’il faut aligner trois symboles. Inviter un élève à placer O. Faire essayer la case 7 et demander quelle case X prendra.","X gagne en 3 si O laisse cette case libre. En bloquant en 3, O évite la défaite immédiate. Ne supposer aucune connaissance de Minimax."],["Distinguer recherche et imitation","Faire voter avant de révéler. Demander si changer les huit parties modifiera A, B ou les deux. Changer les exemples puis tester mentalement la réponse de X.","A explore les suites de coups. B retient la case la plus fréquente pour cette position. D’abord 6 choix sur 8 en case 3, puis 5 sur 8 en case 7. Imiter peut conduire à perdre."],["Nommer les données","Demander quelle information est fournie et laquelle est recherchée. Laisser les élèves calculer de tête avant de révéler.","Un exemple associe une taille à un maillot choisi. Pour Sam, 158 est connu et le maillot est à prédire. 150 est plus proche que 170."],["Faire chercher plusieurs solutions","Laisser une minute de prédiction, quatre minutes de manipulation et deux minutes de comparaison. Hors ligne, ouvrir Laboratoire puis Défi du maillot.","À 158 cm, 160 M et 163 M font passer à M. 156 S change de voisin seulement. 166 M crée une égalité. La classe ne partage pas les réglages."],["Isoler ce qui change","Ne toucher ni au seuil ni à la taille de Sam. Comparer les deux sorties avant et après l’ajout. Faire nommer le rôle de l’exemple.","La règle du club est fixe. Le plus proche voisin utilise les exemples mémorisés. Sa procédure reste écrite par une personne. Ses prédictions dépendent des données."],["Faire formuler une convention","Fixer 166 cm · M comme nouvel exemple. Demander comment traiter le cas 158. Comparer avec 157 et 159.","À 158, les distances à 150 et à 166 sont égales. Le programme s’abstient. Une autre convention serait possible. Demander une information qui manque, par exemple la coupe."],["Vérifier le transfert","Laisser cinq minutes pour les cinq questions. Le QR donne un quiz individuel. En classe, révéler après un vote oral.","Faire justifier surtout la quatrième question. Une égalité ne produit pas automatiquement une probabilité de 50 %."],["Préparer les deux demi-classes","Faire résumer le rôle des exemples. Projeter le disque orange et recueillir deux hypothèses. Garder le choix de son étiquette pour le TP 1.","Accepter la forme et la couleur tant qu’on ignore la réponse. Attendre le passage des deux groupes avant la correction collective au cours 3."]],"read":[["Que signifie IA ?","L’intelligence artificielle étudie des méthodes pour réaliser des tâches comme la reconnaissance d’images, la prévision ou le choix d’une action. L’apprentissage automatique est une approche parmi d’autres.","Pour savoir si une application a appris, cherchez ce qui a été ajusté ou mémorisé à partir d’exemples. Le simple fait qu’une action soit automatique ne tranche pas."],["Chercher avant de jouer","Au morpion, on joue alternativement un X et un O. Une ligne, une colonne ou une diagonale de trois symboles identiques fait gagner. Les cases se lisent de 1 à 9, de gauche à droite et de haut en bas.","Imaginer la réponse de X suffit pour éliminer cinq possibilités. On peut raisonner ainsi sans avoir étudié de parties précédentes."],["Que prédit le programme B ?","Il estime le coup qu’un joueur choisirait souvent dans cette position. Sa réponse se calcule en comptant les choix des huit exemples fictifs.","Le programme A compare les issues possibles en supposant que X joue au mieux. Imiter un coup fréquent et chercher à ne pas perdre sont deux objectifs différents."],["Apprendre avec des étiquettes","Pour chaque personne, on connaît une caractéristique, sa taille en centimètres, et une étiquette, le maillot choisi. Ces exemples constituent les données d’apprentissage.","Un modèle associe une entrée à une sortie. Ici, il garde les exemples et prédit l’étiquette du plus proche. La réponse pour Sam reste à vérifier."],["Pourquoi un seul ajout suffit-il ?","Avec un seul voisin, un exemple plus proche remplace l’ancien voisin. La sortie change si l’étiquette change aussi. Un exemple éloigné peut n’avoir aucun effet.","L’onglet Calcul montre les distances. Dans Python, retrouvez les mêmes valeurs et essayez de modifier une étiquette."],["Où intervient la programmation ?","Une personne a choisi la méthode dans les deux cas. Pour le club, elle a fixé le seuil de 160 cm. Pour le plus proche voisin, elle a imposé la façon de comparer les tailles.","Les données déterminent quel exemple est retenu. Ici, apprendre consiste à mémoriser des exemples, sans ajuster une formule."],["Une distance sans signe","La distance entre 150 et 158 vaut |150 − 158| = 8. Entre 166 et 158, elle vaut aussi 8. Le signe de la différence indique le sens et la distance indique l’écart.","En cas de désaccord entre les voisins à égalité, le programme affiche « Égalité ». Une égalité de distance ne renseigne pas sur la probabilité que S convienne."],["Justifier une prédiction","Commencez par identifier l’entrée. Demandez ensuite ce qui reste fixe et ce qui a changé. Une explication peut être vérifiée en reproduisant le calcul."],["Plusieurs règles peuvent convenir","Deux exemples peuvent être compatibles avec plusieurs règles. Pour les départager, choisissez une situation où elles prédisent des résultats différents. Il faudra alors obtenir l’étiquette de cette situation."]],"families":[["Recherche · Quel coup jouer ?","Le programme simule des réponses possibles avant de choisir une case.","Il connaît les règles du jeu et compare les conséquences. On peut y ajouter un modèle appris, mais notre programme A n’en utilise pas."],["Apprentissage · Quelle taille proposer ?","Les étiquettes d’exemples connus permettent de prédire celle d’une nouvelle personne.","Les exemples mémorisés jouent un rôle au moment de la comparaison. Modifier leur répartition peut changer la prédiction."],["Génération · Comment poursuivre une phrase ?","Un modèle de langue peut proposer une suite de mots selon ce qui précède.","La génération décrit la tâche. Le modèle a pu être entraîné sur du texte. Un même système peut donc apprendre et générer."]],"ex":[{"title":"Une règle de prêt","q":"Un club propose le maillot 1 en dessous de 160 cm et le maillot 2 dès 160 cm. Donnez le numéro proposé dans chaque cas.","fields":[["159 cm",1],["160 cm",2],["171 cm",2]],"hint":"Le cas 160 est inclus dans « dès 160 ».","solution":"159 est inférieur à 160, donc 1. 160 atteint le seuil et 171 le dépasse. Les deux donnent 2."},{"title":"Le voisin de Lina","q":"Lina mesure 164 cm. Une personne de 155 cm a choisi le maillot 1 et une autre de 170 cm le maillot 2. Utilisez le plus proche voisin.","fields":[["Distance à 155 cm",9],["Distance à 170 cm",6],["Numéro de maillot prédit",2]],"hint":"Soustrayez la plus petite taille de la plus grande pour chaque paire.","solution":"164 − 155 = 9 et 170 − 164 = 6. La distance 6 est plus petite. On reprend donc le numéro 2."},{"title":"Trois essais","q":"Pour 164 cm, repartez à chaque essai des exemples 155 cm → 1 et 170 cm → 2. Ajoutez un seul exemple. Donnez le numéro prédit, ou 0 si les plus proches voisins sont en désaccord à distance égale.","fields":[["Ajout de 162 cm → 1",1],["Ajout de 158 cm → 1",0],["Ajout de 151 cm → 1",2]],"hint":"L’exemple à 170 cm se trouve à 6 cm. Comparez chaque nouvelle distance à 6.","solution":"162 est à 2 cm, donc 1. 158 est à 6 cm, à égalité avec 170, donc 0. 151 est à 13 cm et laisse 170 le plus proche, donc 2."}],"quiz":[{"q":"Deux programmes jouent le même coup. Qu’est-ce que cela prouve ?","options":["Les deux ont appris.","Ils ont choisi la même case.","Ils suivent la même méthode."],"answer":1,"why":"Une recherche et une imitation peuvent conduire au même coup."},{"q":"Une personne de 172 cm a choisi M. Quelle est l’étiquette à prédire pour la personne suivante ?","options":["Le maillot choisi","La taille en centimètres","Le nombre d’exemples"],"answer":0,"why":"La taille est fournie au modèle. On cherche le maillot."},{"q":"Pour 161 cm, quel exemple est le plus proche ?","options":["150 cm · S","168 cm · M","158 cm · S"],"answer":2,"why":"Les distances sont 11, 7 et 3 cm. Le dernier exemple donne S."},{"q":"Pour 160 cm, seuls 154 cm · S et 166 cm · M sont connus. Que signale notre modèle ?","options":["M, car 166 est plus grand","Une égalité","S, car 154 vient en premier"],"answer":1,"why":"Les deux écarts valent 6 cm. Les étiquettes diffèrent."},{"q":"On ajoute un exemple sans changer la règle du club ni la taille de Sam. Que peut-il se passer ?","options":["Le voisin change, la règle du club donne toujours la même réponse.","Le seuil du club change tout seul.","Les deux résultats changent forcément."],"answer":0,"why":"Le voisin dépend des exemples. Le seuil fixé par le club reste à 160 cm."}],"nav":["Cours","Laboratoire","Exercices","Quiz","Résumé","Pour aller plus loin"],"backList":"← Retour au parcours IA","kicker":"Intelligence artificielle","fs":"Plein écran","fsExit":"Quitter","phrases":["Masquer","Révéler","Entraînement individuel","Imprimer la fiche","Vérifier","Masquer l’indice","Indice","Effacer","Toutes vos réponses sont correctes.","Corrigé détaillé","Exercice suivant","Passer au quiz","Correction collective","Votre bilan","Refaire le quiz","Synthèse","Question","Exact. ","À revoir. ","Voir mon bilan","Question suivante","Révéler la réponse","Valider ma réponse","Recommencer","Imprimer résumé et exercices","Le QR ouvre la version en ligne. Hors ligne, ouvrez le fichier sur chaque appareil.","Agrandir le QR","Ouvrir sur cet appareil","IA ou pas IA ?","Le programme a-t-il appris à faire ce choix ?","Oui","Non","On ne sait pas","Vérifier","QR du vote","Case","Morpion","libre","Le morpion","Où joueriez-vous le O ?","Trois symboles alignés suffisent pour gagner. Les X menacent de compléter la première ligne. À vous de jouer O.","Tester la menace","Rejouer","Que pourra faire X au prochain coup ?","Vous bloquez la ligne. X ne peut plus gagner en un coup. Essayez une autre case.","X complète la première ligne et gagne. Quelle case fallait-il bloquer ?","Deux programmes","Lequel a appris à jouer ?","Même position de départ. A et B placent leur O dans la même case. Que peut-on en déduire ?","Les deux","Impossible à dire","Exact. Le coup seul ne permet pas de le savoir.","Le coup seul ne suffit pas pour le savoir.","explore les coups possibles et les réponses de X. Il bloque la première ligne.","apprend par imitation. Pour cette position, il retient le coup le plus fréquent dans huit parties fictives.","Voir les mécanismes","Parties initiales","Changer les exemples de B","Cases jouées dans les huit parties","B choisit la case","Le vestiaire","Quel maillot pour Sam ?","Sam mesure 158 cm. Au club, deux personnes ont déjà choisi leur maillot. On propose à Sam le même que la personne la plus proche en taille.","Égalité","Voir les distances","8 cm contre 12 cm. Le plus proche voisin porte S. C’est une prédiction, à vérifier par un essayage.","La taille en cm est la caractéristique. S et M sont les étiquettes.","À vous de jouer","Comment faire passer la prédiction de S à M ?","Gardez Sam à 158 cm. Avant chaque essai, prévoyez l’effet du nouvel exemple. Cherchez ensuite un exemple qui crée une égalité.","Ouvrir le défi","Comparez votre solution avec celle de votre voisin. Les essais restent sur votre appareil.","Mise en commun","Qu’est-ce qui a changé ?","La règle du club propose S en dessous de 160 cm et M dès 160 cm. L’autre méthode reprend le choix du plus proche voisin.","Deux exemples","Ajouter 160 cm · M","Sam mesure toujours 158 cm. Le nouveau voisin à 2 cm modifie seulement la prédiction fondée sur les exemples.","Les deux méthodes proposent S. Que va faire chacune si l’on ajoute un exemple ?","Cas limite","Que faire en cas d’égalité ?","Cette fois, le nouvel exemple est 166 cm, maillot M. Faites varier uniquement la taille à classer.","Vérifier","Deux voisins à 8 cm portent des maillots différents. Le programme signale l’égalité et recommande un essayage.","Un seul voisin est le plus proche. Observez ce qui se passe à 158 cm.","Prédiction","Trois idées à retenir","Les exemples comptent","Prochain TP · Forme ou couleur ?","Un disque vert est classé A, un carré orange est classé B. Où placer le disque orange ? Trouvez deux règles compatibles avec ces exemples.","Égalité","Taille à classer","Distance minimale","Quel est le plus petit écart ?","Règle du club","Plus proche voisin","Des voisins à la même distance portent des étiquettes différentes. Ici, le programme laisse la décision en suspens.","Les deux voisins les plus proches portent la même étiquette. La prédiction est donc unique.","Le plus proche exemple est à","On reprend son étiquette.","Défi réussi. Le club garde S, le voisin propose M. Trouvez un autre exemple qui fait aussi changer la prédiction.","Vous avez créé une égalité. Rapprochez un exemple M de 158 cm.","Le voisin a changé, mais il porte toujours S. Essayez une autre étiquette.","Copier le code","Dans Thonny, modifiez un exemple et lancez le programme. Le symbole ? signale un désaccord entre les plus proches voisins.","Les barres indiquent la valeur absolue. La distance reste positive ou nulle, quel que soit l’ordre de la soustraction.","La flèche orange indique la taille à classer. Les cases du haut représentent les exemples. Les plus proches sont en vert foncé. La règle écrite par le club donne S en dessous de 160 cm, M dès 160 cm.","Explorer","Défi du maillot","Recommencer","Taille","Diminuer","Augmenter","Quel exemple voulez-vous ajouter ?","Aucun","Chaque choix remplace l’exemple ajouté. Les exemples 150 cm · S et 170 cm · M restent en place.","Calcul en direct · Données fictives","Obtenez M pour 158 cm","Deux façons de choisir","Masquer l’indice","Un indice","Solutions","Le premier voisin S est à 8 cm. Cherchez une étiquette M à moins de 8 cm.","160 cm · M et 163 cm · M conviennent. Leurs distances sont 2 et 5 cm. À 166 cm, la distance serait 8 cm, à égalité avec 150 cm · S.","Comment ça marche ?","Schéma","Calcul","Chercher","Un programme peut comparer des coups et leurs conséquences sans avoir vu de parties.","Apprendre","Les exemples aident à construire un modèle. Les changer peut modifier sa réponse.","Prédire","On applique le modèle à une entrée. On vérifie ensuite la réponse.","Fiche de révision","L’intelligence artificielle regroupe des méthodes qui permettent notamment de reconnaître, de prévoir ou de choisir une action. L’apprentissage automatique est l’une de ces méthodes.","Le même coup, deux mécanismes","Au morpion, A explore les suites de coups possibles. B imite le coup le plus fréquent pour une position dans huit parties fictives. Les deux peuvent bloquer X. Le seul résultat ne suffit donc pas pour reconnaître le mécanisme.","Exemple, caractéristique et étiquette","Dans l’exemple 150 cm → S, la caractéristique est la taille de la personne et l’étiquette est le maillot choisi. Le modèle associe une entrée à une prédiction.","Une règle écrite à l’avance","Le club fixe le seuil à 160 cm. Il propose S en dessous et M dès 160 cm. À 158 cm, il conserve S même si on lui montre d’autres exemples.","Le plus proche voisin","À 158 cm, entre 150 et 170, S gagne par 8 cm contre 12. Ajouter 160 cm → M donne un voisin à 2 cm. La prédiction devient M.","Une limite à connaître","La distance est la valeur absolue de la différence des tailles. Si les voisins les plus proches sont à égalité avec des étiquettes différentes, notre programme affiche une hésitation. La taille seule peut être insuffisante. Un essayage permet de vérifier.","Exercices · Les prédictions","Nom et prénom","Classe","Justification","Pour aller plus loin","Les familles de l’IA","Une même application peut combiner plusieurs méthodes. Ouvrez chaque situation pour repérer les indices.","Faut-il apprendre une formule ?","Le plus proche voisin conserve les exemples. La méthode de comparaison est programmée, mais les choix qu’elle produit dépendent des données mémorisées. Le calcul se fait au moment de prédire.","Explorer le laboratoire","Affichage agrandi. Le plein écran natif est indisponible.","Quitter la projection","Enseignant","Sections de la séance","Changez la taille ou ajoutez un exemple. Comparez les deux méthodes.","Calculez d’abord sur papier. Saisissez vos résultats, puis vérifiez-les ou demandez un indice.","Cinq questions pour vous tester. Une explication suit chaque réponse.","Relisez les idées clés. La version imprimable inclut une feuille d’exercices sans réponses.","Comparez trois usages de l’IA. Pour chacun, identifiez ce que fait la machine.","Cours complet","Plan du cours","Retour au cours","Continuer","Révéler","Synthèse","Précédent","Notes","En détail","Terminer","Résumé","Révéler","Suivant","Retour au cours","Effacer ma progression","Repère de correction","Ensuite","Fin du cours","Notes de projection","Plan du cours","Utilisez les flèches ← et → pour naviguer.","Recommencer le cours","Quiz individuel","Vote individuel","Le défi du maillot","Notes de projection","Si vous dupliquez l’écran, la classe voit aussi ces notes. Sur un bureau étendu, déplacez la fenêtre séparée sur votre écran privé.","Ouvrir une fenêtre séparée","Afficher les notes sur cet écran","Effacer ma progression ?","Les réglages du laboratoire et les réponses aux exercices et au quiz seront effacés sur cet appareil.","Annuler","Effacer","Fermer","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Progression effacée","Autorisez les fenêtres séparées pour les notes."],"portal":"Portail du gymnase"},"en":{"title":"What makes a prediction change?","description":"Compare two noughts and crosses programs, then change a jersey prediction by adding a single example.","steps":["Everyday AI","Your move","Two programs","Changing room","Jersey challenge","Two methods","A tie","Quiz","Key ideas"],"tips":["Vote in each situation. Which clues support your answer?","Choose a square for O and test what X can do next.","Compare the moves before looking inside the programs.","Predict Sam’s jersey size, then check the distances.","Change one example at a time. Keep Sam at 158 cm.","Compare the club’s written rule with nearest neighbour predictions.","Predict the result at 158 cm, then try 157 and 159 cm.","Choose an answer. Explain your reasoning before checking.","Explain how one input can lead to different predictions."],"cases":[["Music","Who chose this track?","At the ice rink, the next track starts automatically when a song ends.",2,"We can’t tell. The player might follow a fixed playlist or learn from the crowd’s preferences."],["Timer","When should it ring?","A timer sounds at zero. It always follows this instruction written by a person.",1,"The rule is sufficient. No examples were used to decide when to sound the timer."],["Photos","Where does this photo go?","An app adjusted its model using labelled photos. It sorts a new photo into an album called Cats.",0,"The model learnt from examples. It may still misclassify a new photo."]],"notes":[["Ask for evidence","Vote on music first. Then try the timer and photos. Use the QR code or a show of hands. Phone responses stay on individual devices.","Distinguish output from method. The question is about learning. AI can also search for a solution without learning."],["Anticipate a reply","Remind everyone that three in a row wins. Ask someone to place O. Try square 7 and ask where X will play.","X wins in 3 if O leaves it open. Playing 3 avoids an immediate loss. Assume no knowledge of Minimax."],["Search and imitation","Vote before revealing the methods. Ask which program will change with a new sample. Switch examples and predict X’s next move.","A searches possible continuations. B finds the most common move in this position. First 6 of 8 pick square 3, then 5 of 8 pick square 7. Imitation can lead to a loss."],["Name the data","Ask what information we know and what we want to find. Let the class calculate before showing distances.","Each example pairs height with a jersey choice. We know Sam’s height of 158 cm and want to predict a jersey size. 150 is closer than 170."],["Look for multiple solutions","Allow a minute for predictions, four to experiment and two to compare. Offline, open the lab and choose the jersey challenge.","At 158 cm, 160 M and 163 M switch the answer to M. 156 S only changes the neighbour. 166 M creates a tie. Each device is independent."],["Isolate one change","Keep both the threshold and Sam’s height fixed. Compare outputs before and after the new example. Ask what the data changed.","The club rule is fixed. The nearest neighbour method uses stored examples. Its procedure is written by a person and its predictions depend on the data."],["Decide how to handle a tie","Add 166 cm · M and ask what to do at 158. Compare with 157 and 159.","At 158, the distances to 150 and 166 match. Our program abstains. Other conventions are possible. Ask what information is missing, such as the cut of the jersey."],["Check transfer","Allow five minutes for five questions. The QR opens an individual quiz. In class reveal each answer after an oral vote.","Ask for reasoning on question four. Equal distances do not imply a 50% probability."],["Prepare both groups","Ask for a summary of the role of examples. Show the orange disc and elicit two possible rules. Save the label for Lab 1.","Accept both shape and colour. Wait until both groups have completed the lab to discuss the answer in lesson 3."]],"read":[["What does AI mean?","Artificial intelligence studies methods for tasks such as recognising images, making predictions and choosing actions. Machine learning is one approach.","Look for evidence of what the application adjusted or stored using examples. Automatic behaviour alone is inconclusive."],["Look ahead","Players take turns placing X and O. A row, column or diagonal of three matching symbols wins. Squares are numbered 1 to 9, left to right and top to bottom.","Considering X’s next move rules out five choices. No examples from previous games are needed."],["What does B predict?","It estimates a move a player might often choose in this position. It counts choices in eight fictional examples.","A compares outcomes assuming X plays optimally. Copying a common move and avoiding a loss are different objectives."],["Learning with labels","For each person we have a feature, height in centimetres, and a label, the jersey size they chose. These examples form the training data.","A model maps inputs to outputs. This one stores examples and predicts the nearest label. We still have to check the prediction for Sam."],["Why can one example be enough?","With one neighbour, a closer example replaces the former neighbour. The output changes if the label also changes. A distant example may have no effect.","Calculation shows each distance. The Python view uses the same values. Try changing one label."],["What did we program?","People choose both methods. The club chose a 160 cm dividing line. For nearest neighbour we specified how to compare heights.","The data determine which example is selected. Here learning involves storing examples without fitting a formula."],["Distance has no sign","The distance from 150 to 158 is |150 − 158| = 8. The distance from 166 to 158 is also 8. The sign tells us the direction and distance gives us the gap.","When equally close neighbours disagree, the program reports a tie. This tells us nothing about the probability of S fitting."],["Explain a prediction","Identify the input. Ask what stays fixed and what changes. Check your explanation by repeating the calculation."],["Several rules may fit","Two examples can fit several rules. Find a case where they make different predictions. Then obtain its actual label."]],"families":[["Search · Which move should I play?","The program simulates possible replies before choosing a square.","It knows the rules and compares consequences. A learned model could also help, but program A does not use one."],["Learning · Which size should I suggest?","Labels on known examples help predict a label for a new person.","Stored examples matter at prediction time. Changing their distribution may change the prediction."],["Generation · How might a sentence continue?","A language model can propose a continuation based on the preceding words.","Generation describes the task. The model may have been trained on text. A single system can learn and generate."]],"ex":[{"title":"The club rule","q":"A club offers jersey 1 below 160 cm and jersey 2 from 160 cm upwards. Enter each suggested jersey number.","fields":[["159 cm",1],["160 cm",2],["171 cm",2]],"hint":"The second group includes exactly 160 cm.","solution":"159 is below 160, so 1. The other heights meet or exceed the threshold, so both give 2."},{"title":"Lina’s neighbour","q":"Lina is 164 cm tall. Someone who is 155 cm tall chose jersey 1 and someone at 170 cm chose jersey 2. Use the nearest neighbour.","fields":[["Distance to 155 cm",9],["Distance to 170 cm",6],["Predicted jersey number",2]],"hint":"Subtract the smaller height from the larger one for each pair.","solution":"164 − 155 = 9 and 170 − 164 = 6. The shorter distance is 6. The predicted number is 2."},{"title":"Three trials","q":"For 164 cm, start each trial with 155 cm → 1 and 170 cm → 2. Add one example only. Give the predicted number, or 0 if equally close neighbours disagree.","fields":[["Add 162 cm → 1",1],["Add 158 cm → 1",0],["Add 151 cm → 1",2]],"hint":"The example at 170 cm is 6 cm away. Compare every new distance with 6.","solution":"162 is 2 cm away, giving 1. 158 is 6 cm away, tied with 170, giving 0. At 13 cm away, 151 leaves 170 nearest, giving 2."}],"quiz":[{"q":"Two programs play the same move. What does that prove?","options":["Both learnt.","They chose the same square.","They use the same method."],"answer":1,"why":"Search and imitation can lead to the same move."},{"q":"A person who is 172 cm tall chose M. What label should we predict for the next person?","options":["Their jersey choice","Their height in centimetres","The number of examples"],"answer":0,"why":"The model receives a height. It predicts a jersey size."},{"q":"For 161 cm, which example is nearest?","options":["150 cm · S","168 cm · M","158 cm · S"],"answer":2,"why":"The distances are 11, 7 and 3 cm. The last example gives S."},{"q":"At 160 cm, the only examples are 154 cm · S and 166 cm · M. What does our model report?","options":["M because 166 is larger","A tie","S because 154 is listed first"],"answer":1,"why":"Both gaps are 6 cm. The labels differ."},{"q":"Add an example without changing the club rule or Sam’s height. What can happen?","options":["The neighbour changes. The club still gives the same answer.","The club threshold changes by itself.","Both answers must change."],"answer":0,"why":"The neighbour depends on the examples. The club threshold stays at 160 cm."}],"nav":["Lesson","Lab","Exercises","Quiz","Summary","Go further"],"backList":"← Back to the AI course","kicker":"Artificial intelligence","fs":"Fullscreen","fsExit":"Exit","phrases":["Hide","Reveal","Individual practice","Print worksheet","Check","Hide hint","Hint","Clear","All your answers are correct.","Worked solution","Next exercise","Take the quiz","Class review","Your results","Try again","Summary","Question","Correct. ","Review this. ","See results","Next question","Reveal answer","Check answer","Restart","Print summary and exercises","The QR opens the online version. Offline, open the file on each device.","Enlarge QR","Open on this device","AI or not?","Did the program learn to make this choice?","Yes","No","We can’t tell","Check","Voting QR","Square","Noughts and crosses","empty","Noughts and crosses","Where would you play O?","Three in a row wins. X is about to complete the top row. It is your turn to play O.","Check the threat","Try again","What can X do next?","You blocked the line. X can no longer win straight away. Try another square.","X completes the top row and wins. Which square could you have blocked?","Two programs","Which one learnt to play?","Same starting position. A and B play O in the same square. What can we tell?","Both","We can’t tell","Correct. The move alone cannot tell us.","The move alone cannot tell us.","searches possible moves and replies by X. It blocks the top row.","learns by imitation. It picks the most frequent move for this position in eight fictional games.","Look inside","Original sample","Change B’s examples","Squares played in the eight games","B picks square","The changing room","Which jersey for Sam?","Sam is 158 cm tall. Two club members have chosen jerseys. Sam gets the size chosen by the person closest in height.","Tie","Show distances","8 cm versus 12 cm. The nearest neighbour wears S. It is a prediction. Sam still needs to try it on.","Height in cm is the feature. S and M are labels.","Your turn","Can you change the prediction from S to M?","Keep Sam at 158 cm. Predict the effect of each new example before you try it. Then find an example that causes a tie.","Open challenge","Compare solutions with a partner. Your work stays on your device.","Class discussion","What changed?","The club rule gives S below 160 cm and M from 160 cm. The other method uses the nearest neighbour’s choice.","Two examples","Add 160 cm · M","Sam is still 158 cm tall. Only the example-based prediction changes when a new neighbour is 2 cm away.","Both methods predict S. How will each respond to one more example?","Edge case","What if the neighbours disagree?","This time the added example is 166 cm, jersey M. Change only the height being classified.","Check","Two neighbours 8 cm away wear different sizes. The program flags the tie and suggests a fitting.","There is one nearest neighbour. Look at what happens at 158 cm.","Prediction","Three key ideas","Examples matter","Next lab · Shape or colour?","A green disc is A and an orange square is B. Where does the orange disc belong? Find two rules that fit the examples.","Tie","Query height","Minimum distance","What is the smallest gap?","Club rule","Nearest neighbour","Equally close neighbours have different labels. Here the program leaves the decision open.","The two nearest neighbours have the same label, so the prediction is unambiguous.","The nearest example is at","Its label is used for the prediction.","Success. The club keeps S, the neighbour predicts M. Find another example that also changes the prediction.","You found a tie. Try bringing an M example closer to 158 cm.","The neighbour changed but still wears S. Try a different label.","Copy code","In Thonny, change one example and run the program. A ? indicates disagreement among the closest neighbours.","The bars mean absolute value. Distance stays zero or positive whichever number comes first.","The orange pointer marks the height to classify. The boxes above show examples. The nearest ones are dark green. The club’s written rule gives S below 160 cm and M from 160 cm.","Explore","Jersey challenge","Restart","Height","Decrease","Increase","Which example would you like to add?","None","Each choice replaces the extra example. The 150 cm · S and 170 cm · M examples stay in place.","Live calculation · Fictional data","Get M for 158 cm","Two ways to choose","Hide hint","Hint","Solutions","The first S neighbour is 8 cm away. Look for an M label less than 8 cm away.","Both 160 cm · M and 163 cm · M work. They are 2 and 5 cm away. At 166 cm the distance is 8 cm, tied with 150 cm · S.","How does it work?","Diagram","Calculation","Search","A program can compare moves and their consequences without seeing past games.","Learn","Examples help build a model. Changing them can change its answer.","Predict","Apply the model to an input, then check its answer.","Revision sheet","Artificial intelligence includes methods for recognising patterns, predicting outcomes or choosing actions. Machine learning is one of those methods.","Same move, two mechanisms","In noughts and crosses, A searches possible continuations. B copies the most frequent move for a position in eight fictional games. Both can block X. The result alone cannot identify the mechanism.","Example, feature and label","In the example 150 cm → S, the feature is height and the label is the jersey size chosen. The model maps an input to a prediction.","A rule written in advance","The club sets a 160 cm threshold. It suggests S below it and M at or above it. At 158 cm it still suggests S after seeing new examples.","The nearest neighbour","For 158 cm, with 150 and 170, S wins by 8 cm to 12. Adding 160 cm → M gives a neighbour 2 cm away. The prediction becomes M.","A limitation to remember","Distance is the absolute difference in heights. If the closest neighbours tie with different labels, our program reports a tie. Height alone may be insufficient. A fitting lets us check.","Exercises · Predictions","Name","Class","Reasoning","Going further","Families of AI","An application may combine several methods. Open each situation to identify the clues.","Does learning require a formula?","Nearest neighbour stores the examples. The comparison method is programmed, but its decisions depend on the data it stores. The calculation happens at prediction time.","Explore the lab","Expanded view. Native fullscreen is unavailable.","End projection","Teacher","Lesson sections","Change the height or add an example. Compare the two methods.","Work on paper first. Enter your results, then check them or ask for a hint.","Test yourself with five questions. Each answer comes with an explanation.","Review the key ideas. The print version includes a worksheet without answers.","Compare three uses of AI. Identify what the machine does in each case.","Full lesson","Lesson plan","Back to lesson","Continue","Reveal","Summary","Previous","Notes","Read more","Finish","Summary","Reveal","Next","Back to lesson","Clear my progress","Teaching point","Up next","End of lesson","Presenter notes","Lesson plan","Use the ← and → keys to navigate.","Restart lesson","Individual quiz","Individual vote","Jersey challenge","Presenter notes","If you mirror your display the class sees these notes. On an extended desktop move the separate window to your private screen.","Open separate window","Show notes on this screen","Clear my progress?","This clears lab settings, exercise answers and quiz results on this device.","Cancel","Clear","Close","Code copied","Code copied","Code selected. Use the Copy command.","Progress cleared","Allow pop-ups for notes."],"portal":"School portal"}};
+const codes = {"vote":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_prediction.html#vote","size":45,"path":"M4 4H11v1H4ZM13 4H19v1H13ZM21 4H22v1H21ZM27 4H28v1H27ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM15 5H20v1H15ZM21 5H22v1H21ZM24 5H25v1H24ZM28 5H33v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H14v1H12ZM15 6H16v1H15ZM17 6H18v1H17ZM25 6H26v1H25ZM27 6H28v1H27ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM14 7H17v1H14ZM20 7H22v1H20ZM26 7H27v1H26ZM28 7H31v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM15 8H16v1H15ZM17 8H18v1H17ZM19 8H25v1H19ZM27 8H28v1H27ZM29 8H30v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM14 9H15v1H14ZM16 9H17v1H16ZM21 9H22v1H21ZM24 9H25v1H24ZM26 9H27v1H26ZM29 9H33v1H29ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM16 11H17v1H16ZM21 11H24v1H21ZM25 11H29v1H25ZM30 11H33v1H30ZM4 12H5v1H4ZM6 12H11v1H6ZM14 12H16v1H14ZM18 12H19v1H18ZM20 12H21v1H20ZM26 12H27v1H26ZM29 12H32v1H29ZM34 12H39v1H34ZM4 13H5v1H4ZM6 13H7v1H6ZM8 13H9v1H8ZM13 13H14v1H13ZM15 13H17v1H15ZM18 13H20v1H18ZM21 13H23v1H21ZM24 13H28v1H24ZM32 13H34v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM4 14H5v1H4ZM6 14H9v1H6ZM10 14H13v1H10ZM14 14H16v1H14ZM19 14H21v1H19ZM23 14H24v1H23ZM25 14H26v1H25ZM29 14H32v1H29ZM33 14H35v1H33ZM39 14H41v1H39ZM11 15H12v1H11ZM15 15H17v1H15ZM18 15H20v1H18ZM23 15H29v1H23ZM31 15H34v1H31ZM40 15H41v1H40ZM6 16H8v1H6ZM10 16H12v1H10ZM13 16H15v1H13ZM17 16H18v1H17ZM19 16H20v1H19ZM21 16H24v1H21ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H41v1H36ZM4 17H5v1H4ZM6 17H7v1H6ZM9 17H10v1H9ZM12 17H13v1H12ZM16 17H19v1H16ZM20 17H21v1H20ZM22 17H26v1H22ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM4 18H8v1H4ZM9 18H11v1H9ZM17 18H21v1H17ZM22 18H23v1H22ZM25 18H27v1H25ZM29 18H33v1H29ZM34 18H38v1H34ZM39 18H41v1H39ZM4 19H5v1H4ZM8 19H10v1H8ZM12 19H15v1H12ZM16 19H17v1H16ZM18 19H19v1H18ZM20 19H21v1H20ZM23 19H26v1H23ZM28 19H29v1H28ZM35 19H37v1H35ZM5 20H6v1H5ZM10 20H11v1H10ZM13 20H15v1H13ZM17 20H18v1H17ZM22 20H25v1H22ZM26 20H30v1H26ZM31 20H37v1H31ZM38 20H39v1H38ZM40 20H41v1H40ZM4 21H8v1H4ZM12 21H13v1H12ZM14 21H15v1H14ZM17 21H18v1H17ZM19 21H22v1H19ZM25 21H26v1H25ZM27 21H29v1H27ZM32 21H33v1H32ZM35 21H36v1H35ZM38 21H40v1H38ZM4 22H5v1H4ZM6 22H8v1H6ZM10 22H11v1H10ZM13 22H15v1H13ZM16 22H17v1H16ZM18 22H19v1H18ZM21 22H22v1H21ZM24 22H25v1H24ZM28 22H30v1H28ZM31 22H33v1H31ZM35 22H41v1H35ZM4 23H5v1H4ZM7 23H8v1H7ZM11 23H13v1H11ZM14 23H17v1H14ZM18 23H19v1H18ZM20 23H21v1H20ZM25 23H27v1H25ZM33 23H37v1H33ZM40 23H41v1H40ZM4 24H6v1H4ZM9 24H11v1H9ZM12 24H13v1H12ZM14 24H18v1H14ZM21 24H22v1H21ZM26 24H35v1H26ZM36 24H39v1H36ZM4 25H5v1H4ZM6 25H8v1H6ZM11 25H12v1H11ZM14 25H15v1H14ZM20 25H24v1H20ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM39 25H40v1H39ZM4 26H7v1H4ZM8 26H9v1H8ZM10 26H11v1H10ZM12 26H14v1H12ZM15 26H17v1H15ZM18 26H22v1H18ZM25 26H27v1H25ZM28 26H38v1H28ZM39 26H41v1H39ZM4 27H6v1H4ZM8 27H10v1H8ZM11 27H12v1H11ZM14 27H15v1H14ZM16 27H17v1H16ZM21 27H23v1H21ZM24 27H29v1H24ZM31 27H32v1H31ZM33 27H37v1H33ZM40 27H41v1H40ZM4 28H5v1H4ZM6 28H7v1H6ZM9 28H12v1H9ZM13 28H14v1H13ZM18 28H21v1H18ZM25 28H26v1H25ZM28 28H32v1H28ZM33 28H36v1H33ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H7v1H4ZM9 29H10v1H9ZM11 29H13v1H11ZM14 29H20v1H14ZM21 29H23v1H21ZM24 29H26v1H24ZM27 29H28v1H27ZM32 29H33v1H32ZM35 29H36v1H35ZM4 30H5v1H4ZM6 30H9v1H6ZM10 30H11v1H10ZM12 30H14v1H12ZM15 30H16v1H15ZM17 30H21v1H17ZM22 30H24v1H22ZM30 30H34v1H30ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM7 31H10v1H7ZM11 31H12v1H11ZM13 31H14v1H13ZM17 31H18v1H17ZM19 31H20v1H19ZM23 31H27v1H23ZM30 31H32v1H30ZM33 31H36v1H33ZM4 32H5v1H4ZM7 32H8v1H7ZM9 32H13v1H9ZM14 32H15v1H14ZM16 32H20v1H16ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H28v1H26ZM29 32H31v1H29ZM32 32H37v1H32ZM38 32H41v1H38ZM12 33H13v1H12ZM14 33H15v1H14ZM18 33H19v1H18ZM20 33H21v1H20ZM22 33H25v1H22ZM27 33H28v1H27ZM29 33H30v1H29ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM14 34H15v1H14ZM16 34H21v1H16ZM22 34H23v1H22ZM26 34H27v1H26ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H16v1H12ZM20 35H21v1H20ZM23 35H24v1H23ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H15v1H14ZM16 36H17v1H16ZM18 36H19v1H18ZM22 36H23v1H22ZM24 36H27v1H24ZM28 36H37v1H28ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H13v1H12ZM15 37H17v1H15ZM18 37H21v1H18ZM25 37H26v1H25ZM27 37H28v1H27ZM30 37H35v1H30ZM36 37H38v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H15v1H12ZM16 38H17v1H16ZM22 38H23v1H22ZM24 38H26v1H24ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM16 39H17v1H16ZM18 39H19v1H18ZM20 39H21v1H20ZM25 39H27v1H25ZM31 39H35v1H31ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H15v1H12ZM16 40H19v1H16ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H27v1H26ZM28 40H31v1H28ZM34 40H35v1H34ZM36 40H41v1H36Z"},"defi-maillot":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_prediction.html#defi-maillot","size":45,"path":"M4 4H11v1H4ZM12 4H17v1H12ZM18 4H19v1H18ZM20 4H23v1H20ZM25 4H26v1H25ZM27 4H28v1H27ZM30 4H33v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H15v1H14ZM16 5H22v1H16ZM23 5H26v1H23ZM28 5H29v1H28ZM32 5H33v1H32ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM16 6H20v1H16ZM21 6H23v1H21ZM24 6H29v1H24ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H15v1H12ZM20 7H21v1H20ZM22 7H24v1H22ZM27 7H28v1H27ZM29 7H31v1H29ZM32 7H33v1H32ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM15 8H16v1H15ZM20 8H23v1H20ZM27 8H28v1H27ZM30 8H32v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H15v1H12ZM16 9H17v1H16ZM21 9H22v1H21ZM23 9H24v1H23ZM26 9H27v1H26ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H14v1H12ZM15 11H16v1H15ZM17 11H18v1H17ZM21 11H24v1H21ZM25 11H26v1H25ZM30 11H32v1H30ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H15v1H10ZM20 12H22v1H20ZM23 12H27v1H23ZM28 12H29v1H28ZM33 12H38v1H33ZM40 12H41v1H40ZM4 13H6v1H4ZM8 13H10v1H8ZM11 13H14v1H11ZM15 13H17v1H15ZM21 13H22v1H21ZM27 13H28v1H27ZM29 13H34v1H29ZM36 13H38v1H36ZM39 13H40v1H39ZM4 14H5v1H4ZM7 14H9v1H7ZM10 14H11v1H10ZM13 14H17v1H13ZM18 14H20v1H18ZM21 14H23v1H21ZM25 14H33v1H25ZM38 14H39v1H38ZM6 15H7v1H6ZM8 15H9v1H8ZM12 15H13v1H12ZM14 15H16v1H14ZM17 15H18v1H17ZM19 15H23v1H19ZM24 15H26v1H24ZM31 15H32v1H31ZM34 15H35v1H34ZM38 15H40v1H38ZM4 16H7v1H4ZM10 16H15v1H10ZM16 16H17v1H16ZM21 16H23v1H21ZM24 16H27v1H24ZM28 16H29v1H28ZM33 16H36v1H33ZM38 16H41v1H38ZM4 17H7v1H4ZM8 17H10v1H8ZM11 17H12v1H11ZM14 17H15v1H14ZM16 17H18v1H16ZM19 17H21v1H19ZM22 17H23v1H22ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM4 18H5v1H4ZM9 18H13v1H9ZM14 18H18v1H14ZM19 18H20v1H19ZM21 18H23v1H21ZM27 18H32v1H27ZM33 18H34v1H33ZM35 18H39v1H35ZM5 19H7v1H5ZM9 19H10v1H9ZM11 19H12v1H11ZM13 19H14v1H13ZM16 19H17v1H16ZM18 19H19v1H18ZM21 19H22v1H21ZM23 19H28v1H23ZM32 19H37v1H32ZM38 19H41v1H38ZM4 20H6v1H4ZM7 20H11v1H7ZM13 20H14v1H13ZM19 20H20v1H19ZM22 20H23v1H22ZM24 20H29v1H24ZM30 20H31v1H30ZM32 20H35v1H32ZM37 20H39v1H37ZM40 20H41v1H40ZM5 21H8v1H5ZM12 21H13v1H12ZM17 21H18v1H17ZM20 21H23v1H20ZM27 21H33v1H27ZM36 21H40v1H36ZM5 22H7v1H5ZM10 22H12v1H10ZM13 22H17v1H13ZM20 22H21v1H20ZM22 22H23v1H22ZM24 22H25v1H24ZM26 22H28v1H26ZM29 22H30v1H29ZM31 22H32v1H31ZM33 22H38v1H33ZM5 23H7v1H5ZM8 23H9v1H8ZM12 23H14v1H12ZM15 23H17v1H15ZM21 23H23v1H21ZM25 23H26v1H25ZM27 23H29v1H27ZM32 23H33v1H32ZM35 23H37v1H35ZM38 23H40v1H38ZM4 24H6v1H4ZM7 24H9v1H7ZM10 24H11v1H10ZM12 24H14v1H12ZM16 24H17v1H16ZM18 24H20v1H18ZM21 24H22v1H21ZM24 24H29v1H24ZM32 24H36v1H32ZM38 24H39v1H38ZM6 25H7v1H6ZM8 25H9v1H8ZM11 25H12v1H11ZM13 25H17v1H13ZM19 25H23v1H19ZM24 25H26v1H24ZM27 25H28v1H27ZM30 25H33v1H30ZM35 25H37v1H35ZM39 25H40v1H39ZM10 26H13v1H10ZM16 26H17v1H16ZM18 26H20v1H18ZM22 26H23v1H22ZM25 26H28v1H25ZM29 26H32v1H29ZM35 26H39v1H35ZM5 27H6v1H5ZM9 27H10v1H9ZM13 27H14v1H13ZM16 27H17v1H16ZM20 27H21v1H20ZM24 27H26v1H24ZM31 27H33v1H31ZM35 27H37v1H35ZM38 27H40v1H38ZM5 28H6v1H5ZM7 28H8v1H7ZM9 28H11v1H9ZM12 28H13v1H12ZM14 28H16v1H14ZM18 28H19v1H18ZM20 28H21v1H20ZM23 28H26v1H23ZM28 28H29v1H28ZM33 28H35v1H33ZM36 28H39v1H36ZM40 28H41v1H40ZM4 29H5v1H4ZM7 29H10v1H7ZM11 29H12v1H11ZM21 29H23v1H21ZM27 29H28v1H27ZM29 29H33v1H29ZM36 29H38v1H36ZM8 30H12v1H8ZM17 30H20v1H17ZM21 30H22v1H21ZM24 30H25v1H24ZM26 30H29v1H26ZM30 30H32v1H30ZM34 30H36v1H34ZM37 30H39v1H37ZM6 31H10v1H6ZM12 31H18v1H12ZM19 31H23v1H19ZM25 31H26v1H25ZM27 31H29v1H27ZM30 31H33v1H30ZM35 31H36v1H35ZM38 31H41v1H38ZM4 32H6v1H4ZM9 32H11v1H9ZM12 32H13v1H12ZM14 32H15v1H14ZM17 32H18v1H17ZM21 32H22v1H21ZM23 32H28v1H23ZM31 32H40v1H31ZM12 33H14v1H12ZM19 33H21v1H19ZM22 33H23v1H22ZM25 33H26v1H25ZM27 33H28v1H27ZM30 33H31v1H30ZM32 33H33v1H32ZM36 33H37v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM12 34H13v1H12ZM14 34H15v1H14ZM16 34H17v1H16ZM19 34H20v1H19ZM21 34H22v1H21ZM25 34H26v1H25ZM27 34H29v1H27ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H14v1H13ZM15 35H17v1H15ZM21 35H24v1H21ZM25 35H26v1H25ZM27 35H29v1H27ZM32 35H33v1H32ZM36 35H39v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM17 36H20v1H17ZM22 36H27v1H22ZM28 36H29v1H28ZM32 36H40v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM14 37H15v1H14ZM16 37H17v1H16ZM20 37H21v1H20ZM27 37H28v1H27ZM29 37H30v1H29ZM32 37H36v1H32ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM14 38H15v1H14ZM16 38H17v1H16ZM18 38H19v1H18ZM20 38H22v1H20ZM24 38H28v1H24ZM30 38H31v1H30ZM33 38H35v1H33ZM37 38H38v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM15 39H18v1H15ZM21 39H23v1H21ZM24 39H26v1H24ZM27 39H29v1H27ZM31 39H32v1H31ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H13v1H12ZM14 40H15v1H14ZM16 40H17v1H16ZM19 40H20v1H19ZM21 40H23v1H21ZM25 40H27v1H25ZM28 40H29v1H28ZM31 40H32v1H31ZM34 40H36v1H34ZM38 40H41v1H38Z"},"quiz":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_prediction.html#quiz","size":45,"path":"M4 4H11v1H4ZM13 4H14v1H13ZM17 4H18v1H17ZM19 4H20v1H19ZM21 4H22v1H21ZM26 4H28v1H26ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM16 5H19v1H16ZM21 5H22v1H21ZM24 5H25v1H24ZM29 5H33v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H14v1H12ZM16 6H18v1H16ZM19 6H20v1H19ZM25 6H26v1H25ZM28 6H29v1H28ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM14 7H17v1H14ZM19 7H22v1H19ZM26 7H27v1H26ZM28 7H31v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM15 8H16v1H15ZM17 8H18v1H17ZM19 8H26v1H19ZM27 8H28v1H27ZM29 8H30v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H14v1H12ZM16 9H17v1H16ZM18 9H19v1H18ZM21 9H22v1H21ZM24 9H27v1H24ZM29 9H33v1H29ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM16 11H19v1H16ZM21 11H24v1H21ZM25 11H29v1H25ZM30 11H33v1H30ZM4 12H5v1H4ZM6 12H11v1H6ZM13 12H17v1H13ZM20 12H21v1H20ZM26 12H27v1H26ZM29 12H32v1H29ZM34 12H39v1H34ZM4 13H6v1H4ZM8 13H9v1H8ZM13 13H16v1H13ZM19 13H20v1H19ZM21 13H23v1H21ZM24 13H26v1H24ZM27 13H28v1H27ZM32 13H34v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM4 14H5v1H4ZM6 14H9v1H6ZM10 14H11v1H10ZM14 14H17v1H14ZM19 14H21v1H19ZM23 14H24v1H23ZM25 14H26v1H25ZM29 14H32v1H29ZM33 14H35v1H33ZM39 14H41v1H39ZM6 15H8v1H6ZM12 15H13v1H12ZM16 15H17v1H16ZM18 15H20v1H18ZM23 15H29v1H23ZM31 15H34v1H31ZM40 15H41v1H40ZM7 16H8v1H7ZM10 16H11v1H10ZM13 16H16v1H13ZM17 16H18v1H17ZM19 16H20v1H19ZM21 16H24v1H21ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H41v1H36ZM6 17H7v1H6ZM8 17H10v1H8ZM12 17H13v1H12ZM16 17H19v1H16ZM20 17H21v1H20ZM22 17H25v1H22ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM5 18H8v1H5ZM10 18H11v1H10ZM13 18H14v1H13ZM17 18H21v1H17ZM22 18H23v1H22ZM25 18H26v1H25ZM29 18H33v1H29ZM34 18H38v1H34ZM39 18H41v1H39ZM5 19H6v1H5ZM12 19H13v1H12ZM16 19H19v1H16ZM20 19H21v1H20ZM23 19H27v1H23ZM28 19H29v1H28ZM35 19H37v1H35ZM4 20H5v1H4ZM7 20H8v1H7ZM9 20H11v1H9ZM14 20H15v1H14ZM16 20H17v1H16ZM18 20H19v1H18ZM22 20H25v1H22ZM26 20H30v1H26ZM31 20H37v1H31ZM38 20H39v1H38ZM40 20H41v1H40ZM4 21H6v1H4ZM7 21H8v1H7ZM9 21H10v1H9ZM11 21H13v1H11ZM15 21H16v1H15ZM17 21H22v1H17ZM25 21H29v1H25ZM32 21H33v1H32ZM35 21H36v1H35ZM38 21H40v1H38ZM4 22H5v1H4ZM6 22H8v1H6ZM10 22H11v1H10ZM13 22H15v1H13ZM18 22H19v1H18ZM21 22H22v1H21ZM24 22H25v1H24ZM28 22H30v1H28ZM31 22H33v1H31ZM35 22H41v1H35ZM4 23H5v1H4ZM6 23H7v1H6ZM11 23H12v1H11ZM14 23H15v1H14ZM18 23H19v1H18ZM20 23H21v1H20ZM25 23H27v1H25ZM33 23H37v1H33ZM40 23H41v1H40ZM4 24H6v1H4ZM9 24H13v1H9ZM14 24H18v1H14ZM21 24H22v1H21ZM26 24H35v1H26ZM36 24H39v1H36ZM6 25H8v1H6ZM11 25H12v1H11ZM14 25H15v1H14ZM17 25H18v1H17ZM20 25H24v1H20ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM39 25H40v1H39ZM6 26H7v1H6ZM8 26H11v1H8ZM12 26H14v1H12ZM15 26H17v1H15ZM18 26H22v1H18ZM28 26H38v1H28ZM39 26H41v1H39ZM4 27H5v1H4ZM11 27H12v1H11ZM16 27H19v1H16ZM21 27H23v1H21ZM24 27H26v1H24ZM27 27H29v1H27ZM31 27H32v1H31ZM33 27H37v1H33ZM40 27H41v1H40ZM4 28H7v1H4ZM8 28H9v1H8ZM10 28H13v1H10ZM14 28H15v1H14ZM16 28H18v1H16ZM19 28H21v1H19ZM25 28H26v1H25ZM28 28H32v1H28ZM33 28H36v1H33ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H5v1H4ZM6 29H8v1H6ZM17 29H18v1H17ZM19 29H20v1H19ZM21 29H23v1H21ZM24 29H26v1H24ZM27 29H28v1H27ZM32 29H33v1H32ZM35 29H36v1H35ZM4 30H5v1H4ZM8 30H9v1H8ZM10 30H14v1H10ZM15 30H16v1H15ZM17 30H21v1H17ZM22 30H24v1H22ZM30 30H34v1H30ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM8 31H10v1H8ZM11 31H14v1H11ZM16 31H18v1H16ZM19 31H20v1H19ZM23 31H27v1H23ZM30 31H32v1H30ZM33 31H36v1H33ZM4 32H5v1H4ZM7 32H8v1H7ZM9 32H11v1H9ZM12 32H13v1H12ZM14 32H15v1H14ZM16 32H20v1H16ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H28v1H26ZM29 32H31v1H29ZM32 32H37v1H32ZM38 32H41v1H38ZM12 33H15v1H12ZM17 33H19v1H17ZM20 33H21v1H20ZM22 33H25v1H22ZM27 33H28v1H27ZM29 33H30v1H29ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM16 34H17v1H16ZM19 34H21v1H19ZM22 34H23v1H22ZM26 34H27v1H26ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM15 35H16v1H15ZM18 35H19v1H18ZM20 35H21v1H20ZM23 35H24v1H23ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM22 36H23v1H22ZM24 36H27v1H24ZM28 36H37v1H28ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H13v1H12ZM15 37H16v1H15ZM19 37H21v1H19ZM25 37H26v1H25ZM27 37H28v1H27ZM30 37H35v1H30ZM36 37H38v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H17v1H12ZM22 38H23v1H22ZM24 38H26v1H24ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM15 39H16v1H15ZM18 39H19v1H18ZM20 39H21v1H20ZM25 39H27v1H25ZM31 39H35v1H31ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H15v1H12ZM16 40H19v1H16ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H27v1H26ZM28 40H31v1H28ZM34 40H35v1H34ZM36 40H41v1H36Z"}};
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+
+function split(left,right,c=''){
+ return `<div class="split ${c}"><section>${left}</section><section>${right}</section></div>`;
+}
+function lead(eye,title,copy=''){
+ return tag(eye)+`<h2>${title}</h2>${copy?`<p>${copy}</p>`:''}`;
+}
+function reveal(action,open,label){
+ return btn(action,open?T().phrases[0]:(label||T().phrases[1]),open?'outline':'primary','show');
+}
+
+function asNumber(x){return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim().replace('−','-').replace(',','.'))?Number(x.trim().replace('−','-').replace(',','.')):null}
+function exercise(){
+ const e=T().ex[exIdx],s=practice[exIdx],matches=e.fields.map((f,i)=>asNumber(s.ans[i])===f[1]);
+ const done=matches.every(Boolean);
+ return `<article class="stage exercise">
+ <aside>${tag(T().phrases[2])}
+ ${T().ex.map((v,i)=>pick('ex-'+i,`<b>${i+1}</b> ${v.title}${practice[i].pass?' ✓':''}`,i===exIdx)).join('')}
+ ${btn('print',T().phrases[3],'plain','print')}</aside>
+ <section><h2>${e.title}</h2><p>${e.q}</p>
+ <form id="answers" autocomplete="off"><div class="fields">
+ ${e.fields.map(([label,v],i)=>`<label>${label}<input id="field-${i}" aria-label="${label}" type="text" maxlength="14" spellcheck="false" autocomplete="off" inputmode="${exIdx===1?'numeric':'text'}" value="${esc(s.ans[i])}" ${s.checked?`aria-invalid="${!matches[i]}"`:''}></label>`).join('')}</div>
+ <div class="actions"><button type="submit" class="primary" id="verify">${icon('check')}${T().phrases[4]}</button>${btn('hint',s.hint?T().phrases[5]:T().phrases[6],'outline','light')+btn('exreset',T().phrases[7],'plain','reset')}</div></form>
+ <div id="response">${s.checked?msg(done?T().phrases[8]:matches.filter(Boolean).length+' / '+matches.length+' · '+e.hint,done):''}</div>
+ ${s.hint?msg(e.hint,false):''}
+ <div class="actions">${reveal('solution',s.solution,T().phrases[9])}${s.pass?btn(exIdx<2?'ex-'+(exIdx+1):'nav-3',exIdx<2?T().phrases[10]:T().phrases[11],'primary','next'):''}</div>
+ ${s.solution?`<div class="worked">${esc(e.solution)}</div>`:''}
+ </section></article>`
+}
+function quizView(inside=false){
+ const q=quizState(inside),n=T().quiz.length,i=q.i,item=T().quiz[i],graded=q.given[i]!==undefined&&q.given[i]!==null,correct=graded&&q.given[i]===item?.answer;
+ const scores=T().quiz.map((it,k)=>q.given[k]===it.answer);
+ if(i===n){
+  return `<article class="finish"><h2>${q.given.includes(-1)?T().phrases[12]:T().phrases[13]+" · "+scores.filter(Boolean).length+" / "+n}</h2>
+  ${T().quiz.map((it,k)=>`<details><summary>${q.given[k]===-1?'•':scores[k]?'✓':'×'} &nbsp; ${esc(it.q)}</summary><p><b>${esc(it.options[it.answer])}</b> · ${esc(it.why)}</p></details>`).join('')}
+  <div class="actions">${btn('qreset',T().phrases[14],'outline','reset')+btn(inside?'next':'nav-4',T().phrases[15],'primary','summary')}</div></article>`
+ }
+ const body=`<div class="question">${tag(T().phrases[16]+' '+(i+1)+' / '+n)}
+ <h2>${esc(item.q)}</h2><div class="quizOpts">
+ ${item.options.map((opt,k)=>btn('choice-'+k,`<b>${String.fromCharCode(k+65)}</b><span>${esc(opt)}</span>`,
+ (graded?(k===item.answer?'ok':q.given[i]===k?'bad':''):q.pick===k?'selected':''),'',graded?'disabled':`aria-pressed="${q.pick===k}"`)).join('')}</div>
+ ${graded&&q.given[i]===-1?msg(esc(item.why)):graded?msg((correct?T().phrases[17]:T().phrases[18])+esc(item.why),correct):''}
+ <div class="actions">${graded?btn('qnext',i===n-1?T().phrases[19]:T().phrases[20],'primary','next'):btn('qcheck',inside?T().phrases[21]:T().phrases[22],'primary','check',q.pick==null&&!inside?'disabled':'')}
+ ${btn('qreset',T().phrases[23],'plain','reset')}</div></div>`;
+ return inside?split(body,qrView('quiz'),'quizSlide'):`<article class="stage quizSolo">${body}</article>`;
+}
+
+function summaryPage(){
+ return `<article class="stage summary"><div class="printBtn">${btn('print',T().phrases[24],'primary','print')}</div>${sheet()}</article>`;
+}
+
+const seq=[5,5,5,5,7,5,5,5,3];
+const startBoard='XX..O....';
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const play=(board,i,token)=>board.slice(0,i)+token+board.slice(i+1);
+const empty=board=>[...board].flatMap((cell,i)=>cell==='.'?[i]:[]);
+const wins=(board,side)=>lines.some(line=>line.every(i=>board[i]===side));
+// Valeur pour O lorsque les deux joueurs choisissent au mieux.
+function search(board,side){
+ if(wins(board,'O'))return 1;
+ if(wins(board,'X'))return -1;
+ if(!board.includes('.'))return 0;
+ const next=side==='O'?'X':'O',better=side==='O'?Math.max:Math.min;
+ return better(...empty(board).map(i=>search(play(board,i,side),next)));
+}
+const choices=empty(startBoard).map(i=>({i,score:search(play(startBoard,i,'O'),'X')}));
+const best=choices.reduce((a,b)=>b.score>a.score?b:a).i;
+const reply=i=>empty(play(startBoard,i,'O')).find(j=>wins(play(play(startBoard,i,'O'),j,'X'),'X'));
+// Extraits fictifs. Chaque entrée désigne la case jouée dans la même position.
+const records=[[2,2,6,2,8,2,2,2],[6,6,6,2,8,6,2,6]];
+function fit(sample){
+ const counts=empty(startBoard).map(i=>({i,n:sample.filter(v=>v===i).length}));
+ return counts.reduce((a,b)=>a.n>=b.n?a:b);
+}
+const examples=[[150,'S'],[170,'M']];
+const options=[[156,'S'],[166,'M'],[160,'M'],[163,'M']];
+function predict(h,extra=0){
+ const data=extra?[...examples,options[extra-1]]:examples;
+ const rows=data.map(([x,y])=>({x,y,d:Math.abs(x-h)})).sort((a,b)=>a.x-b.x);
+ const d=Math.min(...rows.map(r=>r.d)),near=rows.filter(r=>r.d===d);
+ const labels=new Set(near.map(r=>r.y));
+ return {rows,near,d,result:labels.size===1?near[0].y:'?',fixed:h<160?'S':'M'};
+}
+function exampleCode(h,extra,en){
+ const data=predict(h,extra).rows.map(r=>"("+r.x+", '"+r.y+"')").join(', ');
+ let code=`taille = ${h}
+exemples = [${data}]
+distance = min(abs(x - taille) for x, y in exemples)
+voisins = [y for x, y in exemples
+           if abs(x - taille) == distance]
+if len(set(voisins)) == 1:
+    print(voisins[0])
+else:
+    print('?')`;
+ return en?code.replaceAll('taille','height').replaceAll('exemples','examples').replaceAll('voisins','nearest'):code;
+}
+
+function qrView(key,zoom=false){
+ const {size,path,url}=codes[key],live=location.href.split('#')[0]===url.split('#')[0];
+ return `<div class="qrBox"><svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-label="QR · ${url}" role="img"><rect width="${size}" height="${size}" fill="white"/><path fill="black" d="${path}"/></svg>
+ ${live?'':`<small>${T().phrases[25]}</small>`}
+ ${zoom?`<p class="qrAddress">${url}</p>`:btn('zoom-'+key,T().phrases[26],'plain','qr')}
+ ${(zoom||key==='quiz')&&key!=='vote'?btn('openqr-'+key,T().phrases[27],'plain','open'):''}</div>`;
+}
+const group=(action,opts,idx,cl='')=>`<div class="group ${cl}">${opts.map((v,i)=>pick(action+'-'+i,v,i===idx)).join('')}</div>`;
+function sceneArt(i){
+ const wave=Array.from({length:33},(_,j)=>{
+  const h=6+36*Math.sin(j*.37)**2*(.4+.6*Math.sin(j*.96)**2);
+  return `<path d="M${74+j*10} ${312-h/2}v${h}" stroke="${j<20?'var(--accent)':'var(--line)'}" stroke-width="5"/>`;
+ }).join('');
+ const art=[
+ `<circle cx="275" cy="153" r="120" fill="var(--green)"/>
+ ${[54,60,72,82,90,102,109].map(r=>`<circle cx="275" cy="153" r="${r}" stroke="var(--mint)" stroke-width="1.4" opacity=".45"/>`).join('')}
+ <circle cx="275" cy="153" r="44" fill="var(--accent)"/><circle cx="275" cy="153" r="9" fill="var(--bg)"/>
+ <rect x="70" y="41" width="225" height="225" rx="14" fill="var(--mint)" stroke="var(--green)" stroke-width="3"/>
+ <clipPath id="sleeve"><rect x="71" y="42" width="223" height="223" rx="13"/></clipPath>
+ <g clip-path="url(#sleeve)"><circle cx="208" cy="118" r="49" fill="var(--accent)"/>
+ <path d="M50 211L149 108L255 227L310 157V300H50Z" fill="var(--bg)"/>
+ <path d="M56 234L155 162L194 190L259 128L330 218V280H56Z" fill="var(--green)"/>
+ <path d="M68 240Q140 204 203 239T310 222M68 249Q140 213 203 248T310 231" stroke="var(--primaryLight)" stroke-width="3"/></g>
+ <g transform="translate(388,233)"><circle r="48" fill="var(--accent)" stroke="var(--bg)" stroke-width="6"/><path d="M-5 -17L17 -22V9C17 20 0 21 0 12C0 5 7 3 11 4V-12L1 -10V14C1 25 -16 26 -16 17C-16 10 -9 8 -5 9Z" fill="var(--bg)"/></g>${wave}`,
+ `<circle cx="229" cy="160" r="120" fill="var(--mint)" stroke="var(--green)" stroke-width="4"/>
+ <path d="M229 48a112 112 0 0 1 97 168L229 160Z" fill="var(--accentLight)"/>
+ ${Array.from({length:12},(_,k)=>`<path d="M229 58v11" stroke="var(--green)" stroke-width="5" transform="rotate(${30*k} 229 160)"/>`).join('')}
+ <path d="M229 78V160L304 203" stroke="var(--green)" stroke-width="10"/><circle cx="229" cy="160" r="10" fill="var(--accent)"/>
+ <rect x="263" y="215" width="159" height="65" rx="15" fill="var(--green)"/><text x="343" y="260" class="inv" font-size="38">00:05</text>`,
+ `<rect x="91" y="53" width="300" height="214" rx="18" fill="var(--mint)" stroke="var(--green)" stroke-width="3" transform="rotate(-11,241,160)"/>
+ <rect x="98" y="65" width="300" height="214" rx="18" fill="var(--bg)" stroke="var(--green)" stroke-width="3" transform="rotate(7,248,172)"/>
+ <rect x="108" y="50" width="280" height="222" rx="16" fill="var(--mint)" stroke="var(--green)" stroke-width="3"/>
+ <path d="M183 132L178 85L224 112Q247 103 270 112L315 85L312 132Q342 219 249 232Q155 219 183 132Z" fill="var(--bg)" stroke="var(--green)" stroke-linejoin="round" stroke-width="4"/>
+ <path d="M210 159q9 -12 18 0M268 159q9 -12 18 0M186 180l-32 -5M186 190l-30 7M310 180l32 -5M310 190l30 7" stroke="var(--green)" stroke-width="4"/>
+ <path d="M237 175h22l-11 12Z" fill="var(--accent)"/><circle cx="378" cy="253" r="38" fill="var(--green)"/><path d="M361 254l11 11 23-26" stroke="var(--bg)" stroke-width="7"/>`
+ ];
+ return `<div class="caseArt"><svg viewBox="0 0 480 352" fill="none" stroke-linecap="round" aria-hidden="true">${art[i]}</svg></div>`
+}
+function opening(){
+ const c=current(),i=c.scene,x=T().cases[i],answer=c.opinions[i];
+ const left=lead(T().phrases[28],x[1],x[2])+`<h3>${T().phrases[29]}</h3>`+
+ group('opinion',[T().phrases[30],T().phrases[31],T().phrases[32]],answer)+
+ `<div class="actions">${reveal('reveal',c.reveal[0],T().phrases[33])}${btn('zoom-vote',T().phrases[34],'outline','qr')}</div>`;
+ const right=group('scene',T().cases.map(a=>a[0]),i,'caseTabs')+sceneArt(i);
+ const response=c.reveal[0]?msg(x[4],answer==null||answer===x[3]):'';
+ return split(left+'<div class="narrowFeedback">'+response+'</div>',right+'<div class="wideFeedback">'+response+'</div>','hero opening')
+}
+function board(move=null,again=false,active=false){
+ const token=T().phrases[35],response=move==null?null:reply(move);
+ const pos=move==null?startBoard:play(startBoard,move,'O');
+ const cells=again&&response!=null?play(pos,response,'X'):pos;
+ return `<div class="board ${active?'big':''}" role="group" aria-label="${T().phrases[36]}">
+ ${[...cells].map((v,i)=>{
+  const id=token+' '+(i+1),isOpen=startBoard[i]==='.',mark=v==='.'?'':v;
+  const cls='tile '+(mark||'vacant')+(i===move?' latest':'')+(again&&response!=null&&i<3?' winning':'');
+  const badge=i===move?`<small>${i+1}</small>`:'';
+  const face=mark?badge+`<svg viewBox="0 0 64 64" aria-hidden="true">${mark==='X'?'<path d="M14 14L50 50M50 14L14 50"/>':'<circle cx="32" cy="32" r="21"/>'}</svg>`:String(i+1);
+  const label='aria-label="'+id+' '+(mark||T().phrases[37])+'"';
+  return active&&isOpen?btn('move-'+i,face,cls,'',label+' aria-pressed="'+(i===move)+'"'):`<span class="${cls}" role="img" ${label}>${face}</span>`
+ }).join('')}</div>`;
+}
+function playRound(){
+ const c=current(),j=c.move,ready=j!==null;
+ const words=lead(T().phrases[38],T().phrases[39],T().phrases[40])+
+ `<div class="actions">${btn('reply',T().phrases[41],'primary','play',ready&&!c.reply?'':'disabled')+btn('retry',T().phrases[42],'plain','reset')}</div>`+
+ (!ready?'':!c.reply?`<p>${T().phrases[43]}</p>`:j===best?msg(T().phrases[44]):msg(T().phrases[45],false));
+ return split(words,board(j,c.reply,true))
+}
+function compareGames(){
+ const c=current(),v=c.reveal[2],data=records[+c.alt],b=fit(data);
+ const left=lead(T().phrases[46],T().phrases[47],v?'':T().phrases[48])+
+ (!v?group('vote',['A','B',T().phrases[49],T().phrases[50]],c.vote):
+ `<p>${c.vote===3?T().phrases[51]:T().phrases[52]}</p><p><b>A</b> ${T().phrases[53]}</p><p><b>B</b> ${T().phrases[54]}</p>`)+
+ `<div class="actions">${reveal('reveal',v,T().phrases[55])}${v?btn('dataset',c.alt?T().phrases[56]:T().phrases[57],'outline','swap'):''}</div>`;
+ const right=`<div class="twins"><section><h3>A</h3>${board(best)}</section><section><h3>B</h3>${board(b.i)}</section></div>`+
+ (v?`<div class="sample"><b>${T().phrases[58]}</b><div>${data.map(x=>`<span class="${x===b.i?'common':''}">${x+1}</span>`).join('')}</div>
+ ${T().phrases[59]} ${b.i+1} · ${b.n} / 8</div>`:'');
+ return split(left,right,'match')
+}
+const jersey=(v)=>`<svg viewBox="0 0 152 140" class="jersey" aria-hidden="true" fill="none" stroke-linejoin="round">
+ <path d="M54 12L31 20L7 68L30 80L42 59V126H110V59L122 80L145 68L121 20L98 12Q76 26 54 12Z" fill="${v==='S'?'var(--mint)':'var(--soft)'}" stroke="var(--green)" stroke-width="3"/>
+ <path d="M54 12Q76 56 98 12M42 108H110M12 57L35 69M117 69L140 57" stroke="${v==='S'?'var(--green)':'var(--accent)'}" stroke-width="6"/>
+ <text x="76" y="88" font-size="48">${v}</text></svg>`;
+function sizes(){
+ const c=current(),v=c.reveal[3];
+ return split(lead(T().phrases[60],T().phrases[61],T().phrases[62])+
+ group('size',['S','M',T().phrases[63]],c.size)+reveal('reveal',v,T().phrases[64])+
+ (v?msg(T().phrases[65],c.size==null||c.size===0):''),
+ `<div class="locker"><div>${jersey('S')}150 cm</div><div>${jersey(v?'S':'?')}158 cm</div><div>${jersey('M')}170 cm</div></div>`+
+ (v?ruler(158,0):`<p class="caption">${T().phrases[66]}</p>`))
+}
+function challenge(){
+ return split(lead(T().phrases[67],T().phrases[68],
+ T().phrases[69])+
+ `<div class="actions">${btn('openqr-defi-maillot',T().phrases[70],'primary','sliders')}</div><p class="caption">${T().phrases[71]}</p>`,qrView('defi-maillot'),'quizSlide')
+}
+function compareRules(){
+ const c=current(),m=predict(158,c.extra);
+ return split(lead(T().phrases[72],T().phrases[73],T().phrases[74])+
+ `<div class="group">${pick('comparison-0',T().phrases[75],!c.extra)+pick('comparison-3',T().phrases[76],!!c.extra)}</div>`+
+ `<p>${c.extra?T().phrases[77]:T().phrases[78]}</p>`,
+ ruler(158,c.extra)+results(m))
+}
+function tie(){
+ const c=current(),m=predict(c.pos,2),v=c.reveal[6];
+ return split(lead(T().phrases[79],T().phrases[80],T().phrases[81])+
+ group('positionValue',[157,158,159].map(n=>n+' cm'),c.pos-157)+
+ reveal('reveal',v,T().phrases[82])+(v?msg(m.result==='?'?T().phrases[83]:T().phrases[84]):''),
+ ruler(c.pos,2,v)+(v?`<div class="resultLine"><b>${T().phrases[85]}</b><strong>${answerWord(m.result)}</strong></div>`:''))
+}
+function closing(){
+ return split(lead(T().phrases[86],T().phrases[87])+takeaways(),
+ `<div class="closingBox"><h3>${T().phrases[88]}</h3>
+ <div class="shapes"><div><i class="disc"></i>A</div><div><i></i>B</div><div><i class="disc orange"></i>?</div></div>
+ <p>${T().phrases[89]}</p></div>`)
+}
+function course(){
+ const fn=[opening,playRound,compareGames,sizes,challenge,compareRules,tie,()=>quizView(true),closing][step];
+ return `<article class="stage lesson${step}">${fn()}</article>`
+}
+
+const answerWord=v=>v==='?'?T().phrases[90]:v;
+function ruler(h,extra,show=true){
+ const m=predict(h,extra),x=n=>46+(n-148)*18;
+ const lbl=T().phrases[91]+' '+h+' cm. '+m.rows.map(r=>r.x+' cm '+r.y).join(', ');
+ return `<svg class="ruler" role="img" aria-label="${lbl}" viewBox="0 0 560 235">
+ <path d="M24 132H538" fill="none" stroke="var(--green)" stroke-width="2.6"/>
+ ${Array.from({length:27},(_,i)=>`<path d="M${x(i+148)} 132v${(i+148)%5===0?12:6}" stroke="var(--green)" stroke-width="1.5"/>`).join('')}
+ ${m.rows.map(r=>{const near=show&&r.d===m.d;
+ return `<g transform="translate(${x(r.x)} 0)"><path d="M0 70V132" stroke="${near?'var(--green)':'var(--line)'}" stroke-width="3"/>
+ <rect x="-30" y="10" width="60" height="67" rx="14" stroke="var(--green)" stroke-width="2" fill="${near?'var(--green)':'var(--bg)'}"/>
+ <text class="${near?'inv':''}" y="37" font-size="24">${r.y}</text><text class="${near?'inv':''}" y="64" font-size="21">${r.x}</text>
+ <circle cy="132" r="7" fill="var(--green)"/></g>`}).join('')}
+ ${show?m.near.map(r=>`<path d="M${x(h)} 127V103H${x(r.x)}V127" stroke="var(--accent)" stroke-width="4" fill="none" stroke-linejoin="round"/>`).join(''):''}
+ <path d="M${x(h)} 128l-10 16h20z" fill="var(--accent)"/>
+ <path d="M${x(h)} 140v18" stroke="var(--accent)" stroke-width="3"/>
+ <rect x="${x(h)-44}" y="154" width="88" height="39" rx="10" fill="var(--soft)" stroke="var(--accent)" stroke-width="2"/>
+ <text x="${x(h)}" y="180" font-size="21">${h} cm</text>
+ <text x="280" y="224" font-size="20">${show?T().phrases[92]+' · '+m.d+' cm':T().phrases[93]}</text></svg>`
+}
+function results(m){
+ return `<div class="outcomes" aria-live="polite">
+ <div class="resultLine"><b>${T().phrases[94]}</b><strong>${m.fixed}</strong></div>
+ <div class="resultLine"><b>${T().phrases[95]}</b><strong>${answerWord(m.result)}</strong></div></div>`
+}
+function labOutput(){
+ const l=lab(),m=predict(l.h,l.extra),goal=mode==='challenge';
+ const info=m.result==='?'?T().phrases[96]:
+ m.near.length===2?T().phrases[97]:
+ T().phrases[98]+' '+m.near[0].x+' cm. '+T().phrases[99];
+ const response=goal&&l.extra?(m.result==='M'?msg(T().phrases[100]):msg(m.result==='?'?T().phrases[101]:T().phrases[102],false)):'';
+ return results(m)+`<p class="caption">${info}</p>`+response;
+}
+function detail(){
+ const l=lab(),m=predict(l.h,l.extra);
+ if(l.depth===2)return `<pre id="python" dir="ltr">${esc(exampleCode(l.h,l.extra,lang==='en'))}</pre><div class="actions">${btn('copy',T().phrases[103],'outline','copy')}</div><p>${T().phrases[104]}</p>`;
+ if(l.depth===1)return `<div class="breakdown">${m.rows.map(r=>`<div>${r.x} cm · ${r.y}<b>|${r.x} − ${l.h}| = ${r.d} cm</b></div>`).join('')}</div><p class="caption">${T().phrases[105]}</p>`;
+ return `<p>${T().phrases[106]}</p>`
+}
+function labView(){
+ const l=lab(),g=mode==='challenge';
+ return `<article class="stage lab">
+ <div class="labHeader"><div class="group">${pick('labfree',T().phrases[107],!g)+pick('labchallenge',T().phrases[108],g)}</div>
+ ${btn('labreset',T().phrases[109],'plain','reset')}</div>
+ <div class="labGrid"><section>
+ <div id="visual">${ruler(l.h,l.extra)}</div>
+ ${g?'':`<div class="param"><label for="height">${T().phrases[110]}</label><div class="adjust">${tool('change-0',T().phrases[111],'minus')}<input type="range" id="height" min="148" max="174" value="${l.h}">${tool('change-2',T().phrases[112],'plus')}</div><output for="height" id="heightLabel">${l.h} cm</output></div>`}
+ <h3>${T().phrases[113]}</h3>
+ ${group('level',[T().phrases[114],...options.map(([x,y])=>x+' cm · '+y)],l.extra,'extraChoices')}
+ <p class="caption">${T().phrases[115]}</p>
+ </section><section>
+ ${lead(T().phrases[116],g?T().phrases[117]:T().phrases[118])}
+ <div id="output">${labOutput()}</div>
+ ${g?`<div class="actions">${btn('labhint',l.hint?T().phrases[119]:T().phrases[120],'outline','light')+reveal('labanswer',l.answer,T().phrases[121])}</div>
+ ${l.hint?msg(T().phrases[122],false):''}
+ ${l.answer?`<div class="worked">${T().phrases[123]}</div>`:''}`:''}
+ </section></div>
+ <div class="deep"><div class="tableTitle"><h3>${T().phrases[124]}</h3>${group('deep',[T().phrases[125],T().phrases[126],'Python'],l.depth)}</div><div id="detail">${detail()}</div></div></article>`
+}
+
+function takeaways(){
+ return `<dl class="three">
+ <dt>${T().phrases[127]}</dt><dd>${T().phrases[128]}</dd>
+ <dt>${T().phrases[129]}</dt><dd>${T().phrases[130]}</dd>
+ <dt>${T().phrases[131]}</dt><dd>${T().phrases[132]}</dd></dl>`
+}
+function sheet(){
+ return `<div class="sheet">${tag(T().phrases[133])}<h2>${T().title}</h2>
+ <p>${T().phrases[134]}</p>
+ ${takeaways()}
+ <h3>${T().phrases[135]}</h3>
+ <p>${T().phrases[136]}</p>
+ <div class="sheetGrid"><section><h3>${T().phrases[137]}</h3>
+ <p>${T().phrases[138]}</p>
+ <h3>${T().phrases[139]}</h3>
+ <p>${T().phrases[140]}</p></section>
+ <section><h3>${T().phrases[141]}</h3>
+ ${ruler(158,3)}
+ <p>${T().phrases[142]}</p></section></div>
+ <h3>${T().phrases[143]}</h3>
+ <p>${T().phrases[144]}</p></div>`;
+}
+function printSheets(){
+ $('printOnly').innerHTML=sheet()+`<section class="handout"><h2>${T().phrases[145]}</h2>
+ <p>${T().phrases[146]} ______________________ &ensp; ${T().phrases[147]} ________ &ensp; Date __________</p>
+ ${T().ex.map((e,i)=>`<h3>${i+1}. ${e.title}</h3><p>${esc(e.q)}</p>${e.fields.map(f=>`<div class="dotted">${f[0]}</div>`).join('')}<div class="dotted">${T().phrases[148]}</div>`).join('')}</section>`;
+}
+function morePage(){
+ return `<article class="stage extra">${lead(T().phrases[149],T().phrases[150],T().phrases[151])}
+ ${T().families.map(([name,question,ans])=>`<details><summary>${name}</summary><p>${question}</p><p>${ans}</p></details>`).join('')}
+ <h3>${T().phrases[152]}</h3>
+ <p>${T().phrases[153]}</p>
+ <div class="actions">${btn('nav-1',T().phrases[154],'primary','sliders')}</div></article>`;
+}
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+let lang=startLanguage(),teaching=false,section=0,step=0,mode='free',exIdx=0,modal='',notesWindow=null;
+const routes=['cours','laboratoire','exercices','quiz','resume','approfondir'];
+const emptyQuiz=()=>({i:0,pick:null,given:[]});
+function emptyLesson(){
+ return {scene:0,opinions:[null,null,null],vote:null,move:null,reply:false,alt:false,size:null,extra:0,pos:158,
+  reveal:Array(9).fill(false),quiz:emptyQuiz()}
+}
+const blankLab=()=>({h:158,extra:0,depth:0,hint:false,answer:false});
+const blankEx=i=>({ans:T().ex[i].fields.map(()=>''),pass:false,checked:false,hint:false,solution:false});
+const sharedKey='fj-prediction-v1';
+let lessons=[emptyLesson(),emptyLesson()],labs={free:blankLab(),challenge:blankLab()},test=emptyQuiz(),practice=[0,1,2].map(blankEx);
+const lab=()=>labs[mode],current=()=>lessons[+teaching],quizState=inside=>inside?current().quiz:test;
+let returnStep=null,demo=null;
+function finishDemo(){
+ if(!demo)return;
+ ({labs,practice,test,mode}=demo);
+ demo=null;
+}
+function remember(){
+ if(demo)return;
+ try{localStorage.setItem(sharedKey,JSON.stringify({practice,labs,test}))}catch{}
+}
+function restore(){
+ try{
+  const o=JSON.parse(localStorage.getItem(sharedKey));
+  if(!o)return;
+  if(o.practice?.length===3&&o.practice.every((v,i)=>v.ans.length===T().ex[i].fields.length&&v.ans.every(a=>typeof a==='string')))practice=o.practice;
+  for(const k of ['free','challenge']){
+   const l=o.labs[k];
+   if(Number.isInteger(l.h)&&l.h>=148&&l.h<=174&&Number.isInteger(l.extra)&&l.extra>=0&&l.extra<=options.length&&[0,1,2].includes(l.depth)&&(k==='free'||l.h===158))labs[k]=l;
+  }
+  if(Number.isInteger(o.test.i)&&o.test.i>=0&&o.test.i<=5&&Array.isArray(o.test.given)&&o.test.given.length<=5)test=o.test;
+ }catch{}
+}
+function syncHash(){
+ let dest=section===0?'cours-'+(step+1):section===1&&mode==='challenge'?'defi-maillot':routes[section];
+ try{history.replaceState(null,'','#'+dest)}catch{}
+}
+let fromQR=false;
+function readRoute(first=false){
+ finishDemo();
+ const fragment=location.hash.slice(1);
+ fromQR=Object.hasOwn(codes,fragment);
+ let n=routes.indexOf(fragment);returnStep=null;teaching=false;
+ if(/^cours-[1-9]$/.test(fragment)){step=+fragment.at(-1)-1;n=0}
+ else if(fragment==='vote'){n=0;step=0;lessons[0]=emptyLesson()}
+ else if(fragment==='defi-maillot'){n=1;mode='challenge';labs.challenge=blankLab()}
+ else if(fragment==='laboratoire')mode='free';
+ else if(fragment==='quiz'&&first)test=emptyQuiz();
+ else if(n<0||n===0)step=0;
+ section=Math.max(0,n);
+}
+function navTo(n){
+ if(demo&&n!==1&&n!==3&&n!==0){teaching=returnStep?.was||false;finishDemo();returnStep=null}
+ section=n;
+ if(n!==0)teaching=false;
+ if(n!==1&&n!==3)returnStep=null;
+ if(n===0)finishDemo();
+ syncHash();render(true);
+}
+function gotoSlide(idx){
+ step=Math.max(0,Math.min(8,idx));section=0;returnStep=null;finishDemo();
+ syncHash();render(true)
+}
+function advance(delta){
+ const c=current();
+ if(step===2&&delta>0&&!c.reveal[2]){doAction('reveal');return}
+ if(step===7&&delta>0&&c.quiz.i<5){
+   if(c.quiz.given[c.quiz.i]!=null){doAction('qnext');return}
+   if(c.quiz.pick!=null||teaching){doAction('qcheck');return}
+ }
+ if(step===8&&delta>0){if(teaching){teaching=false;gotoSlide(0)}else navTo(4);return}
+ gotoSlide(step+delta)
+}
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[155])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+function nav(){
+ const direct=fromQR&&!teaching&&!demo&&((section===0&&step===0)||section===1||section===3);
+ document.body.classList.toggle('direct',direct);
+ if(!direct)fromQR=false;
+ $('teacher').hidden=!!demo;
+ $('teacher').className=teaching?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teaching));
+ $('teacher').innerHTML=icon('screen')+(teaching?T().phrases[156]:T().phrases[157]);
+ const icons=['book','sliders','edit','quiz','summary','more'];
+ $('nav').setAttribute('aria-label',T().phrases[158]);
+ $('nav').innerHTML=teaching||demo?'':T().nav.map((s,i)=>btn('nav-'+i,s,'tab',icons[i],i===section?'aria-current="page"':'')).join('');
+ const info=[T().tips[step],mode==='challenge'?T().tips[4]:T().phrases[159],T().phrases[160],T().phrases[161],T().phrases[162],T().phrases[163]];
+ $('instruction').innerHTML=icon('light',22)+`<span>${info[section]}</span>`+
+ (direct?btn('fullcourse',T().phrases[164],'plain','book'):section===0?btn('toc',T().phrases[165],'plain','list'):returnStep!=null?btn('tocourse',T().phrases[166],'plain','back'):'');
+}
+function courseBar(){
+ const end=step===8;
+ const q=current().quiz;
+ const qAction=step===7&&q.i<5? (q.given[q.i]!=null?T().phrases[167]:teaching||q.pick!=null?T().phrases[168]:T().phrases[169]):'';
+ return `<div class="courseBar">
+ ${btn('prev',T().phrases[170],'prev','back',step===0?'disabled':'')}
+ <div class="position"><div class="rail">${T().steps.map((s,i)=>btn('step-'+i,'',i===step?'here':i<step?'past':'','',`title="${s}" aria-label="${s}" ${step===i?'aria-current="step"':''}`)).join('')}</div>
+ <strong>${T().steps[step]}</strong></div>
+ ${teaching?btn('notes',T().phrases[171],'plain noteBtn','note'):btn('reading',T().phrases[172],'plain noteBtn','book')}
+ ${btn('next',(qAction||(end?teaching?T().phrases[173]:T().phrases[174]:step===2&&!current().reveal[2]?T().phrases[175]:T().phrases[176]))+icon('next'),'primary next')}
+ </div>`
+}
+function render(top=false){
+ document.body.classList.toggle('teach',teaching);
+ nav();
+ $('main').innerHTML=[course,labView,exercise,()=>quizView(false),summaryPage,morePage][section]();
+ $('bar').innerHTML=section===0?courseBar():`<div class="subBar">${btn('tocourse',T().phrases[177],'plain','back')+(demo?'':btn('resetall',T().phrases[178],'plain','reset'))}</div>`;
+ $('printOnly').replaceChildren();
+ remember();
+ updateNotes();
+ if(top){window.scrollTo({top:0,behavior:'instant'});$('main').focus({preventScroll:true})}
+}
+function setHeight(h){
+ const l=lab();
+ l.h=Math.min(174,Math.max(148,h));
+ $('height').value=l.h;$('heightLabel').textContent=l.h+' cm';
+ $('visual').innerHTML=ruler(l.h,l.extra);
+ $('output').innerHTML=labOutput();
+ $('detail').innerHTML=detail();
+ remember()
+}
+function notesMarkup(){
+ const [aim,task,result]=T().notes[step];
+ return tag(T().steps[step]+' · '+seq[step]+' min')+`<h2>${aim}</h2><p>${task}</p><h3>${T().phrases[179]}</h3><p>${result}</p><hr>
+ <p>${step<8?T().phrases[180]+' · '+T().steps[step+1]:T().phrases[181]}</p>`;
+}
+function updateNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.documentElement.lang=lang;
+  doc.title=T().phrases[182];
+  doc.body.innerHTML=`<style>body{font:20px/1.45 sans-serif;padding:5%;background:#FBFAF6;color:#20241F}h2,h3{color:#155E4C}hr{border:1px solid #D8D5CB}</style>`+notesMarkup();
+ }catch{}
+}
+function popup(k){
+ const dlg=$('popup');modal=k;
+ let title,html;
+ if(k==='toc'){
+  title=T().phrases[183];
+  html=`<div class="toc">${T().steps.map((s,i)=>btn('step-'+i,s+`<small>${teaching?seq[i]+' min':i===step?'●':''}</small>`,step===i?'selected':'')).join('')}</div>
+  <p>${T().phrases[184]}</p>
+  ${btn('restartLesson',T().phrases[185],'plain','reset')}
+  <p class="author">Frédéric Jaccard · <a href="mailto:frederic.jaccard@eduvaud.ch">frederic.jaccard@eduvaud.ch</a></p>`;
+ }else if(Object.hasOwn(codes,k)){
+  title=k==='quiz'?T().phrases[186]:k==='vote'?T().phrases[187]:T().phrases[188];
+  html=qrView(k,true);
+ }else if(k==='reading'){
+  const [name,...paras]=T().read[step];
+  title=name;
+  html=paras.map(text=>`<p>${text}</p>`).join('');
+ }else if(k==='notes'){
+  title=T().phrases[189];
+  html=`<div class="panelNotes"><p class="notice">${T().phrases[190]}</p>
+  ${btn('window',T().phrases[191],'primary','open')}<details><summary>${T().phrases[192]}</summary>${notesMarkup()}</details></div>`;
+ }
+ else {title=T().phrases[193];html=`<p>${T().phrases[194]}</p>
+ <div class="actions">${btn('close',T().phrases[195])+btn('erase',T().phrases[196],'primary','reset')}</div>`}
+ dlg.innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[197],'close')}</div>`+html;
+ if(!dlg.open)dlg.showModal();
+}
+let noticeTimer;
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[198])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[199]:T().phrases[200])}
+}
+function doAction(raw){
+ const [a,j,z]=raw.split('-'),n=+j,c=current(),l=lab(),e=practice[exIdx],q=quizState(section===0);
+ if($('popup').open)$('popup').close();
+ switch(a){
+ case 'nav':return navTo(n);
+ case 'tocourse':if(returnStep!=null){teaching=returnStep.was;step=returnStep.idx;returnStep=null}return navTo(0);
+ case 'prev':return advance(-1);
+ case 'next':return advance(1);
+ case 'step':return gotoSlide(n);
+ case 'close':return;
+ case 'zoom':return popup(j==='defi'?'defi-maillot':j);
+ case 'reading':case 'toc':case 'notes':case 'resetall':return popup(a);
+ case 'restartLesson':lessons[+teaching]=emptyLesson();return gotoSlide(0);
+ case 'erase':labs={free:blankLab(),challenge:blankLab()};practice=[0,1,2].map(blankEx);lessons=[emptyLesson(),emptyLesson()];test=emptyQuiz();step=0;exIdx=0;notice(T().phrases[201]);break;
+ case 'window':notesWindow=window.open('','fj-prediction-notes','width=530,height=660,resizable=yes,scrollbars=yes');if(!notesWindow){notice(T().phrases[202]);return}return updateNotes();
+ case 'fullcourse':fromQR=false;step=0;return navTo(0);
+ case 'scene':c.scene=n;c.reveal[0]=false;break;
+ case 'opinion':c.opinions[c.scene]=n;c.reveal[0]=false;break;
+ case 'vote':c.vote=n;c.reveal[2]=false;c.alt=false;break;
+ case 'reveal':c.reveal[step]=!c.reveal[step];if(step===2)c.alt=false;break;
+ case 'move':c.move=n;c.reply=false;break;
+ case 'reply':c.reply=true;break;
+ case 'retry':c.move=null;c.reply=false;break;
+ case 'dataset':c.alt=!c.alt;break;
+ case 'size':c.size=n;c.reveal[3]=false;break;
+ case 'comparison':c.extra=n;break;
+ case 'positionValue':c.pos=n+157;c.reveal[6]=false;break;
+ case 'openqr':
+  if(j==='vote')return gotoSlide(0);
+  if(teaching){demo={labs,practice,test,mode};labs={free:blankLab(),challenge:blankLab()};test=emptyQuiz();practice=[0,1,2].map(blankEx)}
+  returnStep={was:teaching,idx:step};
+  if(j==='defi'){labs.challenge=blankLab();mode='challenge';return navTo(1)}
+  test=emptyQuiz();return navTo(3);
+ case 'level':l.extra=n;l.answer=false;break;
+ case 'change':return setHeight(l.h+n-1);
+ case 'labfree':case 'labchallenge':mode=a==='labfree'?'free':'challenge';syncHash();break;
+ case 'labreset':labs[mode]=blankLab();break;
+ case 'labhint':l.hint=!l.hint;break;
+ case 'labanswer':l.answer=!l.answer;break;
+ case 'deep':l.depth=n;break;
+ case 'copy':return copyCode();
+ case 'ex':exIdx=n;return render(true);
+ case 'exreset':practice[exIdx]=blankEx(exIdx);break;
+ case 'hint':e.hint=!e.hint;break;
+ case 'solution':e.solution=!e.solution;break;
+ case 'check':e.checked=true;e.pass=T().ex[exIdx].fields.every((f,k)=>asNumber(e.ans[k])===f[1]);break;
+ case 'choice':q.pick=n;break;
+ case 'qcheck':q.given[q.i]=q.pick??-1;break;
+ case 'qnext':q.i=Math.min(T().quiz.length,q.i+1);q.pick=null;return render(true);
+ case 'qreset':if(section===0)c.quiz=emptyQuiz();else test=emptyQuiz();break;
+ case 'print':printSheets();window.print();return;
+ default:return;
+ }
+ render();
+}
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+$('teacher').onclick=()=>{
+ if(!teaching){lessons[1]=emptyLesson();if(section!==0)step=0}
+ teaching=!teaching;returnStep=null;navTo(0)
+};
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ if(ev.target===$('popup')){const r=ev.target.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)ev.target.close();return}
+ const target=ev.target.closest('[data-act], [data-row]');
+ if(!target||target.disabled)return;
+ const act=target.dataset.act||target.dataset.row;
+ doAction(act);
+ if(!document.contains(target)&&!$('popup').open&&!act.startsWith('nav-')&&!act.startsWith('step-')){
+  const b=document.querySelector('button[data-act="'+act+'"]');
+  if(b)b.focus({preventScroll:true});
+ }
+});
+document.addEventListener('input',ev=>{
+ const el=ev.target;
+ if(el.id==='height'){
+  setHeight(+el.value);
+ }else if(el.id.startsWith('field-')){
+  const entry=practice[exIdx];entry.ans[+el.id.split('-')[1]]=el.value;entry.checked=entry.pass=false;
+  el.removeAttribute('aria-invalid');$('response').replaceChildren();remember();
+ }
+});
+document.addEventListener('submit',ev=>{ev.preventDefault();doAction('check');$('verify').focus({preventScroll:true})});
+document.addEventListener('keydown',ev=>{
+ if($('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey||ev.target.matches('input,textarea,select'))return;
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback')){toggleFS();return}
+ if(section!==0)return;
+ if(['ArrowRight','PageDown','ArrowLeft','PageUp'].includes(ev.key)){
+  ev.preventDefault();advance(['ArrowRight','PageDown'].includes(ev.key)?1:-1)
+ }
+});
+window.addEventListener('beforeprint',printSheets);
+window.addEventListener('afterprint',()=>$('printOnly').replaceChildren());
+window.addEventListener('hashchange',()=>{readRoute();render(true)});
+restore();readRoute(true);applyLang();
+
+</script>
+</body>
+</html>

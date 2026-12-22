@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Ouvrez les huit cours de théorie et les quatre travaux pratiques. Consultez directement le résumé de chaque séance.">
+<title>Intelligence artificielle · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+.total{margin-left:auto;font-weight:bold;font-size:16px;color:var(--green)}
+.cols{display:grid;grid-template-columns:1fr 2.65fr 1.98fr;align-items:center;gap:2.6%}
+.headings{color:var(--green);font-size:16px;font-weight:bold;padding:24px 0 12px}
+.headings span:nth-child(2){padding-left:9px}
+.headings span:last-child{padding-left:17px}
+.unit{border-top:var(--hair);padding:12px 0}
+.unit:last-child{border-bottom:var(--hair)}
+.unit h2{display:grid;grid-template-columns:58px 1fr;align-items:center;gap:13px;font-size:20px;letter-spacing:-.02em}
+.unit h2 small{font-size:13px;font-weight:400;display:block;margin-bottom:5px;letter-spacing:normal;color:var(--ink)}
+.motif{width:100%;border-radius:15px;padding:7px;background:var(--mint)}
+.theory{display:grid;gap:5px}
+.entry{display:flex;align-items:center;gap:8px}
+.entry a{color:var(--green);text-decoration:none;border-radius:10px}
+.open{display:block;flex:1;padding:6px 9px}
+.open span{display:flex;gap:12px;font-size:14px;align-items:center;color:var(--ink);margin-bottom:4px}
+.open span b{color:var(--green);line-height:1.1}
+.open strong{display:block;line-height:1.24;letter-spacing:-.01em}
+.sum{display:inline-flex;justify-content:center;align-items:center;gap:5px;min-width:44px;min-height:44px;padding:8px;font-size:14px}
+.open:hover,.sum:hover{background:var(--mint)}
+.entry a:hover strong,.entry .sum:hover span{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.labEntry{background:var(--card);border:var(--hair);border-radius:14px;padding:14px 8px;align-self:stretch}
+.labEntry .open span{flex-wrap:wrap;gap:6px 12px;margin-bottom:9px}
+.labEntry .open span b{background:var(--soft);padding:5px 9px;border-radius:6px;color:var(--ink)}
+.guide{display:flex;align-items:center;gap:9px;color:var(--green);font-size:15px;margin:14px auto}
+.guide svg{flex-shrink:0}
+@media(max-width:1240px){.cols{grid-template-columns:1fr 2.25fr 1.63fr;gap:1.6%}.unit h2{grid-template-columns:47px 1fr;gap:9px;font-size:18px}.entry .sum span{display:none}.open strong{font-size:17px}.labEntry{padding:10px}}
+@media(max-width:900px){
+ .total{font-size:14px}.unit{grid-template-columns:1.15fr 1fr;gap:12px;align-items:center}
+ .headings{display:none}.unit:first-of-type{border:0}
+ .unit h2{grid-column:1/-1;display:flex;font-size:20px}
+ .unit h2 small{margin:0 0 2px}.motif{width:45px;padding:5px;border-radius:10px}
+ .entry a.open{padding:6px 1px}.entry .sum{background:var(--mint)}
+ .labEntry{padding:12px 8px}
+}
+@media(max-width:690px){
+ .total{display:none}nav{display:flex;gap:6px}.tab{flex:1;padding-inline:3px;font-size:14px}
+ .unit{grid-template-columns:1fr;padding:19px 0;gap:8px}
+ .unit h2{font-size:21px}.open strong{font-size:16px}.theory{gap:0}
+ .theory .entry{padding-block:5px}.theory .entry+.entry{border-top:var(--hair)}
+ .open span{font-size:13px}
+ .labEntry .open span{margin-bottom:5px}
+ .guide{font-size:14px}
+}
+@media print{
+ .shell{display:block!important;padding:0}
+ nav,footer,.hdrBtns,#bar,#printOnly,.sum{display:none!important}
+ .cols{grid-template-columns:1fr 2.3fr 1.85fr;gap:3mm}
+ .unit{padding-block:3mm;break-inside:avoid}
+ .headings{display:grid;padding:5mm 0 2mm;font-size:11pt}
+ .unit h2{grid-column:auto;display:block;font-size:12pt}
+ .motif{display:block;width:12mm;margin-bottom:2mm}
+ .instruction{font-size:10pt}.entry a.open{padding:1mm}
+ .entry .open strong{font-size:11pt}
+ .entry .open span,.unit h2 small{font-size:9pt}
+ .labEntry{padding:2mm}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="../" id="backLink"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"title":"Intelligence artificielle","kicker":"Gymnase · Informatique","backList":"Portail du gymnase","description":"Ouvrez les huit cours de théorie et les quatre travaux pratiques. Consultez directement le résumé de chaque séance.","fs":"Plein écran","fsExit":"Quitter","blocks":[[["comprendre_prediction.html","Qu’est-ce qui fait changer une prédiction ?"],["comprendre_pixels.html","Que voit une machine ?"],["apprendre_par_exemples.html","Apprendre à partir d’exemples"]],[["comprendre_neurone.html","Comment fonctionne un neurone ?"],["comprendre_jetons.html","Comment représenter des mots ?"],["du_neurone_au_reseau.html","Du neurone au réseau"]],[["verifier_prediction.html","Comment vérifier une prédiction ?"],["generer_image.html","Comment générer une image ?"],["reconnaitre_et_tester.html","Reconnaître et mettre à l’épreuve"]],[["comprendre_chatgpt.html","Comment fonctionne ChatGPT ?"],["partager_donnees.html","Quelles données partager ?"],["generer_texte.html","Générer du texte"]]],"phrases":["Affichage agrandi. Le plein écran natif est indisponible.","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Résumé","Semaine","Groupe","semaine","semaine","Semaine","TP","Cours","Les deux groupes","Groupe A","Groupe B","Prédire","Représenter","Tester et créer","Générer et vérifier","Demi-classe","8 cours · 4 TP · 12 h par élève","Chaque semaine, toute la classe suit le cours. Le même TP a lieu en semaine impaire pour le groupe A, puis en semaine paire pour le groupe B.","Vous suivez les huit cours. Vos TP ont lieu les semaines 1, 3, 5 et 7, après le cours.","Vous suivez les huit cours. Vos TP ont lieu les semaines 2, 4, 6 et 8, après le cours.","Parcours","Théorie · 45 min par cours","Travaux pratiques · 90 min","Semaines","Accès direct aux fiches de révision et aux exercices imprimables."]},"en":{"title":"Artificial intelligence","kicker":"Gymnase · Computer science","backList":"School portal","description":"Open eight lessons and four practical labs. Go straight to the summary for each session.","fs":"Fullscreen","fsExit":"Exit","blocks":[[["comprendre_prediction.html","What makes a prediction change?"],["comprendre_pixels.html","What does a machine see?"],["apprendre_par_exemples.html","Learning from examples"]],[["comprendre_neurone.html","How does a neuron work?"],["comprendre_jetons.html","How can we represent words?"],["du_neurone_au_reseau.html","From one neuron to a network"]],[["verifier_prediction.html","How can we check a prediction?"],["generer_image.html","How can we generate an image?"],["reconnaitre_et_tester.html","Recognise and put to the test"]],[["comprendre_chatgpt.html","How does ChatGPT work?"],["partager_donnees.html","What data should you share?"],["generer_texte.html","Generating text"]]],"phrases":["Expanded view. Native fullscreen is unavailable.","Code copied","Code copied","Code selected. Use the Copy command.","Summary","Week","Group","week","week","Week","Lab","Lesson","Both groups","Group A","Group B","Predicting","Representing","Testing and creating","Generating and checking","Half-class","8 lessons · 4 labs · 12 hours per pupil","Everyone attends the weekly lesson. Each lab runs in the odd week for group A and in the even week for group B.","Attend all eight lessons. Your labs follow the lessons in weeks 1, 3, 5 and 7.","Attend all eight lessons. Your labs follow the lessons in weeks 2, 4, 6 and 8.","Unit","Theory · 45 min per lesson","Practical lab · 90 min","Weeks","Open revision sheets and printable exercises directly."]}};
+const codes = {};
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[0])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[1])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[2]:T().phrases[3])}
+}
+
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+
+let lang=startLanguage(),selectedGroup=0;
+try{
+ const n=Number(sessionStorage.getItem('fj-ia-groupe'));
+ if(n===1||n===2)selectedGroup=n
+}catch{}
+function motif(k){
+ const line=(x,y,u,v)=>`<path d="M${x} ${y}L${u} ${v}" stroke="var(--green)" stroke-width="2.5"/>`;
+ const dot=(x,y,r,c='green')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--${c})"/>`;
+ const shapes=[
+  `<path d="M9 62 62 9" stroke="var(--green)" stroke-width="2" stroke-dasharray="5 4"/>${dot(17,17,7)}${dot(39,14,6)}${dot(15,39,5)}${dot(39,56,6,'accent')}${dot(57,37,7,'accent')}${dot(59,56,5,'accent')}`,
+  [15,36,57].map(y=>line(9,y,36,21)+line(9,y,36,51)).join('')+line(36,21,62,36)+line(36,51,62,36)+[15,36,57].map(y=>dot(9,y,6)).join('')+dot(36,21,8,'accent')+dot(36,51,8,'accent')+dot(62,36,7),
+  Array.from({length:16},(_,i)=>`<rect x="${5+i%4*16}" y="${5+Math.floor(i/4)*16}" width="14" height="14" rx="3" fill="var(--${[2,5,6,8,9,10,11,13].includes(i)?'green':i===3?'accent':'bg'})"/>`).join(''),
+  `<path fill="var(--accent)" d="M22 34h46v26h-7v9L50 60H22Z"/><path fill="var(--green)" stroke="var(--mint)" stroke-width="4" stroke-linejoin="round" d="M2 7h57v37H28L13 55V44H2Z"/>${[17,30,43].map(x=>dot(x,25,3.6,'mint')).join('')}`
+ ];
+ return `<svg class="motif" viewBox="0 0 72 72" aria-hidden="true">${shapes[k]}</svg>`
+}
+function entry(item,i,j){
+ const [url,title]=item,lab=j===2,n=lab?i+1:i*2+j+1;
+ const summary=T().phrases[4];
+ const time=lab?(selectedGroup?(T().phrases[5]+' '+(i*2+selectedGroup)+' · '+T().phrases[6]+' '+(selectedGroup===1?'A':'B')):`A · ${T().phrases[7]} ${2*i+1}  B · ${T().phrases[8]} ${2*i+2}`):T().phrases[9]+' '+n;
+ const label=(lab?T().phrases[10]:T().phrases[11])+' '+n;
+ return `<div class="entry ${lab?'labEntry':''}"><a href="${url}" class="open"><span><b>${label}</b> ${time}</span><strong>${title}</strong></a>
+ <a class="sum" href="${url}#resume" aria-label="${summary} · ${label}">${icon('summary')}<span>${summary}</span></a></div>`
+}
+function render(){
+ const names=[T().phrases[12],T().phrases[13],T().phrases[14]];
+ const themes=[T().phrases[15],T().phrases[16],T().phrases[17],T().phrases[18]];
+ $('nav').setAttribute('aria-label',T().phrases[19]);
+ $('nav').innerHTML=names.map((name,i)=>btn('group-'+i,name,'tab','',i===selectedGroup?'aria-current="page"':'')).join('')+`<span class="total">${T().phrases[20]}</span>`;
+ $('instruction').innerHTML=icon('light',21)+`<span>${[T().phrases[21],T().phrases[22],T().phrases[23]][selectedGroup]}</span>`;
+ $('main').innerHTML=`<div class="cols headings"><span>${T().phrases[24]}</span><span>${T().phrases[25]}</span><span>${T().phrases[26]}</span></div>`+
+ T().blocks.map((block,i)=>`<section class="cols unit"><h2>${motif(i)}<span><small>${T().phrases[27]} ${2*i+1}–${2*i+2}</small>${themes[i]}</span></h2>
+ <div class="theory">${entry(block[0],i,0)+entry(block[1],i,1)}</div>${entry(block[2],i,2)}</section>`).join('');
+ $('bar').innerHTML=`<div class="guide">${icon('summary',19)} ${T().phrases[28]}</div>`
+}
+$('nav').addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-act]');
+ if(!b)return;
+ selectedGroup=+b.dataset.act.split('-')[1];
+ try{sessionStorage.setItem('fj-ia-groupe',selectedGroup)}catch{}
+ render();
+ $('nav').querySelector('[aria-current]').focus({preventScroll:true})
+});
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&document.body.classList.contains('fallback'))toggleFS()});
+window.addEventListener('pageshow',()=>{if(lang!==startLanguage()){lang=startLanguage();applyLang()}});
+applyLang()
+
+</script>
+</body>
+</html>

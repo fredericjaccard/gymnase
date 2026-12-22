@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Prédisez ce qu’Inès attend. Comptez les mots d’un petit corpus, changez la température, puis générez une phrase et vérifiez-la.">
+<title>Générer du texte · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+
+.mission{padding:24px 2.3% 22px}
+.mission h2{font-size:clamp(28px,2.5vw,40px)}
+.chapter,.tpHead,.taskTabs,.trace,.tpFooter,.testrow,.truthstrip,.answers,.weight,.selectors,.printActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chapter{color:var(--green);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:13px;margin-bottom:17px}
+.chapter span{color:var(--green);background:var(--mint);letter-spacing:.03em;border-radius:20px;font-size:14px;text-transform:none;padding:3px 11px}
+.chapter:before{content:'';background:var(--accent);height:2px;width:24px}
+.tpHead,.tpFooter,.testrow,.weight,.trace{justify-content:space-between}
+.tpHead{margin-bottom:18px}
+.tpFooter{border-top:var(--hair);padding-top:18px}
+.tpFooter .primary{margin-left:auto}
+.tpHead+.brief{margin:-4px 0 12px;font-weight:700}
+.introTP,.work,.summaryGraph{display:grid;grid-template-columns:1.05fr 1fr;gap:5%;align-items:center}
+.introTP{grid-template-columns:1fr 1fr;gap:4%}
+.introTP .eyebrow,.page5 .chapter{display:none}
+.introTP h2{font-size:clamp(35px,3.2vw,53px);max-width:20ch}
+.introTP p,.mission .brief,.wide{line-height:1.4}
+.wide{max-width:94ch}
+.wide+.work{margin-top:25px}
+.door,.network,.curve{width:100%;display:block;font-size:20px;overflow:visible}
+.device{padding-block:18px}
+.testrow strong,.weight{color:var(--green)}
+.truthstrip{gap:8px}
+.truthstrip div{flex:1;display:flex;justify-content:space-evenly;gap:5px;align-items:center;padding:10px 4px;border:var(--hair);border-radius:9px;letter-spacing:.06em}
+.truthstrip .active{background:var(--mint);border-color:var(--green);color:var(--green)}
+.fine{font-size:.94em;line-height:1.35;margin:12px 0}
+.lower{margin-top:24px;padding-top:19px;border-top:var(--hair)}
+.ask h3{font-size:1.12em}
+.answers{margin-top:13px}
+.answers button{max-width:100%;text-align:left}
+.taskTabs button{min-width:82px}
+.work{align-items:start}
+.work .diagram{max-width:422px;margin:0 auto}
+.work .boundary{max-width:325px}
+.work .boundCap{font-size:15px}
+.work .boundary svg{max-height:280px}
+.work section{min-width:0}
+.work .params{margin-top:8px}
+.work .truth{margin-block:10px}
+.work .tableTitle{min-height:40px}
+.work .group{margin:8px 0}
+.work h2{font-size:clamp(26px,2.25vw,36px)}
+.mission details{margin-top:12px;border-top:var(--hair);padding-block:4px 8px}
+.mission summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:10px;border-radius:8px;font-size:16px}
+.mission summary:after{content:"+";font-size:1.25em;margin-left:auto}
+.mission details[open] summary:after{content:"−"}
+.mission summary::-webkit-details-marker{display:none}
+.info{background:var(--mint);border-radius:12px;padding:15px 18px}
+.lower .ask:not(:first-child){margin-top:18px}
+.selectors{flex-wrap:nowrap;margin-bottom:10px}
+.selectors label{display:flex;align-items:center;gap:8px;flex:1;color:var(--green);font-weight:bold}
+select,textarea{color:var(--ink);font:inherit;background:var(--card);border:var(--hair);border-radius:10px}
+select{width:100%;padding:6px 9px;color:var(--green);min-height:44px;cursor:pointer}
+.network{max-width:530px;margin:auto}
+.trace{margin-top:10px}
+.page3 .work .diagram{max-width:365px}
+.curve{font-size:14px;margin-top:10px}
+.weight{font-size:.95em;background:var(--mint);padding:14px;border-radius:12px;margin-block:12px}
+.history{display:block;margin-block:4px!important}
+.trainButtons{margin-top:4px}
+.reflect{margin-top:26px}
+.reflect label{display:block;margin-block:10px}
+textarea{display:block;width:100%;padding:12px;resize:vertical;line-height:1.45}
+.tpSheet,.page4{max-width:980px;margin:auto}
+.tpSheet>p{max-width:none}
+.printActions{justify-content:flex-end;margin:0 auto 16px;max-width:980px}
+.summaryGraph{grid-template-columns:1.3fr 1fr;margin-block:12px}
+.project .shell{max-width:1500px;padding:14px 3.5vw}
+.project .kicker,.project footer{display:none}
+.project .mission{padding-top:15px}
+.project .instruction button{padding-inline:8px}
+.project .instruction button svg{display:block}
+.project .mission .chapter{margin-bottom:10px}
+.project .mission .chapter span{display:none}
+.project .mission .chapter strong{color:var(--green)}
+.project .mission p{font-size:1.05em}
+.project header{padding-bottom:8px}
+.project nav{margin-bottom:10px}
+.project .tpFooter{padding-top:10px}
+#popup .presenter h2{margin:18px 0}
+#popup .presenter{margin-top:12px}
+@media(max-width:1040px){
+ .mission{padding-inline:1%}
+ .testrow .group{margin-block:14px}
+ .work{gap:3%}
+ .taskTabs button{min-width:56px}
+ .trace .group{gap:4px}.trace .bits button{padding-inline:8px;min-width:43px}
+ .page3 .actions button{padding-inline:11px}
+}
+@media(max-width:900px){
+ .work,.introTP,.summaryGraph{grid-template-columns:1fr;gap:16px}
+ .device{grid-row:1;max-width:475px;width:100%;margin:auto;padding:0}
+ .chapter,.introTP{margin-bottom:12px}
+ .work .diagram{max-width:385px}
+ .work .boundary{max-width:300px}
+ .curve{max-height:225px}
+ .mission{padding-block:16px}
+ .introTP h2{max-width:none;font-size:32px}
+ .summaryGraph .network{max-width:400px}
+ .project .instruction{flex-wrap:wrap}
+}
+@media(max-width:640px){
+ .mission h2,.introTP h2{font-size:26px}
+ .chapter{font-size:11px}.chapter span{font-size:12px}
+ .taskTabs{gap:5px;width:100%;flex-wrap:nowrap}
+ .taskTabs button{flex:1;min-width:0;padding-inline:7px}
+ .page1 .tpHead{gap:2px;margin-bottom:6px}
+ .page1 .tpHead button.plain{margin-left:auto}
+ .lower{padding-top:14px;margin-top:15px}
+ .mission .bits button{min-width:40px;padding:5px 7px;font-size:16px}
+ .testrow .group{gap:4px}.truthstrip{gap:4px}.truthstrip div{font-size:14px}
+ .answers{gap:6px}.answers button{flex:auto;justify-content:center}
+ .selectors{gap:5px}.selectors label{font-size:15px;gap:3px;display:grid;justify-items:center}
+ select{font-size:15px;padding:7px 3px;min-width:0}
+ .tpFooter{gap:6px;padding-top:10px}
+ .tpFooter button{font-size:14px;padding:7px}
+ .tpFooter button.plain{order:3;width:100%}
+ .tpFooter .primary{margin-left:auto}
+ .project .instruction .plain{padding:3px;flex-basis:auto}
+ .project .instruction span{min-width:55%}
+ .work .tableTitle{gap:3px}
+ .trainButtons{gap:5px}.trainButtons button{flex:auto}
+ .work .actions button{padding-inline:8px}
+ .work section .diagram{margin-top:7px}
+ .tpHead{gap:10px}.info{padding:11px}
+}
+@media screen and (min-width:901px) and (max-height:850px){
+ .mission{padding-top:14px}
+ .chapter,.tpHead{margin-bottom:9px}
+ .project .mission .chapter{display:none}
+ .project .mission{padding-top:12px}
+ .project .page2 .network{max-height:clamp(220px,35vh,290px)}
+ .project .page1 .diagram,.project .page3 .diagram{max-width:355px}
+ .project .wide+.work{margin-top:12px}
+ .project .curve{max-height:175px}
+ .project .page3 .wide{max-width:100%}
+ .project .taskTabs{margin-bottom:0}
+ .project .page3 h2{margin-block:6px}
+ .project .work .truth td,.project .work .truth th{height:40px;padding-block:4px}
+ .project .work .fine{margin-block:6px}
+}
+@media print{
+ .tpSheet{break-after:page}
+ .tpSheet h3,.tpReview h3{margin:6mm 0 2mm}
+ .tpSheet p,.tpReview p{max-width:none}
+ .tpSheet .summaryGraph{display:grid;grid-template-columns:1.2fr 1fr;gap:6mm;margin-block:5mm}
+ .tpSheet .truth td,.tpSheet .truth th{height:9mm;padding:1mm}
+ .tpReview h2{margin:0 0 5mm}
+ .writeHere{font-size:10.5pt;line-height:1.25;overflow-wrap:anywhere;min-height:48mm;border-bottom:var(--hair);padding:2mm 0}
+ .writeHere.ruled{padding:0}
+ .writeHere .line{display:block;height:9.5mm;border-bottom:var(--hair)}
+}
+
+.sides,.summary4{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4.8%;align-items:center}
+.sides h2{font-size:clamp(28px,2.5vw,42px);max-width:25ch;text-wrap:balance}
+.sides h3,.mission .ask h3,.deeper h3{font-size:1.1em}
+.sides .ask h3{margin-top:17px}
+.sides .eyebrow{margin-bottom:12px}
+.sides p,.mission .feedback{line-height:1.38}
+.sides .answers{gap:7px}
+.sides button{padding-inline:13px}
+.heatChoices{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px}
+.sides .heatChoices button{display:grid;gap:5px;text-align:center;justify-items:center;padding:8px 3px;white-space:nowrap}
+.heatChoices span{font-weight:400;font-variant-numeric:tabular-nums}
+.mission .actions{display:flex;flex-wrap:wrap;margin-top:15px;gap:8px}
+.taskTabs button span{border-radius:50%;min-width:23px;line-height:23px;background:var(--mint);color:var(--green);font-size:.9em}
+.taskTabs .selected span{background:var(--bg)}
+.mission .fine{margin-bottom:0}
+.station{border-radius:22px;overflow:hidden;border:var(--hair);background:var(--card)}
+.station svg{width:100%;height:auto;display:block}
+.ticket{margin-inline:6%;position:relative;padding:21px 12px 24px;text-align:center;border-top:2px dashed var(--line)}
+.ticket:before,.ticket:after{position:absolute;content:"";top:-12px;border:var(--hair);border-radius:50%;height:22px;width:22px;background:var(--bg)}
+.ticket:before{left:calc(-7% - 11px)}.ticket:after{right:calc(-7% - 11px)}
+.ticket>span{font-size:.79em;text-transform:uppercase;color:var(--green);letter-spacing:.1em;font-weight:700}
+.ticket>b{display:block;color:var(--green);font-size:clamp(27px,2.3vw,38px);line-height:1.2;margin:7px 0 13px;letter-spacing:-.03em}
+.ticket em{font-style:normal;color:var(--accent)}
+.ticket>div{display:flex;align-items:center;gap:17px;justify-content:center}
+.ticket>div span{color:var(--green);font-weight:700;background:var(--mint);border-radius:9px;padding:6px 20px}
+.opening h2{font-size:clamp(35px,3.2vw,53px)}
+.card4,.corpus,.result4,.drawCard,.range4,.emptyModel{padding:20px 23px;background:var(--card);border:var(--hair);border-radius:17px}
+.corpus h3{margin:0 0 7px}
+.corpus{margin-top:15px}
+.corpus:first-child{margin-top:0}
+.sentence{display:flex;align-items:center;gap:13px;padding:13px 5px;line-height:1.67}
+.sentence+.sentence{border-top:var(--hair)}
+.sentence>b,.progress4 span{display:grid;place-items:center;min-width:30px;height:30px;font-weight:700;font-size:.93em;color:var(--green);border-radius:50%;background:var(--mint)}
+.sentence .ctx{font-weight:700;color:var(--green);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.sentence .follow,.spot{font-weight:700;background:var(--soft)}
+.sentence .follow{outline:1.5px solid var(--accent);padding:1px 4px;border-radius:5px}
+.markTable{margin-top:18px}
+.markTable>div{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0;border-top:var(--hair)}
+.markTable button{padding:5px 10px;border:var(--hair);min-width:44px;font-size:1em}
+.markTable button.hit{background:var(--mint);color:var(--green);border-color:var(--green)}
+.markTable button.miss{background:var(--soft);color:var(--ink);border-color:var(--error)}
+.progress4{display:flex;gap:16px;margin:20px 0}
+.progress4 span{padding:0 12px;height:41px;font-size:1.05em;border:1px solid var(--line);background:var(--bg)}
+.progress4 span.yes{background:var(--green);color:var(--bg)}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:17px 0;gap:12px}
+.page2 .nums{grid-template-columns:1fr 1fr 1.6fr;align-items:end}
+.nums label,.composer4 label{font-weight:bold;color:var(--green);display:grid;gap:5px;min-width:0}
+.nums input,#lina{min-width:0;width:100%;min-height:46px;font:inherit;color:var(--ink);padding:7px 10px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg)}
+.trial4{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.trial4 label{color:var(--green);font-weight:700}
+#lina{width:5em}
+.nums input[aria-invalid=true]{border-color:var(--error);background:var(--soft)}
+.probList{display:grid;gap:14px;margin:20px 0 8px;font-variant-numeric:tabular-nums}
+.probRow{display:grid;grid-template-columns:minmax(3em,auto) 1fr 4em;align-items:center;gap:12px;color:var(--green)}
+.probRow span{border-radius:6px;overflow:hidden;background:var(--line);height:.9em}
+.probRow i{display:block;height:100%;border-radius:inherit;background:var(--green)}
+.probRow:nth-child(2) i{background:var(--accent)}
+.probRow:nth-child(3) i{background:var(--ink)}
+.probRow strong{text-align:right}
+.emptyModel{display:flex;align-items:flex-start;background:var(--soft);gap:10px;padding:14px;margin-top:12px}
+.emptyModel svg{flex-shrink:0;color:var(--green)}
+.deeper .tableTitle{flex-wrap:wrap;margin:0 0 15px}
+.deeper .tableTitle .answers{margin:0;gap:6px}
+.flow,.drawLine,.stripLabel,.drawCard>div,.countFixed,.range4>div,.resultTop,.tokenRun{display:flex;align-items:center;gap:12px;color:var(--green)}
+.flow,.tokenRun{flex-wrap:wrap;gap:8px}
+.flow b,.miniNote,.math4,.source4,.tokenRun span{color:var(--green);background:var(--mint);padding:11px 16px;border-radius:11px;line-height:1.26}
+.deeper .flow{margin-top:12px}
+.miniNote,.source4,.range4,.drawCard+.drawCard,.result4+.result4{margin-top:18px}
+.countFixed,.drawLine,.resultTop,.drawCard>div,.range4>div{justify-content:space-between}
+.countFixed,.drawLine{border-top:var(--hair);padding-top:13px;margin-top:19px;flex-wrap:wrap}
+.range4{padding:15px 18px}
+.range4 label{font-weight:700;color:var(--green);display:flex;justify-content:space-between;align-items:center}
+.range4 output,.drawCard>div:first-child strong{font-size:1.2em;min-width:2.5em;text-align:center;background:var(--mint);border-radius:8px;padding:2px 10px}
+.range4 .tool{border-color:var(--green)}
+.range4 input{min-width:0;flex:1;min-height:44px;touch-action:pan-y;accent-color:var(--green)}
+.range4>div{margin-top:5px}
+.drawCard .strip4{display:grid;grid-template-columns:var(--edge) 1fr;gap:0;position:relative;margin:19px 0 8px;background:var(--soft);height:32px;border-radius:9px}
+.strip4>div{height:100%;display:grid;align-items:center;padding-left:13px;background:var(--mint);border-radius:9px 0 0 9px;font-weight:700;border-right:2px solid var(--green)}
+.strip4 i{position:absolute;top:0;bottom:0;left:var(--draw);width:3px;background:var(--ink);transform:translateX(-50%)}
+.strip4 i:before{content:"";position:absolute;top:-7px;left:-4px;background:var(--ink);width:11px;height:11px;border-radius:50%}
+.drawCard .stripLabel{justify-content:space-between;font-size:.94em;gap:4px}.stripLabel b:last-child{color:var(--ink)}
+.tokenRun{margin:20px 0 8px;font-size:1.18em;font-weight:700}
+.tokenRun span{padding:11px 13px}
+.tokenRun .lastWord{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 2px var(--accent)}
+.log4{width:100%;border-collapse:collapse;text-align:left}
+.log4 td,.log4 th{padding:5px 10px;border-bottom:var(--hair)}
+.log4 th{color:var(--green)}
+.resultTop{font-size:.96em;flex-wrap:wrap;gap:4px}
+.resultTop>span{background:var(--soft);color:var(--ink);font-weight:700;padding:3px 9px;border-radius:9px}
+.generated{font-size:1.21em;line-height:1.3;margin-top:8px}
+.generated strong{color:var(--green);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--accent)}
+.result4 .probList{margin:13px 0 0;gap:6px}
+.result4 p{margin-top:13px}
+.source4{font-weight:700;font-size:1.15em;margin-bottom:16px}
+.composer4{display:grid;grid-template-columns:1fr 1.34fr 1fr;gap:12px;margin-top:16px}
+.adds{padding-left:27px;max-height:13em;overflow:auto}
+.page6 .sides{align-items:start}
+.page6 .result4{margin-top:15px}
+.page6 .info .corpus{background:var(--bg)}
+.summary4{margin-top:18px}
+.summary4>div h3{margin:0 0 7px}
+.summary4 .sentence{padding:7px 0}
+.summary4 .sentence b{height:24px;min-width:24px}
+.summary4 .probList{margin-bottom:18px}
+.summary4 .corpus{padding:15px 18px}
+.tpSheet h3{margin-top:18px}.tpSheet .corpus h3{margin-top:0}
+.math4,.resultsSheet{margin:12px 0}
+.math4{font-weight:700}
+.resultsSheet{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.resultsSheet>div{display:flex;flex-wrap:wrap;align-items:center;color:var(--green);gap:12px;padding:10px 14px;background:var(--mint);border-radius:10px}
+.resultsSheet>div+div{background:var(--soft);color:var(--ink)}
+.noPaper{margin-top:21px}
+@media screen and (min-width:901px) and (max-height:810px){
+ .project .mission{padding:10px 1% 14px}
+ .project .sides h2{font-size:29px}
+ .project .sides p{font-size:17px}
+ .project .sides h3{font-size:18px}
+ .project .eyebrow{margin-bottom:7px}
+ .project .sides h3:not(:first-child){margin-top:12px}
+ .project .answers,.project .actions{margin-top:9px}
+ .project .station{max-width:480px;margin:auto}
+ .project .ticket{padding-block:12px}
+ .project .ticket>b{font-size:25px;margin:4px 0 8px}
+ .project .feedback{margin-top:9px;padding:9px 14px;font-size:16px}
+ .project .card4,.project .result4,.project .corpus,.project .drawCard{padding:13px 18px}
+ .project .corpus .sentence{padding:7px 2px}
+ .project .probList{gap:8px;margin-top:12px}
+ .project .taskTabs button{padding-block:5px}
+ .project .miniNote,.project .range4{margin-top:11px}
+ .project .lower{margin-top:12px;padding-top:10px}
+}
+@media(max-width:1100px){
+ .sides{gap:3%}
+ .taskTabs button{padding-inline:12px}
+ .mission .sides .answers button{padding-inline:9px}
+ .sentence{gap:9px}
+ .markTable button{padding-inline:8px}
+}
+@media(max-width:900px){
+ .sides,.summary4{grid-template-columns:1fr;gap:18px}
+ .sides>section{min-width:0}
+ .station{max-width:490px;width:100%;margin:auto;grid-row:1}
+ .readFirst>section:last-child,.opening>section:last-child{grid-row:1}
+ .opening>section:first-child{grid-row:auto}
+ .mission .chapter{margin-bottom:12px}
+ .sides h2{max-width:none;font-size:29px}
+ .deeper .tableTitle{gap:10px}
+ .taskTabs{gap:6px}
+ .resultsSheet{grid-template-columns:1fr}
+ .project .mission .chapter{margin-bottom:10px}
+}
+@media(max-width:640px){
+ .mission .tpHead{margin-bottom:14px;gap:3px}
+ .mission .tpHead>.plain{margin-left:auto}
+ .mission .chapter{margin-bottom:9px}
+ .taskTabs{gap:5px}
+ .taskTabs button{font-size:14px;padding:6px 3px;gap:5px}
+ .taskTabs button span{min-width:19px;line-height:20px}
+ .mission .sides h2{font-size:26px}
+ .sides h3,.mission .ask h3{font-size:1.07em}
+ .sides .answers{gap:6px}
+ .sides .eyebrow{font-size:11px}\n .sides .heatChoices button{font-size:14px}
+ .sides .ask h3{margin-top:11px}
+ .station{border-radius:14px}
+ .ticket{padding:8px 4px 14px}
+ .ticket>b{font-size:22px;margin:3px 0 8px}
+ .ticket>div span{padding:5px 14px}
+ .ticket>span{font-size:11px}
+ .card4,.corpus,.result4,.drawCard,.range4,.summary4 .corpus{padding:14px}
+ .sentence{padding-block:8px;gap:8px}
+ .markTable button{font-size:15px;padding:5px 7px}
+ .markTable>div{gap:5px}
+ .probRow{gap:7px}
+ .flow,.tokenRun{gap:5px}
+ .flow b,.tokenRun span{padding:8px;font-size:.95em}
+ .range4>div{gap:6px}
+ .deeper .tableTitle .answers{width:100%}
+ .deeper .answers button{flex:1;padding-inline:5px}
+ .resultTop{font-size:14px}
+ .composer4{gap:6px;grid-template-columns:1fr 1.34fr 1fr}
+ .composer4 label{font-size:14px}
+ .composer4 select{padding:4px 2px;font-size:14px}
+ .log4 td,.log4 th{padding:5px}
+ .page6 .taskTabs button{font-size:14px;padding:6px}
+ .page6 .taskTabs button svg{display:none}
+ .math4{font-size:.94em;line-height:1.5}
+ .summary4 .probList{margin:10px 0}
+}
+@media print{
+ .noPaper{display:none}
+ .tpSheet h3{margin:3.4mm 0 1.4mm}
+ .tpSheet .summary4{display:grid;grid-template-columns:1.25fr 1fr;gap:4mm;margin-block:3mm}
+ .tpSheet .summary4 .corpus{font-size:10pt;padding:2mm 3mm;border-radius:2mm}
+ .tpSheet .summary4 h3{font-size:11pt;margin-top:0}
+ .tpSheet .summary4 .sentence{padding:1mm 0;line-height:1.2;gap:3mm}
+ .tpSheet .sentence>b{min-width:5mm;height:5mm}
+ .tpSheet .probList{gap:2mm;margin-block:2.6mm}
+ .tpSheet .math4,.tpSheet .resultsSheet{margin:2.4mm 0;font-size:10.5pt}
+ .tpSheet .math4,.tpSheet .resultsSheet>div{padding:2mm 3mm}
+ .tpSheet .resultsSheet{display:grid;grid-template-columns:1fr 1fr;gap:3mm}
+ .tpSheet .resultsSheet>div{gap:1mm}
+ .tpReview .writeHere{min-height:48mm}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"title":"Générer du texte","description":"Prédisez ce qu’Inès attend. Comptez les mots d’un petit corpus, changez la température, puis générez une phrase et vérifiez-la.","nav":["Rappel","Devinez la suite","Température","Générer pas à pas","Bilan","Résumé","Mini-modèle"],"tips":["Rappelez-vous comment le contexte intervient dans la prédiction du prochain jeton.","Distinguez ce que dit le texte et ce que voit le modèle. Les trois étapes se font dans l’ordre.","Conservez les quatre phrases. Modifiez la température, puis utilisez le même tirage dans deux essais.","Avancez mot par mot. Comparez deux réglages et vérifiez chaque affirmation dans le texte de départ.","Justifiez vos réponses avec un calcul, un tirage précis et une phrase du corpus.","Imprimez le résumé avec votre bilan ou avec une feuille vierge pour écrire à la main.","Entraînez un modèle par comptage en ajoutant des phrases. Les trois missions conservent leur corpus d’origine."],"stages":[["Prévoir","Compter","Comparer"],["Prévoir","Régler","Tester"],["Composer","Rejouer","Vérifier"]],"notes":[["Poser le problème","Accorder deux minutes pour imaginer des suites et distinguer un jeton d’un mot. Prendre trois minutes pour identifier le contexte visible et rappeler le calcul d’une proportion. Recueillir les hypothèses avant de montrer les quatre phrases.","Ce petit modèle lit un mot à la fois. Pour ce TP, on sépare les mots et le point. Le dernier mot disponible est « le ». Deux occurrences sur cinq représentent 40 %. Les élèves peuvent explorer chaque mission indépendamment. En projection, les trois étapes sont accessibles directement."],["Passer du texte aux effectifs","Pendant 5 min, faire écrire deux réponses distinctes. Pendant 10 min, repérer les quatre suites et vérifier les calculs sur papier. Pendant 10 min, comparer les quatre fenêtres et demander ce que signifie une absence de données. Pour un binôme rapide, faire exécuter le Python dans Thonny.","Inès attend le bus. Après « le », le modèle compte 3 trains et 1 bus, donc 75 % et 25 %. « Attend le » donne 1 bus sur 1. « Rate le » donne 1 train sur 1. « Cherche le » n’apparaît jamais. On ne peut pas diviser par zéro."],["Isoler la température","Pendant 6 min, faire prévoir le sens de la variation et calculer les carrés. Pendant 7 min, consigner les quatre probabilités de « bus ». Pendant 7 min, demander de trouver les deux bornes du changement en déplaçant le curseur. Tester aussi les entiers voisins.","Les carrés sont 9 et 1. Le train obtient 90 %. Aux températures 0, 0,5, 1 et 2, le bus obtient 0 %, 10 %, 25 % et environ 36,6 %. À 0, le programme choisit un maximum. Pour les tirages de 76 à 90 inclus, les résultats à T = 1 et à T = 0,5 diffèrent."],["Rejouer une décision","Pendant 12 min, avancer à la main depuis Inès et noter chaque ajout. Rejouer les mêmes nombres, puis essayer une série aléatoire. Pendant 10 min, reprendre la série initiale et comparer le changement de température puis celui du contexte. Pendant 8 min, contrôler la source et chercher un contre-exemple pour Lina.","Série initiale en français, 17 → attend, 48 → le, 80 → bus à T = 1, 25 → point. À T = 0,5, 80 donne « train ». Avec deux mots à T = 1, « attend le » donne « bus » à tous les tirages. La ligne 4 tranche. Pour Lina, un tirage de 76 à 100 après « le » produit une erreur. L’exploration libre est indépendante."],["Terminer avec chaque demi-classe","Laisser 5 min de rédaction individuelle et 5 min de comparaison en binôme. Faire citer la ligne de référence et distinguer la probabilité d’un mot de la vérité d’une phrase. Refaire cette conclusion avec le groupe B.","Les trois réponses possibles sont accessibles sous les zones de rédaction. Ne pas anticiper la correction du TP en classe entière avant le passage du groupe B."],["Conserver une trace","Imprimer au besoin le résumé et le bilan sur deux pages A4. Le bouton de fiche vierge laisse les emplacements libres. Le mode enseignant possède ses propres réponses temporaires.","Une réponse crédible peut contredire une source. Faire expliquer la différence entre ce comptage et le modèle simplifié d’attention du cours 7."],["Entraîner un mini-modèle","Exploration facultative. Faire prédire le nombre minimal d’ajouts avant de commencer. Essayer une phrase avec le tram ou avec « cherche le ». Revenir ensuite au corpus d’origine.","Après deux ajouts de « le bus », on observe une égalité 3 contre 3. Au troisième, le bus atteint 4 sur 7. Changer le contexte interroge les mêmes exemples. Ajouter une phrase change les fréquences apprises. Le corpus modifié ne remplace jamais celui des missions."]],"review":[["Du contexte à une probabilité","Comparez les probabilités de « bus » après « le » et après « attend le » à T = 1. Justifiez par les effectifs.","Après « le », une occurrence sur quatre donne « bus », soit 25 %. Après « attend le », une seule suite a été observée, « bus ». Le résultat de 100 % ne concerne qu’un exemple."],["Un tirage, deux phrases","Que produit le tirage 80 après « le » à T = 1 puis à T = 0,5 ? Expliquez pourquoi le mot change.","À T = 1, « train » occupe les entiers 1 à 75. Le 80 donne « bus ». À T = 0,5, les effectifs deviennent 9 et 1 après mise au carré. Les entiers 1 à 90 donnent « train », dont 80."],["Une phrase à vérifier","Citez une suite plausible mais fausse pour Inès, puis la phrase qui permet de la corriger. Quelle limite du modèle voyez-vous ?","« Inès attend le train. » est plausible. La ligne 4 dit « Inès attend le bus. » En ne gardant que « le », le modèle perd l’information permettant de retrouver ce qu’Inès attend."]],"kicker":"Intelligence artificielle · Travaux pratiques","fs":"Plein écran","fsExit":"Quitter","backList":"← Retour au parcours IA","phrases":["Affichage agrandi. Le plein écran natif est indisponible.","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Un indice","Recommencer","Phrase à compléter","ou","À la gare","Qu’attend Inès ?","Les deux mots sont possibles. Pour les départager, vous allez construire un modèle à partir de quatre phrases.","Un modèle ne garde que le dernier mot. Que voit-il ici ?","C’est son contexte. Il a perdu une partie de la phrase.","Lisez la phrase jusqu’aux points de suspension. Gardez un seul mot.","Dans un autre exemple, un mot apparaît 2 fois sur 5. Quelle est sa fréquence ?","2 ÷ 5 = 0,4. Vous pouvez maintenant tester le modèle.","Divisez le nombre d’occurrences par le nombre de cas.","Le parcours et les jetons","Vous allez compter les suites, modifier les probabilités, puis produire une phrase. Dans le cours 7, un jeton pouvait être un fragment de mot. Ici, un mot forme un jeton et le point final en forme un autre. Les réponses restent dans ce navigateur. Sur un poste partagé, effacez-les avant de partir.","Contexte absent","Aucune occurrence. Ce modèle ne peut pas calculer de fréquences pour cette suite.","Les quatre phrases","Vérifier","Le rapport est passé de 3 contre 1 à 9 contre 1.","Vous avez retrouvé les fréquences. Modifiez maintenant le contexte.","Élevez chaque effectif au carré avant de diviser par le nouveau total.","Vérifiez les effectifs puis divisez chacun par le total.","Comment ça marche ?","Schéma","Calcul","Copier pour Thonny","Deux points de vue","Quelle suite proposer ?","Ces quatre phrases forment le corpus du modèle. Comparez ce que vous apprenez sur Inès en les lisant à ce que prédit le modèle avec « le » seul.","D’après le texte, Inès attend le…","Après « le », quel mot est le plus fréquent ?","Égalité","Comparer mes réponses","Vos deux réponses diffèrent. La phrase d’Inès et les fréquences du corpus répondent à deux questions différentes.","Pour la première réponse, repérez la phrase qui nomme Inès.","Pour le modèle, utilisez les quatre phrases, y compris celles des autres personnes.","Le corpus est la collection de phrases dont dispose le modèle. Pour le second choix, partez de chaque « le » et regardez à droite.","Repérer les transitions","Touchez le mot qui suit « le »","Sélectionnez un mot par phrase, puis comptez les occurrences de chaque suite.","Le mot marqué × doit se trouver juste après « le ». Le point termine la phrase.","Du nombre au pourcentage","Nombre de « train »","Nombre de « bus »","Les quatre sélections correctes ouvrent la grille de calcul.","Divisez l’effectif de chaque mot par le nombre total de suites observées, puis multipliez par 100.","Il n’y a rien à diviser. Ce modèle s’abstient.","Une seule occurrence suffit à obtenir 100 % ici. Elle ne prouve pas ce qui se passe dans toutes les autres phrases.","Les quatre occurrences de « le » comptent autant, quel que soit le début de la phrase.","La fenêtre de contexte","Un mot de plus, quel effet ?","Essayez les quatre contextes. Lisez les mots soulignés puis les suites encadrées.","Après « attend le », que signifie le 100 % ?","Le bus est certain dans la réalité.","Un cas sur un dans ce corpus.","Quatre cas sur quatre.","Une fenêtre plus longue peut donner moins d’exemples utilisables.","Comptez les lignes soulignées quand le contexte comporte deux mots.","Essayez les quatre boutons pour accéder à la question.","Occurrences","Un corpus inchangé","Comment favoriser le mot le plus fréquent ?","À T = 1, on retrouve les fréquences. À T = 0,5, on met chaque effectif au carré, puis on divise par le nouveau total.","À T = 0,5, la probabilité de « train » va…","diminuer","rester la même","augmenter","Vérifiez votre prévision avec les trois valeurs à calculer.","Après « le »","train à T = 0,5 (%)","Votre prévision est confirmée.","La probabilité a augmenté. Expliquez pourquoi votre prévision était différente.","Divisez le premier carré par la somme des deux carrés. Exprimez le résultat en %.","À zéro, la formule avec 1/T est indéfinie. Le programme choisit un maximum. En cas d’égalité, il retient le premier mot rencontré.","Effectifs transformés","Le maximum est choisi à chaque fois.","Les carrés accentuent la différence.","Les fréquences du corpus sont conservées.","Les racines carrées rapprochent les deux probabilités.","Le réglage de température","Quatre réglages à comparer","Essayez les quatre températures. Sous chaque réglage, vous retrouverez la probabilité de « bus » que vous avez observée.","Température et probabilité de « bus »","Même contexte","Effectifs inchangés","Quelle température favorise le plus « bus » ici ?","La probabilité de « bus » approche 36,6 %. Le train reste en tête.","Comparez les quatre longueurs de la barre « bus ».","Explorez les quatre températures pour répondre.","Effectifs","Maximum","Valeurs initiales","Racines carrées","Carrés","Probabilités","Un seul entier, deux résultats","Quand la réponse bascule-t-elle ?","Chaque entier de 1 à 100 a la même chance d’être tiré. Gardez le même entier pour les deux essais. Cherchez le premier et le dernier tirage qui donnent des mots différents.","Tirage","Retirer un","Ajouter un","Sur quel intervalle les deux résultats diffèrent-ils ?","Ces 15 entiers donnent « bus » à T = 1 et « train » à T = 0,5.","Testez les deux bords de votre intervalle et leurs voisins.","À 75, les deux modèles choisissent encore le train. Avancez d’une unité.","Ajoutez le premier mot pour ouvrir le journal.","Contexte","Tirage","Ajout","Le point termine la phrase.","Contexte absent.","Limite de 20 tirages atteinte.","Tirage suivant","De 1 à 75, ajoutez « train ». De 76 à 100, ajoutez « bus ». Faites un pronostic.","Une seule suite observée. Tous les tirages donnent le même résultat.","Arrêt","Vérifiez la phrase produite en relisant la quatrième ligne du corpus.","Les deux phrases coïncident dans cet essai.","La phrase est plausible, mais le moyen de transport contredit le texte.","Un mot à la fois","Que produit le modèle ?","Partez d’Inès. À T = 1, seul le dernier mot sert à calculer les probabilités. Prévoyez chaque ajout avant de cliquer.","Reculer","Rejouer les tirages","Ajouter un jeton","Dernier ajout","Le dernier jeton est encadré.","Rejouer","Nouveaux tirages","Série initiale","Journal des tirages","Règles et arrêt","Le point est un jeton de fin. Sans suite observée, la génération s’arrête aussi. La limite est de 20 tirages. En anglais, « is waiting for » ajoute deux mots de plus. Le tirage du transport reste le même dans les deux langues.","Dernier mot","Compter","Tirer","Ajouter","Recommencer","Tirage","Faites votre pronostic avant de révéler les probabilités.","Seule la dernière phrase contient « attend le ». Tous les tirages donnent « bus ».","Le seuil passe de 75 à 90. Le tirage 80 donne maintenant « train ».","Expérience contrôlée","Que change un seul réglage ?","Reprenez la série initiale. Le tirage du transport vaut 80 pour les deux essais. Comparez B à A, puis essayez l’autre réglage.","Température","Contexte","Que produira B ?","Refaire ce pronostic","Révéler B","Votre prévision est juste. ","Revoyez votre prévision. ","Entrez un entier de 1 à 100.","Votre phrase contredit bien la ligne 1. Expliquez pourquoi le modèle a perdu la trace de Lina.","Cette phrase correspond à la ligne 1. Essayez un nombre plus grand.","Retour aux sources","Une phrase crédible suffit-elle ?","Le modèle a produit cette phrase avec un seul mot de contexte à T = 0,5. Retrouvez la ligne qui permet de la vérifier.","Quelle ligne apporte la preuve ?","La ligne 4 parle du bus. « Train » est fréquent après « le », mais ne correspond pas au texte sur Inès.","Vérifiez le prénom autant que le moyen de transport.","Quel essai corrige cette erreur même au tirage 12 ?","Garder « attend le »","Garder « le » à T = 0","Oui, pour ces quatre phrases. Un autre corpus pourrait changer la réponse.","À zéro, le modèle choisit toujours le mot le plus fréquent.","Défi à deux","Après « Lina prend le », le modèle garde seulement « le » à T = 1. Trouvez un tirage qui lui ferait choisir « bus ». Demandez à votre partenaire de prédire le résultat avant de tester.","Tirage de 1 à 100","Tester","Avec « le » seul à T = 1, les tirages de 76 à 100 donnent « bus ». Relisez la première phrase.","Facultatif · Entraîner un mini-modèle","Personne","Action","Transport","Entraîner un mini-modèle","Retour à la mission 3","Recommencer","Ajoutez une phrase au corpus","Après « le », faites dépasser 50 % à « bus » avec le moins d’ajouts possible. Vous pouvez répéter une phrase.","Ajouter la phrase","Annuler","Phrases ajoutées","Contexte de la prédiction","Avant · 4 phrases","Après · taille du corpus","Trois ajouts suffisent. Le bus apparaît 4 fois sur 7.","Le bus dépasse 50 %. Pouvez-vous y arriver avec moins d’ajouts ?","Modifier les exemples ou la question ?","Ce modèle par comptage recalcule les transitions à partir des phrases. Changer de contexte pose une autre question aux mêmes données. Ajouter une phrase modifie les données. Cette expérience reste séparée des trois missions.","Retrouver les quatre phrases initiales","Programme Python du corpus modifié","Copier pour Thonny","Une phrase plausible peut-elle être fausse ?","Imprimer mon bilan","Consacrez cinq minutes à vos réponses et cinq minutes à les comparer en binôme. Elles restent sur cet appareil. Sur un poste partagé, effacez votre progression avant de partir.","Comparer avec une réponse possible","Résumé du TP","Un corpus est un ensemble de textes. Notre modèle compte les mots qui suivent un même contexte dans quatre phrases. Chaque mot est un jeton et le point est le jeton de fin.","Après « le »","Trois « train » et un « bus » sur quatre.","Le contexte","La fréquence d’une suite est son effectif divisé par le nombre total de suites observées pour ce contexte. « Attend le » apparaît une seule fois, suivi de « bus ». Le 100 % se rapporte à cet unique cas. Après « cherche le », il n’y a aucun exemple et le modèle s’abstient.","La température","À T = 1, les probabilités sont les fréquences. À T = 0,5, on met les effectifs au carré, puis on divise par leur nouvelle somme. À T = 2, on prend les racines carrées. À T = 0, on choisit un maximum. Le corpus reste le même.","Générer et vérifier","Après chaque tirage, on ajoute le jeton choisi et on utilise le dernier jeton comme nouveau contexte. On s’arrête au point, après 20 ajouts ou en l’absence de suite connue.","Avec le tirage 80, le mot choisi change quand le seuil passe de 75 à 90. Pour vérifier le résultat, revenez à la source","Et ChatGPT ?","Un modèle de langage de type Transformer apprend à prédire le prochain jeton à partir de représentations du contexte. Un jeton peut être un fragment de mot. Ce TP utilise un comptage local beaucoup plus simple. Une suite probable peut contredire le texte.","Facultatif · Entraîner un mini-modèle","Mon bilan","Prénom et nom","Résumé et mon bilan","Résumé et fiche vierge","Effacer la progression de ce TP ?","Cette action efface vos réglages et vos réponses sur cet appareil. Imprimez votre bilan si vous voulez le conserver.","Annuler","Effacer","Le QR ouvre cette partie en ligne. Hors ligne, ouvrez le fichier puis le même onglet.","Notes de projection","Sur un écran dupliqué, les notes seront visibles par la classe. Utilisez un bureau étendu ou ouvrez-les avant la séance.","Fenêtre séparée","Lire ici","Fermer","Notes du TP","Parties du TP","Quitter la projection","Enseignant","Notes","Rappel","Bilan individuel","Fiche de révision","Exploration facultative","Début","Retour","Réinitialiser la démo","Effacer ma progression","Stockage indisponible. Imprimez votre bilan avant de quitter.","Autorisez les fenêtres séparées."],"portal":"Portail du gymnase"},"en":{"title":"Generating text","description":"Predict what Inès is waiting for. Count words in a tiny corpus, change the temperature, then generate and check a sentence.","nav":["Warm-up","Predict the next word","Temperature","Generate step by step","Review","Summary","Small model"],"tips":["Recall how context affects next-token prediction.","Distinguish what the text says from what the model sees. Work through the three stages in order.","Keep all four sentences. Change the temperature, then use the same draw in two trials.","Move one word at a time. Compare settings and check each claim against the source.","Justify your answers using a calculation, a specific draw and a sentence from the corpus.","Print the summary with your review or with a blank worksheet to complete by hand.","Train a count-based model by adding sentences. The three missions keep their original corpus."],"stages":[["Predict","Count","Compare"],["Predict","Adjust","Test"],["Compose","Replay","Check"]],"notes":[["Introduce the problem","Allow two minutes to suggest continuations and distinguish tokens from words. Use three minutes to identify the available context and recall proportions. Collect guesses before displaying the four sentences.","This small model reads one word at a time. Words and full stops are separate tokens. The last available word is “the”. Two out of five is 40%. Missions are independent. In projection mode all three stages are directly accessible."],["From the text to counts","Allow 5 min to write two separate answers. Spend 10 min finding the four continuations and checking the calculations on paper. Use 10 min to compare the four windows and discuss missing data. Fast pairs can run the Python code in Thonny.","Inès is waiting for the bus. After “the”, the model counts 3 trains and 1 bus, giving 75% and 25%. “For the” gives 1 bus out of 1. “Misses the” gives 1 train out of 1. “Seeks the” is absent. Division by zero is undefined."],["Isolate temperature","Spend 6 min predicting the direction of change and calculating squares. Use 7 min to record all four probabilities for “bus”. Allow 7 min to locate both cutoffs using the slider. Test the neighbouring integers too.","The squares are 9 and 1. Train gets 90%. At temperatures 0, 0.5, 1 and 2, bus gets 0%, 10%, 25% and about 36.6%. At zero the program selects a maximum. Draws from 76 to 90 inclusive give different results at T = 1 and T = 0.5."],["Replay a decision","Spend 12 min stepping through the sentence from Inès and recording each addition. Replay the same numbers and try a random series. Spend 10 min comparing temperature and context separately with the original series. Allow 8 min to check the source and find a counterexample for Lina.","Original English series, 17 → is, 35 → waiting, 62 → for, 48 → the, 80 → bus at T = 1, 25 → full stop. At T = 0.5, 80 gives “train”. With two words at T = 1, “for the” leads to “bus” on every draw. Line 4 settles the issue. For Lina, 76 to 100 after “the” gives the wrong answer. The optional extension is separate."],["Conclude with each group","Allow 5 min for individual responses and 5 min to compare in pairs. Ask for the reference sentence and distinguish a word’s probability from the truth of a sentence. Repeat this conclusion with the second group.","Suggested answers are available under each text area. Save whole-class discussion until the second group has completed the lab."],["Keep a record","Print the summary and review on two A4 pages if needed. The blank worksheet option leaves space for handwritten answers. Teacher mode has its own temporary responses.","A credible answer can contradict a source. Ask students to compare this counting model with the simplified attention model from lesson 7."],["Train a small model","Optional extension. Ask for the minimum number of additions before starting. Try a sentence with the tram or with “seeks the”. Return to the original corpus afterwards.","Two additions of “the bus” yield a tie, 3 to 3. With three additions, bus reaches 4 out of 7. Changing the context queries the same examples. Adding a sentence changes the learnt frequencies. The original missions never use the modified corpus."]],"review":[["From context to probability","At T = 1 compare the probability of “bus” after “the” with its probability after “for the”. Justify your answer using counts.","After “the”, one occurrence out of four gives “bus”, or 25%. After “for the”, the only observed continuation is “bus”. The 100% refers to a single example."],["One draw, two sentences","What does draw 80 give after “the” at T = 1 and T = 0.5? Why does the word change?","At T = 1, “train” takes numbers 1 to 75. Draw 80 gives “bus”. At T = 0.5 the counts become 9 and 1 after squaring. Numbers 1 to 90 now give “train”, including 80."],["Check a sentence","Quote a plausible but incorrect continuation for Inès, then the sentence that corrects it. What limitation does this reveal?","“Inès is waiting for the train.” sounds plausible. Line 4 says “Inès is waiting for the bus.” By keeping only “the”, the model loses information about what Inès is waiting for."]],"kicker":"Artificial intelligence · Practical work","fs":"Fullscreen","fsExit":"Exit","backList":"← Back to the AI course","phrases":["Expanded view. Native fullscreen is unavailable.","Code copied","Code copied","Code selected. Use the Copy command.","Hint","Restart","Complete the sentence","or","At the station","What is Inès waiting for?","Both words are possible. You will build a model from four sentences to decide between them.","A model keeps just the last word. What does it see here?","That is its context. It has lost part of the sentence.","Read up to the dots. Keep just one word.","In a different example, a word occurs 2 times out of 5. What is its frequency?","2 ÷ 5 = 0.4. You are ready to test the model.","Divide the number of occurrences by the number of cases.","The lab and its tokens","You will count continuations, change probabilities and generate a sentence. In lesson 7 a token could be a word fragment. Here each word is a token and the full stop is another. Your answers stay in this browser. Clear them before leaving a shared computer.","Unseen context","No occurrences. This model cannot calculate frequencies for this sequence.","The four sentences","Check","The ratio has changed from 3 to 1 to 9 to 1.","You found the frequencies. Now change the context.","Square each count before dividing by the new total.","Check the counts, then divide each by the total.","How does it work?","Diagram","Calculation","Copy for Thonny","Two points of view","What comes next?","These four sentences form the model’s corpus. Compare what you learn about Inès by reading them with what the model predicts using only “the”.","According to the text, Inès is waiting for the…","Which word is most common after “the”?","Tie","Compare my answers","Your answers differ. The sentence about Inès and the corpus frequencies answer two different questions.","For the first answer, find the sentence naming Inès.","For the model use all four sentences, including the ones about other people.","The corpus is the collection of sentences available to the model. For the second choice, find every “the” and look to its right.","Find transitions","Tap the word following “the”","Select one word per sentence, then count how often each continuation occurs.","The word marked × should come immediately after “the”. The full stop ends the sentence.","From counts to percentages","Train count","Bus count","Four correct selections open the calculation grid.","Divide each word’s count by the total number of observed continuations, then multiply by 100.","There is no total to divide by. This model abstains.","One occurrence gives 100% here. It tells us nothing certain about all other sentences.","All four occurrences of “the” count equally, regardless of the sentence opening.","The context window","What does one more word change?","Try all four contexts. Read the underlined words and the boxed continuations.","After “for the”, what does 100% mean?","The bus is certain in real life.","One case out of one here.","Four out of four.","A longer window can leave fewer usable examples.","Count the underlined rows when the context contains two words.","Try all four buttons to reach the question.","Matches","An unchanged corpus","How can we favour the most frequent word?","At T = 1, the model uses the frequencies. At T = 0.5, square each count, then divide by the new total.","At T = 0.5, the probability of “train” will…","decrease","stay the same","increase","Check your prediction by finding the three values.","After “the”","train at T = 0.5 (%)","Your prediction was correct.","The probability increased. Explain how this differs from your prediction.","Divide the first square by the sum of both squares. Express the result as a percentage.","At zero, 1/T is undefined. The program chooses a maximum. In a tie, it keeps the first word encountered.","Transformed counts","The maximum is chosen every time.","Squaring widens the gap.","The original frequencies are preserved.","Square roots bring the probabilities closer together.","Temperature setting","Compare four settings","Try all four temperatures. Each setting keeps the probability of “bus” you observed.","Temperature and probability of “bus”","Same context","Counts unchanged","Which temperature gives “bus” the best chance here?","The chance of “bus” is about 36.6%. The train is still ahead.","Compare the four lengths of the “bus” bar.","Explore all four temperatures to answer.","Counts","Maximum","Original values","Square roots","Squares","Probabilities","One number, two outcomes","When does the answer switch?","Every integer from 1 to 100 is equally likely. Use the same number in both trials. Find the first and last draws giving different words.","Draw","Subtract one","Add one","In which interval do the two results differ?","These 15 numbers give “bus” at T = 1 and “train” at T = 0.5.","Test both ends of your interval and their neighbours.","At 75, both still choose the train. Move up by one.","Add the first word to start the log.","Context","Draw","Added","The full stop ends the sentence.","Unseen context.","Limit of 20 draws reached.","Next draw","From 1 to 75, add “train”. From 76 to 100, add “bus”. Make a prediction.","Only one observed continuation. All draws give the same result.","Stopped","Check the generated sentence against the fourth line of the corpus.","The two sentences match in this run.","The sentence is plausible, but the means of transport contradicts the text.","One word at a time","What will the model generate?","Start with Inès. At T = 1, only the last word is used to calculate probabilities. Predict each addition before clicking.","Step back","Replay draws","Add a token","Last addition","The last token is outlined.","Replay","New draws","Original series","Draw log","Rules and stopping","The full stop is an end token. Generation also stops if there is no observed continuation. The limit is 20 draws. English “is waiting for” adds two words compared to French. The transport draw is the same in both languages.","Last word","Count","Draw","Append","Repeat","Draw","Make a prediction before revealing the probabilities.","Only the last sentence contains “for the”. All draws give “bus”.","The cutoff moves from 75 to 90. Draw 80 now gives “train”.","Controlled experiment","What does one setting change?","Use the original series. The transport draw is 80 for both runs. Compare B with A, then try the other setting.","Temperature","Context","What will B generate?","Predict again","Reveal B","Your prediction was right. ","Revisit your prediction. ","Enter an integer from 1 to 100.","Your sentence contradicts line 1. Explain why the model lost track of Lina.","This sentence matches line 1. Try a larger number.","Back to the source","Is a plausible sentence enough?","The model produced this sentence using a one-word context at T = 0.5. Find the line that lets you check it.","Which line gives the evidence?","Line 4 says bus. “Train” is common after “the”, but contradicts the text about Inès.","Check the name as well as the vehicle.","Which trial fixes this error even with draw 12?","Keep “for the”","Keep “the” at T = 0","Yes, for these four sentences. Another corpus could change the answer.","At zero the model always picks the most frequent word.","Partner challenge","After “Lina takes the”, the model keeps only “the” at T = 1. Find a draw that would give “bus”. Ask your partner to predict the result before testing.","Draw from 1 to 100","Test","With “the” alone at T = 1, draws 76 to 100 yield “bus”. Check the first sentence.","Optional · Train a small model","Person","Action","Transport","Train a small model","Back to mission 3","Reset","Add a sentence to the corpus","Make “bus” exceed 50% after “the” with as few additions as possible. Repeating a sentence is allowed.","Add sentence","Undo","Added sentences","Prediction context","Before · 4 sentences","After · corpus size","Three additions suffice. Bus occurs 4 times out of 7.","Bus exceeds 50%. Can you do it with fewer additions?","Change the examples or the question?","This counting model recomputes transitions from the sentences. Changing the context asks a new question of the same data. Adding a sentence changes the data. This experiment stays separate from the three missions.","See the original four sentences","Python program for the modified corpus","Copy for Thonny","Can a plausible sentence be wrong?","Print my review","Spend five minutes writing and five minutes comparing answers with a partner. Your answers stay on this device. Clear your progress before leaving a shared computer.","Compare with a possible answer","Lab summary","A corpus is a collection of texts. Our model counts the words that follow a given context in four sentences. Each word is a token and the full stop is the end token.","After “the”","Three instances of “train” and one of “bus” out of four.","Context","The frequency of a continuation is its count divided by the total number of observed continuations for that context. “For the” occurs once, followed by “bus”. The 100% refers to that single observation. There are no examples of “seeks the”, so the model abstains.","Temperature","At T = 1 probabilities equal frequencies. At T = 0.5 square the counts and divide by their new sum. At T = 2 use square roots. At T = 0 choose a maximum. The corpus stays the same.","Generating and checking","Append the selected token after each draw and use the last token as the new context. Stop at a full stop, after 20 additions or when no continuation is known.","For draw 80, the selected word changes as the cutoff moves from 75 to 90. Check against the source","What about ChatGPT?","A Transformer language model learns to predict the next token using representations of the context. A token can be part of a word. This lab uses much simpler local counts. A likely continuation can contradict the text.","Optional · Train a small model","My review","Name","Summary and my review","Summary and blank worksheet","Clear this lab’s progress?","This clears settings and answers on this device. Print your review first if you want to keep it.","Cancel","Clear","This QR opens this section online. Offline, open the file and select this tab.","Presenter notes","On mirrored displays, notes are visible to the class. Use an extended desktop or open them before the lab.","Separate window","Read here","Close","Lab notes","Lab sections","End projection","Teacher","Notes","Warm-up","Individual review","Revision sheet","Optional exploration","Start","Back","Reset demo","Clear my progress","Storage unavailable. Print your review before leaving.","Allow pop-ups to open notes."],"portal":"School portal"}};
+const codes = {"rappel":{"url":"https://gymnase.fredericjaccard.com/ia/generer_texte.html#rappel","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM14 4H15v1H14ZM16 4H17v1H16ZM23 4H25v1H23ZM26 4H28v1H26ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM12 5H13v1H12ZM14 5H15v1H14ZM17 5H18v1H17ZM21 5H22v1H21ZM23 5H24v1H23ZM25 5H26v1H25ZM27 5H29v1H27ZM32 5H33v1H32ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H14v1H12ZM16 6H20v1H16ZM23 6H24v1H23ZM25 6H28v1H25ZM29 6H30v1H29ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM14 7H15v1H14ZM16 7H17v1H16ZM18 7H19v1H18ZM20 7H22v1H20ZM24 7H26v1H24ZM27 7H30v1H27ZM32 7H33v1H32ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H16v1H14ZM19 8H21v1H19ZM22 8H24v1H22ZM25 8H26v1H25ZM30 8H31v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM13 9H14v1H13ZM15 9H16v1H15ZM17 9H21v1H17ZM24 9H25v1H24ZM26 9H28v1H26ZM29 9H30v1H29ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM16 11H18v1H16ZM19 11H23v1H19ZM24 11H25v1H24ZM26 11H31v1H26ZM32 11H33v1H32ZM4 12H5v1H4ZM7 12H14v1H7ZM16 12H17v1H16ZM18 12H20v1H18ZM23 12H24v1H23ZM25 12H27v1H25ZM30 12H34v1H30ZM36 12H37v1H36ZM38 12H41v1H38ZM4 13H6v1H4ZM8 13H9v1H8ZM11 13H13v1H11ZM14 13H15v1H14ZM16 13H19v1H16ZM20 13H23v1H20ZM28 13H29v1H28ZM30 13H33v1H30ZM35 13H40v1H35ZM7 14H8v1H7ZM9 14H11v1H9ZM12 14H13v1H12ZM14 14H17v1H14ZM19 14H22v1H19ZM23 14H26v1H23ZM27 14H28v1H27ZM29 14H30v1H29ZM31 14H32v1H31ZM34 14H35v1H34ZM36 14H37v1H36ZM40 14H41v1H40ZM5 15H6v1H5ZM7 15H8v1H7ZM9 15H10v1H9ZM11 15H14v1H11ZM17 15H18v1H17ZM20 15H22v1H20ZM23 15H25v1H23ZM27 15H29v1H27ZM35 15H36v1H35ZM37 15H41v1H37ZM4 16H5v1H4ZM6 16H7v1H6ZM9 16H13v1H9ZM14 16H15v1H14ZM17 16H21v1H17ZM22 16H23v1H22ZM24 16H25v1H24ZM27 16H29v1H27ZM32 16H33v1H32ZM34 16H36v1H34ZM40 16H41v1H40ZM7 17H8v1H7ZM9 17H10v1H9ZM12 17H13v1H12ZM14 17H15v1H14ZM18 17H21v1H18ZM22 17H23v1H22ZM25 17H26v1H25ZM27 17H28v1H27ZM29 17H30v1H29ZM31 17H34v1H31ZM36 17H38v1H36ZM5 18H6v1H5ZM8 18H9v1H8ZM10 18H11v1H10ZM12 18H13v1H12ZM16 18H17v1H16ZM18 18H20v1H18ZM22 18H24v1H22ZM29 18H30v1H29ZM31 18H32v1H31ZM33 18H35v1H33ZM36 18H41v1H36ZM4 19H5v1H4ZM7 19H9v1H7ZM13 19H14v1H13ZM15 19H17v1H15ZM23 19H24v1H23ZM25 19H27v1H25ZM28 19H29v1H28ZM31 19H36v1H31ZM37 19H39v1H37ZM4 20H5v1H4ZM10 20H13v1H10ZM14 20H18v1H14ZM19 20H20v1H19ZM21 20H24v1H21ZM25 20H27v1H25ZM28 20H30v1H28ZM31 20H32v1H31ZM33 20H36v1H33ZM38 20H41v1H38ZM5 21H7v1H5ZM8 21H9v1H8ZM12 21H17v1H12ZM26 21H28v1H26ZM30 21H32v1H30ZM33 21H34v1H33ZM35 21H36v1H35ZM38 21H39v1H38ZM4 22H6v1H4ZM10 22H12v1H10ZM13 22H15v1H13ZM16 22H18v1H16ZM20 22H21v1H20ZM23 22H24v1H23ZM26 22H27v1H26ZM28 22H29v1H28ZM30 22H32v1H30ZM33 22H34v1H33ZM35 22H38v1H35ZM40 22H41v1H40ZM5 23H8v1H5ZM9 23H10v1H9ZM15 23H16v1H15ZM18 23H21v1H18ZM23 23H25v1H23ZM26 23H28v1H26ZM29 23H31v1H29ZM32 23H36v1H32ZM37 23H38v1H37ZM40 23H41v1H40ZM6 24H8v1H6ZM10 24H11v1H10ZM12 24H14v1H12ZM15 24H19v1H15ZM20 24H22v1H20ZM23 24H24v1H23ZM27 24H29v1H27ZM30 24H31v1H30ZM33 24H37v1H33ZM38 24H39v1H38ZM4 25H5v1H4ZM7 25H10v1H7ZM11 25H12v1H11ZM16 25H17v1H16ZM18 25H20v1H18ZM21 25H25v1H21ZM26 25H28v1H26ZM30 25H32v1H30ZM36 25H37v1H36ZM38 25H40v1H38ZM5 26H6v1H5ZM8 26H9v1H8ZM10 26H14v1H10ZM15 26H16v1H15ZM17 26H21v1H17ZM24 26H26v1H24ZM27 26H29v1H27ZM30 26H33v1H30ZM35 26H36v1H35ZM37 26H38v1H37ZM40 26H41v1H40ZM4 27H8v1H4ZM11 27H12v1H11ZM13 27H16v1H13ZM17 27H20v1H17ZM22 27H23v1H22ZM24 27H25v1H24ZM28 27H29v1H28ZM32 27H34v1H32ZM35 27H39v1H35ZM40 27H41v1H40ZM4 28H6v1H4ZM8 28H12v1H8ZM13 28H17v1H13ZM19 28H20v1H19ZM21 28H22v1H21ZM23 28H29v1H23ZM31 28H33v1H31ZM34 28H35v1H34ZM40 28H41v1H40ZM4 29H6v1H4ZM7 29H8v1H7ZM9 29H10v1H9ZM12 29H13v1H12ZM14 29H15v1H14ZM17 29H19v1H17ZM21 29H24v1H21ZM26 29H27v1H26ZM28 29H30v1H28ZM31 29H33v1H31ZM36 29H39v1H36ZM4 30H6v1H4ZM7 30H9v1H7ZM10 30H11v1H10ZM14 30H15v1H14ZM16 30H18v1H16ZM19 30H20v1H19ZM22 30H23v1H22ZM26 30H27v1H26ZM28 30H34v1H28ZM39 30H41v1H39ZM4 31H5v1H4ZM7 31H8v1H7ZM9 31H10v1H9ZM11 31H12v1H11ZM14 31H15v1H14ZM16 31H19v1H16ZM20 31H21v1H20ZM23 31H24v1H23ZM33 31H39v1H33ZM40 31H41v1H40ZM4 32H5v1H4ZM6 32H8v1H6ZM10 32H12v1H10ZM14 32H17v1H14ZM19 32H20v1H19ZM23 32H25v1H23ZM26 32H27v1H26ZM29 32H30v1H29ZM31 32H37v1H31ZM38 32H41v1H38ZM12 33H13v1H12ZM15 33H18v1H15ZM19 33H20v1H19ZM21 33H27v1H21ZM32 33H33v1H32ZM36 33H37v1H36ZM38 33H40v1H38ZM4 34H11v1H4ZM12 34H14v1H12ZM17 34H20v1H17ZM21 34H25v1H21ZM27 34H28v1H27ZM29 34H31v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H16v1H12ZM17 35H21v1H17ZM24 35H26v1H24ZM29 35H33v1H29ZM36 35H37v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H16v1H14ZM20 36H21v1H20ZM22 36H26v1H22ZM28 36H29v1H28ZM30 36H37v1H30ZM39 36H40v1H39ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H13v1H12ZM14 37H15v1H14ZM16 37H19v1H16ZM24 37H25v1H24ZM26 37H28v1H26ZM30 37H31v1H30ZM33 37H35v1H33ZM37 37H39v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM18 38H19v1H18ZM21 38H23v1H21ZM25 38H26v1H25ZM27 38H28v1H27ZM32 38H34v1H32ZM36 38H38v1H36ZM40 38H41v1H40ZM4 39H5v1H4ZM10 39H11v1H10ZM16 39H20v1H16ZM21 39H22v1H21ZM27 39H28v1H27ZM31 39H32v1H31ZM33 39H34v1H33ZM36 39H41v1H36ZM4 40H11v1H4ZM12 40H13v1H12ZM14 40H15v1H14ZM16 40H18v1H16ZM20 40H21v1H20ZM22 40H24v1H22ZM27 40H29v1H27ZM32 40H36v1H32ZM37 40H38v1H37ZM40 40H41v1H40Z"},"suite":{"url":"https://gymnase.fredericjaccard.com/ia/generer_texte.html#suite","size":45,"path":"M4 4H11v1H4ZM12 4H15v1H12ZM16 4H17v1H16ZM22 4H24v1H22ZM27 4H29v1H27ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM15 5H16v1H15ZM18 5H20v1H18ZM21 5H24v1H21ZM25 5H26v1H25ZM28 5H31v1H28ZM32 5H33v1H32ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM14 6H15v1H14ZM17 6H18v1H17ZM19 6H22v1H19ZM25 6H31v1H25ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM13 7H15v1H13ZM16 7H24v1H16ZM25 7H27v1H25ZM29 7H31v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM13 8H14v1H13ZM15 8H19v1H15ZM20 8H23v1H20ZM26 8H27v1H26ZM29 8H31v1H29ZM32 8H33v1H32ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM14 9H15v1H14ZM17 9H18v1H17ZM19 9H20v1H19ZM24 9H27v1H24ZM28 9H30v1H28ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM13 11H14v1H13ZM15 11H17v1H15ZM20 11H21v1H20ZM22 11H24v1H22ZM25 11H26v1H25ZM27 11H28v1H27ZM30 11H31v1H30ZM32 11H33v1H32ZM4 12H5v1H4ZM6 12H7v1H6ZM10 12H12v1H10ZM13 12H15v1H13ZM17 12H24v1H17ZM25 12H26v1H25ZM27 12H29v1H27ZM31 12H33v1H31ZM35 12H36v1H35ZM38 12H39v1H38ZM40 12H41v1H40ZM6 13H7v1H6ZM11 13H13v1H11ZM15 13H17v1H15ZM20 13H23v1H20ZM28 13H29v1H28ZM30 13H32v1H30ZM34 13H36v1H34ZM37 13H38v1H37ZM39 13H41v1H39ZM4 14H11v1H4ZM13 14H15v1H13ZM17 14H19v1H17ZM20 14H22v1H20ZM23 14H24v1H23ZM25 14H27v1H25ZM28 14H29v1H28ZM31 14H33v1H31ZM34 14H37v1H34ZM38 14H39v1H38ZM40 14H41v1H40ZM4 15H6v1H4ZM9 15H10v1H9ZM11 15H14v1H11ZM19 15H21v1H19ZM22 15H23v1H22ZM26 15H29v1H26ZM32 15H36v1H32ZM37 15H38v1H37ZM4 16H5v1H4ZM6 16H7v1H6ZM9 16H13v1H9ZM15 16H17v1H15ZM20 16H21v1H20ZM22 16H25v1H22ZM28 16H29v1H28ZM32 16H33v1H32ZM34 16H36v1H34ZM40 16H41v1H40ZM4 17H5v1H4ZM8 17H9v1H8ZM13 17H15v1H13ZM16 17H18v1H16ZM19 17H22v1H19ZM23 17H25v1H23ZM27 17H29v1H27ZM30 17H36v1H30ZM37 17H38v1H37ZM40 17H41v1H40ZM5 18H7v1H5ZM9 18H14v1H9ZM15 18H17v1H15ZM19 18H20v1H19ZM23 18H28v1H23ZM29 18H30v1H29ZM31 18H32v1H31ZM34 18H35v1H34ZM37 18H39v1H37ZM40 18H41v1H40ZM4 19H5v1H4ZM6 19H7v1H6ZM9 19H10v1H9ZM13 19H15v1H13ZM16 19H18v1H16ZM20 19H22v1H20ZM23 19H25v1H23ZM26 19H27v1H26ZM30 19H32v1H30ZM33 19H34v1H33ZM35 19H38v1H35ZM40 19H41v1H40ZM4 20H5v1H4ZM7 20H8v1H7ZM10 20H14v1H10ZM18 20H20v1H18ZM21 20H22v1H21ZM24 20H27v1H24ZM31 20H35v1H31ZM39 20H41v1H39ZM5 21H6v1H5ZM7 21H10v1H7ZM12 21H15v1H12ZM16 21H18v1H16ZM21 21H22v1H21ZM24 21H25v1H24ZM26 21H27v1H26ZM31 21H33v1H31ZM34 21H36v1H34ZM39 21H41v1H39ZM4 22H6v1H4ZM10 22H11v1H10ZM14 22H15v1H14ZM18 22H20v1H18ZM24 22H25v1H24ZM26 22H28v1H26ZM30 22H32v1H30ZM33 22H34v1H33ZM35 22H38v1H35ZM40 22H41v1H40ZM4 23H6v1H4ZM8 23H9v1H8ZM11 23H12v1H11ZM15 23H19v1H15ZM22 23H25v1H22ZM26 23H27v1H26ZM32 23H34v1H32ZM36 23H38v1H36ZM7 24H9v1H7ZM10 24H12v1H10ZM13 24H15v1H13ZM17 24H18v1H17ZM19 24H21v1H19ZM24 24H25v1H24ZM27 24H29v1H27ZM34 24H36v1H34ZM38 24H40v1H38ZM5 25H10v1H5ZM12 25H13v1H12ZM15 25H16v1H15ZM17 25H21v1H17ZM23 25H24v1H23ZM25 25H26v1H25ZM27 25H30v1H27ZM31 25H33v1H31ZM34 25H35v1H34ZM39 25H41v1H39ZM4 26H5v1H4ZM6 26H8v1H6ZM9 26H12v1H9ZM14 26H15v1H14ZM16 26H17v1H16ZM18 26H20v1H18ZM21 26H25v1H21ZM27 26H32v1H27ZM37 26H39v1H37ZM40 26H41v1H40ZM4 27H7v1H4ZM11 27H13v1H11ZM15 27H17v1H15ZM19 27H21v1H19ZM22 27H23v1H22ZM24 27H26v1H24ZM27 27H28v1H27ZM30 27H31v1H30ZM34 27H38v1H34ZM39 27H40v1H39ZM4 28H5v1H4ZM7 28H11v1H7ZM12 28H14v1H12ZM15 28H16v1H15ZM18 28H24v1H18ZM25 28H26v1H25ZM27 28H29v1H27ZM31 28H33v1H31ZM34 28H35v1H34ZM40 28H41v1H40ZM7 29H8v1H7ZM14 29H15v1H14ZM17 29H18v1H17ZM20 29H23v1H20ZM28 29H29v1H28ZM30 29H33v1H30ZM34 29H36v1H34ZM37 29H39v1H37ZM40 29H41v1H40ZM4 30H6v1H4ZM7 30H8v1H7ZM9 30H11v1H9ZM12 30H13v1H12ZM15 30H18v1H15ZM20 30H24v1H20ZM26 30H27v1H26ZM28 30H30v1H28ZM31 30H33v1H31ZM36 30H37v1H36ZM40 30H41v1H40ZM6 31H7v1H6ZM9 31H10v1H9ZM11 31H14v1H11ZM15 31H16v1H15ZM17 31H18v1H17ZM19 31H21v1H19ZM22 31H23v1H22ZM26 31H29v1H26ZM30 31H31v1H30ZM32 31H34v1H32ZM35 31H36v1H35ZM37 31H38v1H37ZM39 31H41v1H39ZM4 32H11v1H4ZM12 32H14v1H12ZM15 32H18v1H15ZM20 32H21v1H20ZM23 32H25v1H23ZM31 32H37v1H31ZM12 33H14v1H12ZM16 33H22v1H16ZM23 33H25v1H23ZM27 33H29v1H27ZM32 33H33v1H32ZM36 33H37v1H36ZM40 33H41v1H40ZM4 34H11v1H4ZM12 34H16v1H12ZM17 34H20v1H17ZM23 34H28v1H23ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H14v1H13ZM16 35H22v1H16ZM23 35H24v1H23ZM26 35H27v1H26ZM28 35H29v1H28ZM31 35H33v1H31ZM36 35H37v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM13 36H16v1H13ZM18 36H19v1H18ZM21 36H22v1H21ZM23 36H29v1H23ZM31 36H37v1H31ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM14 37H16v1H14ZM17 37H18v1H17ZM24 37H25v1H24ZM26 37H27v1H26ZM32 37H34v1H32ZM36 37H38v1H36ZM39 37H41v1H39ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM14 38H15v1H14ZM16 38H18v1H16ZM19 38H20v1H19ZM21 38H23v1H21ZM24 38H28v1H24ZM29 38H30v1H29ZM33 38H34v1H33ZM35 38H41v1H35ZM4 39H5v1H4ZM10 39H11v1H10ZM22 39H25v1H22ZM26 39H27v1H26ZM28 39H29v1H28ZM31 39H33v1H31ZM34 39H35v1H34ZM36 39H38v1H36ZM4 40H11v1H4ZM12 40H15v1H12ZM16 40H18v1H16ZM19 40H21v1H19ZM22 40H23v1H22ZM27 40H29v1H27ZM32 40H36v1H32ZM37 40H38v1H37ZM40 40H41v1H40Z"},"temperature":{"url":"https://gymnase.fredericjaccard.com/ia/generer_texte.html#temperature","size":45,"path":"M4 4H11v1H4ZM15 4H23v1H15ZM25 4H26v1H25ZM27 4H28v1H27ZM29 4H30v1H29ZM31 4H32v1H31ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM16 5H17v1H16ZM18 5H20v1H18ZM22 5H24v1H22ZM26 5H32v1H26ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM13 6H17v1H13ZM21 6H22v1H21ZM23 6H25v1H23ZM26 6H28v1H26ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM13 7H16v1H13ZM17 7H20v1H17ZM22 7H23v1H22ZM26 7H28v1H26ZM30 7H32v1H30ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM13 8H14v1H13ZM17 8H20v1H17ZM22 8H23v1H22ZM27 8H28v1H27ZM29 8H32v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H15v1H12ZM18 9H21v1H18ZM23 9H24v1H23ZM28 9H30v1H28ZM31 9H33v1H31ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM13 11H14v1H13ZM15 11H17v1H15ZM18 11H19v1H18ZM20 11H24v1H20ZM25 11H27v1H25ZM31 11H32v1H31ZM4 12H5v1H4ZM7 12H8v1H7ZM9 12H11v1H9ZM12 12H13v1H12ZM15 12H18v1H15ZM20 12H23v1H20ZM24 12H26v1H24ZM27 12H28v1H27ZM29 12H31v1H29ZM32 12H34v1H32ZM35 12H36v1H35ZM5 13H6v1H5ZM11 13H12v1H11ZM13 13H16v1H13ZM17 13H18v1H17ZM19 13H21v1H19ZM22 13H24v1H22ZM25 13H26v1H25ZM28 13H30v1H28ZM33 13H35v1H33ZM40 13H41v1H40ZM7 14H9v1H7ZM10 14H12v1H10ZM13 14H16v1H13ZM18 14H20v1H18ZM23 14H24v1H23ZM28 14H29v1H28ZM33 14H38v1H33ZM39 14H41v1H39ZM4 15H10v1H4ZM11 15H15v1H11ZM17 15H18v1H17ZM20 15H21v1H20ZM22 15H27v1H22ZM28 15H35v1H28ZM36 15H37v1H36ZM6 16H7v1H6ZM8 16H11v1H8ZM13 16H23v1H13ZM24 16H26v1H24ZM28 16H30v1H28ZM31 16H35v1H31ZM37 16H38v1H37ZM39 16H41v1H39ZM6 17H7v1H6ZM8 17H9v1H8ZM14 17H15v1H14ZM17 17H19v1H17ZM23 17H27v1H23ZM28 17H29v1H28ZM30 17H31v1H30ZM34 17H36v1H34ZM38 17H41v1H38ZM7 18H9v1H7ZM10 18H13v1H10ZM14 18H15v1H14ZM17 18H18v1H17ZM27 18H28v1H27ZM30 18H31v1H30ZM34 18H37v1H34ZM38 18H39v1H38ZM40 18H41v1H40ZM4 19H7v1H4ZM8 19H10v1H8ZM14 19H15v1H14ZM17 19H18v1H17ZM19 19H21v1H19ZM24 19H28v1H24ZM29 19H31v1H29ZM36 19H37v1H36ZM39 19H41v1H39ZM6 20H8v1H6ZM9 20H11v1H9ZM12 20H14v1H12ZM16 20H18v1H16ZM20 20H21v1H20ZM24 20H25v1H24ZM27 20H28v1H27ZM34 20H35v1H34ZM37 20H39v1H37ZM40 20H41v1H40ZM5 21H10v1H5ZM11 21H14v1H11ZM16 21H20v1H16ZM21 21H22v1H21ZM23 21H24v1H23ZM25 21H26v1H25ZM27 21H31v1H27ZM32 21H33v1H32ZM34 21H35v1H34ZM36 21H38v1H36ZM39 21H41v1H39ZM4 22H6v1H4ZM8 22H9v1H8ZM10 22H11v1H10ZM13 22H14v1H13ZM15 22H17v1H15ZM18 22H19v1H18ZM21 22H22v1H21ZM23 22H27v1H23ZM29 22H31v1H29ZM36 22H37v1H36ZM39 22H41v1H39ZM5 23H6v1H5ZM9 23H10v1H9ZM11 23H14v1H11ZM17 23H26v1H17ZM27 23H28v1H27ZM31 23H32v1H31ZM36 23H37v1H36ZM38 23H40v1H38ZM7 24H8v1H7ZM10 24H11v1H10ZM12 24H13v1H12ZM16 24H17v1H16ZM18 24H19v1H18ZM20 24H21v1H20ZM23 24H24v1H23ZM25 24H26v1H25ZM27 24H32v1H27ZM34 24H35v1H34ZM36 24H40v1H36ZM8 25H9v1H8ZM12 25H13v1H12ZM15 25H19v1H15ZM20 25H22v1H20ZM28 25H29v1H28ZM32 25H36v1H32ZM37 25H38v1H37ZM40 25H41v1H40ZM4 26H6v1H4ZM7 26H9v1H7ZM10 26H12v1H10ZM13 26H16v1H13ZM17 26H19v1H17ZM20 26H21v1H20ZM22 26H27v1H22ZM28 26H30v1H28ZM32 26H34v1H32ZM39 26H41v1H39ZM5 27H6v1H5ZM7 27H9v1H7ZM11 27H12v1H11ZM14 27H17v1H14ZM20 27H21v1H20ZM22 27H24v1H22ZM27 27H28v1H27ZM29 27H30v1H29ZM31 27H32v1H31ZM34 27H35v1H34ZM39 27H40v1H39ZM5 28H6v1H5ZM8 28H12v1H8ZM13 28H14v1H13ZM15 28H19v1H15ZM20 28H21v1H20ZM22 28H23v1H22ZM28 28H30v1H28ZM32 28H36v1H32ZM37 28H38v1H37ZM39 28H41v1H39ZM5 29H6v1H5ZM8 29H9v1H8ZM11 29H12v1H11ZM13 29H15v1H13ZM19 29H20v1H19ZM22 29H23v1H22ZM25 29H27v1H25ZM28 29H29v1H28ZM30 29H31v1H30ZM33 29H36v1H33ZM39 29H41v1H39ZM4 30H5v1H4ZM6 30H7v1H6ZM8 30H9v1H8ZM10 30H12v1H10ZM13 30H15v1H13ZM18 30H23v1H18ZM24 30H29v1H24ZM30 30H31v1H30ZM32 30H33v1H32ZM35 30H36v1H35ZM37 30H38v1H37ZM40 30H41v1H40ZM5 31H8v1H5ZM12 31H13v1H12ZM15 31H16v1H15ZM20 31H24v1H20ZM25 31H27v1H25ZM29 31H33v1H29ZM4 32H6v1H4ZM7 32H17v1H7ZM18 32H20v1H18ZM21 32H22v1H21ZM23 32H27v1H23ZM32 32H41v1H32ZM12 33H13v1H12ZM17 33H19v1H17ZM20 33H22v1H20ZM25 33H26v1H25ZM27 33H33v1H27ZM36 33H38v1H36ZM40 33H41v1H40ZM4 34H11v1H4ZM13 34H15v1H13ZM16 34H17v1H16ZM21 34H22v1H21ZM24 34H25v1H24ZM26 34H27v1H26ZM30 34H33v1H30ZM34 34H35v1H34ZM36 34H38v1H36ZM39 34H41v1H39ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM15 35H17v1H15ZM23 35H24v1H23ZM25 35H26v1H25ZM27 35H29v1H27ZM32 35H33v1H32ZM36 35H41v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM14 36H15v1H14ZM17 36H18v1H17ZM19 36H20v1H19ZM21 36H22v1H21ZM26 36H28v1H26ZM29 36H31v1H29ZM32 36H38v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM16 37H17v1H16ZM18 37H20v1H18ZM21 37H22v1H21ZM23 37H27v1H23ZM28 37H30v1H28ZM31 37H33v1H31ZM35 37H37v1H35ZM39 37H40v1H39ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM14 38H16v1H14ZM20 38H21v1H20ZM22 38H23v1H22ZM24 38H25v1H24ZM29 38H30v1H29ZM31 38H33v1H31ZM35 38H37v1H35ZM39 38H41v1H39ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H15v1H13ZM16 39H17v1H16ZM18 39H20v1H18ZM22 39H23v1H22ZM25 39H27v1H25ZM28 39H31v1H28ZM32 39H33v1H32ZM34 39H36v1H34ZM4 40H11v1H4ZM12 40H14v1H12ZM17 40H19v1H17ZM20 40H24v1H20ZM25 40H26v1H25ZM28 40H30v1H28ZM31 40H33v1H31ZM34 40H35v1H34ZM39 40H41v1H39Z"},"generation":{"url":"https://gymnase.fredericjaccard.com/ia/generer_texte.html#generation","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM14 4H18v1H14ZM23 4H25v1H23ZM26 4H27v1H26ZM30 4H31v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM12 5H14v1H12ZM16 5H17v1H16ZM21 5H22v1H21ZM23 5H24v1H23ZM25 5H26v1H25ZM32 5H33v1H32ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM15 6H16v1H15ZM17 6H18v1H17ZM19 6H21v1H19ZM23 6H24v1H23ZM25 6H28v1H25ZM29 6H30v1H29ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM13 7H14v1H13ZM15 7H18v1H15ZM19 7H22v1H19ZM24 7H26v1H24ZM27 7H30v1H27ZM32 7H33v1H32ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM15 8H16v1H15ZM17 8H18v1H17ZM20 8H21v1H20ZM22 8H24v1H22ZM30 8H31v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM15 9H16v1H15ZM17 9H19v1H17ZM20 9H21v1H20ZM24 9H26v1H24ZM27 9H28v1H27ZM29 9H31v1H29ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM13 11H14v1H13ZM17 11H19v1H17ZM21 11H23v1H21ZM24 11H25v1H24ZM27 11H30v1H27ZM32 11H33v1H32ZM4 12H5v1H4ZM7 12H15v1H7ZM16 12H17v1H16ZM23 12H24v1H23ZM25 12H27v1H25ZM28 12H29v1H28ZM30 12H34v1H30ZM36 12H37v1H36ZM38 12H41v1H38ZM4 13H5v1H4ZM6 13H10v1H6ZM13 13H15v1H13ZM16 13H18v1H16ZM20 13H23v1H20ZM26 13H28v1H26ZM30 13H33v1H30ZM35 13H40v1H35ZM6 14H11v1H6ZM12 14H14v1H12ZM17 14H22v1H17ZM23 14H26v1H23ZM27 14H28v1H27ZM29 14H30v1H29ZM31 14H32v1H31ZM34 14H35v1H34ZM36 14H37v1H36ZM40 14H41v1H40ZM7 15H9v1H7ZM11 15H13v1H11ZM14 15H15v1H14ZM16 15H17v1H16ZM20 15H22v1H20ZM23 15H25v1H23ZM27 15H29v1H27ZM35 15H36v1H35ZM37 15H41v1H37ZM4 16H6v1H4ZM7 16H8v1H7ZM9 16H14v1H9ZM19 16H21v1H19ZM22 16H23v1H22ZM24 16H25v1H24ZM28 16H29v1H28ZM32 16H33v1H32ZM34 16H36v1H34ZM40 16H41v1H40ZM4 17H7v1H4ZM9 17H10v1H9ZM15 17H17v1H15ZM18 17H21v1H18ZM22 17H23v1H22ZM25 17H26v1H25ZM27 17H28v1H27ZM29 17H30v1H29ZM31 17H34v1H31ZM36 17H38v1H36ZM4 18H8v1H4ZM9 18H12v1H9ZM13 18H14v1H13ZM15 18H16v1H15ZM18 18H20v1H18ZM22 18H24v1H22ZM29 18H32v1H29ZM33 18H35v1H33ZM36 18H41v1H36ZM5 19H6v1H5ZM8 19H10v1H8ZM11 19H15v1H11ZM16 19H19v1H16ZM23 19H24v1H23ZM25 19H27v1H25ZM28 19H29v1H28ZM31 19H36v1H31ZM37 19H39v1H37ZM4 20H5v1H4ZM7 20H8v1H7ZM9 20H12v1H9ZM13 20H15v1H13ZM17 20H20v1H17ZM21 20H24v1H21ZM25 20H27v1H25ZM28 20H30v1H28ZM31 20H32v1H31ZM33 20H36v1H33ZM38 20H41v1H38ZM4 21H7v1H4ZM8 21H9v1H8ZM11 21H14v1H11ZM16 21H18v1H16ZM26 21H27v1H26ZM31 21H32v1H31ZM33 21H34v1H33ZM35 21H36v1H35ZM38 21H39v1H38ZM6 22H7v1H6ZM8 22H9v1H8ZM10 22H12v1H10ZM15 22H16v1H15ZM18 22H19v1H18ZM20 22H21v1H20ZM23 22H24v1H23ZM26 22H29v1H26ZM30 22H32v1H30ZM33 22H34v1H33ZM35 22H38v1H35ZM40 22H41v1H40ZM5 23H7v1H5ZM8 23H9v1H8ZM16 23H17v1H16ZM18 23H21v1H18ZM23 23H25v1H23ZM26 23H27v1H26ZM29 23H31v1H29ZM32 23H36v1H32ZM37 23H38v1H37ZM40 23H41v1H40ZM5 24H7v1H5ZM8 24H9v1H8ZM10 24H12v1H10ZM14 24H16v1H14ZM20 24H22v1H20ZM23 24H24v1H23ZM28 24H29v1H28ZM30 24H31v1H30ZM33 24H37v1H33ZM38 24H39v1H38ZM4 25H5v1H4ZM8 25H9v1H8ZM11 25H12v1H11ZM13 25H14v1H13ZM15 25H20v1H15ZM21 25H25v1H21ZM26 25H28v1H26ZM29 25H32v1H29ZM36 25H37v1H36ZM38 25H40v1H38ZM8 26H9v1H8ZM10 26H11v1H10ZM16 26H18v1H16ZM19 26H21v1H19ZM24 26H26v1H24ZM27 26H30v1H27ZM31 26H33v1H31ZM35 26H36v1H35ZM37 26H38v1H37ZM40 26H41v1H40ZM6 27H8v1H6ZM9 27H10v1H9ZM11 27H12v1H11ZM13 27H15v1H13ZM16 27H17v1H16ZM19 27H20v1H19ZM22 27H23v1H22ZM24 27H25v1H24ZM28 27H29v1H28ZM32 27H34v1H32ZM35 27H39v1H35ZM40 27H41v1H40ZM9 28H11v1H9ZM12 28H13v1H12ZM15 28H18v1H15ZM19 28H20v1H19ZM21 28H22v1H21ZM23 28H28v1H23ZM31 28H33v1H31ZM34 28H35v1H34ZM40 28H41v1H40ZM4 29H5v1H4ZM6 29H8v1H6ZM11 29H16v1H11ZM17 29H19v1H17ZM21 29H24v1H21ZM26 29H28v1H26ZM29 29H33v1H29ZM36 29H39v1H36ZM4 30H6v1H4ZM7 30H12v1H7ZM13 30H14v1H13ZM17 30H18v1H17ZM19 30H20v1H19ZM22 30H23v1H22ZM26 30H27v1H26ZM29 30H34v1H29ZM39 30H41v1H39ZM4 31H5v1H4ZM8 31H9v1H8ZM13 31H14v1H13ZM16 31H19v1H16ZM20 31H21v1H20ZM23 31H24v1H23ZM28 31H29v1H28ZM33 31H39v1H33ZM40 31H41v1H40ZM4 32H5v1H4ZM7 32H8v1H7ZM9 32H11v1H9ZM13 32H14v1H13ZM15 32H17v1H15ZM19 32H20v1H19ZM23 32H25v1H23ZM26 32H28v1H26ZM29 32H30v1H29ZM31 32H37v1H31ZM38 32H39v1H38ZM40 32H41v1H40ZM12 33H13v1H12ZM14 33H15v1H14ZM16 33H20v1H16ZM21 33H27v1H21ZM32 33H33v1H32ZM36 33H37v1H36ZM38 33H40v1H38ZM4 34H11v1H4ZM12 34H15v1H12ZM16 34H17v1H16ZM18 34H20v1H18ZM21 34H25v1H21ZM27 34H28v1H27ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM15 35H16v1H15ZM18 35H21v1H18ZM24 35H26v1H24ZM29 35H30v1H29ZM31 35H33v1H31ZM36 35H37v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H15v1H14ZM16 36H18v1H16ZM20 36H21v1H20ZM22 36H26v1H22ZM28 36H29v1H28ZM30 36H37v1H30ZM39 36H40v1H39ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM16 37H18v1H16ZM24 37H25v1H24ZM26 37H28v1H26ZM33 37H35v1H33ZM37 37H39v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM14 38H15v1H14ZM16 38H18v1H16ZM21 38H23v1H21ZM25 38H26v1H25ZM27 38H29v1H27ZM32 38H34v1H32ZM36 38H38v1H36ZM40 38H41v1H40ZM4 39H5v1H4ZM10 39H11v1H10ZM14 39H16v1H14ZM18 39H20v1H18ZM21 39H22v1H21ZM28 39H29v1H28ZM31 39H32v1H31ZM33 39H34v1H33ZM36 39H41v1H36ZM4 40H11v1H4ZM12 40H14v1H12ZM15 40H19v1H15ZM20 40H21v1H20ZM22 40H24v1H22ZM27 40H29v1H27ZM32 40H36v1H32ZM37 40H38v1H37ZM40 40H41v1H40Z"},"bilan":{"url":"https://gymnase.fredericjaccard.com/ia/generer_texte.html#bilan","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM15 4H17v1H15ZM18 4H19v1H18ZM21 4H24v1H21ZM25 4H27v1H25ZM28 4H29v1H28ZM30 4H33v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM15 5H16v1H15ZM17 5H18v1H17ZM20 5H22v1H20ZM24 5H26v1H24ZM32 5H33v1H32ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM14 6H17v1H14ZM18 6H19v1H18ZM21 6H28v1H21ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM15 7H20v1H15ZM22 7H24v1H22ZM27 7H28v1H27ZM29 7H33v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H15v1H14ZM16 8H20v1H16ZM22 8H23v1H22ZM25 8H26v1H25ZM27 8H28v1H27ZM29 8H32v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM14 9H15v1H14ZM16 9H17v1H16ZM18 9H20v1H18ZM22 9H24v1H22ZM25 9H27v1H25ZM30 9H31v1H30ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H14v1H12ZM16 11H20v1H16ZM21 11H24v1H21ZM26 11H27v1H26ZM31 11H32v1H31ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H13v1H10ZM14 12H17v1H14ZM22 12H24v1H22ZM26 12H27v1H26ZM28 12H29v1H28ZM33 12H38v1H33ZM40 12H41v1H40ZM4 13H6v1H4ZM7 13H8v1H7ZM17 13H19v1H17ZM20 13H22v1H20ZM23 13H25v1H23ZM29 13H32v1H29ZM36 13H38v1H36ZM39 13H40v1H39ZM8 14H12v1H8ZM13 14H15v1H13ZM20 14H23v1H20ZM24 14H27v1H24ZM29 14H33v1H29ZM38 14H39v1H38ZM4 15H6v1H4ZM7 15H9v1H7ZM11 15H13v1H11ZM14 15H16v1H14ZM21 15H23v1H21ZM25 15H26v1H25ZM28 15H29v1H28ZM31 15H32v1H31ZM34 15H36v1H34ZM38 15H40v1H38ZM4 16H5v1H4ZM7 16H9v1H7ZM10 16H15v1H10ZM16 16H17v1H16ZM19 16H20v1H19ZM21 16H29v1H21ZM31 16H32v1H31ZM33 16H36v1H33ZM37 16H41v1H37ZM5 17H7v1H5ZM11 17H15v1H11ZM17 17H23v1H17ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM4 18H5v1H4ZM10 18H11v1H10ZM14 18H16v1H14ZM18 18H20v1H18ZM22 18H23v1H22ZM25 18H29v1H25ZM31 18H32v1H31ZM35 18H39v1H35ZM4 19H5v1H4ZM6 19H9v1H6ZM13 19H14v1H13ZM15 19H17v1H15ZM18 19H20v1H18ZM23 19H26v1H23ZM27 19H28v1H27ZM30 19H31v1H30ZM32 19H33v1H32ZM35 19H37v1H35ZM38 19H41v1H38ZM5 20H6v1H5ZM9 20H14v1H9ZM15 20H16v1H15ZM18 20H19v1H18ZM20 20H21v1H20ZM24 20H25v1H24ZM27 20H28v1H27ZM34 20H35v1H34ZM37 20H39v1H37ZM40 20H41v1H40ZM4 21H7v1H4ZM8 21H10v1H8ZM11 21H12v1H11ZM13 21H17v1H13ZM18 21H19v1H18ZM21 21H24v1H21ZM26 21H27v1H26ZM28 21H33v1H28ZM36 21H37v1H36ZM39 21H40v1H39ZM10 22H11v1H10ZM14 22H18v1H14ZM19 22H20v1H19ZM22 22H24v1H22ZM26 22H30v1H26ZM31 22H32v1H31ZM33 22H35v1H33ZM37 22H38v1H37ZM4 23H6v1H4ZM9 23H10v1H9ZM11 23H16v1H11ZM17 23H26v1H17ZM27 23H28v1H27ZM31 23H32v1H31ZM36 23H37v1H36ZM38 23H40v1H38ZM9 24H11v1H9ZM17 24H18v1H17ZM21 24H22v1H21ZM24 24H27v1H24ZM28 24H29v1H28ZM31 24H36v1H31ZM37 24H38v1H37ZM7 25H10v1H7ZM11 25H12v1H11ZM13 25H14v1H13ZM15 25H18v1H15ZM19 25H21v1H19ZM22 25H23v1H22ZM24 25H26v1H24ZM27 25H28v1H27ZM30 25H33v1H30ZM35 25H37v1H35ZM39 25H40v1H39ZM4 26H6v1H4ZM7 26H11v1H7ZM12 26H14v1H12ZM19 26H20v1H19ZM21 26H22v1H21ZM27 26H28v1H27ZM30 26H32v1H30ZM34 26H39v1H34ZM6 27H9v1H6ZM11 27H14v1H11ZM16 27H18v1H16ZM21 27H23v1H21ZM24 27H25v1H24ZM26 27H27v1H26ZM31 27H37v1H31ZM38 27H39v1H38ZM4 28H5v1H4ZM7 28H8v1H7ZM9 28H11v1H9ZM12 28H13v1H12ZM17 28H18v1H17ZM22 28H24v1H22ZM26 28H27v1H26ZM28 28H29v1H28ZM33 28H35v1H33ZM37 28H41v1H37ZM4 29H5v1H4ZM6 29H8v1H6ZM12 29H13v1H12ZM15 29H17v1H15ZM18 29H19v1H18ZM20 29H22v1H20ZM23 29H25v1H23ZM29 29H33v1H29ZM36 29H39v1H36ZM9 30H11v1H9ZM15 30H16v1H15ZM18 30H19v1H18ZM20 30H22v1H20ZM24 30H25v1H24ZM26 30H27v1H26ZM30 30H33v1H30ZM34 30H36v1H34ZM8 31H9v1H8ZM14 31H15v1H14ZM16 31H18v1H16ZM21 31H23v1H21ZM25 31H26v1H25ZM28 31H29v1H28ZM30 31H32v1H30ZM35 31H36v1H35ZM38 31H39v1H38ZM40 31H41v1H40ZM4 32H7v1H4ZM10 32H11v1H10ZM12 32H13v1H12ZM14 32H18v1H14ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H28v1H23ZM32 32H40v1H32ZM12 33H13v1H12ZM19 33H23v1H19ZM27 33H28v1H27ZM29 33H31v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM4 34H11v1H4ZM12 34H14v1H12ZM15 34H18v1H15ZM19 34H20v1H19ZM22 34H23v1H22ZM25 34H29v1H25ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H14v1H13ZM15 35H18v1H15ZM23 35H24v1H23ZM25 35H26v1H25ZM27 35H29v1H27ZM30 35H31v1H30ZM32 35H33v1H32ZM36 35H41v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H15v1H12ZM19 36H21v1H19ZM23 36H25v1H23ZM28 36H29v1H28ZM32 36H40v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM14 37H15v1H14ZM22 37H24v1H22ZM26 37H27v1H26ZM28 37H31v1H28ZM32 37H36v1H32ZM37 37H38v1H37ZM39 37H40v1H39ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM14 38H17v1H14ZM18 38H20v1H18ZM21 38H22v1H21ZM23 38H24v1H23ZM25 38H28v1H25ZM30 38H31v1H30ZM33 38H35v1H33ZM37 38H40v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H15v1H13ZM19 39H26v1H19ZM28 39H29v1H28ZM33 39H35v1H33ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H13v1H12ZM16 40H18v1H16ZM21 40H23v1H21ZM25 40H29v1H25ZM31 40H32v1H31ZM34 40H36v1H34ZM38 40H41v1H38Z"},"resume":{"url":"https://gymnase.fredericjaccard.com/ia/generer_texte.html#resume","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM14 4H17v1H14ZM19 4H20v1H19ZM23 4H25v1H23ZM26 4H28v1H26ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM12 5H13v1H12ZM14 5H16v1H14ZM17 5H18v1H17ZM19 5H20v1H19ZM21 5H22v1H21ZM23 5H24v1H23ZM25 5H26v1H25ZM27 5H29v1H27ZM32 5H33v1H32ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H14v1H12ZM17 6H21v1H17ZM23 6H24v1H23ZM25 6H28v1H25ZM29 6H30v1H29ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM14 7H17v1H14ZM18 7H22v1H18ZM24 7H26v1H24ZM27 7H30v1H27ZM32 7H33v1H32ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H16v1H14ZM17 8H18v1H17ZM19 8H21v1H19ZM22 8H24v1H22ZM25 8H26v1H25ZM30 8H31v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM13 9H16v1H13ZM19 9H21v1H19ZM24 9H25v1H24ZM26 9H28v1H26ZM29 9H30v1H29ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM16 11H17v1H16ZM19 11H23v1H19ZM24 11H25v1H24ZM26 11H31v1H26ZM32 11H33v1H32ZM4 12H5v1H4ZM7 12H13v1H7ZM14 12H15v1H14ZM16 12H20v1H16ZM23 12H24v1H23ZM25 12H27v1H25ZM30 12H34v1H30ZM36 12H37v1H36ZM38 12H41v1H38ZM4 13H5v1H4ZM6 13H7v1H6ZM8 13H10v1H8ZM11 13H13v1H11ZM15 13H19v1H15ZM20 13H23v1H20ZM28 13H29v1H28ZM30 13H33v1H30ZM35 13H40v1H35ZM6 14H7v1H6ZM9 14H11v1H9ZM12 14H13v1H12ZM14 14H16v1H14ZM19 14H22v1H19ZM23 14H26v1H23ZM27 14H28v1H27ZM29 14H30v1H29ZM31 14H32v1H31ZM34 14H35v1H34ZM36 14H37v1H36ZM40 14H41v1H40ZM5 15H7v1H5ZM9 15H10v1H9ZM13 15H14v1H13ZM15 15H16v1H15ZM17 15H18v1H17ZM20 15H22v1H20ZM23 15H25v1H23ZM27 15H29v1H27ZM35 15H36v1H35ZM37 15H41v1H37ZM4 16H5v1H4ZM6 16H7v1H6ZM9 16H11v1H9ZM12 16H13v1H12ZM14 16H16v1H14ZM17 16H21v1H17ZM22 16H23v1H22ZM24 16H25v1H24ZM27 16H29v1H27ZM32 16H33v1H32ZM34 16H36v1H34ZM40 16H41v1H40ZM7 17H10v1H7ZM12 17H13v1H12ZM14 17H15v1H14ZM18 17H21v1H18ZM22 17H23v1H22ZM25 17H26v1H25ZM27 17H28v1H27ZM29 17H30v1H29ZM31 17H34v1H31ZM36 17H38v1H36ZM9 18H11v1H9ZM12 18H13v1H12ZM14 18H15v1H14ZM16 18H18v1H16ZM19 18H20v1H19ZM22 18H24v1H22ZM29 18H32v1H29ZM33 18H35v1H33ZM36 18H41v1H36ZM5 19H6v1H5ZM7 19H9v1H7ZM14 19H19v1H14ZM23 19H24v1H23ZM25 19H27v1H25ZM28 19H29v1H28ZM31 19H36v1H31ZM37 19H39v1H37ZM4 20H6v1H4ZM7 20H8v1H7ZM9 20H12v1H9ZM14 20H16v1H14ZM17 20H18v1H17ZM19 20H20v1H19ZM21 20H24v1H21ZM25 20H27v1H25ZM28 20H30v1H28ZM31 20H32v1H31ZM33 20H36v1H33ZM38 20H41v1H38ZM5 21H7v1H5ZM8 21H9v1H8ZM12 21H15v1H12ZM16 21H17v1H16ZM26 21H28v1H26ZM30 21H32v1H30ZM33 21H34v1H33ZM35 21H36v1H35ZM38 21H39v1H38ZM4 22H6v1H4ZM10 22H11v1H10ZM13 22H18v1H13ZM20 22H21v1H20ZM23 22H24v1H23ZM26 22H27v1H26ZM28 22H29v1H28ZM30 22H32v1H30ZM33 22H34v1H33ZM35 22H38v1H35ZM40 22H41v1H40ZM5 23H6v1H5ZM9 23H10v1H9ZM12 23H13v1H12ZM18 23H21v1H18ZM23 23H25v1H23ZM26 23H28v1H26ZM29 23H31v1H29ZM32 23H36v1H32ZM37 23H38v1H37ZM40 23H41v1H40ZM6 24H8v1H6ZM10 24H14v1H10ZM15 24H19v1H15ZM20 24H22v1H20ZM23 24H24v1H23ZM27 24H29v1H27ZM30 24H31v1H30ZM33 24H37v1H33ZM38 24H39v1H38ZM7 25H10v1H7ZM11 25H12v1H11ZM16 25H20v1H16ZM21 25H25v1H21ZM26 25H28v1H26ZM30 25H32v1H30ZM36 25H37v1H36ZM38 25H40v1H38ZM5 26H6v1H5ZM10 26H16v1H10ZM18 26H21v1H18ZM24 26H26v1H24ZM27 26H33v1H27ZM35 26H36v1H35ZM37 26H38v1H37ZM40 26H41v1H40ZM4 27H5v1H4ZM6 27H9v1H6ZM11 27H12v1H11ZM13 27H14v1H13ZM15 27H16v1H15ZM18 27H20v1H18ZM22 27H23v1H22ZM24 27H25v1H24ZM28 27H29v1H28ZM30 27H31v1H30ZM32 27H34v1H32ZM35 27H39v1H35ZM40 27H41v1H40ZM5 28H6v1H5ZM9 28H12v1H9ZM14 28H17v1H14ZM19 28H20v1H19ZM21 28H22v1H21ZM23 28H29v1H23ZM31 28H33v1H31ZM34 28H35v1H34ZM40 28H41v1H40ZM4 29H5v1H4ZM6 29H7v1H6ZM12 29H13v1H12ZM14 29H18v1H14ZM21 29H24v1H21ZM26 29H27v1H26ZM28 29H30v1H28ZM31 29H33v1H31ZM36 29H39v1H36ZM4 30H7v1H4ZM8 30H9v1H8ZM10 30H12v1H10ZM14 30H15v1H14ZM16 30H18v1H16ZM19 30H20v1H19ZM22 30H23v1H22ZM26 30H27v1H26ZM29 30H34v1H29ZM39 30H41v1H39ZM4 31H5v1H4ZM7 31H8v1H7ZM9 31H10v1H9ZM11 31H12v1H11ZM14 31H15v1H14ZM16 31H19v1H16ZM20 31H21v1H20ZM23 31H24v1H23ZM33 31H39v1H33ZM40 31H41v1H40ZM4 32H5v1H4ZM6 32H8v1H6ZM10 32H11v1H10ZM14 32H17v1H14ZM19 32H20v1H19ZM23 32H25v1H23ZM26 32H28v1H26ZM29 32H30v1H29ZM31 32H37v1H31ZM38 32H41v1H38ZM12 33H13v1H12ZM15 33H17v1H15ZM19 33H20v1H19ZM21 33H27v1H21ZM32 33H33v1H32ZM36 33H37v1H36ZM38 33H40v1H38ZM4 34H11v1H4ZM12 34H13v1H12ZM17 34H20v1H17ZM21 34H25v1H21ZM27 34H28v1H27ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H16v1H12ZM19 35H21v1H19ZM24 35H26v1H24ZM29 35H30v1H29ZM31 35H33v1H31ZM36 35H37v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM15 36H16v1H15ZM17 36H19v1H17ZM20 36H21v1H20ZM22 36H26v1H22ZM28 36H29v1H28ZM30 36H37v1H30ZM39 36H40v1H39ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H13v1H12ZM14 37H15v1H14ZM17 37H18v1H17ZM24 37H25v1H24ZM26 37H28v1H26ZM30 37H31v1H30ZM33 37H35v1H33ZM37 37H39v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM18 38H19v1H18ZM21 38H23v1H21ZM25 38H26v1H25ZM27 38H28v1H27ZM32 38H34v1H32ZM36 38H38v1H36ZM40 38H41v1H40ZM4 39H5v1H4ZM10 39H11v1H10ZM17 39H20v1H17ZM21 39H22v1H21ZM27 39H28v1H27ZM31 39H32v1H31ZM33 39H34v1H33ZM36 39H41v1H36ZM4 40H11v1H4ZM12 40H13v1H12ZM14 40H18v1H14ZM20 40H21v1H20ZM22 40H24v1H22ZM28 40H29v1H28ZM32 40H36v1H32ZM37 40H38v1H37ZM40 40H41v1H40Z"},"mini_modele":{"url":"https://gymnase.fredericjaccard.com/ia/generer_texte.html#mini_modele","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM18 4H19v1H18ZM20 4H24v1H20ZM25 4H26v1H25ZM27 4H28v1H27ZM30 4H33v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H18v1H13ZM21 5H22v1H21ZM24 5H26v1H24ZM32 5H33v1H32ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM14 6H17v1H14ZM20 6H29v1H20ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H14v1H12ZM18 7H21v1H18ZM22 7H24v1H22ZM27 7H28v1H27ZM29 7H33v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM18 8H20v1H18ZM22 8H23v1H22ZM25 8H26v1H25ZM27 8H28v1H27ZM30 8H32v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM16 9H18v1H16ZM20 9H21v1H20ZM22 9H24v1H22ZM26 9H27v1H26ZM29 9H30v1H29ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM15 11H18v1H15ZM20 11H24v1H20ZM25 11H27v1H25ZM30 11H32v1H30ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H15v1H10ZM17 12H18v1H17ZM22 12H24v1H22ZM25 12H27v1H25ZM28 12H29v1H28ZM33 12H38v1H33ZM40 12H41v1H40ZM4 13H5v1H4ZM7 13H8v1H7ZM11 13H12v1H11ZM16 13H19v1H16ZM20 13H22v1H20ZM23 13H25v1H23ZM27 13H28v1H27ZM29 13H32v1H29ZM36 13H38v1H36ZM39 13H40v1H39ZM4 14H6v1H4ZM7 14H8v1H7ZM9 14H11v1H9ZM15 14H16v1H15ZM17 14H18v1H17ZM20 14H23v1H20ZM24 14H28v1H24ZM29 14H33v1H29ZM38 14H39v1H38ZM4 15H5v1H4ZM7 15H8v1H7ZM11 15H14v1H11ZM16 15H17v1H16ZM18 15H19v1H18ZM21 15H23v1H21ZM25 15H26v1H25ZM27 15H29v1H27ZM31 15H32v1H31ZM34 15H36v1H34ZM38 15H40v1H38ZM5 16H7v1H5ZM9 16H11v1H9ZM13 16H14v1H13ZM16 16H17v1H16ZM18 16H20v1H18ZM21 16H27v1H21ZM28 16H29v1H28ZM31 16H32v1H31ZM33 16H36v1H33ZM37 16H41v1H37ZM4 17H6v1H4ZM7 17H10v1H7ZM11 17H14v1H11ZM15 17H18v1H15ZM19 17H23v1H19ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM4 18H5v1H4ZM10 18H13v1H10ZM16 18H18v1H16ZM19 18H20v1H19ZM22 18H23v1H22ZM25 18H26v1H25ZM27 18H29v1H27ZM31 18H32v1H31ZM35 18H39v1H35ZM5 19H7v1H5ZM8 19H9v1H8ZM11 19H12v1H11ZM18 19H20v1H18ZM23 19H26v1H23ZM27 19H28v1H27ZM30 19H31v1H30ZM32 19H33v1H32ZM35 19H37v1H35ZM38 19H41v1H38ZM5 20H9v1H5ZM10 20H11v1H10ZM17 20H19v1H17ZM20 20H21v1H20ZM24 20H25v1H24ZM27 20H29v1H27ZM34 20H35v1H34ZM37 20H39v1H37ZM40 20H41v1H40ZM4 21H6v1H4ZM8 21H10v1H8ZM11 21H12v1H11ZM16 21H18v1H16ZM21 21H24v1H21ZM27 21H28v1H27ZM29 21H33v1H29ZM36 21H37v1H36ZM39 21H40v1H39ZM5 22H6v1H5ZM8 22H12v1H8ZM15 22H16v1H15ZM19 22H20v1H19ZM22 22H24v1H22ZM26 22H30v1H26ZM31 22H32v1H31ZM33 22H35v1H33ZM37 22H38v1H37ZM5 23H6v1H5ZM9 23H10v1H9ZM11 23H12v1H11ZM13 23H14v1H13ZM15 23H26v1H15ZM28 23H29v1H28ZM31 23H32v1H31ZM36 23H37v1H36ZM38 23H40v1H38ZM5 24H11v1H5ZM14 24H15v1H14ZM16 24H18v1H16ZM21 24H22v1H21ZM24 24H29v1H24ZM31 24H36v1H31ZM37 24H38v1H37ZM6 25H8v1H6ZM9 25H10v1H9ZM13 25H14v1H13ZM17 25H18v1H17ZM19 25H21v1H19ZM22 25H23v1H22ZM24 25H26v1H24ZM27 25H28v1H27ZM30 25H33v1H30ZM35 25H37v1H35ZM39 25H40v1H39ZM4 26H5v1H4ZM6 26H7v1H6ZM10 26H11v1H10ZM12 26H13v1H12ZM16 26H17v1H16ZM18 26H20v1H18ZM21 26H22v1H21ZM27 26H28v1H27ZM29 26H32v1H29ZM34 26H39v1H34ZM4 27H8v1H4ZM9 27H10v1H9ZM12 27H13v1H12ZM14 27H15v1H14ZM16 27H19v1H16ZM21 27H23v1H21ZM24 27H25v1H24ZM26 27H27v1H26ZM31 27H37v1H31ZM38 27H39v1H38ZM7 28H11v1H7ZM12 28H13v1H12ZM15 28H16v1H15ZM17 28H18v1H17ZM22 28H24v1H22ZM26 28H27v1H26ZM28 28H29v1H28ZM33 28H35v1H33ZM37 28H41v1H37ZM4 29H8v1H4ZM11 29H13v1H11ZM15 29H16v1H15ZM17 29H18v1H17ZM20 29H22v1H20ZM23 29H25v1H23ZM27 29H28v1H27ZM29 29H33v1H29ZM36 29H39v1H36ZM6 30H7v1H6ZM8 30H9v1H8ZM10 30H11v1H10ZM14 30H15v1H14ZM18 30H19v1H18ZM20 30H22v1H20ZM24 30H25v1H24ZM26 30H29v1H26ZM30 30H33v1H30ZM34 30H36v1H34ZM6 31H9v1H6ZM12 31H13v1H12ZM14 31H15v1H14ZM17 31H18v1H17ZM21 31H23v1H21ZM25 31H26v1H25ZM27 31H29v1H27ZM30 31H32v1H30ZM35 31H36v1H35ZM38 31H39v1H38ZM4 32H6v1H4ZM7 32H17v1H7ZM18 32H20v1H18ZM21 32H22v1H21ZM23 32H28v1H23ZM32 32H41v1H32ZM12 33H14v1H12ZM16 33H23v1H16ZM27 33H28v1H27ZM30 33H31v1H30ZM32 33H33v1H32ZM36 33H37v1H36ZM4 34H11v1H4ZM12 34H14v1H12ZM15 34H16v1H15ZM19 34H20v1H19ZM22 34H23v1H22ZM25 34H29v1H25ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H14v1H13ZM15 35H17v1H15ZM23 35H24v1H23ZM25 35H26v1H25ZM27 35H29v1H27ZM30 35H31v1H30ZM32 35H33v1H32ZM36 35H41v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H16v1H14ZM17 36H18v1H17ZM19 36H21v1H19ZM23 36H25v1H23ZM28 36H30v1H28ZM32 36H40v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM14 37H16v1H14ZM22 37H24v1H22ZM26 37H28v1H26ZM29 37H30v1H29ZM32 37H36v1H32ZM37 37H38v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM17 38H20v1H17ZM21 38H22v1H21ZM23 38H24v1H23ZM25 38H29v1H25ZM30 38H31v1H30ZM33 38H35v1H33ZM37 38H39v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM15 39H16v1H15ZM17 39H18v1H17ZM19 39H26v1H19ZM28 39H29v1H28ZM33 39H35v1H33ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H16v1H12ZM18 40H19v1H18ZM21 40H23v1H21ZM25 40H29v1H25ZM31 40H32v1H31ZM34 40H36v1H34ZM38 40H41v1H38Z"}};
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[0])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[1])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[2]:T().phrases[3])}
+}
+
+const head=(label,title,desc='')=>tag(label)+`<h2>${title}</h2>${desc?`<p>${desc}</p>`:''}`;
+const help=(key,name,value)=>`<details data-help="${key}" ${s.open[key]?'open':''}><summary>${icon('light')}${name}</summary><div class="info">${value}</div></details>`;
+const hint=(k,v)=>help(k,T().phrases[4],v);
+function ask(num,question,options,answer,ok,why){
+ const val=s.answers[num];
+ return `<div class="ask"><h3>${question}</h3><div class="answers">${options.map((opt,j)=>pick('answer-'+num+'-'+j,opt,val===j)).join('')}</div>
+ ${val==null?'':msg(val===answer?ok:why,val===answer)}</div>`;
+}
+
+// One token per word, followed by a separate full stop. No cross-sentence transitions.
+const corpus=(en=false)=>(en?
+ ['Lina takes the train','Sami prefers the train','Noah misses the train','Inès is waiting for the bus']:
+ ['Lina prend le train','Sami préfère le train','Noé rate le train','Inès attend le bus']
+).map(r=>[...r.split(' '),'.']);
+const lineText=row=>row.join(' ').replaceAll(' .','.');
+const contexts=en=>en?[['the'],['for','the'],['misses','the'],['seeks','the']]:
+ [['le'],['attend','le'],['rate','le'],['cherche','le']];
+function matchesIn(rows,context){
+ const all=[];
+ if(!context.length)return all;
+ rows.forEach((line,row)=>{
+  for(let j=context.length;j<line.length;j++){
+   if(context.every((w,i)=>line[j-context.length+i]===w))
+    all.push({row,start:j-context.length,end:j,word:line[j]})
+  }
+ });
+ return all;
+}
+function distribution(rows,context,temp=1){
+ const counts=new Map();
+ for(const {word} of matchesIn(rows,context))counts.set(word,(counts.get(word)||0)+1);
+ if(!counts.size)return [];
+ const list=[...counts].map(([word,count])=>({word,count}));
+ const largest=Math.max(...counts.values()),first=list.find(r=>r.count===largest);
+ const mass=list.map(r=>temp===0?Number(r===first):r.count**(1/temp));
+ const total=mass.reduce((a,b)=>a+b,0);
+ return list.map((r,i)=>({...r,mass:mass[i],p:mass[i]/total}))
+}
+// Integer tickets are used only for demonstrations with integer percentages.
+function atDraw(dist,d){
+ if(!dist.length||!Number.isInteger(d)||d<1||d>100)return null;
+ let cumulative=0;
+ for(const item of dist){
+  cumulative+=item.p;
+  if(d<=100*cumulative+1e-10)return item.word
+ }
+ return null;
+}
+function produce(rows,start,width,temp,draws){
+ const words=start.slice(),steps=[];
+ let stop='limit';
+ while(steps.length<20){
+  if(words.at(-1)==='.'){stop='end';break}
+  const context=words.slice(-width),options=distribution(rows,context,temp);
+  if(!options.length){stop='missing';break}
+  const draw=draws[steps.length],word=atDraw(options,draw);
+  if(word===null)throw new Error('Invalid draw');
+  steps.push({context,options,draw,word});words.push(word);
+  if(word==='.'){stop='end';break}
+ }
+ return {words,steps,stop}
+}
+const demoDraws=()=>[17,35,62,48,80,25,...Array(14).fill(20)];
+const randomDraws=()=>Array.from({length:20},()=>1+Math.floor(Math.random()*100));
+// 'attend' and 'is waiting for' converge at slot 3. The transport uses slot 5 in both languages.
+const alignedDraws=(draws,en)=>en?draws:[draws[0],...draws.slice(3),1,1];
+function demoRun(en,draws=demoDraws(),width=1,temp=1){
+ return produce(corpus(en),['Inès'],width,temp,alignedDraws(draws,en))
+}
+const toPosition=(step,en)=>step===0||en?step:step+2;
+const fromPosition=(position,en)=>en||!position?position:Math.max(1,position-2);
+const vehicleNames=['train','bus','tram'];
+function phraseFor(en,[who,verb,vehicle]){
+ const name=corpus(en)[who][0];
+ const verbWords=(en?['takes','prefers','misses','is waiting for','seeks']:['prend','préfère','rate','attend','cherche'])[verb].split(' ');
+ return [name,...verbWords,en?'the':'le',vehicleNames[vehicle],'.']
+}
+const augmented=(en,added)=>[...corpus(en),...added.map(row=>phraseFor(en,row))];
+const readNum=v=>/^\d+([.,]\d+)?$/.test(v.trim())?Number(v.trim().replace(',','.')):null;
+const temps=[0,.5,1,2];
+function pythonCounting(en,context,temp=1,rows=corpus(en)){
+ const [text,ctx,counts,row,mot,parts,names,top]=en?['sentences','context','counts','line','word','shares','words','winner']:['phrases','contexte','effectifs','ligne','mot','parts','mots','gagnant'];
+ return `${text} = [
+    ${rows.map(a=>JSON.stringify(a.join(' '))).join(',\n    ')}
+]
+${ctx} = ${JSON.stringify(context)}
+T = ${temp}
+${counts} = {}
+for s in ${text}:
+    ${row} = s.split()
+    for i in range(len(${ctx}), len(${row})):
+        if ${row}[i-len(${ctx}):i] == ${ctx}:
+            ${mot} = ${row}[i]
+            ${counts}[${mot}] = ${counts}.get(${mot}, 0) + 1
+
+${names} = list(${counts})
+${parts} = []
+if ${names}:
+    if T == 0:
+        ${top} = max(${names}, key=${counts}.get)
+        for w in ${names}:
+            ${parts}.append(int(w == ${top}))
+    else:
+        for w in ${names}:
+            ${parts}.append(${counts}[w] ** (1/T))
+    for i, w in enumerate(${names}):
+        print(w, round(100 * ${parts}[i] / sum(${parts}), 2))
+else:
+    print("${en?'Unseen context':'Contexte absent'}")`
+}
+function pythonTrace(en,draws){
+ const [lines,draw,context,words,nexts]=en?['lines','draw','context','words','choices']:['lignes','tirage','contexte','mots','suites'];
+ return `${lines} = [
+    ${corpus(en).map(a=>JSON.stringify(a.join(' '))).join(',\n    ')}
+]
+${words} = ["Inès"]
+for ${draw} in [${alignedDraws(draws,en).join(', ')}]:
+    ${context} = ${words}[-1]
+    ${nexts} = []
+    for s in ${lines}:
+        a = s.split()
+        for i in range(1, len(a)):
+            if a[i-1] == ${context}:
+                ${nexts}.append(a[i])
+    if not ${nexts}:
+        break
+    # ${en?'Keep repeated words in the list.':'Les répétitions comptent.'}
+    j = (${draw} - 1) * len(${nexts}) // 100
+    ${words}.append(${nexts}[j])
+    if ${words}[-1] == ".":
+        break
+print(" ".join(${words}).replace(" .", "."))`
+}
+
+const english=()=>lang==='en';
+const rows=()=>corpus(english());
+const contextAt=n=>contexts(english())[n];
+const labels=()=>contextAt(0)[0];
+const quote=x=>english()?'“'+x+'”':'« '+x+' »';
+const pct=x=>fmt(+x.toFixed(1))+(english()?'%':' %');
+const pair=(left,right,cls='')=>`<div class="sides ${cls}"><section>${left}</section><section>${right}</section></div>`;
+const choices=(act,list,n)=>`<div class="answers">${list.map((x,i)=>pick(act+'-'+i,x,n===i)).join('')}</div>`;
+const stages=()=>T().stages[section-1];
+function heading(){
+ const current=s.stage[section];
+ return `<div class="tpHead"><div class="taskTabs">${stages().map((x,i)=>btn('stage-'+i,`<span>${i+1}</span>${x}`,i===current?'selected':'','',`aria-pressed="${i===current}" ${i>limit()?'disabled':''}`)).join('')}</div>
+ ${btn('reset',T().phrases[5],'plain','reset')}</div>`
+}
+function platform(){
+ return `<div class="station"><svg viewBox="0 0 560 245" aria-hidden="true">
+ <rect width="560" height="245" fill="var(--mint)"/>
+ <circle cx="430" cy="61" r="33" fill="var(--accent)"/>
+ <path fill="var(--bg)" d="M20 49Q21 34 37 36Q55 4 74 33Q93 23 105 47ZM304 32q1-11 15-9q16-22 26 1q17-3 20 8Z"/>
+ <path d="M0 113L44 81 79 98 136 55 185 100 252 49 318 107 372 63 446 124 493 83 560 112V163H0Z" fill="var(--green)" opacity=".26"/>
+ <path fill="var(--bg)" d="M112 73L136 55 160 77 137 69 127 75 123 69ZM218 75L252 49 286 79 254 69 247 73 238 68Z"/>
+ <path d="M0 127L48 109 124 136 188 97 282 136 344 87 443 130 514 96 560 111V148H0Z" fill="var(--green)" opacity=".48"/>
+ <path fill="var(--green)" d="M0 146L55 137 132 148 183 120 225 137 343 142 393 120 488 139 560 121V165H0Z"/>
+ <g fill="var(--bg)" stroke="var(--green)" stroke-width="2"><path d="M40 141v-34h50v34m5 0v-22h31v22m351 0v-39h28v39m3 0v-24h37v24"/></g>
+ <rect y="147" width="560" height="98" fill="var(--card)"/>
+ <g stroke="var(--line)" stroke-width="4"><path d="M0 196H560M0 219H560"/></g>
+ <g fill="var(--ink)">${[51,165,361,476].map(x=>`<circle cx="${x}" cy="189" r="14"/><circle cx="${x}" cy="189" r="6" fill="var(--bg)"/>`).join('')}</g>
+ <path d="M-5 113H140Q172 113 201 143L223 164Q236 183 213 188H-5Z" fill="var(--bg)" stroke="var(--green)" stroke-width="4"/>
+ <path fill="var(--green)" d="M0 128H147Q166 128 193 147H0ZM0 176H225L215 188H0Z"/>
+ <path stroke="var(--accent)" stroke-width="9" d="M0 160H216"/>
+ <path stroke="var(--bg)" stroke-width="5" d="M43 126V151M94 126V151M147 126V151"/>
+ <g fill="var(--accent)"><path d="M320 188v-53q0-24 24-24h149q18 0 18 21v56h-19a17 17 0 0 0-33 0h-81a17 17 0 0 0-34 0Z"/></g>
+ <path d="M320 153v-18q0-10 6-12h169v30Z" fill="var(--ink)"/>
+ <path d="M352 119v36m40-36v36m36-36v36m35-36v36" stroke="var(--accent)" stroke-width="5"/>
+ <path stroke="var(--soft)" stroke-width="6" d="M322 164h186"/>
+ <path d="M270 52V210M243 211h53" stroke="var(--green)" stroke-width="6" stroke-linecap="round"/>
+ <path fill="var(--green)" d="M213 73l17-16h80v32h-80Z"/>
+ <path fill="var(--accent)" d="M326 111l-17-16h-79v32h79Z"/>
+ <path d="M246 73h39m-30-8-10 8 10 8m54 30h-39m28-8 10 8-10 8" fill="none" stroke="var(--bg)" stroke-width="3" stroke-linecap="round"/>
+ </svg><div class="ticket"><span>${T().phrases[6]}</span>
+ <b>${lineText(rows()[3].slice(0,-2))} <em>…</em></b>
+ <div><span>train</span>${T().phrases[7]}<span>bus</span></div></div></div>`
+}
+function warmup(){
+ return pair(head(T().phrases[8],T().phrases[9],
+ T().phrases[10])+
+ ask(0,T().phrases[11],
+ ['Inès',labels(),contextAt(1).join(' ')],1,T().phrases[12],T().phrases[13])+
+ (s.answers[0]===1?ask(1,T().phrases[14],[20,40,50].map(pct),1,T().phrases[15],T().phrases[16]):''),
+ platform(),'opening')+
+ help('start',T().phrases[17],T().phrases[18])
+}
+function probabilities(dist,names=['train','bus']){
+ if(!dist.length)return `<div class="emptyModel">${icon('help',24)}<div><b>${T().phrases[19]}</b><p>${T().phrases[20]}</p></div></div>`;
+ return `<div class="probList">${names.map(name=>{
+  const part=dist.find(a=>a.word===name),p=100*(part?.p||0);
+  return `<div class="probRow"><b>${name}</b><span><i style="width:${p}%"></i></span><strong>${pct(p)}</strong></div>`
+ }).join('')}</div>`
+}
+function showCorpus(context=null,active=-1){
+ const all=context?matchesIn(rows(),context):[];
+ return `<div class="corpus"><h3>${T().phrases[21]}</h3>${rows().map((r,k)=>{
+  const a=all.find(o=>o.row===k);
+  return `<div class="sentence ${k===active?'spot':''}"><b>${k+1}</b><span>${r.map((w,j)=>{
+   const v=a&&j>=a.start&&j<a.end?'ctx':a&&j===a.end?'follow':'';
+   return (j&&w!=='.'?' ':'')+(v?`<span class="${v}">${w}</span>`:w)
+  }).join('')}</span></div>`
+ }).join('')}</div>`
+}
+function fieldSet(k,labels){
+ const checks=fieldChecks(k),ok=solved(k);
+ return `<form id="fields" class="entry"><div class="nums">${labels.map((lab,i)=>`<label>${lab}<input maxlength="6" autocomplete="off" inputmode="decimal" data-num="${i}" value="${esc(s.inputs[k][i])}" aria-invalid="${s.tried[k]&&!checks[i]}"></label>`).join('')}</div>
+ <button id="verify" type="submit" class="primary">${icon('check')}${T().phrases[22]}</button>
+ <div id="result" aria-live="polite">${s.tried[k]?msg(ok?(k?T().phrases[23]:T().phrases[24]):`${checks.filter(Boolean).length} / ${checks.length} · ${k?T().phrases[25]:T().phrases[26]}`,ok):''}</div></form>`
+}
+function deep(drawing,math,python){
+ const k=section-1,n=s.depth[k];
+ return `<div class="lower deeper"><div class="tableTitle"><h3>${T().phrases[27]}</h3>
+ ${choices('depth',[T().phrases[28],T().phrases[29],'Python'],n)}</div>
+ ${n===0?drawing:n===1?math:`<pre id="python">${esc(python)}</pre><div class="actions">${btn('copy',T().phrases[30],'outline','copy')}</div>`}</div>`
+}
+function flow(list){return `<div class="flow">${list.map(a=>`<b>${a}</b>`).join(icon('next',23))}</div>`}
+
+
+const countsTarget=()=>{
+ const [a,b]=distribution(rows(),contextAt(0));
+ return [a.count,b.count,100*a.p,100*b.p]
+};
+const tempTarget=()=>{
+ const [a,b]=distribution(rows(),contextAt(0),.5);
+ return [a.mass,b.mass,100*a.p]
+};
+const fieldChecks=k=>(k?tempTarget():countsTarget()).map((x,i)=>readNum(s.inputs[k][i])===x);
+const solved=k=>s.tried[k]&&fieldChecks(k).every(Boolean);
+const correctMarks=()=>s.marked.every((pos,i)=>markedAt(i)===rows()[i].length-2);
+function predict(){
+ const [a,b]=s.guesses,ready=a!==null&&b!==null;
+ return pair(head(T().phrases[31],T().phrases[32],
+ T().phrases[33])+
+ `<h3>${T().phrases[34]}</h3>${choices('reader',['train','bus'],a)}
+ <h3>${T().phrases[35]}</h3>
+ ${choices('model',['train','bus',T().phrases[36]],b)}
+ <div class="actions">${btn('checkVote',T().phrases[37],'primary','check',ready?'':'disabled')}</div>`+
+ (s.voteOK?msg(T().phrases[38]):s.voteTried?msg(a!==1?T().phrases[39]:T().phrases[40],false):''),
+ showCorpus(null,s.voteOK?3:-1)+hint('m1v',T().phrases[41]),'readFirst')
+}
+function markTable(){
+ const list=rows();
+ return `<div class="markTable">${list.map((line,i)=>`<div>${line.map((word,j)=>{
+ const on=markedAt(i)===j,cls=on?(j===line.length-2?'hit':'miss'):'';
+ return btn('mark-'+i+'-'+j,word+(on?(cls==='hit'?' ✓':' ×'):''),cls,'',`aria-pressed="${on}" aria-label="${i+1} · ${word}"`)
+ }).join('')}</div>`).join('')}</div>`
+}
+function counting(){
+ const bad=s.marked.some((p,i)=>p!==null&&markedAt(i)!==rows()[i].length-2);
+ return pair(head(T().phrases[42],T().phrases[43],
+ T().phrases[44])+
+ markTable()+(bad?msg(T().phrases[45],false):''),
+ `<div class="card4"><h3>${T().phrases[46]}</h3>
+ ${correctMarks()?fieldSet(0,[T().phrases[47],T().phrases[48],'train (%)','bus (%)']):`<div class="progress4">${s.marked.map((n,i)=>`<span class="${markedAt(i)===rows()[i].length-2?'yes':''}">${markedAt(i)===rows()[i].length-2?'✓':i+1}</span>`).join('')}</div>
+ <p>${T().phrases[49]}</p>`}</div>
+ ${hint('m1c',T().phrases[50])}`)
+}
+function compareContext(){
+ const context=contextAt(s.context),dist=distribution(rows(),context),all=matchesIn(rows(),context);
+ const explain=!dist.length?T().phrases[51]:
+ all.length===1?T().phrases[52]:
+ T().phrases[53];
+ return pair(head(T().phrases[54],T().phrases[55],
+ T().phrases[56])+
+ choices('context',contexts(english()).map((x,i)=>x.join(' ')+(s.examined[i]?' ✓':'')),s.context)+showCorpus(context),
+ `<div class="card4"><h3>${quote(context.join(' '))} → ?</h3>${probabilities(dist)}<p class="fine">${explain}</p></div>`+
+ (s.examined.every(Boolean)?ask(2,T().phrases[57],
+ [T().phrases[58],T().phrases[59],T().phrases[60]],1,
+ T().phrases[61],T().phrases[62]):
+ `<p class="fine">${T().phrases[63]}</p>`))+
+ deep(flow([quote(context.join(' ')),T().phrases[64]+' · '+all.length,dist.map(x=>x.word+' × '+x.count).join(' · ')||'∅']),
+ `<p>${dist.length?['train','bus'].map(name=>{const n=all.filter(a=>a.word===name).length;return `${name} · ${n} / ${all.length} = ${pct(100*n/all.length)}`}).join('<br>'):explain}</p>`,pythonCounting(english(),context))
+}
+function countLab(){return heading()+[predict,counting,compareContext][s.stage[1]]()}
+
+
+const baseDist=temp=>distribution(rows(),contextAt(0),temp);
+const tempTitle=n=>'T = '+fmt(n);
+function tempPredict(){
+ return pair(head(T().phrases[65],T().phrases[66],
+ T().phrases[67])+
+ `<h3>${T().phrases[68]}</h3>
+ ${choices('forecast',[T().phrases[69],T().phrases[70],T().phrases[71]],s.forecast)}
+ ${s.forecast===null?'':`<p class="fine">${T().phrases[72]}</p>`}`,
+ `<div class="card4"><h3>${T().phrases[73]} · T = 1</h3>
+ ${probabilities(baseDist(1))}<p class="fine">train × 3 · bus × 1</p></div>`+
+ (s.forecast!==null?fieldSet(1,['3²','1²',T().phrases[74]])+
+ (solved(1)?msg(s.forecast===2?T().phrases[75]:T().phrases[76]):''):'')+
+ hint('m2f',T().phrases[77]))
+}
+function tempMath(temp){
+ const d=baseDist(temp),masses=d.map(x=>fmt(+x.mass.toFixed(3)));
+ if(temp===0)return T().phrases[78];
+ return `<b>${T().phrases[79]}</b> · 3<sup>1/T</sup> ${temp===2?'≈':'='} ${masses[0]} &ensp;·&ensp; 1<sup>1/T</sup> = 1<br>
+ train · ${masses[0]} / (${masses[0]} + 1) ${temp===2?'≈':'='} ${pct(100*d[0].p)}<br>bus · 1 / (${masses[0]} + 1) ${temp===2?'≈':'='} ${pct(100*d[1].p)}`
+}
+function tempExplore(){
+ const val=temps[s.temp],d=baseDist(val);
+ const labelsT=[T().phrases[80],T().phrases[81],T().phrases[82],T().phrases[83]];
+ return pair(head(T().phrases[84],T().phrases[85],
+ T().phrases[86])+
+ `<div class="heatChoices" role="group" aria-label="${T().phrases[87]}">${temps.map((v,i)=>
+ pick('temp-'+i,`<b>${tempTitle(v)}</b><span>${s.visited[i]?pct(100*baseDist(v)[1].p):'?'}</span>`,s.temp===i)
+ ).join('')}</div>`+
+ `<div class="miniNote">${labelsT[s.temp]}</div>`,
+ `<div class="card4 chart4"><h3>${T().phrases[88]} · ${quote(labels())} · ${tempTitle(val)}</h3>${probabilities(d)}
+ <div class="countFixed">${T().phrases[89]}<b>train × 3 · bus × 1</b></div></div>`+
+ (s.visited.every(Boolean)?ask(3,T().phrases[90],[0,.5,1,2].map(tempTitle),3,T().phrases[91],T().phrases[92]):
+ `<p class="fine">${T().phrases[93]}</p>`))+
+ deep(flow([T().phrases[94],val===0?T().phrases[95]:val===1?T().phrases[96]:val===2?T().phrases[97]:T().phrases[98],T().phrases[99]]),
+ `<p>${tempMath(val)}</p>`,pythonCounting(english(),contextAt(0),val))
+}
+function drawStrip(temp,d){
+ const dist=baseDist(temp),edge=Math.round(dist[0].p*100);
+ return `<div class="drawCard"><div><b>${tempTitle(temp)}</b><strong>${atDraw(dist,d)}</strong></div>
+ <div class="strip4" style="--edge:${edge}%;--draw:${d-.5}%"><div></div><i></i></div>
+ <div class="stripLabel"><b>train · 1–${edge}</b><b>bus · ${edge+1}–100</b></div></div>`
+}
+function drawCompare(){
+ return pair(head(T().phrases[100],T().phrases[101],
+ T().phrases[102])+
+ `<div class="range4"><label for="position">${T().phrases[103]} <output id="drawLabel">${s.marker}</output></label>
+ <div>${tool('less',T().phrases[104],'minus')}<input type="range" id="position" min="1" max="100" step="1" value="${s.marker}">${tool('more',T().phrases[105],'plus')}</div></div>`+
+ ask(4,T().phrases[106],['1 – 75','76 – 90','91 – 100'],1,
+ T().phrases[107],T().phrases[108]),
+ `<div id="thresholds" aria-live="polite">${drawStrip(1,s.marker)+drawStrip(.5,s.marker)}</div>`+
+ hint('m2d',T().phrases[109]))
+}
+function heatLab(){return heading()+[tempPredict,tempExplore,drawCompare][s.stage[2]]()}
+
+
+function traceTable(run,n){
+ const visible=run.steps.slice(0,n);
+ if(!n)return `<p>${T().phrases[110]}</p>`;
+ return `<table class="log4"><thead><tr><th>${T().phrases[111]}</th><th>${T().phrases[112]}</th><th>${T().phrases[113]}</th></tr></thead><tbody>
+ ${visible.map(v=>`<tr><td>${v.context.join(' ')}</td><td>${v.draw}</td><td>${v.word}</td></tr>`).join('')}</tbody></table>`
+}
+function player(){
+ const r=demoRun(english(),s.draws),n=fromPosition(s.position,english()),live=r.steps[n],prev=r.steps[n-1],done=!live;
+ const sentence=`<div class="tokenRun">${r.words.slice(0,n+1).map((word,j)=>`<span class="${j===n?'lastWord':''}">${word}</span>`).join('')}</div>`;
+ const end={end:T().phrases[114],missing:T().phrases[115],limit:T().phrases[116]};
+ const trace=live?`<h3>${quote(live.context.join(' '))} → ?</h3>${probabilities(live.options,live.options.map(a=>a.word))}
+ <div class="drawLine">${T().phrases[117]} <b>${live.draw} / 100</b></div>
+ <p class="fine">${live.options.length>1?T().phrases[118]:T().phrases[119]}</p>`:
+ `<h3>${T().phrases[120]} · ${end[r.stop]}</h3><p>${T().phrases[121]}</p>
+ <p class="source4">${lineText(rows()[3])}</p>${msg(lineText(r.words)===lineText(rows()[3])?T().phrases[122]:T().phrases[123],lineText(r.words)===lineText(rows()[3]))}`;
+ return pair(head(T().phrases[124],T().phrases[125],
+ T().phrases[126])+
+ sentence+`<div class="actions">
+ ${btn('undoStep',T().phrases[127],'outline','back',n?'':'disabled')}
+ ${done?btn('replay',T().phrases[128],'primary','reset'):btn('append',T().phrases[129],'primary','next')}</div>
+ <p class="fine">${prev?T().phrases[130]+' · '+prev.draw+' → '+quote(prev.word):T().phrases[131]}</p>
+ <div class="actions">${!done?btn('replay',T().phrases[132],'plain','reset',' '+(n?'':'disabled')):''}
+ ${btn('newDraw',T().phrases[133],'plain','swap')+btn('original',T().phrases[134],'plain','reset')}</div>`,
+ `<div class="card4 playerPanel" aria-live="polite">${trace}</div>`+
+ (n?help('m3history',T().phrases[135],traceTable(r,n)):'')+
+ help('m3rules',T().phrases[136],T().phrases[137]))+
+ (done?deep(flow([T().phrases[138],T().phrases[139],T().phrases[140],T().phrases[141],T().phrases[142]]),traceTable(r,r.steps.length),pythonTrace(english(),s.draws)):'')
+}
+function comparison(){
+ const second=s.change===1,a=demoRun(english()),b=demoRun(english(),undefined,second?2:1,second?1:.5);
+ const revealed=s.seenComp[s.change],guess=s.proposals[s.change];
+ function result4(r,heading,view){
+  const row=r.steps.at(-2);
+  return `<div class="result4"><div class="resultTop"><b>${heading}</b><span>${T().phrases[143]} 80</span></div>
+  <div class="generated">${lineText(r.words.slice(0,-2))} <strong>${view?row.word+'.':'…'}</strong></div>
+  ${view?probabilities(row.options):`<p>${T().phrases[144]}</p>`}</div>`
+ }
+ const reason=second?T().phrases[145]:T().phrases[146];
+ return pair(head(T().phrases[147],T().phrases[148],
+ T().phrases[149])+
+ choices('change',[T().phrases[150],T().phrases[151]].map((v,i)=>v+(s.seenComp[i]?' ✓':'')),s.change)+
+ `<h3>${T().phrases[152]}</h3>
+ <div class="answers">${['train','bus'].map((word,i)=>btn('proposal-'+i,word,guess===i?'selected':'','',revealed?'disabled':'')).join('')}</div>
+ <div class="actions">${revealed?btn('repeatComp',T().phrases[153],'outline','reset'):btn('compare',T().phrases[154],'primary','show',guess===null?'disabled':'')}</div>`+
+ (revealed?msg((['train','bus'][guess]===b.words.at(-2)?T().phrases[155]:T().phrases[156])+reason,['train','bus'][guess]===b.words.at(-2)):''),
+ result4(a,'A · '+quote(labels())+' · T = 1',true)+result4(b,'B · '+quote(contextAt(+second).join(' '))+' · '+tempTitle(second?1:.5),revealed))
+}
+function trialResult(){
+ if(!s.tested)return '';
+ const n=readNum(s.lina);
+ if(!Number.isInteger(n)||n<1||n>100)return msg(T().phrases[157],false);
+ const source=rows()[0],trial=produce(rows(),source.slice(0,-2),1,1,[n,25]);
+ const changed=trial.words.at(-2)!==source.at(-2);
+ return msg(`<b>${lineText(trial.words)}</b> ${changed?T().phrases[158]:T().phrases[159]}`,changed)
+}
+function verifySentence(){
+ const r=demoRun(english(),demoDraws(),1,.5);
+ return pair(head(T().phrases[160],T().phrases[161],
+ T().phrases[162])+
+ `<div class="source4">${lineText(r.words)}</div>`+
+ ask(5,T().phrases[163],['1','2','3','4'],3,
+ T().phrases[164],
+ T().phrases[165]),
+ showCorpus(null,s.answers[5]===3?3:-1)+
+ (s.answers[5]===3?ask(6,T().phrases[166],
+ [T().phrases[167],T().phrases[168]],0,
+ T().phrases[169],
+ T().phrases[170]):''))+
+ `<div class="lower"><h3>${T().phrases[171]}</h3>
+ <p>${T().phrases[172]}</p>
+ <form class="trial4" id="linaTrial">
+ <label for="lina">${T().phrases[173]}</label>
+ <input id="lina" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(s.lina)}">
+ <button type="submit" class="primary">${icon('play')}${T().phrases[174]}</button></form>
+ <div id="checkLina" aria-live="polite">${trialResult()}</div>
+ ${hint('m3l',T().phrases[175])}
+ ${btn('bonus',T().phrases[176],'outline','more')}</div>`
+}
+function generateLab(){return heading()+[player,comparison,verifySentence][s.stage[3]]()}
+
+
+function miniModel(){
+ const en=english(),data=augmented(en,s.added),ctx=contextAt(s.miniCtx),dist=distribution(data,ctx),original=distribution(rows(),ctx);
+ const names=s.added.some(r=>r[2]===2)?vehicleNames:vehicleNames.slice(0,2);
+ const labelsMini=[
+ [T().phrases[177],rows().map(r=>r[0])],
+ [T().phrases[178],en?['takes','prefers','misses','is waiting for','seeks']:['prend','préfère','rate','attend','cherche']],
+ [T().phrases[179],vehicleNames]];
+ const total=dist.reduce((n,a)=>n+a.count,0);
+ const win=s.miniCtx===0&&dist.find(a=>a.word==='bus').p>.5;
+ return `<div class="tpHead"><h2>${T().phrases[180]}</h2>
+ <div class="taskTabs">${btn('go-3',T().phrases[181],'outline','back')+btn('clearMini',T().phrases[182],'plain','reset')}</div></div>`+
+ pair(`<h3>${T().phrases[183]}</h3>
+ <p>${T().phrases[184]}</p>
+ <div class="composer4">${labelsMini.map(([lab,opts],i)=>`<label>${lab}<select id="compose${i}" data-select="${i}">${opts.map((text,j)=>`<option value="${j}" ${s.draft[i]===j?'selected':''}>${text}</option>`).join('')}</select></label>`).join('')}</div>
+ <div class="source4">${lineText(phraseFor(en,s.draft))}</div>
+ <div class="actions">${btn('addMini',T().phrases[185],'primary','plus',s.added.length>=8?'disabled':'')+btn('undoMini',T().phrases[186],'outline','back',s.added.length?'':'disabled')}</div>
+ <p class="fine">${T().phrases[187]} · ${s.added.length} / 8</p>
+ ${s.added.length?`<ol class="adds" start="5">${data.slice(4).map(a=>`<li>${lineText(a)}</li>`).join('')}</ol>`:''}`,
+ `<h3>${T().phrases[188]}</h3>
+ ${choices('miniCtx',contexts(en).map(v=>v.join(' ')),s.miniCtx)}
+ <div class="result4"><b>${T().phrases[189]}</b>${probabilities(original,names)}</div>
+ <div class="result4"><b>${T().phrases[190]} · ${data.length}</b>
+ ${probabilities(dist,names)}
+ <p class="fine">${dist.map(v=>v.word+' · '+v.count+' / '+total).join('   ')}</p></div>
+ ${win?msg(s.added.length===3?T().phrases[191]:T().phrases[192]):''}`)+
+ help('extra',T().phrases[193],
+ T().phrases[194])+
+ help('original',T().phrases[195],showCorpus())+
+ `<details><summary>${T().phrases[196]}</summary>
+ <pre id="python">${esc(pythonCounting(en,ctx,1,data))}</pre><div class="actions">${btn('copy',T().phrases[197],'outline','copy')}</div></details>`
+}
+
+const questions=()=>T().review;
+function review(){
+ return `<div class="tpHead"><h2>${T().phrases[198]}</h2>${btn('print',T().phrases[199],'outline','print')}</div>
+ <p class="wide">${T().phrases[200]}</p>
+ ${questions().map(([name,q,answer],i)=>`<section class="reflect"><h3>${i+1}. ${name}</h3><label for="reflection${i}">${q}</label>
+ <textarea id="reflection${i}" data-text="${i}" rows="3" maxlength="360">${esc(s.notes[i])}</textarea>
+ ${help('review'+i,T().phrases[201],esc(answer))}</section>`).join('')}`
+}
+function summary(){
+ const data=rows(),a=demoRun(english()),b=demoRun(english(),undefined,1,.5);
+ return `<section class="tpSheet">
+ ${head(T().phrases[202],T().title)}
+ <p>${T().phrases[203]}</p>
+ <div class="summary4">${showCorpus(contextAt(0))}<div><h3>${T().phrases[204]}</h3>${probabilities(baseDist(1))}
+ <p>${T().phrases[205]}</p></div></div>
+ <h3>1. ${T().phrases[206]}</h3>
+ <p>${T().phrases[207]}</p>
+ <h3>2. ${T().phrases[208]}</h3>
+ <p>${T().phrases[209]}</p>
+ <div class="math4">train · 3² / (3² + 1²) = 9 / 10 = ${pct(90)} &emsp; bus · 1 / 10 = ${pct(10)}</div>
+ <h3>3. ${T().phrases[210]}</h3>
+ <p>${T().phrases[211]}</p>
+ <div class="resultsSheet"><div><b>T = 1</b>${lineText(a.words)}</div><div><b>${tempTitle(.5)}</b>${lineText(b.words)}</div></div>
+ <p>${T().phrases[212]} ${' '+quote(lineText(data[3]))}</p>
+ <h3>${T().phrases[213]}</h3>
+ <p>${T().phrases[214]}</p>
+ <div class="noPaper">${btn('bonus',T().phrases[215],'outline','more')}</div></section>`
+}
+function printPages(blank=false){
+ $('printOnly').innerHTML=summary()+`<div class="tpReview"><h2>${T().phrases[216]}</h2><p>${T().phrases[217]} ________________________ &nbsp; Date ______________</p>
+ ${questions().map(([name,q],i)=>`<h3>${i+1}. ${name}</h3><p>${q}</p><div class="writeHere${blank||!s.notes[i].trim()?' ruled':''}">${blank||!s.notes[i].trim()?'<span class="line"></span>'.repeat(4):esc(s.notes[i].trim().replace(/\s+/g,' '))}</div>`).join('')}</div>`;
+}
+function summaryPage(){
+ return `<div class="actions printActions">${btn('print',T().phrases[218],'primary','print')+btn('blank',T().phrases[219],'outline','print')}</div>`+summary();
+}
+function dialogContent(k){
+ let title,inner;
+ if(k==='erase'){
+  title=T().phrases[220];
+  inner=`<p>${T().phrases[221]}</p><div class="actions">${btn('close',T().phrases[222])+btn('clear',T().phrases[223],'primary')}</div>`
+ }else if(k==='qr'){
+  title=T().nav[section];
+  const {url,size,path}=codes[routes[section]];
+  inner=`<div class="qrBox"><svg shape-rendering="crispEdges" viewBox="0 0 ${size} ${size}" role="img" aria-label="${url}"><rect width="${size}" height="${size}" fill="white"/><path d="${path}" fill="black"/></svg><p class="qrAddress">${url}</p>
+  ${location.href.split('#')[0]===url.split('#')[0]?'':`<small>${T().phrases[224]}</small>`}</div>`;
+ }else{
+  title=T().phrases[225];
+  inner=`<p>${T().phrases[226]}</p>
+  <div class="actions">${btn('window',T().phrases[227],'primary','open')}</div>
+  <details><summary>${T().phrases[228]}</summary>${presenter()}</details>`;
+ }
+ $('popup').innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[229],'close')}</div>`+inner;
+ $('popup').showModal()
+}
+function presenter(){
+ const [title,task,key]=T().notes[section];
+ return `<div class="presenter"><strong>${T().nav[section]} ${times[section]?'· '+times[section]+' min':''}</strong><h2>${title}</h2><p>${task}</p><hr><p>${key}</p></div>`;
+}
+
+
+let lang=startLanguage(),section=0,teacher=false,notesWindow=null,noticeTimer,blank=false;
+const routes=['rappel','suite','temperature','generation','bilan','resume','mini_modele'];
+const times=[5,25,20,30,10,0,0],key='fj-tp-generation-v1';
+const missionStart=()=>[{},
+ {guesses:[null,null],voteTried:false,voteOK:false,marked:[null,null,null,null],context:0,examined:[true,false,false,false]},
+ {temp:2,forecast:null,visited:[false,false,true,false],marker:80},
+ {draws:demoDraws(),position:0,lina:'',tested:false,played:false,change:0,proposals:[null,null],seenComp:[false,false]}];
+const initialMini=()=>({added:[],draft:[3,3,1],miniCtx:0});
+function fresh(){
+ return Object.assign({section:0,answers:Array(7).fill(null),open:{},notes:['','',''],stage:[0,0,0,0],
+  tried:[false,false],inputs:[['','','',''],['','','']],depth:[0,0,0]},...missionStart(),initialMini())
+}
+let s=fresh(),saved=null,canSave=true;
+const markedAt=i=>s.marked[i]===null?null:i===3?fromPosition(s.marked[i],english()):s.marked[i];
+function restore(){
+ try{
+  const d=JSON.parse(localStorage.getItem(key));if(!d)return;
+  const int=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m,optional=(x,m)=>x===null||int(x,m);
+  const valid=(a,n,fn)=>Array.isArray(a)&&a.length===n&&a.every(fn);
+  const truth=v=>typeof v==='boolean';
+  const triple=a=>valid(a,3,(x,i)=>int(x,[3,4,2][i]));
+  if(!int(d.section,6)||!valid(d.notes,3,v=>typeof v==='string'&&v.length<=360)||
+   !valid(d.answers,7,v=>optional(v,3))||!valid(d.stage,4,v=>int(v,2))||!valid(d.depth,3,v=>int(v,2))||
+   !valid(d.guesses,2,v=>optional(v,2))||!valid(d.marked,4,(x,i)=>optional(x,i===3?6:4))||
+   !int(d.context,3)||!valid(d.examined,4,truth)||!valid(d.visited,4,truth)||!int(d.temp,3)||
+   !optional(d.forecast,2)||!int(d.marker,100)||!d.marker||!valid(d.draws,20,v=>int(v,100)&&v>0)||
+   !int(d.position,6)||!int(d.change,1)||!valid(d.proposals,2,v=>optional(v,1))||
+   typeof d.lina!=='string'||d.lina.length>3||!truth(d.tested)||!valid(d.seenComp,2,truth)||!valid(d.tried,2,truth)||![d.played,d.voteTried,d.voteOK].every(truth)||
+   !valid(d.inputs,2,(a,i)=>valid(a,i?3:4,v=>typeof v==='string'&&v.length<=6))||
+   !triple(d.draft)||!int(d.miniCtx,3)||!Array.isArray(d.added)||d.added.length>8||!d.added.every(triple)||
+   !d.open||typeof d.open!=='object')return;
+  for(const k of Object.keys(s))s[k]=d[k];
+  for(let i=1;i<=3;i++){section=i;s.stage[i]=Math.min(limit(),s.stage[i])}
+  section=0;
+ }catch{canSave=false}
+}
+function save(){
+ if(teacher)return;
+ s.section=section;
+ try{localStorage.setItem(key,JSON.stringify(s))}catch{canSave=false}
+}
+function showNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.title=T().phrases[230];doc.documentElement.lang=lang;
+  doc.body.innerHTML='<style>body{background:#FBFAF6;color:#20241F;font:20px/1.45 sans-serif;padding:4%}strong,h2{color:#155E4C}</style>'+presenter();
+ }catch{}
+}
+function limit(){
+ if(teacher)return 2;
+ if(section===1)return !s.voteOK?0:correctMarks()&&solved(0)?2:1;
+ if(section===2)return !solved(1)?0:s.visited.every(Boolean)&&s.answers[3]===3?2:1;
+ if(section===3)return !s.played?0:s.seenComp.every(Boolean)?2:1;
+ return 0
+}
+function completed(){
+ const a=s.answers;
+ return [a[0]===1&&a[1]===1,s.voteOK&&correctMarks()&&solved(0)&&s.examined.every(Boolean)&&a[2]===1,
+ solved(1)&&s.visited.every(Boolean)&&a[3]===3&&a[4]===1,s.played&&s.seenComp.every(Boolean)&&a[5]===3&&a[6]===0,
+ s.notes.every(v=>v.trim())];
+}
+function parts(){
+ const status=completed();
+ $('nav').setAttribute('aria-label',T().phrases[231]);
+ $('nav').innerHTML=T().nav.slice(0,6).map((v,i)=>btn('go-'+i,v+(status[i]&&!teacher?' ✓':''),'tab',['light','edit','sliders','play','note','summary'][i],i===(section===6?3:section)?'aria-current="page"':'')).join('');
+}
+function render(top=false){
+ save();
+ document.body.classList.toggle('project',teacher);
+ $('teacher').className=teacher?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teacher));
+ $('teacher').innerHTML=icon('screen')+(teacher?T().phrases[232]:T().phrases[233]);
+ parts();
+ $('instruction').innerHTML=icon('light',21)+`<span>${T().tips[section]}</span>`+
+ (teacher?btn('qr','QR','plain','qr')+btn('notes',T().phrases[234],'plain','note'):'');
+ const title=[T().phrases[235],'Mission 1','Mission 2','Mission 3',T().phrases[236],T().phrases[237]][section];
+ document.querySelector('meta[name=description]').content=T().description;
+ const view=[warmup,countLab,heatLab,generateLab,review,summaryPage,miniModel][section];
+ $('main').innerHTML=`<article class="mission page${section}"><div class="chapter"><strong>${section===6?T().phrases[238]:title}</strong> ${times[section]?`<span>${times[section]} min</span>`:''}</div>${view()}</article>`;
+ const mission=section>0&&section<4,pos=s.stage[section];
+ const next=mission&&pos<2?btn('stage-'+(pos+1),stages()[pos+1]+icon('next'),'primary','',pos<limit()?'':'disabled'):
+ section===6?btn('go-4',T().nav[4]+icon('next'),'primary'):section<5?btn('go-'+(section+1),T().nav[section+1]+icon('next'),'primary'):btn('go-0',T().phrases[239],'primary','reset');
+ $('bar').innerHTML=`<div class="tpFooter">${section?btn(section===6?'go-3':mission&&pos?'stage-'+(pos-1):'go-'+(section-1),T().phrases[240],'outline','back'):''}
+ ${teacher?btn('resetDemo',T().phrases[241],'plain','reset'):btn('erase',T().phrases[242],'plain','reset')}${next}</div>
+ ${!canSave?`<p>${T().phrases[243]}</p>`:''}`;
+ showNotes();
+ if(top){window.scrollTo(0,0);$('main').focus({preventScroll:true})}
+}
+function navigate(i){
+ section=i;
+ if(!teacher)try{history.replaceState(null,'','#'+routes[section])}catch{}
+ render(true);
+}
+function switchTeacher(){
+ if(!teacher){save();saved=s;s=fresh();teacher=true}
+ else{s=saved;section=s.section;teacher=false}
+ render(true);
+}
+function setDraw(v){
+ s.marker=Math.min(100,Math.max(1,v));
+ $('position').value=s.marker;$('drawLabel').value=s.marker;
+ $('thresholds').innerHTML=drawStrip(1,s.marker)+drawStrip(.5,s.marker);save();
+}
+function action(raw){
+ const [k,j,z]=raw.split('-'),i=+j;
+ if($('popup').open)$('popup').close();
+ switch(k){
+ case 'go':return navigate(i);
+ case 'qr':case 'notes':case 'erase':return dialogContent(k);
+ case 'close':return;
+ case 'window':notesWindow=window.open('','tp-generation-notes','width=540,height=650,scrollbars=yes,resizable=yes');if(!notesWindow)notice(T().phrases[244]);return showNotes();
+ case 'clear':case 'resetDemo':s=fresh();return navigate(0);
+ case 'stage':
+  if(i>limit())return;
+  s.stage[section]=i;render(true);
+  if(matchMedia('(max-width:900px)').matches)document.querySelector('.tpHead').scrollIntoView({block:'start'});
+  return;
+ case 'reset':{
+  Object.assign(s,missionStart()[section]);s.stage[section]=0;s.depth[section-1]=0;
+  for(const n of [[],[2],[3,4],[5,6]][section])s.answers[n]=null;
+  if(section<3){s.tried[section-1]=false;s.inputs[section-1].fill('')}
+  for(const k of Object.keys(s.open))if(k.startsWith('m'+section))delete s.open[k];
+  return render(true)
+ }
+ case 'answer':s.answers[i]=+z;break;
+ case 'reader':case 'model':s.guesses[+(k==='model')]=i;s.voteTried=s.voteOK=false;break;
+ case 'checkVote':s.voteTried=true;s.voteOK=s.guesses[0]===1&&s.guesses[1]===0;break;
+ case 'mark':s.marked[i]=i===3?toPosition(+z,english()):+z;break;
+ case 'context':s.context=i;s.examined[i]=true;break;
+ case 'depth':s.depth[section-1]=i;break;
+ case 'forecast':s.forecast=i;break;
+ case 'temp':s.temp=i;s.visited[i]=true;break;
+ case 'less':return setDraw(s.marker-1);
+ case 'more':return setDraw(s.marker+1);
+ case 'append':
+ case 'undoStep':{
+  const n=fromPosition(s.position,english())+(k==='append'?1:-1);
+  if(n<0||n>demoRun(english(),s.draws).steps.length)return;
+  s.position=toPosition(n,english());if(s.position===6)s.played=true;break
+ }
+ case 'replay':s.position=0;break;
+ case 'newDraw':s.position=0;s.draws=randomDraws();break;
+ case 'original':s.position=0;s.draws=demoDraws();break;
+ case 'change':s.change=i;break;
+ case 'proposal':if(!s.seenComp[s.change])s.proposals[s.change]=i;break;
+ case 'compare':if(s.proposals[s.change]!==null)s.seenComp[s.change]=true;break;
+ case 'repeatComp':s.seenComp[s.change]=false;s.proposals[s.change]=null;break;
+ case 'bonus':return navigate(6);
+ case 'miniCtx':s.miniCtx=i;break;
+ case 'addMini':if(s.added.length<8)s.added.push(s.draft.slice());break;
+ case 'undoMini':s.added.pop();break;
+ case 'clearMini':Object.assign(s,initialMini());break;
+ case 'copy':return copyCode();
+ case 'print':case 'blank':blank=k==='blank';printPages(blank);window.print();return;
+ default:return
+ }
+ render()
+}
+$('teacher').onclick=switchTeacher;
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ const item=ev.target.closest('[data-act],[data-row]');
+ if(!item||item.disabled)return;
+ const a=item.dataset.act||item.dataset.row;
+ action(a);
+ if(!item.isConnected&&!$('popup').open&&!a.startsWith('go-'))document.querySelector('[data-act="'+a+'"]')?.focus({preventScroll:true})
+});
+document.addEventListener('toggle',ev=>{
+ const key=ev.target.dataset?.help;
+ if(key&&ev.target.isConnected){s.open[key]=ev.target.open;save()}
+},true);
+document.addEventListener('input',ev=>{
+ const el=ev.target;
+ if(el.dataset.text!=null){s.notes[+el.dataset.text]=el.value;parts();save()}
+ if(el.id==='lina'){s.lina=el.value;s.tested=false;$('checkLina').replaceChildren();save();return}
+ if(el.id==='position')return setDraw(+el.value);
+ if(el.dataset.num!=null){
+  const k=section-1;
+  s.inputs[k][+el.dataset.num]=el.value;s.tried[k]=false;
+  el.setAttribute('aria-invalid','false');$('result').replaceChildren();
+  if(!teacher)document.querySelectorAll('button[data-act^="stage-"]').forEach(b=>b.disabled=+b.dataset.act.split('-')[1]>limit());
+  parts();save()
+ }
+});
+document.addEventListener('change',ev=>{
+ if(ev.target.dataset.select==null)return;
+ const {id,value}=ev.target;s.draft[+ev.target.dataset.select]=+value;
+ render();$(id).focus({preventScroll:true})
+});
+document.addEventListener('submit',ev=>{
+ if(ev.target.id==='linaTrial'){ev.preventDefault();s.tested=true;save();$('checkLina').innerHTML=trialResult();return}
+ if(ev.target.id!=='fields')return;
+ ev.preventDefault();s.tried[section-1]=true;render();$('verify').focus({preventScroll:true})
+});
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback'))toggleFS();
+ if(ev.target.matches('input,select,textarea,summary')||$('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+ if(['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(ev.key)){
+  ev.preventDefault();
+  const back=['ArrowLeft','PageUp'].includes(ev.key);
+  if(section===6)return navigate(back?3:4);
+  if(section>=1&&section<=3&&((back&&s.stage[section]>0)||(!back&&s.stage[section]<2))){
+    action('stage-'+(s.stage[section]+(back?-1:1)));return
+  }
+  navigate(Math.max(0,Math.min(5,section+(back?-1:1))))
+ }
+});
+window.addEventListener('beforeprint',()=>printPages(blank));
+window.addEventListener('afterprint',()=>{blank=false;$('printOnly').replaceChildren()});
+window.addEventListener('hashchange',()=>navigate(Math.max(0,routes.indexOf(location.hash.slice(1)))));
+restore();
+section=location.hash?Math.max(0,routes.indexOf(location.hash.slice(1))):s.section;
+applyLang();
+
+
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+
+</script>
+</body>
+</html>

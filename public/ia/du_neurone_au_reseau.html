@@ -1,0 +1,1202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Réglez un neurone, assemblez trois portes logiques et entraînez un réseau pour détecter le désaccord de deux capteurs.">
+<title>Du neurone au réseau · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+
+.mission{padding:24px 2.3% 22px}
+.mission h2{font-size:clamp(28px,2.5vw,40px)}
+.chapter,.tpHead,.taskTabs,.trace,.tpFooter,.testrow,.truthstrip,.answers,.weight,.selectors,.printActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chapter{color:var(--green);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:13px;margin-bottom:17px}
+.chapter span{color:var(--green);background:var(--mint);letter-spacing:.03em;border-radius:20px;font-size:14px;text-transform:none;padding:3px 11px}
+.chapter:before{content:'';background:var(--accent);height:2px;width:24px}
+.tpHead,.tpFooter,.testrow,.weight,.trace{justify-content:space-between}
+.tpHead{margin-bottom:18px}
+.tpFooter{border-top:var(--hair);padding-top:18px}
+.tpFooter .primary{margin-left:auto}
+.tpHead+.brief{margin:-4px 0 12px;font-weight:700}
+.introTP,.work,.summaryGraph{display:grid;grid-template-columns:1.05fr 1fr;gap:5%;align-items:center}
+.introTP{grid-template-columns:1fr 1fr;gap:4%}
+.introTP .eyebrow,.page5 .chapter{display:none}
+.introTP h2{font-size:clamp(35px,3.2vw,53px);max-width:20ch}
+.introTP p,.mission .brief,.wide{line-height:1.4}
+.wide{max-width:94ch}
+.wide+.work{margin-top:25px}
+.door,.network,.curve{width:100%;display:block;font-size:20px;overflow:visible}
+.device{padding-block:18px}
+.testrow strong,.weight{color:var(--green)}
+.truthstrip{gap:8px}
+.truthstrip div{flex:1;display:flex;justify-content:space-evenly;gap:5px;align-items:center;padding:10px 4px;border:var(--hair);border-radius:9px;letter-spacing:.06em}
+.truthstrip .active{background:var(--mint);border-color:var(--green);color:var(--green)}
+.fine{font-size:.94em;line-height:1.35;margin:12px 0}
+.lower{margin-top:24px;padding-top:19px;border-top:var(--hair)}
+.ask h3{font-size:1.12em}
+.answers{margin-top:13px}
+.answers button{max-width:100%;text-align:left}
+.taskTabs button{min-width:82px}
+.work{align-items:start}
+.work .diagram{max-width:422px;margin:0 auto}
+.work .boundary{max-width:325px}
+.work .boundCap{font-size:15px}
+.work .boundary svg{max-height:280px}
+.work section{min-width:0}
+.work .params{margin-top:8px}
+.work .truth{margin-block:10px}
+.work .tableTitle{min-height:40px}
+.work .group{margin:8px 0}
+.work h2{font-size:clamp(26px,2.25vw,36px)}
+.mission details{margin-top:12px;border-top:var(--hair);padding-block:4px 8px}
+.mission summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:10px;border-radius:8px;font-size:16px}
+.mission summary:after{content:"+";font-size:1.25em;margin-left:auto}
+.mission details[open] summary:after{content:"−"}
+.mission summary::-webkit-details-marker{display:none}
+.info{background:var(--mint);border-radius:12px;padding:15px 18px}
+.lower .ask:not(:first-child){margin-top:18px}
+.selectors{flex-wrap:nowrap;margin-bottom:10px}
+.selectors label{display:flex;align-items:center;gap:8px;flex:1;color:var(--green);font-weight:bold}
+select,textarea{color:var(--ink);font:inherit;background:var(--card);border:var(--hair);border-radius:10px}
+select{width:100%;padding:6px 9px;color:var(--green);min-height:44px;cursor:pointer}
+.network{max-width:530px;margin:auto}
+.trace{margin-top:10px}
+.page3 .work .diagram{max-width:365px}
+.curve{font-size:14px;margin-top:10px}
+.weight{font-size:.95em;background:var(--mint);padding:14px;border-radius:12px;margin-block:12px}
+.history{display:block;margin-block:4px!important}
+.trainButtons{margin-top:4px}
+.reflect{margin-top:26px}
+.reflect label{display:block;margin-block:10px}
+textarea{display:block;width:100%;padding:12px;resize:vertical;line-height:1.45}
+.tpSheet,.page4{max-width:980px;margin:auto}
+.tpSheet>p{max-width:none}
+.printActions{justify-content:flex-end;margin:0 auto 16px;max-width:980px}
+.summaryGraph{grid-template-columns:1.3fr 1fr;margin-block:12px}
+.project .shell{max-width:1500px;padding:14px 3.5vw}
+.project .kicker,.project footer{display:none}
+.project .mission{padding-top:15px}
+.project .instruction button{padding-inline:8px}
+.project .instruction button svg{display:block}
+.project .mission .chapter{margin-bottom:10px}
+.project .mission .chapter span{display:none}
+.project .mission .chapter strong{color:var(--green)}
+.project .mission p{font-size:1.05em}
+.project header{padding-bottom:8px}
+.project nav{margin-bottom:10px}
+.project .tpFooter{padding-top:10px}
+#popup .presenter h2{margin:18px 0}
+#popup .presenter{margin-top:12px}
+@media(max-width:1040px){
+ .mission{padding-inline:1%}
+ .testrow .group{margin-block:14px}
+ .work{gap:3%}
+ .taskTabs button{min-width:56px}
+ .trace .group{gap:4px}.trace .bits button{padding-inline:8px;min-width:43px}
+ .page3 .actions button{padding-inline:11px}
+}
+@media(max-width:900px){
+ .work,.introTP,.summaryGraph{grid-template-columns:1fr;gap:16px}
+ .device{grid-row:1;max-width:475px;width:100%;margin:auto;padding:0}
+ .chapter,.introTP{margin-bottom:12px}
+ .work .diagram{max-width:385px}
+ .work .boundary{max-width:300px}
+ .curve{max-height:225px}
+ .mission{padding-block:16px}
+ .introTP h2{max-width:none;font-size:32px}
+ .summaryGraph .network{max-width:400px}
+ .project .instruction{flex-wrap:wrap}
+}
+@media(max-width:640px){
+ .mission h2,.introTP h2{font-size:26px}
+ .chapter{font-size:11px}.chapter span{font-size:12px}
+ .taskTabs{gap:5px;width:100%;flex-wrap:nowrap}
+ .taskTabs button{flex:1;min-width:0;padding-inline:7px}
+ .page1 .tpHead{gap:2px;margin-bottom:6px}
+ .page1 .tpHead button.plain{margin-left:auto}
+ .lower{padding-top:14px;margin-top:15px}
+ .mission .bits button{min-width:40px;padding:5px 7px;font-size:16px}
+ .testrow .group{gap:4px}.truthstrip{gap:4px}.truthstrip div{font-size:14px}
+ .answers{gap:6px}.answers button{flex:auto;justify-content:center}
+ .selectors{gap:5px}.selectors label{font-size:15px;gap:3px;display:grid;justify-items:center}
+ select{font-size:15px;padding:7px 3px;min-width:0}
+ .tpFooter{gap:6px;padding-top:10px}
+ .tpFooter button{font-size:14px;padding:7px}
+ .tpFooter button.plain{order:3;width:100%}
+ .tpFooter .primary{margin-left:auto}
+ .project .instruction .plain{padding:3px;flex-basis:auto}
+ .project .instruction span{min-width:55%}
+ .work .tableTitle{gap:3px}
+ .trainButtons{gap:5px}.trainButtons button{flex:auto}
+ .work .actions button{padding-inline:8px}
+ .work section .diagram{margin-top:7px}
+ .tpHead{gap:10px}.info{padding:11px}
+}
+@media screen and (min-width:901px) and (max-height:850px){
+ .mission{padding-top:14px}
+ .chapter,.tpHead{margin-bottom:9px}
+ .project .mission .chapter{display:none}
+ .project .mission{padding-top:12px}
+ .project .page2 .network{max-height:clamp(220px,35vh,290px)}
+ .project .page1 .diagram,.project .page3 .diagram{max-width:355px}
+ .project .wide+.work{margin-top:12px}
+ .project .curve{max-height:175px}
+ .project .page3 .wide{max-width:100%}
+ .project .taskTabs{margin-bottom:0}
+ .project .page3 h2{margin-block:6px}
+ .project .work .truth td,.project .work .truth th{height:40px;padding-block:4px}
+ .project .work .fine{margin-block:6px}
+}
+@media print{
+ .tpSheet{break-after:page}
+ .tpSheet h3,.tpReview h3{margin:6mm 0 2mm}
+ .tpSheet p,.tpReview p{max-width:none}
+ .tpSheet .summaryGraph{display:grid;grid-template-columns:1.2fr 1fr;gap:6mm;margin-block:5mm}
+ .tpSheet .truth td,.tpSheet .truth th{height:9mm;padding:1mm}
+ .tpReview h2{margin:0 0 5mm}
+ .writeHere{font-size:10.5pt;line-height:1.25;overflow-wrap:anywhere;min-height:48mm;border-bottom:var(--hair);padding:2mm 0}
+ .writeHere.ruled{padding:0}
+ .writeHere .line{display:block;height:9.5mm;border-bottom:var(--hair)}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"title":"Du neurone au réseau","kicker":"Intelligence artificielle · Travaux pratiques","fs":"Plein écran","fsExit":"Quitter","backList":"← Retour au parcours IA","description":"Réglez un neurone, assemblez trois portes logiques et entraînez un réseau pour détecter le désaccord de deux capteurs.","nav":["Rappel","Un neurone","Le réseau","Entraînement","Bilan","Résumé"],"tips":["Commencez par tester les deux capteurs. Puis vérifiez comment un neurone prend une décision.","Réglez les deux poids et le biais pour obtenir les sorties demandées sur les quatre lignes.","Choisissez les règles de A, B et C. Le témoin doit s’allumer uniquement en cas de désaccord.","Comparez une correction sur un exemple et l’entraînement d’un réseau sur quatre exemples.","Rédigez vos conclusions avant de consulter les réponses proposées.","Retrouvez les trois idées du TP. Imprimez le résumé et votre bilan si vous le souhaitez."],"notes":[["Même point de départ pour les deux groupes","Faire varier les deux capteurs. Recueillir les quatre sorties oralement. Faire prédire la sortie pour un score nul.","Une différence déclenche l’alerte. La cible est 0110. Le premier neurone de rappel a des poids de 1 et un biais de −1. Pour 10, son score est nul et il donne 1."],["Chercher et argumenter","Prévoir 4 min pour ET, 4 pour OU, 5 pour NAND et 7 pour XOR. Faire justifier au moins une ligne. Laisser deux élèves comparer leurs solutions avant de montrer l’indice.","ET, OU et NAND admettent plusieurs réglages. À pas de 0,5, on compte 10, 30 et 20 solutions. Pour XOR, valider l’explication de la limite. Le seul échec des 729 essais ne prouve rien pour les autres poids."],["Construire puis vérifier","Prévoir 10 min de recherche, 8 pour suivre un signal et 7 pour justifier les lignes 00 et 11. Demander dans quel ordre les calculs ont lieu.","OU et NAND suivis de ET donnent XOR. Intervertir A et B convient aussi. L’application accepte toute combinaison juste. Pour 11, la sortie de NAND vaut 0."],["Séparer prédiction et entraînement","Consacrer 10 min à la correction du perceptron, 15 au réseau et 5 à l’explication. Faire comparer 0, 1, 50 et 100 mises à jour sur le même jeu d’entraînement.","Une correction de −0,5 sur 10 donne les paramètres (−0,5, 0, −0,5) et rend 11 incorrect. Le réseau sigmoïde part d’un état fixé pour la démonstration. Quatre réussites sur quatre couvrent le domaine binaire, sans établir de généralisation à d’autres tâches."],["Conclure individuellement","Accorder 6 min d’écriture, puis 4 min pour comparer avec un camarade. La correction proposée reste repliée. Garder la mise en commun pour la semaine 5, après les deux groupes.","Une couche intermédiaire construit deux réponses utiles à la décision finale. Une prédiction laisse les paramètres fixes, une mise à jour peut les modifier."],["Fin du TP","La fiche peut être imprimée avec ou sans les réponses rédigées. Sur un poste partagé, rappeler la commande d’effacement après impression.","Le groupe suivant recommence à partir du même état initial. Les réponses ne sont pas envoyées à l’enseignant."]],"phrases":["ET","OU","Toujours 0","Toujours 1","Entrées","Poids","Biais","score","Sortie","Règle cachée","Somme","Score","Sortie","Interrupteur","Score","Sortie","Résultat","Entrées","Poids 1","Poids 2","Biais","Diminuer","Augmenter","Ce code QR ouvre la version en ligne.","Agrandir le QR","Ouvrir sur cet appareil","Affichage agrandi. Le plein écran natif est indisponible.","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Sorties calculées","Poids nuls, sortie constante","Frontière hors du cadre","Dans les cercles, la cible XOR","ET","OU","Un indice","Capteur","Ouverte","Fermée","L’enquête","Les capteurs sont-ils d’accord ?","Deux capteurs surveillent la porte du gymnase. Chacun indique 0 pour une porte fermée et 1 pour une porte ouverte. L’alarme signale un désaccord.","testés","Vous obtenez 0, 1, 1, 0. Cette règle s’appelle le OU exclusif, ou XOR.","Testez les quatre paires et observez l’alarme.","Capteurs","Alerte · 1","Repos · 0","Rappel du seuil. Les poids valent 1, le biais vaut −1. Quelle sortie donne 10 ?","Il manque une donnée","1 × 1 + 1 × 0 − 1 = 0. Le score atteint le seuil. La sortie vaut 1. Essayez maintenant de construire l’alarme.","Additionnez les deux produits et le biais. Le neurone répond 1 dès que le score atteint zéro.","Sortie et cible","Les quatre lignes conviennent. Votre réglage est conservé.","Comparez les lignes marquées ×. Cliquez sur une ligne pour la tester.","La lampe s’allume seulement pour 11.","Au moins un capteur actif suffit.","La sortie vaut 1 sauf pour 11. C’est l’inverse de ET.","L’alarme doit détecter un désaccord. Cherchez le meilleur réglage, puis testez toute la grille.","Donnez aux deux entrées des poids positifs égaux. Il faut que le score soit négatif avec un seul 1.","Avec deux poids de 1, cherchez un biais négatif qui laisse le score de 10 atteindre zéro.","Partez d’un biais positif. Choisissez des poids négatifs pour que seul le cas 11 passe sous zéro.","Sur le graphique, les points de même cible sont aux coins opposés. Observez le milieu des diagonales.","Remettre à zéro","Tester les 729 réglages","Essayer","Retrouver le calcul","Multipliez chaque bit par son poids et ajoutez le biais une fois. La sortie vaut 1 pour un score positif ou nul. Les trois curseurs vont de −2 à 2 par pas de 0,5. On accepte tous les réglages corrects.","Meilleur résultat sur la grille","9 × 9 × 9 réglages ont été testés. Aucun ne réussit les quatre lignes. Il reste à expliquer pourquoi des poids entre les graduations ne changeraient rien.","Quel argument vaut pour tous les poids ?","Il faudrait plus d’essais.","Le biais est forcément négatif.","Les deux diagonales ont le même milieu.","Une seule droite ne peut pas séparer les diagonales. Une diagonale entière aurait un score négatif, l’autre un score positif ou nul, y compris en leur milieu commun. Vous avez établi la limite.","Une grille finie ne teste pas toutes les valeurs réelles. Reliez les deux points de chaque classe.","Preuve par le calcul","La somme des scores pour 00 et 11 vaut w₁ + w₂ + 2b, exactement comme pour 01 et 10. Pour XOR, la première somme devrait être négative et la seconde positive ou nulle. Ces sommes égales ne peuvent pas satisfaire les deux conditions.","Couche cachée","Sortie","Calculez A et B avec les deux mêmes entrées.","A et B deviennent les entrées de C. Prédisez sa sortie.","Suivez les valeurs des entrées jusqu’à C. Les fils orange portent un 1.","Trois neurones pour une alarme","Recommencer","Règle","Calculer A et B","Calculer C","Pas à pas","Résultats","Lisez les valeurs sur le schéma avant de poursuivre le calcul.","Les quatre cas sont justes. Testez maintenant 00 et 11. Qui empêche l’alarme de sonner dans chaque cas ?","Comparez les lignes marquées × à la cible. Cherchez une règle qui exclut 00 et une autre qui exclut 11.","OU vérifie qu’au moins un capteur est actif. NAND vérifie qu’ils ne sont pas tous les deux actifs. Quelle porte exige ces deux conditions ?","Voir les poids du réseau","Le réseau reprend vos réglages corrects de la première mission. Pour les autres portes, il utilise un réglage de référence.","Pourquoi deux neurones intermédiaires changent-ils le problème ?","C reçoit deux nouvelles informations.","C a maintenant quatre entrées.","Le réseau a appris tout seul.","A et B transforment les bits avant la décision de C. Vous avez choisi les règles à la main.","Comptez les fils entrant dans C et remontez à leur origine.","Corriger un neurone","Entraîner un réseau","Recommencer","Apprendre ET","Une correction suffit-elle ?","Repartons de zéro avec un seul neurone. Pour 10, la cible ET vaut 0. Demandez au neurone de prédire, puis de corriger ses paramètres.","Prédire à nouveau","Prédire","Correction faite","Corriger une fois","Après correction","Avant correction","Le score vaut zéro. Faut-il corriger une erreur ?","La sortie pour 10 est maintenant juste. En revanche, 11 est devenue fausse. Une correction sur un exemple peut modifier les autres prédictions.","La sortie vaut 1 pour 10. Le pas choisi est de 0,5. La correction vaut 0,5 × (cible − sortie).","Chaque poids reçoit cette correction multipliée par son entrée. Le biais reçoit la correction entière.","Même entrée, mêmes paramètres, même sortie. Prédire à nouveau ne modifie aucun poids.","Pourquoi le deuxième poids reste-t-il nul ?","Il est bloqué.","La deuxième entrée vaut 0.","Le pas vaut 0.","La correction de ce poids vaut −0,5 × 0. Sur une autre entrée, il pourrait changer.","La mise à jour dépend de chaque entrée. Relisez les deux bits de 10.","Passer au réseau","Perte moyenne","Perte moyenne","Mises à jour","Prédictions XOR","Valeur","Sortie","La sortie vaut 1 à partir de 0,5. La décision précède l’arrondi de la valeur affichée.","Poids de A vers C","Les quatre décisions sont justes. Continuez quelques étapes et observez si les valeurs changent encore.","Comparez le nombre de réponses justes et la perte après 1, 50 et 100 mises à jour.","Pour suivre le poids reliant A à C, on calcule le gradient de la perte moyenne par rapport à ce poids. Il indique le sens et l’intensité de la variation locale de la perte.","Mise à jour","Chaque neurone transforme son score z par la sigmoïde 1 / (1 + exp(−z)). La perte est l’entropie croisée binaire moyenne. La rétropropagation calcule les gradients des neuf paramètres. La descente de gradient les ajuste simultanément, ici avec un pas de 3.","Retrouver XOR par apprentissage","Même architecture à trois neurones, nouveaux paramètres. Les neurones utilisent une courbe continue appelée sigmoïde. À chaque pas, le programme compare ses quatre réponses aux cibles et ajuste les poids et les biais pour réduire la perte, une mesure de l’erreur.","Mises à jour","Début","Suivre une mise à jour en détail","Que prouve un résultat de 4 sur 4 ?","Toute porte réelle est fiable.","La perte vaut exactement zéro.","Les quatre paires binaires sont bien classées.","Ces paires couvrent le problème binaire. Elles ne disent rien des pannes réelles de capteurs. La perte peut encore diminuer.","Les quatre cas sont les données d’entraînement. Regardez les valeurs avant le seuil.","Un neurone","Pourquoi un seul neurone à seuil sur x₁ et x₂ ne suffit-il pas pour XOR ?","Les deux paires de même cible occupent des diagonales qui se croisent. Une seule droite ne peut pas les séparer.","Un réseau","Décrivez votre montage. Pourquoi l’alarme reste-t-elle éteinte pour 00 et 11 ?","OU exclut 00. NAND exclut 11. ET exige les deux conditions. Il reste exactement 01 et 10. L’ordre des deux neurones intermédiaires est libre.","Un apprentissage","Qu’est-ce qui change quand on prédit, puis quand on entraîne ? Donnez un exemple observé.","Une prédiction calcule la sortie sans changer les paramètres. L’apprentissage peut modifier les poids et le biais. Après la correction pour 10, le premier poids passe de 0 à −0,5 et la réponse pour 11 change aussi.","Expliquez votre démarche","Imprimer mon bilan","Prenez six minutes pour écrire, puis quatre pour comparer avec un camarade. Vos réponses restent sur cet appareil. La comparaison avec le corrigé est personnelle.","Comparer avec une réponse possible","Résumé du TP","Un neurone à seuil","Pour deux bits x₁ et x₂, le score vaut w₁ × x₁ + w₂ × x₂ + b. La sortie vaut 1 si ce score est positif ou nul. Une seule droite ne peut pas séparer les deux diagonales de XOR.","Construire le désaccord","OU demande si au moins un capteur est actif. NAND exclut le cas où les deux sont actifs. ET rassemble ces deux décisions. Voici le trajet du signal pour 10.","Prédire, régler, entraîner","Prédire laisse les paramètres fixes. Régler signifie ici choisir soi-même les poids et le biais. Entraîner laisse un algorithme ajuster ces paramètres à partir de données. Une correction sur un seul exemple peut en perturber un autre.","Deux mécanismes distincts","Le perceptron corrige une erreur sur un exemple. Dans le réseau à sigmoïdes du TP, la rétropropagation calcule comment la perte dépend des paramètres. La descente de gradient les ajuste. La perte peut continuer à diminuer même si les quatre réponses sont déjà correctes.","Mon bilan","Prénom et nom","Résumé et mon bilan","Résumé et fiche vierge","Effacer la progression de ce TP ?","Cette action efface vos réglages et vos réponses sur cet appareil. Imprimez votre bilan si vous voulez le conserver.","Annuler","Effacer","Le QR ouvre cette partie en ligne. Hors ligne, ouvrez le fichier puis le même onglet.","Notes de projection","Sur un écran dupliqué, les notes seront visibles par la classe. Utilisez un bureau étendu ou ouvrez-les avant la séance.","Fenêtre séparée","Lire ici","Fermer","Notes du TP","Quitter la projection","Enseignant","Notes","Rappel","Bilan individuel","Fiche de révision","Retour","Réinitialiser la démo","Effacer ma progression","Début","Stockage indisponible. Imprimez votre bilan avant de quitter.","Autorisez les fenêtres séparées."],"portal":"Portail du gymnase"},"en":{"title":"From one neuron to a network","kicker":"Artificial intelligence · Practical work","fs":"Fullscreen","fsExit":"Exit","backList":"← Back to the AI course","description":"Adjust a neuron, connect three logic gates and train a network to detect when two sensors disagree.","nav":["Warm-up","One neuron","The network","Training","Review","Summary"],"tips":["Start by testing both sensors. Then check how a neuron makes a decision.","Adjust the weights and bias to match the target on all four rows.","Choose the rules for A, B and C. The light should turn on only when the sensors disagree.","Compare a correction on one example with training a network on four examples.","Write your conclusions before looking at the suggested answers.","Review the three key ideas. Print the summary and your reflection if you wish."],"notes":[["Same starting point for both groups","Change the sensor readings. Ask for the four outputs. Ask what happens at a zero score.","A difference triggers the alarm. The target is 0110. Both weights in the warm-up are 1 and the bias is −1. With 10, the score is zero and the output is 1."],["Explore and explain","Allow 4 min for AND, 4 for OR, 5 for NAND and 7 for XOR. Ask students to justify one row. Compare settings before revealing a hint.","AND, OR and NAND have several settings. On this grid, 10, 30 and 20 work. Accept an argument for the limit of XOR. Testing the 729 settings alone does not prove the claim for other weights."],["Build and check","Allow 10 min for exploration, 8 for tracing a signal and 7 for justifying 00 and 11. Ask for the order of calculations.","OR and NAND followed by AND implement XOR. Swapping A and B works too. Every correct combination is accepted. For 11, NAND gives 0."],["Separate prediction and training","Allow 10 min for the perceptron, 15 for network training and 5 for explanations. Compare steps 0, 1, 50 and 100 on the same training set.","A −0.5 correction on 10 gives parameters (−0.5, 0, −0.5) and makes 11 incorrect. The sigmoid network starts from fixed values. Four out of four covers the binary domain but cannot establish performance on other tasks."],["Individual review","Allow 6 min to write and 4 to compare with a peer. Keep the suggested answers closed. Review as a class in week 5 after both groups have attended.","A hidden layer builds two signals for the final decision. Prediction leaves parameters fixed. An update can change them."],["End of the practical","The worksheet can be printed with or without student responses. On shared computers, clear the session after printing.","The next group starts from the same initial state. Answers are not sent to the teacher."]],"phrases":["AND","OR","Always 0","Always 1","Inputs","Weights","Bias","score","Output","Hidden rule","Sum","Score","Output","Switch","Score","Output","Result","Inputs","Weight 1","Weight 2","Bias","Decrease","Increase","This QR code opens the online lesson.","Enlarge QR","Open on this device","Expanded view. Native fullscreen is unavailable.","Code copied","Code copied","Code selected. Use the Copy command.","Computed outputs","Zero weights, constant output","Boundary outside the plot","Circles show the XOR target","AND","OR","Hint","Sensor","Open","Closed","The investigation","Do the sensors agree?","Two sensors monitor the school door. Each reports 0 for closed and 1 for open. An alarm warns us when they disagree.","tested","You get 0, 1, 1, 0. This is the exclusive OR rule, or XOR.","Test all four pairs and watch the alarm.","Sensors","Alert · 1","Silent · 0","Threshold check. Both weights are 1 and the bias is −1. What is the output for 10?","Not enough information","1 × 1 + 1 × 0 − 1 = 0. The score reaches the threshold. The output is 1. Now try to build the alarm.","Add the two products and the bias. The neuron outputs 1 as soon as the score reaches zero.","Output and target","All four rows match. Your setting is saved.","Compare rows marked ×. Click a row to test it.","Only 11 turns the light on.","At least one sensor must be on.","The output is 1 except for 11. This is the opposite of AND.","Detect a disagreement. Find the best setting, then check the whole grid.","Give both inputs the same positive weight. One active input must yield a negative score.","With two weights of 1, find a negative bias that lets 10 reach zero.","Start with a positive bias. Use negative weights so only 11 goes below zero.","Points with the same target sit at opposite corners. Look at the midpoint of the diagonals.","Reset to zero","Test all 729 settings","Try","Review the rule","Multiply each bit by its weight and add the bias once. The output is 1 for any non-negative score. All three controls range from −2 to 2 in steps of 0.5. Every correct setting is accepted.","Best result on the grid","9 × 9 × 9 settings were tested. None matches all four rows. We still need to explain why weights between the marks would not help.","Which argument holds for any weights?","We need more trials.","The bias must always be negative.","Both diagonals have the same midpoint.","A straight line cannot separate the two diagonals. One whole diagonal would need negative scores, the other non-negative scores, even at their shared midpoint. You have explained the limit.","A finite grid cannot cover all real values. Connect the points of each class.","Algebraic proof","The scores for 00 and 11 add up to w₁ + w₂ + 2b, exactly as for 01 and 10. For XOR, the first sum must be negative and the second non-negative. Equal sums cannot satisfy both requirements.","Hidden layer","Output","Calculate A and B from the same two inputs.","A and B become the inputs of C. Predict its output.","Trace the inputs through to C. Orange wires carry a 1.","Three neurons for one alarm","Restart","Rule","Calculate A and B","Calculate C","Step by step","Results","Read the diagram before continuing the calculation.","All four cases work. Now try 00 and 11. What stops the alarm in each case?","Compare the rows marked × with the target. Look for one rule that excludes 00 and another that excludes 11.","OR checks that at least one sensor is on. NAND checks that they are not both on. Which gate requires both conditions?","See network weights","The network uses your correct settings from the first mission. It uses a reference setting for any other gate.","How do two hidden neurons change the problem?","C receives two new features.","C now has four inputs.","The network learnt on its own.","A and B transform the bits before C decides. You selected the rules manually.","Count the wires entering C and trace them back.","Correct a neuron","Train a network","Restart","Learning AND","Is one update enough?","Start with one neuron and all parameters at zero. For 10, the AND target is 0. Make a prediction, then update the parameters.","Predict again","Predict","Updated","Update once","After update","Before update","The score is zero. Does the neuron make a mistake?","The output for 10 is now correct, but 11 is now wrong. Correcting one example can change other predictions.","The output for 10 is 1. With a step size of 0.5, the correction is 0.5 × (target − output).","Add the correction times each input to its weight. Add the full correction to the bias.","Same input, same parameters, same output. Predicting again changes no weights.","Why does the second weight stay at zero?","It is locked.","The second input is 0.","The step size is 0.","Its update is −0.5 × 0. It could change on another input.","The update depends on each input. Look at the two bits in 10.","Move to the network","Mean loss","Mean loss","Updates","XOR predictions","Value","Output","The output is 1 at or above 0.5. The decision uses the unrounded value.","Weight from A to C","All four decisions are correct. Run a few more steps and see whether the values still change.","Compare the number of correct answers and the loss after 1, 50 and 100 updates.","For the weight connecting A to C, we compute the gradient of mean loss with respect to this weight. It measures how the loss changes locally.","Update","Each neuron applies the sigmoid 1 / (1 + exp(−z)) to its score z. Loss is mean binary cross-entropy. Backpropagation computes gradients for all nine parameters. Gradient descent updates them together, here with a step size of 3.","Learning XOR from examples","Same three-neuron architecture, new parameters. The neurons now use a smooth curve called a sigmoid. At each step the program compares all four answers with their targets and adjusts weights and biases to reduce loss, a measure of error.","Updates","Start","Trace an update in detail","What does a score of 4 out of 4 establish?","Every physical door is reliable.","The loss is exactly zero.","All four binary pairs are classified correctly.","These pairs cover the binary problem. They tell us nothing about physical sensor failures. The loss can still decrease.","The four cases are the training data. Check the values before thresholding.","One neuron","Why can’t one threshold neuron on x₁ and x₂ reproduce XOR?","The two pairs with the same targets occupy intersecting diagonals. One straight line cannot separate them.","A network","Describe your network. Why is the alarm off for both 00 and 11?","OR excludes 00. NAND excludes 11. AND requires both conditions. Only 01 and 10 remain. The two hidden neurons can switch places.","Learning","What changes when we predict and when we train? Give an example you observed.","Prediction computes the output without changing parameters. Learning can change weights and bias. After correcting 10, the first weight changes from 0 to −0.5 and the answer for 11 changes as well.","Explain your approach","Print my review","Write for six minutes, then compare with a partner for four. Your answers stay on this device. Use the suggested answers to assess your own work.","Compare with a possible answer","Lab summary","A threshold neuron","For two bits x₁ and x₂, the score is w₁ × x₁ + w₂ × x₂ + b. The output is 1 when this score is zero or positive. A single line cannot separate the two diagonals of XOR.","Detecting disagreement","OR asks whether at least one sensor is active. NAND excludes the case where both are active. AND combines those decisions. This diagram shows the signal for 10.","Predict, adjust, train","Prediction keeps parameters fixed. Adjusting here means choosing weights and bias by hand. In training, an algorithm changes those parameters using data. Correcting one example can affect another.","Two different mechanisms","The perceptron corrects an error on one example. In the sigmoid network used here, backpropagation calculates how loss depends on the parameters. Gradient descent updates them. Loss can keep falling even when all four predictions are correct.","My review","Name","Summary and my review","Summary and blank worksheet","Clear this lab’s progress?","This clears settings and answers on this device. Print your review first if you want to keep it.","Cancel","Clear","This QR opens this section online. Offline, open the file and select this tab.","Presenter notes","On mirrored displays, notes are visible to the class. Use an extended desktop or open them before the lab.","Separate window","Read here","Close","Lab notes","End projection","Teacher","Notes","Warm-up","Individual review","Revision sheet","Back","Reset demo","Clear my progress","Start","Storage unavailable. Print your review before leaving.","Allow pop-ups to open notes."],"portal":"School portal"}};
+const codes = {"rappel":{"url":"https://gymnase.fredericjaccard.com/ia/du_neurone_au_reseau.html#rappel","size":45,"path":"M4 4H11v1H4ZM16 4H17v1H16ZM18 4H20v1H18ZM21 4H23v1H21ZM24 4H25v1H24ZM26 4H28v1H26ZM29 4H31v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM15 5H17v1H15ZM19 5H20v1H19ZM21 5H22v1H21ZM23 5H24v1H23ZM29 5H33v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H15v1H12ZM16 6H21v1H16ZM23 6H26v1H23ZM28 6H29v1H28ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H14v1H12ZM16 7H22v1H16ZM23 7H24v1H23ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM18 8H21v1H18ZM22 8H26v1H22ZM27 8H28v1H27ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H14v1H12ZM15 9H16v1H15ZM17 9H18v1H17ZM20 9H21v1H20ZM22 9H23v1H22ZM24 9H26v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM17 11H19v1H17ZM20 11H21v1H20ZM23 11H24v1H23ZM25 11H26v1H25ZM27 11H29v1H27ZM30 11H33v1H30ZM4 12H5v1H4ZM6 12H11v1H6ZM15 12H17v1H15ZM18 12H19v1H18ZM22 12H23v1H22ZM24 12H25v1H24ZM26 12H27v1H26ZM28 12H30v1H28ZM31 12H32v1H31ZM34 12H39v1H34ZM5 13H8v1H5ZM11 13H12v1H11ZM15 13H17v1H15ZM18 13H22v1H18ZM25 13H28v1H25ZM32 13H34v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM5 14H7v1H5ZM8 14H9v1H8ZM10 14H11v1H10ZM13 14H14v1H13ZM15 14H17v1H15ZM24 14H26v1H24ZM28 14H36v1H28ZM39 14H41v1H39ZM5 15H8v1H5ZM12 15H13v1H12ZM15 15H17v1H15ZM20 15H21v1H20ZM25 15H29v1H25ZM31 15H34v1H31ZM40 15H41v1H40ZM5 16H6v1H5ZM8 16H13v1H8ZM16 16H17v1H16ZM18 16H19v1H18ZM20 16H23v1H20ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H37v1H36ZM38 16H41v1H38ZM4 17H10v1H4ZM13 17H16v1H13ZM17 17H18v1H17ZM19 17H26v1H19ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM39 17H40v1H39ZM4 18H8v1H4ZM9 18H11v1H9ZM12 18H15v1H12ZM19 18H22v1H19ZM25 18H26v1H25ZM29 18H38v1H29ZM39 18H41v1H39ZM4 19H5v1H4ZM6 19H7v1H6ZM14 19H15v1H14ZM16 19H18v1H16ZM19 19H26v1H19ZM28 19H29v1H28ZM33 19H37v1H33ZM39 19H41v1H39ZM4 20H7v1H4ZM8 20H9v1H8ZM10 20H11v1H10ZM12 20H15v1H12ZM16 20H21v1H16ZM23 20H24v1H23ZM26 20H28v1H26ZM29 20H32v1H29ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H41v1H38ZM4 21H5v1H4ZM6 21H7v1H6ZM9 21H10v1H9ZM14 21H15v1H14ZM17 21H18v1H17ZM19 21H20v1H19ZM21 21H23v1H21ZM24 21H26v1H24ZM27 21H28v1H27ZM32 21H36v1H32ZM37 21H38v1H37ZM39 21H40v1H39ZM4 22H7v1H4ZM10 22H11v1H10ZM13 22H16v1H13ZM18 22H22v1H18ZM23 22H24v1H23ZM29 22H30v1H29ZM31 22H33v1H31ZM35 22H41v1H35ZM5 23H10v1H5ZM12 23H13v1H12ZM15 23H20v1H15ZM23 23H29v1H23ZM33 23H37v1H33ZM40 23H41v1H40ZM4 24H6v1H4ZM7 24H8v1H7ZM10 24H11v1H10ZM12 24H13v1H12ZM14 24H16v1H14ZM17 24H18v1H17ZM19 24H22v1H19ZM23 24H24v1H23ZM26 24H27v1H26ZM28 24H35v1H28ZM36 24H39v1H36ZM5 25H10v1H5ZM12 25H14v1H12ZM17 25H18v1H17ZM20 25H21v1H20ZM22 25H24v1H22ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM5 26H8v1H5ZM9 26H11v1H9ZM14 26H15v1H14ZM19 26H20v1H19ZM22 26H23v1H22ZM25 26H27v1H25ZM28 26H29v1H28ZM31 26H34v1H31ZM35 26H38v1H35ZM39 26H41v1H39ZM6 27H7v1H6ZM9 27H10v1H9ZM11 27H17v1H11ZM19 27H21v1H19ZM24 27H29v1H24ZM31 27H32v1H31ZM33 27H34v1H33ZM35 27H37v1H35ZM6 28H8v1H6ZM10 28H14v1H10ZM16 28H20v1H16ZM22 28H23v1H22ZM24 28H25v1H24ZM26 28H27v1H26ZM28 28H36v1H28ZM38 28H40v1H38ZM4 29H8v1H4ZM11 29H12v1H11ZM13 29H16v1H13ZM17 29H18v1H17ZM19 29H22v1H19ZM25 29H26v1H25ZM27 29H29v1H27ZM30 29H31v1H30ZM32 29H34v1H32ZM35 29H36v1H35ZM38 29H39v1H38ZM4 30H5v1H4ZM6 30H7v1H6ZM9 30H11v1H9ZM13 30H15v1H13ZM16 30H18v1H16ZM22 30H23v1H22ZM24 30H25v1H24ZM28 30H29v1H28ZM30 30H34v1H30ZM35 30H36v1H35ZM38 30H41v1H38ZM4 31H5v1H4ZM12 31H13v1H12ZM14 31H15v1H14ZM18 31H19v1H18ZM20 31H21v1H20ZM25 31H27v1H25ZM30 31H36v1H30ZM39 31H40v1H39ZM4 32H5v1H4ZM7 32H9v1H7ZM10 32H14v1H10ZM15 32H19v1H15ZM21 32H22v1H21ZM26 32H28v1H26ZM29 32H41v1H29ZM12 33H13v1H12ZM15 33H18v1H15ZM20 33H25v1H20ZM27 33H28v1H27ZM31 33H33v1H31ZM36 33H38v1H36ZM4 34H11v1H4ZM14 34H15v1H14ZM16 34H17v1H16ZM19 34H22v1H19ZM25 34H27v1H25ZM30 34H31v1H30ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM14 35H15v1H14ZM17 35H19v1H17ZM20 35H24v1H20ZM25 35H26v1H25ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H40v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H15v1H14ZM16 36H17v1H16ZM18 36H19v1H18ZM20 36H21v1H20ZM25 36H26v1H25ZM28 36H37v1H28ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM16 37H18v1H16ZM19 37H20v1H19ZM22 37H23v1H22ZM24 37H26v1H24ZM27 37H28v1H27ZM31 37H35v1H31ZM36 37H37v1H36ZM38 37H39v1H38ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H15v1H12ZM17 38H18v1H17ZM19 38H21v1H19ZM22 38H24v1H22ZM25 38H26v1H25ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM15 39H16v1H15ZM18 39H20v1H18ZM23 39H27v1H23ZM31 39H33v1H31ZM34 39H35v1H34ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H13v1H12ZM14 40H15v1H14ZM16 40H17v1H16ZM18 40H20v1H18ZM21 40H25v1H21ZM26 40H31v1H26ZM36 40H41v1H36Z"},"portes":{"url":"https://gymnase.fredericjaccard.com/ia/du_neurone_au_reseau.html#portes","size":45,"path":"M4 4H11v1H4ZM12 4H16v1H12ZM17 4H19v1H17ZM20 4H24v1H20ZM25 4H28v1H25ZM31 4H33v1H31ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM16 5H19v1H16ZM21 5H22v1H21ZM24 5H26v1H24ZM32 5H33v1H32ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM13 6H14v1H13ZM17 6H19v1H17ZM20 6H27v1H20ZM28 6H29v1H28ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H16v1H12ZM17 7H20v1H17ZM22 7H24v1H22ZM29 7H33v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM17 8H18v1H17ZM20 8H21v1H20ZM22 8H23v1H22ZM27 8H28v1H27ZM29 8H32v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H14v1H12ZM15 9H16v1H15ZM17 9H18v1H17ZM19 9H21v1H19ZM22 9H24v1H22ZM25 9H26v1H25ZM29 9H30v1H29ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H18v1H12ZM21 11H24v1H21ZM25 11H27v1H25ZM30 11H32v1H30ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H13v1H10ZM14 12H20v1H14ZM22 12H24v1H22ZM25 12H27v1H25ZM28 12H29v1H28ZM30 12H31v1H30ZM33 12H38v1H33ZM40 12H41v1H40ZM6 13H8v1H6ZM9 13H10v1H9ZM13 13H15v1H13ZM17 13H19v1H17ZM20 13H22v1H20ZM23 13H25v1H23ZM26 13H28v1H26ZM29 13H34v1H29ZM36 13H38v1H36ZM39 13H40v1H39ZM4 14H8v1H4ZM9 14H17v1H9ZM20 14H23v1H20ZM24 14H28v1H24ZM29 14H32v1H29ZM35 14H36v1H35ZM38 14H39v1H38ZM4 15H10v1H4ZM12 15H13v1H12ZM14 15H15v1H14ZM16 15H17v1H16ZM21 15H23v1H21ZM25 15H26v1H25ZM27 15H28v1H27ZM31 15H32v1H31ZM34 15H35v1H34ZM38 15H40v1H38ZM7 16H12v1H7ZM13 16H14v1H13ZM15 16H18v1H15ZM19 16H27v1H19ZM28 16H29v1H28ZM33 16H36v1H33ZM37 16H41v1H37ZM4 17H5v1H4ZM9 17H10v1H9ZM11 17H16v1H11ZM17 17H19v1H17ZM20 17H23v1H20ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM39 17H40v1H39ZM4 18H5v1H4ZM6 18H9v1H6ZM10 18H11v1H10ZM12 18H13v1H12ZM14 18H18v1H14ZM19 18H20v1H19ZM22 18H23v1H22ZM25 18H26v1H25ZM27 18H32v1H27ZM35 18H39v1H35ZM6 19H7v1H6ZM15 19H16v1H15ZM18 19H20v1H18ZM23 19H28v1H23ZM32 19H33v1H32ZM35 19H37v1H35ZM38 19H39v1H38ZM7 20H12v1H7ZM18 20H19v1H18ZM20 20H21v1H20ZM24 20H28v1H24ZM33 20H36v1H33ZM37 20H41v1H37ZM4 21H6v1H4ZM7 21H8v1H7ZM9 21H10v1H9ZM11 21H14v1H11ZM21 21H24v1H21ZM27 21H28v1H27ZM29 21H35v1H29ZM36 21H37v1H36ZM39 21H40v1H39ZM5 22H7v1H5ZM8 22H14v1H8ZM15 22H17v1H15ZM18 22H20v1H18ZM22 22H24v1H22ZM26 22H30v1H26ZM31 22H32v1H31ZM33 22H38v1H33ZM4 23H7v1H4ZM14 23H16v1H14ZM17 23H26v1H17ZM32 23H33v1H32ZM35 23H37v1H35ZM38 23H40v1H38ZM4 24H5v1H4ZM6 24H7v1H6ZM10 24H11v1H10ZM13 24H16v1H13ZM18 24H19v1H18ZM20 24H22v1H20ZM24 24H27v1H24ZM28 24H29v1H28ZM32 24H36v1H32ZM38 24H39v1H38ZM8 25H10v1H8ZM11 25H12v1H11ZM17 25H21v1H17ZM22 25H23v1H22ZM24 25H25v1H24ZM27 25H28v1H27ZM30 25H33v1H30ZM35 25H37v1H35ZM6 26H8v1H6ZM9 26H11v1H9ZM15 26H18v1H15ZM19 26H22v1H19ZM25 26H26v1H25ZM27 26H28v1H27ZM31 26H32v1H31ZM34 26H39v1H34ZM6 27H7v1H6ZM8 27H9v1H8ZM11 27H13v1H11ZM14 27H15v1H14ZM18 27H20v1H18ZM21 27H23v1H21ZM24 27H26v1H24ZM31 27H33v1H31ZM34 27H37v1H34ZM38 27H41v1H38ZM5 28H6v1H5ZM8 28H11v1H8ZM16 28H18v1H16ZM22 28H24v1H22ZM25 28H27v1H25ZM28 28H29v1H28ZM32 28H35v1H32ZM36 28H40v1H36ZM4 29H5v1H4ZM6 29H8v1H6ZM11 29H12v1H11ZM14 29H15v1H14ZM20 29H22v1H20ZM23 29H25v1H23ZM26 29H30v1H26ZM31 29H34v1H31ZM36 29H39v1H36ZM8 30H9v1H8ZM10 30H14v1H10ZM15 30H16v1H15ZM17 30H18v1H17ZM20 30H22v1H20ZM24 30H25v1H24ZM26 30H28v1H26ZM30 30H32v1H30ZM34 30H36v1H34ZM7 31H10v1H7ZM11 31H13v1H11ZM16 31H17v1H16ZM18 31H19v1H18ZM21 31H23v1H21ZM25 31H26v1H25ZM27 31H29v1H27ZM30 31H32v1H30ZM35 31H36v1H35ZM38 31H39v1H38ZM40 31H41v1H40ZM4 32H7v1H4ZM8 32H9v1H8ZM10 32H11v1H10ZM16 32H17v1H16ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H28v1H23ZM32 32H37v1H32ZM38 32H41v1H38ZM12 33H13v1H12ZM15 33H23v1H15ZM27 33H28v1H27ZM29 33H31v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM4 34H11v1H4ZM12 34H13v1H12ZM14 34H16v1H14ZM19 34H20v1H19ZM22 34H23v1H22ZM26 34H29v1H26ZM30 34H31v1H30ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H17v1H13ZM18 35H19v1H18ZM23 35H24v1H23ZM25 35H26v1H25ZM27 35H29v1H27ZM32 35H33v1H32ZM36 35H39v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H15v1H14ZM16 36H18v1H16ZM19 36H21v1H19ZM23 36H25v1H23ZM28 36H29v1H28ZM32 36H40v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM14 37H16v1H14ZM22 37H24v1H22ZM27 37H28v1H27ZM29 37H31v1H29ZM32 37H36v1H32ZM37 37H39v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM15 38H16v1H15ZM17 38H18v1H17ZM19 38H20v1H19ZM21 38H22v1H21ZM23 38H24v1H23ZM25 38H29v1H25ZM30 38H31v1H30ZM33 38H35v1H33ZM37 38H38v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H17v1H13ZM18 39H26v1H18ZM27 39H29v1H27ZM31 39H32v1H31ZM33 39H34v1H33ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H18v1H12ZM21 40H23v1H21ZM25 40H29v1H25ZM31 40H32v1H31ZM35 40H36v1H35ZM38 40H41v1H38Z"},"reseau":{"url":"https://gymnase.fredericjaccard.com/ia/du_neurone_au_reseau.html#reseau","size":45,"path":"M4 4H11v1H4ZM12 4H15v1H12ZM17 4H18v1H17ZM21 4H24v1H21ZM25 4H28v1H25ZM31 4H33v1H31ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM16 5H20v1H16ZM21 5H22v1H21ZM24 5H26v1H24ZM32 5H33v1H32ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM13 6H14v1H13ZM17 6H19v1H17ZM20 6H29v1H20ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H15v1H12ZM17 7H19v1H17ZM22 7H24v1H22ZM27 7H28v1H27ZM29 7H33v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM20 8H21v1H20ZM22 8H23v1H22ZM27 8H28v1H27ZM29 8H32v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H16v1H12ZM17 9H21v1H17ZM22 9H24v1H22ZM25 9H26v1H25ZM29 9H30v1H29ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H17v1H14ZM18 11H19v1H18ZM21 11H24v1H21ZM25 11H26v1H25ZM30 11H32v1H30ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H17v1H10ZM18 12H20v1H18ZM22 12H24v1H22ZM25 12H27v1H25ZM28 12H29v1H28ZM30 12H31v1H30ZM33 12H38v1H33ZM40 12H41v1H40ZM5 13H7v1H5ZM12 13H14v1H12ZM15 13H16v1H15ZM17 13H18v1H17ZM20 13H22v1H20ZM23 13H25v1H23ZM27 13H28v1H27ZM29 13H34v1H29ZM36 13H38v1H36ZM39 13H40v1H39ZM4 14H8v1H4ZM9 14H12v1H9ZM13 14H16v1H13ZM20 14H23v1H20ZM24 14H28v1H24ZM29 14H32v1H29ZM35 14H36v1H35ZM38 14H39v1H38ZM4 15H6v1H4ZM7 15H10v1H7ZM12 15H13v1H12ZM14 15H15v1H14ZM21 15H23v1H21ZM25 15H26v1H25ZM31 15H32v1H31ZM34 15H35v1H34ZM38 15H40v1H38ZM7 16H11v1H7ZM13 16H14v1H13ZM16 16H18v1H16ZM19 16H27v1H19ZM28 16H29v1H28ZM33 16H36v1H33ZM37 16H41v1H37ZM9 17H10v1H9ZM11 17H16v1H11ZM17 17H19v1H17ZM20 17H23v1H20ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM39 17H40v1H39ZM5 18H8v1H5ZM9 18H11v1H9ZM12 18H14v1H12ZM15 18H17v1H15ZM18 18H20v1H18ZM22 18H23v1H22ZM25 18H26v1H25ZM27 18H32v1H27ZM35 18H39v1H35ZM5 19H7v1H5ZM8 19H9v1H8ZM13 19H14v1H13ZM15 19H16v1H15ZM17 19H18v1H17ZM19 19H20v1H19ZM23 19H26v1H23ZM27 19H28v1H27ZM32 19H33v1H32ZM35 19H37v1H35ZM38 19H39v1H38ZM4 20H5v1H4ZM10 20H13v1H10ZM16 20H17v1H16ZM18 20H19v1H18ZM20 20H21v1H20ZM24 20H28v1H24ZM33 20H36v1H33ZM37 20H41v1H37ZM4 21H5v1H4ZM7 21H8v1H7ZM11 21H15v1H11ZM21 21H24v1H21ZM27 21H28v1H27ZM29 21H35v1H29ZM36 21H37v1H36ZM39 21H40v1H39ZM5 22H6v1H5ZM7 22H11v1H7ZM13 22H14v1H13ZM15 22H17v1H15ZM18 22H20v1H18ZM22 22H24v1H22ZM26 22H30v1H26ZM31 22H32v1H31ZM33 22H38v1H33ZM4 23H7v1H4ZM14 23H26v1H14ZM32 23H33v1H32ZM35 23H37v1H35ZM38 23H40v1H38ZM4 24H5v1H4ZM6 24H7v1H6ZM10 24H12v1H10ZM13 24H16v1H13ZM18 24H19v1H18ZM20 24H22v1H20ZM24 24H27v1H24ZM28 24H29v1H28ZM32 24H36v1H32ZM38 24H39v1H38ZM8 25H10v1H8ZM11 25H12v1H11ZM13 25H14v1H13ZM18 25H21v1H18ZM22 25H23v1H22ZM24 25H25v1H24ZM27 25H28v1H27ZM30 25H33v1H30ZM35 25H37v1H35ZM6 26H11v1H6ZM13 26H14v1H13ZM15 26H17v1H15ZM19 26H22v1H19ZM25 26H28v1H25ZM31 26H32v1H31ZM34 26H39v1H34ZM4 27H7v1H4ZM8 27H9v1H8ZM11 27H15v1H11ZM19 27H20v1H19ZM21 27H23v1H21ZM24 27H26v1H24ZM31 27H33v1H31ZM34 27H37v1H34ZM38 27H41v1H38ZM5 28H6v1H5ZM7 28H8v1H7ZM9 28H11v1H9ZM18 28H19v1H18ZM22 28H24v1H22ZM25 28H27v1H25ZM28 28H29v1H28ZM32 28H35v1H32ZM36 28H40v1H36ZM4 29H6v1H4ZM9 29H10v1H9ZM15 29H17v1H15ZM20 29H22v1H20ZM23 29H25v1H23ZM26 29H30v1H26ZM31 29H34v1H31ZM36 29H39v1H36ZM6 30H9v1H6ZM10 30H14v1H10ZM17 30H18v1H17ZM20 30H22v1H20ZM24 30H25v1H24ZM26 30H28v1H26ZM30 30H32v1H30ZM34 30H36v1H34ZM6 31H10v1H6ZM11 31H12v1H11ZM16 31H17v1H16ZM18 31H19v1H18ZM21 31H23v1H21ZM25 31H26v1H25ZM27 31H29v1H27ZM30 31H32v1H30ZM35 31H36v1H35ZM38 31H39v1H38ZM40 31H41v1H40ZM4 32H7v1H4ZM8 32H9v1H8ZM10 32H12v1H10ZM15 32H17v1H15ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H28v1H23ZM32 32H37v1H32ZM38 32H41v1H38ZM12 33H14v1H12ZM15 33H23v1H15ZM27 33H28v1H27ZM29 33H31v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM4 34H11v1H4ZM12 34H13v1H12ZM15 34H16v1H15ZM17 34H18v1H17ZM19 34H20v1H19ZM22 34H23v1H22ZM25 34H26v1H25ZM27 34H29v1H27ZM30 34H31v1H30ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H18v1H13ZM23 35H24v1H23ZM25 35H26v1H25ZM27 35H29v1H27ZM32 35H33v1H32ZM36 35H39v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM16 36H17v1H16ZM19 36H21v1H19ZM23 36H25v1H23ZM28 36H29v1H28ZM32 36H40v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM14 37H16v1H14ZM18 37H19v1H18ZM22 37H24v1H22ZM27 37H28v1H27ZM29 37H31v1H29ZM32 37H36v1H32ZM37 37H39v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM16 38H18v1H16ZM19 38H20v1H19ZM21 38H22v1H21ZM23 38H24v1H23ZM25 38H29v1H25ZM30 38H31v1H30ZM33 38H35v1H33ZM37 38H38v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H15v1H13ZM16 39H17v1H16ZM18 39H26v1H18ZM27 39H29v1H27ZM31 39H32v1H31ZM33 39H34v1H33ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H15v1H12ZM16 40H18v1H16ZM21 40H23v1H21ZM25 40H29v1H25ZM31 40H32v1H31ZM35 40H36v1H35ZM38 40H41v1H38Z"},"apprentissage":{"url":"https://gymnase.fredericjaccard.com/ia/du_neurone_au_reseau.html#apprentissage","size":45,"path":"M4 4H11v1H4ZM14 4H16v1H14ZM17 4H19v1H17ZM21 4H25v1H21ZM26 4H28v1H26ZM29 4H31v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM15 5H17v1H15ZM18 5H22v1H18ZM24 5H25v1H24ZM28 5H33v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM14 6H16v1H14ZM17 6H18v1H17ZM19 6H20v1H19ZM25 6H26v1H25ZM28 6H29v1H28ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H17v1H12ZM18 7H19v1H18ZM21 7H22v1H21ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM17 8H20v1H17ZM22 8H26v1H22ZM27 8H28v1H27ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM15 9H18v1H15ZM19 9H20v1H19ZM21 9H22v1H21ZM24 9H26v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM17 11H20v1H17ZM23 11H24v1H23ZM25 11H26v1H25ZM27 11H29v1H27ZM30 11H33v1H30ZM4 12H5v1H4ZM6 12H11v1H6ZM13 12H15v1H13ZM18 12H19v1H18ZM20 12H22v1H20ZM26 12H27v1H26ZM29 12H30v1H29ZM31 12H32v1H31ZM34 12H39v1H34ZM5 13H6v1H5ZM11 13H13v1H11ZM14 13H15v1H14ZM16 13H17v1H16ZM19 13H20v1H19ZM21 13H28v1H21ZM32 13H34v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM4 14H5v1H4ZM6 14H7v1H6ZM9 14H11v1H9ZM13 14H14v1H13ZM16 14H17v1H16ZM18 14H21v1H18ZM24 14H26v1H24ZM29 14H36v1H29ZM39 14H41v1H39ZM4 15H7v1H4ZM8 15H10v1H8ZM14 15H15v1H14ZM16 15H18v1H16ZM19 15H20v1H19ZM23 15H24v1H23ZM25 15H27v1H25ZM28 15H29v1H28ZM31 15H34v1H31ZM40 15H41v1H40ZM5 16H7v1H5ZM10 16H11v1H10ZM14 16H15v1H14ZM16 16H17v1H16ZM18 16H23v1H18ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H37v1H36ZM38 16H41v1H38ZM5 17H8v1H5ZM9 17H10v1H9ZM11 17H13v1H11ZM15 17H16v1H15ZM17 17H21v1H17ZM22 17H26v1H22ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM39 17H40v1H39ZM5 18H11v1H5ZM12 18H14v1H12ZM19 18H21v1H19ZM29 18H38v1H29ZM39 18H41v1H39ZM5 19H6v1H5ZM7 19H8v1H7ZM9 19H10v1H9ZM11 19H15v1H11ZM17 19H21v1H17ZM23 19H26v1H23ZM28 19H29v1H28ZM33 19H37v1H33ZM39 19H41v1H39ZM5 20H7v1H5ZM8 20H9v1H8ZM10 20H12v1H10ZM13 20H14v1H13ZM15 20H17v1H15ZM18 20H20v1H18ZM22 20H25v1H22ZM26 20H32v1H26ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H41v1H38ZM8 21H9v1H8ZM11 21H13v1H11ZM16 21H26v1H16ZM27 21H28v1H27ZM32 21H36v1H32ZM37 21H38v1H37ZM39 21H40v1H39ZM6 22H7v1H6ZM8 22H9v1H8ZM10 22H12v1H10ZM13 22H14v1H13ZM17 22H18v1H17ZM21 22H22v1H21ZM24 22H25v1H24ZM29 22H30v1H29ZM31 22H33v1H31ZM35 22H41v1H35ZM4 23H6v1H4ZM7 23H9v1H7ZM12 23H15v1H12ZM17 23H19v1H17ZM20 23H21v1H20ZM23 23H24v1H23ZM25 23H29v1H25ZM33 23H37v1H33ZM40 23H41v1H40ZM4 24H5v1H4ZM7 24H8v1H7ZM10 24H11v1H10ZM12 24H17v1H12ZM18 24H19v1H18ZM20 24H22v1H20ZM26 24H27v1H26ZM28 24H35v1H28ZM36 24H39v1H36ZM5 25H7v1H5ZM8 25H9v1H8ZM11 25H12v1H11ZM13 25H15v1H13ZM20 25H24v1H20ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM4 26H5v1H4ZM7 26H8v1H7ZM10 26H12v1H10ZM13 26H14v1H13ZM17 26H20v1H17ZM21 26H22v1H21ZM25 26H27v1H25ZM28 26H29v1H28ZM31 26H34v1H31ZM35 26H38v1H35ZM39 26H41v1H39ZM5 27H8v1H5ZM9 27H10v1H9ZM11 27H12v1H11ZM13 27H15v1H13ZM16 27H17v1H16ZM19 27H23v1H19ZM24 27H29v1H24ZM31 27H32v1H31ZM33 27H34v1H33ZM35 27H37v1H35ZM5 28H8v1H5ZM9 28H13v1H9ZM19 28H21v1H19ZM24 28H25v1H24ZM26 28H27v1H26ZM28 28H36v1H28ZM38 28H40v1H38ZM4 29H5v1H4ZM6 29H9v1H6ZM12 29H15v1H12ZM17 29H18v1H17ZM19 29H20v1H19ZM21 29H26v1H21ZM27 29H29v1H27ZM30 29H31v1H30ZM32 29H34v1H32ZM35 29H36v1H35ZM38 29H39v1H38ZM4 30H5v1H4ZM8 30H12v1H8ZM13 30H15v1H13ZM16 30H21v1H16ZM22 30H23v1H22ZM24 30H25v1H24ZM28 30H29v1H28ZM30 30H34v1H30ZM35 30H36v1H35ZM38 30H41v1H38ZM4 31H5v1H4ZM8 31H9v1H8ZM15 31H16v1H15ZM18 31H20v1H18ZM25 31H27v1H25ZM30 31H36v1H30ZM4 32H5v1H4ZM9 32H16v1H9ZM17 32H18v1H17ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H28v1H26ZM29 32H40v1H29ZM12 33H13v1H12ZM14 33H15v1H14ZM16 33H17v1H16ZM18 33H19v1H18ZM20 33H21v1H20ZM22 33H25v1H22ZM27 33H28v1H27ZM31 33H33v1H31ZM36 33H38v1H36ZM4 34H11v1H4ZM13 34H14v1H13ZM17 34H18v1H17ZM19 34H21v1H19ZM22 34H23v1H22ZM26 34H27v1H26ZM30 34H31v1H30ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H15v1H12ZM18 35H19v1H18ZM20 35H21v1H20ZM23 35H24v1H23ZM25 35H26v1H25ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H40v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM15 36H17v1H15ZM22 36H23v1H22ZM26 36H27v1H26ZM28 36H37v1H28ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H15v1H12ZM16 37H17v1H16ZM18 37H21v1H18ZM23 37H28v1H23ZM31 37H35v1H31ZM36 37H37v1H36ZM38 37H39v1H38ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H14v1H12ZM15 38H19v1H15ZM22 38H23v1H22ZM25 38H26v1H25ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM16 39H17v1H16ZM18 39H19v1H18ZM20 39H21v1H20ZM24 39H27v1H24ZM31 39H33v1H31ZM34 39H35v1H34ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H15v1H12ZM17 40H19v1H17ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H31v1H26ZM36 40H41v1H36Z"},"bilan":{"url":"https://gymnase.fredericjaccard.com/ia/du_neurone_au_reseau.html#bilan","size":45,"path":"M4 4H11v1H4ZM13 4H14v1H13ZM17 4H22v1H17ZM27 4H28v1H27ZM29 4H31v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H15v1H14ZM16 5H18v1H16ZM19 5H20v1H19ZM21 5H22v1H21ZM24 5H25v1H24ZM29 5H33v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H14v1H12ZM15 6H16v1H15ZM17 6H20v1H17ZM25 6H26v1H25ZM28 6H29v1H28ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM15 7H17v1H15ZM18 7H19v1H18ZM20 7H22v1H20ZM26 7H32v1H26ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM19 8H20v1H19ZM21 8H25v1H21ZM27 8H28v1H27ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM15 9H19v1H15ZM21 9H22v1H21ZM24 9H27v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H14v1H12ZM18 11H24v1H18ZM25 11H26v1H25ZM27 11H29v1H27ZM30 11H33v1H30ZM4 12H5v1H4ZM6 12H11v1H6ZM14 12H17v1H14ZM19 12H21v1H19ZM26 12H27v1H26ZM28 12H30v1H28ZM31 12H32v1H31ZM34 12H39v1H34ZM5 13H7v1H5ZM9 13H10v1H9ZM11 13H20v1H11ZM21 13H23v1H21ZM24 13H26v1H24ZM27 13H28v1H27ZM32 13H34v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM6 14H9v1H6ZM10 14H13v1H10ZM14 14H15v1H14ZM16 14H17v1H16ZM19 14H21v1H19ZM23 14H24v1H23ZM25 14H26v1H25ZM28 14H36v1H28ZM39 14H41v1H39ZM5 15H9v1H5ZM11 15H12v1H11ZM14 15H15v1H14ZM16 15H17v1H16ZM18 15H20v1H18ZM23 15H29v1H23ZM31 15H34v1H31ZM40 15H41v1H40ZM4 16H7v1H4ZM10 16H11v1H10ZM13 16H16v1H13ZM19 16H24v1H19ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H37v1H36ZM38 16H41v1H38ZM5 17H6v1H5ZM9 17H10v1H9ZM11 17H13v1H11ZM14 17H16v1H14ZM18 17H21v1H18ZM22 17H26v1H22ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM39 17H40v1H39ZM9 18H12v1H9ZM18 18H21v1H18ZM22 18H23v1H22ZM25 18H26v1H25ZM29 18H38v1H29ZM39 18H41v1H39ZM5 19H9v1H5ZM15 19H21v1H15ZM23 19H27v1H23ZM28 19H29v1H28ZM33 19H37v1H33ZM39 19H41v1H39ZM4 20H5v1H4ZM8 20H11v1H8ZM13 20H14v1H13ZM15 20H16v1H15ZM18 20H20v1H18ZM22 20H25v1H22ZM26 20H32v1H26ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H41v1H38ZM4 21H5v1H4ZM6 21H10v1H6ZM13 21H15v1H13ZM19 21H22v1H19ZM25 21H26v1H25ZM27 21H28v1H27ZM32 21H36v1H32ZM37 21H38v1H37ZM39 21H40v1H39ZM5 22H6v1H5ZM9 22H11v1H9ZM12 22H16v1H12ZM17 22H19v1H17ZM21 22H22v1H21ZM24 22H25v1H24ZM29 22H30v1H29ZM31 22H33v1H31ZM35 22H41v1H35ZM4 23H5v1H4ZM6 23H7v1H6ZM8 23H10v1H8ZM14 23H16v1H14ZM17 23H18v1H17ZM20 23H21v1H20ZM25 23H29v1H25ZM33 23H37v1H33ZM40 23H41v1H40ZM4 24H6v1H4ZM7 24H12v1H7ZM13 24H14v1H13ZM15 24H17v1H15ZM18 24H19v1H18ZM20 24H22v1H20ZM26 24H27v1H26ZM28 24H35v1H28ZM36 24H39v1H36ZM4 25H5v1H4ZM12 25H17v1H12ZM18 25H19v1H18ZM20 25H24v1H20ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM4 26H8v1H4ZM9 26H11v1H9ZM16 26H17v1H16ZM19 26H20v1H19ZM21 26H22v1H21ZM26 26H27v1H26ZM28 26H29v1H28ZM31 26H34v1H31ZM35 26H38v1H35ZM39 26H41v1H39ZM4 27H9v1H4ZM13 27H16v1H13ZM17 27H23v1H17ZM24 27H26v1H24ZM27 27H29v1H27ZM31 27H32v1H31ZM33 27H34v1H33ZM35 27H37v1H35ZM4 28H5v1H4ZM6 28H7v1H6ZM8 28H9v1H8ZM10 28H13v1H10ZM14 28H16v1H14ZM17 28H18v1H17ZM19 28H21v1H19ZM25 28H26v1H25ZM28 28H36v1H28ZM38 28H40v1H38ZM4 29H5v1H4ZM6 29H7v1H6ZM9 29H10v1H9ZM14 29H18v1H14ZM19 29H20v1H19ZM21 29H23v1H21ZM24 29H26v1H24ZM27 29H29v1H27ZM30 29H31v1H30ZM32 29H34v1H32ZM35 29H36v1H35ZM38 29H39v1H38ZM4 30H5v1H4ZM9 30H11v1H9ZM15 30H16v1H15ZM17 30H21v1H17ZM22 30H24v1H22ZM28 30H29v1H28ZM30 30H34v1H30ZM35 30H36v1H35ZM38 30H41v1H38ZM4 31H5v1H4ZM9 31H10v1H9ZM12 31H13v1H12ZM15 31H16v1H15ZM18 31H20v1H18ZM23 31H27v1H23ZM30 31H36v1H30ZM4 32H5v1H4ZM9 32H11v1H9ZM14 32H15v1H14ZM16 32H17v1H16ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H28v1H26ZM29 32H41v1H29ZM12 33H14v1H12ZM16 33H19v1H16ZM20 33H21v1H20ZM22 33H25v1H22ZM27 33H28v1H27ZM31 33H33v1H31ZM36 33H38v1H36ZM4 34H11v1H4ZM15 34H17v1H15ZM19 34H21v1H19ZM22 34H23v1H22ZM26 34H27v1H26ZM30 34H31v1H30ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H14v1H12ZM15 35H16v1H15ZM20 35H21v1H20ZM23 35H24v1H23ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H40v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H17v1H14ZM22 36H23v1H22ZM24 36H27v1H24ZM28 36H37v1H28ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H13v1H12ZM14 37H15v1H14ZM16 37H21v1H16ZM25 37H26v1H25ZM27 37H28v1H27ZM31 37H35v1H31ZM36 37H37v1H36ZM38 37H39v1H38ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM14 38H16v1H14ZM17 38H18v1H17ZM22 38H23v1H22ZM24 38H26v1H24ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H15v1H13ZM17 39H18v1H17ZM20 39H21v1H20ZM25 39H27v1H25ZM31 39H33v1H31ZM34 39H35v1H34ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H16v1H12ZM17 40H19v1H17ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H31v1H26ZM36 40H41v1H36Z"},"resume":{"url":"https://gymnase.fredericjaccard.com/ia/du_neurone_au_reseau.html#resume","size":45,"path":"M4 4H11v1H4ZM13 4H17v1H13ZM18 4H20v1H18ZM21 4H23v1H21ZM25 4H26v1H25ZM27 4H28v1H27ZM29 4H30v1H29ZM31 4H32v1H31ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H15v1H14ZM16 5H17v1H16ZM22 5H24v1H22ZM26 5H32v1H26ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM15 6H20v1H15ZM21 6H22v1H21ZM23 6H25v1H23ZM26 6H28v1H26ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM13 7H14v1H13ZM15 7H16v1H15ZM18 7H19v1H18ZM20 7H21v1H20ZM22 7H23v1H22ZM26 7H28v1H26ZM30 7H32v1H30ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM13 8H14v1H13ZM17 8H18v1H17ZM20 8H21v1H20ZM22 8H23v1H22ZM27 8H28v1H27ZM29 8H32v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM14 9H17v1H14ZM18 9H19v1H18ZM20 9H21v1H20ZM23 9H24v1H23ZM28 9H30v1H28ZM31 9H33v1H31ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM13 11H18v1H13ZM21 11H24v1H21ZM25 11H26v1H25ZM30 11H32v1H30ZM4 12H5v1H4ZM7 12H8v1H7ZM9 12H11v1H9ZM12 12H13v1H12ZM14 12H15v1H14ZM16 12H17v1H16ZM19 12H23v1H19ZM24 12H26v1H24ZM27 12H30v1H27ZM32 12H34v1H32ZM35 12H36v1H35ZM4 13H7v1H4ZM11 13H13v1H11ZM14 13H16v1H14ZM17 13H21v1H17ZM22 13H24v1H22ZM25 13H27v1H25ZM28 13H30v1H28ZM32 13H33v1H32ZM34 13H35v1H34ZM40 13H41v1H40ZM6 14H9v1H6ZM10 14H11v1H10ZM12 14H13v1H12ZM15 14H16v1H15ZM17 14H20v1H17ZM23 14H24v1H23ZM28 14H29v1H28ZM32 14H35v1H32ZM36 14H38v1H36ZM39 14H41v1H39ZM4 15H5v1H4ZM6 15H7v1H6ZM11 15H13v1H11ZM16 15H19v1H16ZM20 15H21v1H20ZM22 15H28v1H22ZM29 15H37v1H29ZM5 16H6v1H5ZM7 16H8v1H7ZM9 16H11v1H9ZM13 16H15v1H13ZM16 16H17v1H16ZM19 16H20v1H19ZM21 16H23v1H21ZM24 16H26v1H24ZM28 16H30v1H28ZM32 16H35v1H32ZM37 16H38v1H37ZM39 16H41v1H39ZM4 17H8v1H4ZM16 17H18v1H16ZM19 17H20v1H19ZM23 17H27v1H23ZM28 17H31v1H28ZM34 17H36v1H34ZM38 17H39v1H38ZM40 17H41v1H40ZM4 18H5v1H4ZM6 18H7v1H6ZM10 18H11v1H10ZM12 18H16v1H12ZM17 18H18v1H17ZM27 18H28v1H27ZM29 18H31v1H29ZM34 18H37v1H34ZM38 18H39v1H38ZM40 18H41v1H40ZM4 19H7v1H4ZM8 19H9v1H8ZM11 19H12v1H11ZM13 19H14v1H13ZM15 19H16v1H15ZM17 19H21v1H17ZM24 19H28v1H24ZM29 19H30v1H29ZM36 19H37v1H36ZM9 20H12v1H9ZM14 20H15v1H14ZM16 20H17v1H16ZM20 20H21v1H20ZM24 20H28v1H24ZM33 20H36v1H33ZM37 20H41v1H37ZM5 21H6v1H5ZM9 21H10v1H9ZM11 21H12v1H11ZM14 21H16v1H14ZM18 21H20v1H18ZM21 21H22v1H21ZM23 21H24v1H23ZM25 21H26v1H25ZM27 21H31v1H27ZM32 21H34v1H32ZM36 21H38v1H36ZM39 21H41v1H39ZM4 22H6v1H4ZM7 22H9v1H7ZM10 22H12v1H10ZM15 22H16v1H15ZM21 22H22v1H21ZM23 22H27v1H23ZM29 22H31v1H29ZM35 22H36v1H35ZM39 22H41v1H39ZM4 23H7v1H4ZM11 23H12v1H11ZM14 23H26v1H14ZM32 23H33v1H32ZM35 23H37v1H35ZM38 23H40v1H38ZM4 24H6v1H4ZM8 24H14v1H8ZM17 24H18v1H17ZM23 24H24v1H23ZM25 24H26v1H25ZM27 24H31v1H27ZM34 24H35v1H34ZM36 24H37v1H36ZM39 24H40v1H39ZM6 25H8v1H6ZM11 25H14v1H11ZM15 25H17v1H15ZM20 25H22v1H20ZM28 25H29v1H28ZM32 25H36v1H32ZM37 25H38v1H37ZM39 25H41v1H39ZM5 26H6v1H5ZM10 26H13v1H10ZM14 26H15v1H14ZM18 26H19v1H18ZM22 26H25v1H22ZM26 26H27v1H26ZM28 26H31v1H28ZM32 26H34v1H32ZM39 26H41v1H39ZM5 27H6v1H5ZM15 27H16v1H15ZM19 27H21v1H19ZM22 27H24v1H22ZM25 27H28v1H25ZM29 27H32v1H29ZM33 27H35v1H33ZM40 27H41v1H40ZM5 28H6v1H5ZM8 28H12v1H8ZM13 28H15v1H13ZM16 28H19v1H16ZM20 28H21v1H20ZM22 28H23v1H22ZM25 28H26v1H25ZM28 28H30v1H28ZM33 28H38v1H33ZM39 28H40v1H39ZM6 29H10v1H6ZM13 29H18v1H13ZM19 29H20v1H19ZM22 29H23v1H22ZM25 29H27v1H25ZM30 29H31v1H30ZM34 29H36v1H34ZM39 29H41v1H39ZM4 30H5v1H4ZM8 30H9v1H8ZM10 30H12v1H10ZM15 30H16v1H15ZM17 30H18v1H17ZM19 30H23v1H19ZM24 30H29v1H24ZM30 30H31v1H30ZM35 30H36v1H35ZM37 30H38v1H37ZM40 30H41v1H40ZM5 31H7v1H5ZM9 31H10v1H9ZM11 31H13v1H11ZM14 31H16v1H14ZM17 31H19v1H17ZM20 31H24v1H20ZM25 31H33v1H25ZM40 31H41v1H40ZM4 32H7v1H4ZM8 32H9v1H8ZM10 32H11v1H10ZM15 32H17v1H15ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H28v1H23ZM32 32H37v1H32ZM38 32H41v1H38ZM12 33H13v1H12ZM15 33H16v1H15ZM17 33H19v1H17ZM20 33H22v1H20ZM25 33H26v1H25ZM27 33H33v1H27ZM36 33H38v1H36ZM40 33H41v1H40ZM4 34H11v1H4ZM13 34H14v1H13ZM16 34H17v1H16ZM18 34H19v1H18ZM21 34H22v1H21ZM24 34H25v1H24ZM31 34H33v1H31ZM34 34H35v1H34ZM36 34H38v1H36ZM39 34H41v1H39ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM14 35H17v1H14ZM23 35H24v1H23ZM25 35H26v1H25ZM27 35H29v1H27ZM32 35H33v1H32ZM36 35H39v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM14 36H17v1H14ZM18 36H20v1H18ZM21 36H22v1H21ZM26 36H31v1H26ZM32 36H38v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM15 37H17v1H15ZM18 37H20v1H18ZM21 37H22v1H21ZM23 37H26v1H23ZM28 37H30v1H28ZM31 37H33v1H31ZM35 37H37v1H35ZM38 37H40v1H38ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM14 38H17v1H14ZM18 38H19v1H18ZM20 38H21v1H20ZM22 38H23v1H22ZM24 38H25v1H24ZM29 38H30v1H29ZM31 38H33v1H31ZM35 38H37v1H35ZM38 38H41v1H38ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM16 39H18v1H16ZM19 39H20v1H19ZM22 39H23v1H22ZM25 39H27v1H25ZM28 39H33v1H28ZM35 39H36v1H35ZM4 40H11v1H4ZM12 40H14v1H12ZM15 40H17v1H15ZM20 40H24v1H20ZM25 40H26v1H25ZM27 40H30v1H27ZM31 40H33v1H31ZM39 40H41v1H39Z"}};
+// Une seule règle pour la lampe, les courbes, la table et le code Python.
+const PAIRS = [[0,0],[0,1],[1,0],[1,1]];
+const AND = [1,1,-1.5];
+function model(params, input) {
+  const [w1,w2,b] = params, [x1,x2] = input;
+  const u = w1*x1, v = w2*x2, score = u+v+b;
+  return {x1,x2,w1,w2,b,u,v,score,y:Number(score>=0)};
+}
+function rows(p) { return PAIRS.map(x=>model(p,x)); }
+function bits(p) { return rows(p).map(r=>r.y).join(''); }
+function hits(p,goal) {return rows(p).reduce((s,r,i)=>s+(r.y===Number(goal[i])),0);}
+function python(p,pair) {
+  return ['x1, x2 = '+pair.join(', '),'w1, w2 = '+p.slice(0,2).join(', '),'b = '+p[2],'','score = w1 * x1 + w2 * x2 + b','y = int(score >= 0)','print(score, y)'].join('\n');
+}
+
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+const term=n=>n<0?'('+fmt(n)+')':fmt(n);
+const signed=n=>n<0?' − '+fmt(-n):' + '+fmt(n);
+const formula=r=>`${term(r.w1)} × ${r.x1} + ${term(r.w2)} × ${r.x2}${signed(r.b)} = <b>${fmt(r.score)}</b>`;
+const gateNames=()=>({'0001':T().phrases[0],'0111':T().phrases[1],'1110':'NAND','1000':'NOR','0110':'XOR','0000':T().phrases[2],'1111':T().phrases[3],'0011':'x₁','0101':'x₂','1100':'¬x₁','1010':'¬x₂','0010':'x₁ ∧ ¬x₂','0100':'¬x₁ ∧ x₂','1011':'x₂ ⇒ x₁','1101':'x₁ ⇒ x₂'});
+const seq=[5,5,5,5,8,5,5,4,3];
+function lamp(x,y,val,scale=1) {
+ const lit=val===1,unknown=val===null;
+ const rays=Array.from({length:9},(_,j)=>`<path d="M0 -53V-65" transform="rotate(${(j-4)*32})"/>`).join('');
+ return `<g transform="translate(${x} ${y}) scale(${scale})" stroke="var(--primary)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ ${lit?`<circle r="68" fill="var(--accentLight)" stroke="none"/><g stroke="var(--accent)" stroke-width="4">${rays}</g>`:''}
+ <path d="M-15 42 C-15 25 -39 22 -39 -5 A39 39 0 0 1 39 -5 C39 22 15 25 15 42Z" fill="${lit?'var(--accentLight)':'var(--bg)'}"/>
+ <path d="M-28 -8Q-27 -24 -12 -31" stroke-width="4" stroke="${lit?'var(--accent)':'var(--line)'}"/>
+ ${unknown?'<text y="15" font-size="44" stroke="none">?</text>':`<path d="M-7 41L-14 -4L-5 4L0 -4L6 4L14 -4L7 41" stroke="${lit?'var(--accent)':'var(--primary)'}"/>`}
+ <path d="M-16 42H16V55Q16 62 9 62H-9Q-16 62 -16 55Z" fill="var(--primaryLight)"/>
+ <path d="M-15 51L15 47M-15 58L15 54M-7 63Q0 74 7 63" />
+ </g>`;
+}
+function miniLamp(y){return `<svg aria-hidden="true" class="miniLight" viewBox="0 0 40 40">${lamp(20,20,y,.256)}</svg>`}
+function trial(a,b,y) {
+ return `<span class="trial"><b>${a}</b><b>${b}</b>${icon('next',20)}${miniLamp(y)}<strong>${y}</strong></span>`;
+}
+// Les pastilles sont des boutons HTML natifs au-dessus du dessin.
+function circuit(p,idx,opts={}){
+ const {stage=3,action='',mystery=false}=opts,r=model(p,PAIRS[idx]),light=stage>=3?r.y:null;
+ const x=280, cy=161;
+ const tracks=[0,1].map((i)=>{
+  const from=87+i*148, to=cy+(i?28:-28), on=PAIRS[idx][i];
+  const d=`M86 ${from}C164 ${from} 161 ${to} 227 ${to}`;
+  return `<path d="${d}" class="wire ${on?'live':''}"/>${on?`<path class="pulse" d="${d}"/>`:''}`
+ }).join('');
+ const lbls=[0,1].map(i=>{
+  const yp=87+i*148,on=PAIRS[idx][i];
+  return `<g><text x="57" y="${yp-43}" font-size="19">x${i?'₂':'₁'}</text>
+  <g transform="translate(57 ${yp})">
+   <rect x="-42" y="-22" width="84" height="44" rx="22" fill="${on?'var(--primary)':'var(--bg)'}" stroke="var(--primary)" stroke-width="2.7"/>
+   <circle cx="${on?19:-19}" r="15" fill="${on?'var(--bg)':'var(--primaryLight)'}" stroke="${on?'none':'var(--primary)'}" stroke-width="1.8"/>
+   <text x="${on?-16:16}" y="8" font-size="24" class="${on?'inv':''}">${on}</text>
+  </g>
+  ${mystery||stage<1?'':`<rect x="125" y="${yp+(i?0:-38)}" width="84" height="34" rx="17" fill="var(--bg)" stroke="var(--line)"/><text x="167" y="${yp+(i?23:-15)}" font-size="19">× ${fmt(p[i])}</text>`}</g>`
+ }).join('');
+ const desc=`${T().phrases[4]} ${PAIRS[idx].join('')}. ${stage>=1?T().phrases[5]+' '+fmt(p[0])+', '+fmt(p[1])+'. ':''}${stage>=2?T().phrases[6]+' '+fmt(p[2])+', '+T().phrases[7]+' '+fmt(r.score)+'. ':''}${T().phrases[8]} ${light??'?'}`;
+ return `<div class="diagram">
+ <svg viewBox="0 0 542 313" class="circuit" role="img" aria-label="${desc}">
+ <circle cx="280" cy="161" r="115" stroke="var(--line)" fill="none" stroke-dasharray="2 7" stroke-width="1.5"/>
+ <circle cx="280" cy="161" r="85" fill="var(--primaryLight)" opacity=".74"/>
+ ${tracks}<path d="M335 161H423" class="wire ${light?'live':''}"/>
+ <path d="M411 154l10 7-10 7" stroke="${light?'var(--accent)':'var(--muted)'}" stroke-width="3" stroke-linecap="round" fill="none"/>
+ ${light?'<path d="M339 161H416" class="pulse"/>':''}
+ ${stage>=2?`<path d="M280 57V98m-6-8 6 8 6-8" stroke="var(--primary)" stroke-width="2.5" fill="none"/><text x="280" y="44" font-size="20">b = ${fmt(p[2])}</text>`:''}
+ <circle cx="280" cy="161" r="65" fill="var(--bg)" stroke="var(--primary)" stroke-width="2.2"/>
+ <circle cx="280" cy="161" r="58.5" fill="var(--primary)"/>
+ <text x="280" y="${mystery?179:172}" class="inv" font-size="${mystery?54:34}">${mystery?'?':stage<2?'Σ':fmt(r.score)}</text>
+ <text x="280" y="250" font-size="18">${mystery?T().phrases[9]:stage<2?T().phrases[10]:T().phrases[11]}</text>
+ ${lamp(477,153,light,.93)}
+ <text x="477" y="250" font-size="18">${T().phrases[12]} ${light??'?'}</text>
+ ${lbls}
+ </svg>
+ ${action?[0,1].map(i=>`<button type="button" role="switch" aria-checked="${!!PAIRS[idx][i]}" aria-label="${T().phrases[13]} ${i+1}" data-act="${action}-${i}" class="over sw${i}"></button>`).join(''):''}
+ </div>`
+}
+function inputs(idx,action){
+ return `<div class="group bits">${PAIRS.map((x,i)=>pick(action+'-'+i,x.join(''),i===idx)).join('')}</div>`;
+}
+function truth(p,idx,action,{goal='',mask=null,compare=false}={}) {
+ return `<table class="truth"><thead><tr><th>x₁</th><th>x₂</th><th>${T().phrases[14]}</th><th>${T().phrases[15]}</th>${goal?`<th>${gateNames()[goal]}</th><th aria-label="${T().phrases[16]}"></th>`:''}</tr></thead><tbody>${rows(p).map((r,i)=>{
+  const visible=mask===null||mask[i], good=goal[i]==r.y;
+  return `<tr class="${idx===i?'current':''} ${action?'taprow':''}" ${action?`data-row="${action}-${i}"`:''}>
+  <td>${action?btn(action+'-'+i,String(r.x1),'cell','','aria-label="'+T().phrases[17]+' '+r.x1+r.x2+'"'):r.x1}</td><td>${r.x2}</td>
+  <td>${visible?fmt(r.score):'?'}</td><td><strong>${visible?r.y:'?'}</strong></td>
+  ${goal?`<td>${goal[i]}</td><td>${good?'✓':'×'}</td>`:''}</tr>`
+ }).join('')}</tbody></table>`;
+}
+function slider(p,i,scope,lock=false) {
+ const title=[T().phrases[18],T().phrases[19],T().phrases[20]][i],v=p[i],id=scope+'-'+i;
+ return `<div class="param ${lock?'lock':''}">
+ <label for="${id}">${title} <span>${['w₁','w₂','b'][i]}</span></label><output id="${id}-value" for="${id}">${fmt(v)}</output>
+ <div class="adjust">${tool('less-'+id,T().phrases[21]+' · '+title,'minus')}<input id="${id}" data-scope="${scope}" data-param="${i}" type="range" min="-2" max="2" step="0.5" value="${v}" ${lock?'disabled':''}>${tool('more-'+id,T().phrases[22]+' · '+title,'plus')}</div></div>`
+}
+function controls(p,scope,fixed=false){
+ return `<div class="params">${fixed?`<p class="fixed">w₁ = 1 &nbsp; · &nbsp; w₂ = 1</p>`:slider(p,0,scope)+slider(p,1,scope)}${slider(p,2,scope)}</div>`;
+}
+function qrView(key,zoom=false){
+ const {size,path,url}=codes[key];
+ const online=location.href.split('#')[0]===url.split('#')[0];
+ return `<div class="qrBox"><svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-label="QR · ${url}" role="img"><rect width="${size}" height="${size}" fill="white"/><path fill="black" d="${path}"/></svg>
+ ${online?'':`<small>${T().phrases[23]}</small>`}
+ ${zoom?`<p class="qrAddress">${url}</p>`:btn('zoom-'+key,T().phrases[24],'plain','qr')}
+ ${(zoom||key==='quiz')?btn('openqr-'+key,T().phrases[25],'plain','open'):''}</div>`;
+}
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[26])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[27])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[28]:T().phrases[29])}
+}
+
+function boundary(p,proof=false){
+ // La droite coupe le carré de visualisation, y compris lorsque w₂ = 0.
+ const [a,b,c]=p,lo=-.32,hi=1.32,valid=(x)=>x>=lo-1e-6&&x<=hi+1e-6;
+ const X=x=>194+(x-.5)*200,Y=y=>176-(y-.5)*200;
+ const pts=[];
+ for(const u of [lo,hi]){
+  if(b&&valid(-(a*u+c)/b))pts.push([u,-(a*u+c)/b]);
+  if(a&&valid(-(b*u+c)/a))pts.push([-(b*u+c)/a,u]);
+ }
+ let d='',dmax=0;
+ for(const u of pts)for(const v of pts){let dist=Math.hypot(u[0]-v[0],u[1]-v[1]);if(dist>dmax){dmax=dist;d=`M${X(u[0])} ${Y(u[1])}L${X(v[0])} ${Y(v[1])}`}}
+ const arr=rows(p);
+ return `<div class="boundary"><svg viewBox="0 0 388 356" role="img" aria-label="XOR · ${T().phrases[30]} ${bits(p)}">
+ <defs><pattern id="mesh" width="20" height="20" patternUnits="userSpaceOnUse" x="94" y="76"><circle cx="1" cy="1" r="1.1" fill="var(--line)"/></pattern></defs>
+ <rect x="30" y="12" width="328" height="328" fill="url(#mesh)"/>
+ <path d="M94 25V276H350M87 32l7-8 7 8m242 237 8 7-8 7" stroke="var(--muted)" stroke-width="1.5" fill="none"/>
+ <text x="356" y="306">x₁</text><text x="66" y="32">x₂</text>
+ ${proof?'<path d="M94 76L294 276M294 76L94 276" stroke="var(--green)" stroke-width="2" stroke-dasharray="6 4" fill="none"/><circle cx="194" cy="176" r="6" fill="var(--green)"/>':''}
+ ${d?`<path d="${d}"  fill="none" stroke="var(--accent)" stroke-width="4"/>`:''}
+ ${arr.map((r,i)=>`<g transform="translate(${X(r.x1)} ${Y(r.x2)})"><circle r="23" stroke="var(--primary)" stroke-width="2.3" fill="${+'0110'[i]?'var(--primary)':'var(--bg)'}"/><text class="${+'0110'[i]?'inv':''}" y="7">${'0110'[i]}</text><text font-size="16" y="44">${r.x1}${r.x2} ${r.y==+'0110'[i]?'✓':'×'}</text></g>`).join('')}
+ </svg><div class="boundCap"><strong>${hits(p,'0110')} / 4</strong> · ${!a&&!b?T().phrases[31]:!d?T().phrases[32]:T().phrases[33]}</div></div>`;
+}
+
+const gates=['0001','0111','1110','0110'];
+const presets=[[1,1,-1.5],[1,1,-.5],[-1,-1,1.5]];
+const target='0110';
+const gateValues=(wiring,xyz=presets)=>PAIRS.map(input=>{
+ const [a,b,c]=wiring.map(i=>xyz[i]);
+ const h1=model(a,input).y,h2=model(b,input).y;
+ return [h1,h2,model(c,[h1,h2]).y];
+});
+function gridResult(goal){
+ let best=0,count=0;
+ for(let a=-2;a<=2;a+=.5)for(let b=-2;b<=2;b+=.5)for(let c=-2;c<=2;c+=.5){
+  const n=hits([a,b,c],goal);best=Math.max(best,n);count+=Number(n===4);
+ }
+ return {best,count};
+}
+// Correction sur un exemple, puis descente de gradient sur quatre exemples.
+function correction(p,x,y,rate=.5){
+ const d=rate*(y-model(p,x).y);
+ return [p[0]+d*x[0],p[1]+d*x[1],p[2]+d];
+}
+const init=[.1,-.1,-.8, -.3,.2,-1, .7,.7,-.9];
+const sigmoid=x=>1/(1+Math.exp(-x));
+function forward(p,x,y){
+ const u=sigmoid(p[0]*x+p[1]*y+p[2]),v=sigmoid(p[3]*x+p[4]*y+p[5]);
+ const r=sigmoid(p[6]*u+p[7]*v+p[8]);return {u,v,r,out:+(r>=.5)};
+}
+function evaluateBatch(p){
+ const grad=Array(9).fill(0);
+ let loss=0,ok=0;
+ const outputs=PAIRS.map(([x,y],i)=>{
+  const z=forward(p,x,y),{u,v,r}=z,label=+target[i];
+  const d=(r-label)/4,a=d*p[6]*u*(1-u),b=d*p[7]*v*(1-v);
+  const g=[a*x,a*y,a,b*x,b*y,b,d*u,d*v,d];
+  g.forEach((n,j)=>grad[j]+=n);
+  loss-=(label?Math.log(r):Math.log1p(-r))/4;
+  ok+=+(z.out===label);
+  return z;
+ });
+ return {p,grad,loss,ok,outputs};
+}
+const historyNet=[evaluateBatch(init)];
+function frame(n){
+ while(historyNet.length<=n){
+  const {p,grad}=historyNet[historyNet.length-1];
+  historyNet.push(evaluateBatch(p.map((x,i)=>x-3*grad[i])));
+ }
+ return historyNet[n];
+}
+
+const labels=()=>[T().phrases[34],T().phrases[35],"NAND","XOR"];
+const head=(label,title,desc='')=>tag(label)+`<h2>${title}</h2>${desc?`<p>${desc}</p>`:''}`;
+const help=(key,name,value)=>`<details data-help="${key}" ${s.open[key]?'open':''}><summary>${icon('light')}${name}</summary><div class="info">${value}</div></details>`;
+const hint=(k,v)=>help(k,T().phrases[36],v);
+function ask(num,question,options,answer,ok,why){
+ const val=s.answers[num];
+ return `<div class="ask"><h3>${question}</h3><div class="answers">${options.map((opt,j)=>pick('answer-'+num+'-'+j,opt,val===j)).join('')}</div>
+ ${val==null?'':msg(val===answer?ok:why,val===answer)}</div>`;
+}
+function warmup(){
+ const [x,y]=PAIRS[s.idx],alarm=x!==y,b=lang==='fr';
+ const cell=(n,i)=>`<text x="0" y="-57">${T().phrases[37]} ${i+1}</text>
+ <rect x="-51" y="-41" rx="14" width="102" height="82" fill="var(--bg)" stroke="var(--green)" stroke-width="2"/>
+ <circle cy="-9" r="20" fill="${n?'var(--green)':'var(--mint)'}"/><text y="-2" class="${n?'inv':''}">${n}</text>
+ <text y="29" font-size="16">${n?T().phrases[38]:T().phrases[39]}</text>`;
+ return `<div class="introTP"><section>${head(T().phrases[40],T().phrases[41],T().phrases[42])}
+ <div class="testrow">${inputs(s.idx,'input')}<strong>${new Set(s.seen).size} / 4 ${T().phrases[43]}</strong></div>
+ <div class="truthstrip">${PAIRS.map(([a,b],i)=>`<div class="${s.idx===i?'active':''}">${a}${b} ${icon('next',16)} <b>${s.seen.includes(i)?a^b:'?'}</b></div>`).join('')}</div>
+ <p class="fine">${s.seen.length===4?T().phrases[44]:T().phrases[45]}</p></section>
+ <section class="device"><svg class="door" viewBox="0 0 552 300" role="img" aria-label="${T().phrases[46]} ${x}, ${y}">
+ <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="var(--line)"/></pattern></defs>
+ <rect width="552" height="300" fill="url(#grid)"/>
+ <path d="M122 90 C204 90 181 146 247 146" class="wire ${x?'live':''}"/>
+ <path d="M122 230 C204 230 181 174 247 174" class="wire ${y?'live':''}"/>
+ <path d="M316 160H442" class="wire ${alarm?'live':''}"/>
+ ${alarm?'<path d="M316 160H442" class="pulse"/>':''}
+ <g transform="translate(78 90)">${cell(x,0)}</g><g transform="translate(78 230)">${cell(y,1)}</g>
+ <circle cx="272" cy="160" r="73" stroke="var(--green)" fill="none" stroke-dasharray="2 8"/>
+ <circle cx="272" cy="160" r="60" fill="var(--green)"/>
+ <path d="M244 128h56v64h-56z" fill="none" stroke="var(--bg)" stroke-width="3"/>
+ <path d="M245 129L282 141V201L245 191Z" stroke="var(--bg)" stroke-width="2.5" fill="var(--green)"/><circle cx="273" cy="169" r="3" fill="var(--bg)"/>
+ <g transform="translate(459 160)" stroke="var(--green)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" fill="var(--bg)">
+ ${alarm?'<circle r="75" fill="var(--soft)" stroke="none"/><path d="M0 -57v-14M-35 -45l-11 -12M35 -45l11 -12M-46 -17h-14M46 -17h14" stroke="var(--accent)" stroke-width="5"/>':''}
+ <path d="M-32 22v-27a32 32 0 0 1 64 0V22Z" fill="${alarm?'var(--accent)':'var(--mint)'}"/>
+ <path d="M-20 1q0-17 14-22" fill="none" stroke="var(--bg)" stroke-width="5"/><rect x="-43" y="21" width="86" height="14" rx="5"/>
+ </g><text x="459" y="260">${alarm?T().phrases[47]:T().phrases[48]}</text>
+ </svg></section></div>
+ <div class="lower">${ask(0,T().phrases[49],['0','1',T().phrases[50]],1,T().phrases[51],T().phrases[52])}</div>`;
+}
+function switchTabs(list,index,action,done=[]){
+ return `<div class="taskTabs">${list.map((label,i)=>pick(action+'-'+i,esc(label)+(done[i]?' ✓':''),i===index)).join('')}</div>`;
+}
+function gateResults(){
+ const j=s.g,p=s.settings[j],goal=gates[j],n=hits(p,goal);
+ return `<div class="tableTitle"><h3>${T().phrases[53]}</h3><strong>${n} / 4</strong></div>
+ ${truth(p,s.idx,'input',{goal})}
+ <div class="equation">${formula(model(p,PAIRS[s.idx]))}</div>
+ ${n===4?msg(T().phrases[54]):`<p class="fine">${T().phrases[55]}</p>`}`;
+}
+function single(){
+ const j=s.g,p=s.settings[j];
+ const goal=[T().phrases[56],T().phrases[57],T().phrases[58],T().phrases[59]];
+ const advice=[T().phrases[60],T().phrases[61],T().phrases[62],T().phrases[63]];
+ return `<div class="tpHead">${switchTabs(labels(),j,'gate',gateDone())}
+ ${btn('freshgate',T().phrases[64],'plain','reset')}</div>
+ <p class="brief">${goal[j]}</p>
+ <div class="work"><section><div id="singleDiagram">${j===3?boundary(p,s.grid):circuit(p,s.idx,{action:'flip'})}</div>
+ ${controls(p,'settings')}</section><section><div id="gateResult">${gateResults()}</div>
+ ${hint('gate'+j,advice[j])}
+ ${j===3?btn('grid',T().phrases[65],'primary','sliders'):btn('gate-'+(j+1),T().phrases[66]+' '+labels()[j+1]+icon('next'),'outline')}
+ </section></div>
+ ${j===3&&s.grid?gridView():''}
+ ${help('rule',T().phrases[67],T().phrases[68])}
+ `;
+}
+function gateDone(){return [...presets.map((_,i)=>bits(s.settings[i])===gates[i]),s.grid&&s.answers[1]===2]}
+function gridView(){
+ const r=gridResult(target);
+ return `<section class="lower"><h3>${T().phrases[69]} · ${r.best} / 4</h3>
+ <p>${T().phrases[70]}</p>
+ ${ask(1,T().phrases[71],[T().phrases[72],T().phrases[73],T().phrases[74]],2,T().phrases[75],T().phrases[76])}
+ ${help('proof',T().phrases[77],T().phrases[78])}</section>`;
+}
+function graph(input,values,words,stages=3){
+ const pts=[[56,74],[56,222],[273,74],[273,222],[488,148]];
+ const links=[[0,2],[0,3],[1,2],[1,3],[2,4],[3,4]];
+ const all=[...input,...values],shown=[true,true,stages>0,stages>0,stages>1];
+ const label=all.map((v,i)=>shown[i]?v:'?');
+ return `<svg viewBox="0 0 550 300" class="network" role="img" aria-label="${esc(label.join(' · '))}">
+ <rect x="188" y="5" width="170" height="290" rx="25" fill="var(--mint)"/>
+ ${links.map(([i,j])=>{
+ const [x,y]=pts[i],[u,v]=pts[j],m=(x+u)/2,active=shown[i]&&+all[i]===1;
+ const d=`M${x} ${y}C${m} ${y} ${m} ${v} ${u} ${v}`;
+ return `<path class="wire ${active?'live':''}" d="${d}"/>${active?`<path class="pulse" d="${d}"/>`:''}`
+ }).join('')}
+ ${pts.map(([x,y],i)=>`<g transform="translate(${x} ${y})">
+ <circle r="37" fill="var(--bg)" stroke="var(--green)" stroke-width="2"/>
+ <circle r="31" fill="${i>1?'var(--green)':'var(--bg)'}"/>
+ <text y="10" font-size="30" class="${i>1?'inv':''}">${label[i]}</text>
+ <text y="${y===222?61:-49}" font-size="19">${['x₁','x₂',...words][i]}</text></g>`).join('')}
+ <text x="273" y="155" font-size="16">${T().phrases[79]}</text>
+ <text x="488" y="211" font-size="17">${T().phrases[80]}</text></svg>`;
+}
+function network(){
+ const xyz=presets.map((p,i)=>gateDone()[i]?s.settings[i]:p);
+ const matrix=gateValues(s.wire,xyz),row=matrix[s.idx],names=s.wire.map((g,i)=>'ABC'[i]+' · '+labels()[g]);
+ const ok=matrix.map((r,i)=>r[2]===+target[i]),n=ok.filter(Boolean).length,done=s.trace===2;
+ const desc=[T().phrases[81],T().phrases[82],T().phrases[83]][s.trace];
+ return `<div class="tpHead"><h2>${T().phrases[84]}</h2>
+ ${btn('rewire',T().phrases[85],'plain','reset')}</div>
+ <div class="work"><section>
+ <div class="selectors">${s.wire.map((it,i)=>`<label>${'ABC'[i]}<select id="node${i}" data-node="${i}" aria-label="${T().phrases[86]} ${'ABC'[i]}">${labels().slice(0,3).map((x,j)=>`<option value="${j}" ${j===it?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')}</div>
+ ${graph(PAIRS[s.idx],row,names,s.trace)}
+ <div class="trace">${inputs(s.idx,'input')+btn('trace', [T().phrases[87],T().phrases[88],T().phrases[89]][s.trace],'outline',done?'reset':'next')}</div>
+ <p class="fine">${desc}</p></section>
+ <section><div class="tableTitle"><h3>${T().phrases[90]}</h3><strong>${done?n+' / 4':'…'}</strong></div>
+ <table class="truth"><thead><tr><th>x₁x₂</th><th>A</th><th>B</th><th>C</th><th>XOR</th><th>✓</th></tr></thead><tbody>
+ ${matrix.map((r,i)=>`<tr class="taprow ${i===s.idx?'current':''}" data-row="input-${i}"><td>${btn('input-'+i,PAIRS[i].join(''),'cell')}</td><td>${s.trace?r[0]:'?'}</td><td>${s.trace?r[1]:'?'}</td><td>${done?r[2]:'?'}</td><td>${target[i]}</td><td>${done?ok[i]?'✓':'×':'?'}</td></tr>`).join('')}</tbody></table>
+ ${!done?`<p>${T().phrases[91]}</p>`:n===4?msg(T().phrases[92]):`<p>${T().phrases[93]}</p>`}
+ ${hint('net',T().phrases[94])}
+ ${help('weights',T().phrases[95],s.wire.map((g,i)=>`<p><b>${names[i]}</b> &nbsp; w₁ = ${fmt(xyz[g][0])} · w₂ = ${fmt(xyz[g][1])} · b = ${fmt(xyz[g][2])}</p>`).join('')+`<p>${T().phrases[96]}</p>`)}</section></div>
+ <section class="lower">${ask(2,T().phrases[97],[T().phrases[98],T().phrases[99],T().phrases[100]],0,T().phrases[101],T().phrases[102])}</section>`;
+}
+
+const dec=(n,k=3)=>n.toFixed(k).replace('-', '−').replace('.',lang==='fr'?',':'.');
+function training(){
+ return `<div class="tpHead">${switchTabs([T().phrases[103],T().phrases[104]],s.part,'part',[s.corrected&&s.answers[3]===1,s.visited&&s.answers[4]===2])}${btn('trainreset',T().phrases[105],'plain','reset')}</div>`+(s.part?trainNet():trainOne());
+}
+function trainOne(){
+ const base=[0,0,0],after=correction(base,PAIRS[2],0),p=s.corrected?after:base;
+ return `<div class="work"><section>
+ ${head(T().phrases[106],T().phrases[107],T().phrases[108])}
+ ${circuit(p,2,{stage:s.predicted?3:2})}
+ <div class="actions">${btn('predict',s.predicted?T().phrases[109]:T().phrases[110],'outline','play')}
+ ${btn('correct',s.corrected?T().phrases[111]:T().phrases[112],'primary','check',s.predicted&&!s.corrected?'':'disabled')}</div>
+ </section><section>
+ <div class="tableTitle"><h3>${s.corrected?T().phrases[113]:T().phrases[114]}</h3><strong>${s.predicted?hits(p,'0001')+' / 4':'?'}</strong></div>
+ ${s.predicted?truth(p,2,'',{goal:'0001'}):`<div class="math">w₁ = w₂ = b = 0</div>`}
+ <p>${!s.predicted?T().phrases[115]:s.corrected?T().phrases[116]:T().phrases[117]}</p>
+ ${s.predicted?`<div class="math">${fmt(.5)} × (0 − 1) = ${fmt(-.5)}</div><p>${T().phrases[118]}</p>`:''}
+ ${s.corrected?`<p><b>w₁ = ${fmt(-.5)} &nbsp; w₂ = 0 &nbsp; b = ${fmt(-.5)}</b></p>`:''}
+ ${s.repeat?msg(T().phrases[119]):''}
+ </section></div>
+ <section class="lower">${ask(3,T().phrases[120],[T().phrases[121],T().phrases[122],T().phrases[123]],1,T().phrases[124],T().phrases[125])}
+ <div class="actions">${btn('part-1',T().phrases[126]+icon('next'),'primary')}</div></section>`;
+}
+function lossChart(n){
+ const x=i=>44+i*1.38,y=v=>169-v*185;
+ let path='';
+ for(let i=0;i<=n;i++)path+=(i?'L':'M')+x(i)+' '+y(frame(i).loss);
+ return `<svg class="curve" viewBox="0 0 490 210" role="img" aria-label="${T().phrases[127]} ${dec(frame(n).loss)}">
+ ${[0,.25,.5,.75].map(v=>`<path d="M44 ${y(v)}H458" stroke="var(--line)" stroke-dasharray="3 3"/><text x="18" y="${y(v)+5}">${fmt(v)}</text>`).join('')}
+ ${[0,50,100,150,200,250,300].map(i=>`<text x="${x(i)}" y="191">${i}</text>`).join('')}
+ <path d="${path}" stroke="var(--green)" stroke-width="4" fill="none" stroke-linejoin="round"/>
+ <circle cx="${x(n)}" cy="${y(frame(n).loss)}" r="6" fill="var(--accent)"/></svg>`;
+}
+function progressPanel(){
+ const f=frame(s.n);
+ return `<div class="tableTitle"><h3>${T().phrases[128]}</h3><strong>${dec(f.loss)}</strong></div>
+ ${lossChart(s.n)}
+ <div class="tableTitle"><span>${T().phrases[129]}</span><b>${s.n} / 300</b></div>`;
+}
+function predictionPanel(){
+ const f=frame(s.n),lst=f.outputs;
+ return `<div class="tableTitle"><h3>${T().phrases[130]}</h3><strong>${f.ok} / 4</strong></div>
+ <table class="truth"><thead><tr><th>x₁x₂</th><th>${T().phrases[131]}</th><th>${T().phrases[132]}</th><th>XOR</th><th>✓</th></tr></thead>
+ <tbody>${lst.map((v,i)=>`<tr><td>${PAIRS[i].join('')}</td><td>${dec(v.r,4)}</td><td>${v.out}</td><td>${target[i]}</td><td>${v.out==target[i]?'✓':'×'}</td></tr>`).join('')}</tbody></table>
+ <p class="fine">${T().phrases[133]}</p>
+ <div class="weight"><b>${T().phrases[134]}</b> <span>${dec(init[6],4)} → <strong>${dec(f.p[6],4)}</strong></span></div>
+ <p>${f.ok===4?T().phrases[135]:T().phrases[136]}</p>`;
+}
+function gradientText(){
+ const prev=frame(Math.max(0,s.n-1)),w=prev.p[6],g=prev.grad[6];
+ return `<p>${T().phrases[137]}</p>
+ <p><strong>${T().phrases[138]} ${Math.max(1,s.n)}</strong> &nbsp; ${dec(w,5)} − 3 × (${dec(g,5)}) ≈ ${dec(w-3*g,5)}</p>
+ <p>${T().phrases[139]}</p>`;
+}
+function trainNet(){
+ return `<h2>${T().phrases[140]}</h2>
+ <p class="wide">${T().phrases[141]}</p>
+ <div class="work"><section><div id="progressPanel">${progressPanel()}</div>
+ <input class="history" aria-label="${T().phrases[142]}" type="range" min="0" max="300" step="1" value="${s.n}" id="updates">
+ <div class="actions trainButtons">${[1,10,50,100].map(x=>btn('add-'+x,'+ '+x,x===1?'primary':'outline','',s.n>=300?'disabled':'')).join('')}${btn('add-0',T().phrases[143],'plain','reset')}</div>
+ </section><section id="predictions">${predictionPanel()}</section></div>
+ ${help('grad',T().phrases[144],`<div id="gradient">${gradientText()}</div>`)}
+ <section class="lower">${ask(4,T().phrases[145],[T().phrases[146],T().phrases[147],T().phrases[148]],2,T().phrases[149],T().phrases[150])}</section>`;
+}
+
+function questions(){
+ return [
+ [T().phrases[151],T().phrases[152],T().phrases[153]],
+ [T().phrases[154],T().phrases[155],T().phrases[156]],
+ [T().phrases[157],T().phrases[158],T().phrases[159]]
+ ];
+}
+function review(){
+ return `<div class="tpHead"><h2>${T().phrases[160]}</h2>${btn('print',T().phrases[161],'outline','print')}</div>
+ <p class="wide">${T().phrases[162]}</p>
+ ${questions().map(([name,q,key],i)=>`<section class="reflect"><h3>${i+1}. ${name}</h3><label for="reflection${i}">${q}</label>
+ <textarea id="reflection${i}" data-text="${i}" rows="3" maxlength="480">${esc(s.notes[i])}</textarea>
+ ${help('review'+i,T().phrases[163],esc(key))}</section>`).join('')}`;
+}
+function summary(){
+ return `<section class="tpSheet">
+ ${head(T().phrases[164],T().title)}
+ <h3>${T().phrases[165]}</h3>
+ <p>${T().phrases[166]}</p>
+ <h3>${T().phrases[167]}</h3>
+ <p>${T().phrases[168]}</p>
+ <div class="summaryGraph">${graph([1,0],[1,1,1],['A · '+labels()[1],'B · NAND','C · '+labels()[0]])}
+ <table class="truth"><thead><tr><th>x₁x₂</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody>${gateValues([1,2,0]).map((r,i)=>`<tr class="${i===2?'current':''}"><td>${PAIRS[i].join('')}</td><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
+ <h3>${T().phrases[169]}</h3>
+ <p>${T().phrases[170]}</p>
+ <h3>${T().phrases[171]}</h3>
+ <p>${T().phrases[172]}</p></section>`;
+}
+function printPages(blank=false){
+ $('printOnly').innerHTML=summary()+`<div class="tpReview"><h2>${T().phrases[173]}</h2><p>${T().phrases[174]} ________________________ &nbsp; Date ______________</p>
+ ${questions().map(([name,q],i)=>`<h3>${i+1}. ${name}</h3><p>${q}</p><div class="writeHere${blank||!s.notes[i].trim()?' ruled':''}">${blank||!s.notes[i].trim()?'<span class="line"></span>'.repeat(4):esc(s.notes[i].trim().replace(/\s+/g,' '))}</div>`).join('')}</div>`;
+}
+function summaryPage(){
+ return `<div class="actions printActions">${btn('print',T().phrases[175],'primary','print')+btn('blank',T().phrases[176],'outline','print')}</div>`+summary();
+}
+function dialogContent(k){
+ let title,inner;
+ if(k==='erase'){
+  title=T().phrases[177];
+  inner=`<p>${T().phrases[178]}</p><div class="actions">${btn('close',T().phrases[179])+btn('clear',T().phrases[180],'primary')}</div>`
+ }else if(k==='qr'){
+  title=T().nav[section];
+  const {url,size,path}=codes[routes[section]];
+  inner=`<div class="qrBox"><svg shape-rendering="crispEdges" viewBox="0 0 ${size} ${size}" role="img" aria-label="${url}"><rect width="${size}" height="${size}" fill="white"/><path d="${path}" fill="black"/></svg><p class="qrAddress">${url}</p>
+  ${location.href.split('#')[0]===url.split('#')[0]?'':`<small>${T().phrases[181]}</small>`}</div>`;
+ }else{
+  title=T().phrases[182];
+  inner=`<p>${T().phrases[183]}</p>
+  <div class="actions">${btn('window',T().phrases[184],'primary','open')}</div>
+  <details><summary>${T().phrases[185]}</summary>${presenter()}</details>`;
+ }
+ $('popup').innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[186],'close')}</div>`+inner;
+ $('popup').showModal()
+}
+function presenter(){
+ const [title,task,key]=T().notes[section];
+ return `<div class="presenter"><strong>${T().nav[section]} ${times[section]?'· '+times[section]+' min':''}</strong><h2>${title}</h2><p>${task}</p><hr><p>${key}</p></div>`;
+}
+
+let lang=startLanguage(),section=0,teacher=false,notesWindow=null,noticeTimer,blank=false;
+const routes=['rappel','portes','reseau','apprentissage','bilan','resume'],times=[5,20,25,30,10,0];
+const key='fj-tp-neurones-v1';
+function fresh(){
+ return {idx:0,seen:[0],answers:[],settings:[[0,0,0],[1,1,-1.5],[1,1,-1.5],[1,1,-.5]],g:0,grid:false,wire:[0,0,0],trace:2,part:0,predicted:false,corrected:false,repeat:false,n:0,visited:false,notes:['','',''],open:{},section:0}
+}
+let s=fresh(),saved=null,canSave=true;
+function restore(){
+ try{
+  const data=JSON.parse(localStorage.getItem(key));
+  const valid=(x,max)=>Number.isInteger(x)&&x>=0&&x<=max;
+  if(data&&valid(data.section,5)&&valid(data.g,3)&&valid(data.idx,3)&&valid(data.n,300)&&valid(data.trace,2)&&valid(data.part,1)&&data.wire.length===3&&data.wire.every(n=>valid(n,2))&&data.settings.length===4&&data.settings.every(v=>v.length===3&&v.every(x=>valid(2*x+4,8)))&&data.notes.length===3&&data.notes.every(v=>typeof v==='string')&&Array.isArray(data.seen)&&Array.isArray(data.answers)&&data.open)s=data;
+ }catch{canSave=false}
+}
+function save(){
+ if(teacher)return;
+ s.section=section;
+ try{localStorage.setItem(key,JSON.stringify(s))}catch{canSave=false}
+}
+function showNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.title=T().phrases[187];doc.documentElement.lang=lang;
+  doc.body.innerHTML='<style>body{background:#FBFAF6;color:#20241F;font:20px/1.45 sans-serif;padding:4%}strong,h2{color:#155E4C}</style>'+presenter();
+ }catch{}
+}
+function parts(){
+ const complete=[s.seen.length===4&&s.answers[0]===1,gateDone().every(Boolean),gateValues(s.wire).every((r,i)=>r[2]===+target[i])&&s.answers[2]===0&&s.trace===2,s.corrected&&s.answers[3]===1&&s.visited&&s.answers[4]===2,s.notes.every(x=>x.trim().length>0)];
+ $('nav').innerHTML=T().nav.map((v,i)=>btn('go-'+i,v+(complete[i]&&!teacher?' ✓':''),'tab',['light','sliders','swap','play','edit','summary'][i],i===section?'aria-current="page"':'')).join('');
+}
+function render(top=false){
+ save();
+ document.body.classList.toggle('project',teacher);
+ $('teacher').className=teacher?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teacher));
+ $('teacher').innerHTML=icon('screen')+(teacher?T().phrases[188]:T().phrases[189]);
+ parts();
+ $('instruction').innerHTML=icon('light',21)+`<span>${T().tips[section]}</span>`+
+ (teacher?btn('qr','QR','plain','qr')+btn('notes',T().phrases[190],'plain','note'):'');
+ const title=[T().phrases[191],'Mission 1','Mission 2','Mission 3',T().phrases[192],T().phrases[193]][section];
+ $('main').innerHTML=`<article class="mission page${section}"><div class="chapter"><strong>${title}</strong> ${times[section]?`<span>${times[section]} min</span>`:''}</div>${[warmup,single,network,training,review,summaryPage][section]()}</article>`;
+ $('bar').innerHTML=`<div class="tpFooter">${section?btn('go-'+(section-1),T().phrases[194],'outline','back'):''}
+ ${teacher?btn('resetDemo',T().phrases[195],'plain','reset'):btn('erase',T().phrases[196],'plain','reset')}
+ ${section<5?btn('go-'+(section+1),T().nav[section+1]+icon('next'),'primary'):btn('go-0',T().phrases[197],'primary','reset')}</div>
+ ${!canSave?`<p>${T().phrases[198]}</p>`:''}`;
+ showNotes();
+ if(top){window.scrollTo(0,0);$('main').focus({preventScroll:true})}
+}
+function navigate(i){
+ section=i;
+ if(!teacher)try{history.replaceState(null,'','#'+routes[section])}catch{}
+ render(true);
+}
+function switchTeacher(){
+ if(!teacher){save();saved=s;s=fresh();teacher=true}
+ else{s=saved;section=s.section;teacher=false}
+ render(true);
+}
+function stepGate(){
+ const p=s.settings[s.g];
+ p.forEach((v,i)=>{const el=$('settings-'+i);el.value=v;$(el.id+'-value').textContent=fmt(v)});
+ $('gateResult').innerHTML=gateResults();
+ $('singleDiagram').innerHTML=s.g===3?boundary(p,s.grid):circuit(p,s.idx,{action:'flip'});
+ document.querySelectorAll('.taskTabs button').forEach((b,i)=>b.textContent=labels()[i]+(gateDone()[i]?' ✓':''));
+ parts();save();
+}
+function train(n){
+ s.n=Math.min(300,n);s.visited=s.visited||s.n>=100;
+ $('updates').value=s.n;
+ $('progressPanel').innerHTML=progressPanel();
+ $('predictions').innerHTML=predictionPanel();
+ $('gradient').innerHTML=gradientText();
+ document.querySelectorAll('.trainButtons button:not(.plain)').forEach(b=>b.disabled=s.n===300);
+ parts();save();
+}
+function action(a){
+ const [k,j,z]=a.split('-'),i=+j;
+ if($('popup').open)$('popup').close();
+ switch(k){
+ case 'go':return navigate(i);
+ case 'qr':case 'notes':case 'erase':return dialogContent(k);
+ case 'close':return;
+ case 'window':notesWindow=window.open('','tp-neurone-notes','width=540,height=650,scrollbars=yes,resizable=yes');if(!notesWindow)notice(T().phrases[199]);return showNotes();
+ case 'clear':case 'resetDemo':s=fresh();return navigate(0);
+ case 'input':s.idx=i;if(section===0&&!s.seen.includes(i))s.seen.push(i);break;
+ case 'answer':s.answers[i]=+z;break;
+ case 'gate':s.g=i;break;
+ case 'grid':s.grid=true;break;
+ case 'freshgate':s.settings[s.g]=[0,0,0];break;
+ case 'more':case 'less':{const p=s.settings[s.g];p[z]=Math.max(-2,Math.min(2,p[z]+(k==='more'?.5:-.5)));return stepGate()}
+ case 'flip':s.idx^=2>>i;return stepGate();
+ case 'trace':s.trace=(s.trace+1)%3;break;
+ case 'rewire':s.wire=[0,0,0];s.trace=2;break;
+ case 'part':s.part=i;return render(true);
+ case 'trainreset':if(s.part){s.n=0;s.visited=false;s.answers[4]=null}else{s.corrected=s.predicted=s.repeat=false;s.answers[3]=null}break;
+ case 'predict':s.repeat=s.predicted;s.predicted=true;break;
+ case 'correct':s.corrected=true;s.repeat=false;break;
+ case 'add':return train(i?s.n+i:0);
+ case 'print':case 'blank':blank=k==='blank';printPages(blank);window.print();return;
+ default:return;
+ }
+ render();
+ if(k==='grid')document.querySelector('.lower').scrollIntoView({block:'nearest'});
+}
+$('teacher').onclick=switchTeacher;
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ const item=ev.target.closest('[data-act],[data-row]');
+ if(!item||item.disabled)return;
+ const a=item.dataset.act||item.dataset.row;
+ action(a);
+ if(!item.isConnected&&!$('popup').open&&!a.startsWith('go-'))document.querySelector('[data-act="'+a+'"]')?.focus({preventScroll:true})
+});
+document.addEventListener('toggle',ev=>{
+ const key=ev.target.dataset?.help;
+ if(key&&ev.target.isConnected){s.open[key]=ev.target.open;save()}
+},true);
+document.addEventListener('input',ev=>{
+ const x=ev.target;
+ if(x.dataset.param!=null){s.settings[s.g][+x.dataset.param]=+x.value;stepGate()}
+ if(x.id==='updates')train(+x.value);
+ if(x.dataset.text!=null){s.notes[+x.dataset.text]=x.value;parts();save()}
+});
+document.addEventListener('change',ev=>{
+ const x=ev.target;
+ if(x.dataset.node!=null){s.wire[+x.dataset.node]=+x.value;render();$(x.id).focus({preventScroll:true})}
+});
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback'))toggleFS();
+ if(ev.target.matches('input,select,textarea,summary')||$('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+ if(['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(ev.key)){
+  ev.preventDefault();navigate(Math.max(0,Math.min(5,section+(['ArrowLeft','PageUp'].includes(ev.key)?-1:1))))
+ }
+});
+window.addEventListener('beforeprint',()=>printPages(blank));
+window.addEventListener('afterprint',()=>{blank=false;$('printOnly').replaceChildren()});
+window.addEventListener('hashchange',()=>navigate(Math.max(0,routes.indexOf(location.hash.slice(1)))));
+restore();
+section=location.hash?Math.max(0,routes.indexOf(location.hash.slice(1))):s.section;
+applyLang();
+
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+
+</script>
+</body>
+</html>

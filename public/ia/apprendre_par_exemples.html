@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Comparez deux règles de classement, entraînez un programme à trier des colis et expérimentez le vote des plus proches voisins.">
+<title>Apprendre à partir d’exemples · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+
+.mission{padding:24px 2.3% 22px}
+.mission h2{font-size:clamp(28px,2.5vw,40px)}
+.chapter,.tpHead,.taskTabs,.trace,.tpFooter,.testrow,.truthstrip,.answers,.weight,.selectors,.printActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chapter{color:var(--green);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:13px;margin-bottom:17px}
+.chapter span{color:var(--green);background:var(--mint);letter-spacing:.03em;border-radius:20px;font-size:14px;text-transform:none;padding:3px 11px}
+.chapter:before{content:'';background:var(--accent);height:2px;width:24px}
+.tpHead,.tpFooter,.testrow,.weight,.trace{justify-content:space-between}
+.tpHead{margin-bottom:18px}
+.tpFooter{border-top:var(--hair);padding-top:18px}
+.tpFooter .primary{margin-left:auto}
+.tpHead+.brief{margin:-4px 0 12px;font-weight:700}
+.introTP,.work,.summaryGraph{display:grid;grid-template-columns:1.05fr 1fr;gap:5%;align-items:center}
+.introTP{grid-template-columns:1fr 1fr;gap:4%}
+.introTP .eyebrow,.page5 .chapter{display:none}
+.introTP h2{font-size:clamp(35px,3.2vw,53px);max-width:20ch}
+.introTP p,.mission .brief,.wide{line-height:1.4}
+.wide{max-width:94ch}
+.wide+.work{margin-top:25px}
+.door,.network,.curve{width:100%;display:block;font-size:20px;overflow:visible}
+.device{padding-block:18px}
+.testrow strong,.weight{color:var(--green)}
+.truthstrip{gap:8px}
+.truthstrip div{flex:1;display:flex;justify-content:space-evenly;gap:5px;align-items:center;padding:10px 4px;border:var(--hair);border-radius:9px;letter-spacing:.06em}
+.truthstrip .active{background:var(--mint);border-color:var(--green);color:var(--green)}
+.fine{font-size:.94em;line-height:1.35;margin:12px 0}
+.lower{margin-top:24px;padding-top:19px;border-top:var(--hair)}
+.ask h3{font-size:1.12em}
+.answers{margin-top:13px}
+.answers button{max-width:100%;text-align:left}
+.taskTabs button{min-width:82px}
+.work{align-items:start}
+.work .diagram{max-width:422px;margin:0 auto}
+.work .boundary{max-width:325px}
+.work .boundCap{font-size:15px}
+.work .boundary svg{max-height:280px}
+.work section{min-width:0}
+.work .params{margin-top:8px}
+.work .truth{margin-block:10px}
+.work .tableTitle{min-height:40px}
+.work .group{margin:8px 0}
+.work h2{font-size:clamp(26px,2.25vw,36px)}
+.mission details{margin-top:12px;border-top:var(--hair);padding-block:4px 8px}
+.mission summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:10px;border-radius:8px;font-size:16px}
+.mission summary:after{content:"+";font-size:1.25em;margin-left:auto}
+.mission details[open] summary:after{content:"−"}
+.mission summary::-webkit-details-marker{display:none}
+.info{background:var(--mint);border-radius:12px;padding:15px 18px}
+.lower .ask:not(:first-child){margin-top:18px}
+.selectors{flex-wrap:nowrap;margin-bottom:10px}
+.selectors label{display:flex;align-items:center;gap:8px;flex:1;color:var(--green);font-weight:bold}
+select,textarea{color:var(--ink);font:inherit;background:var(--card);border:var(--hair);border-radius:10px}
+select{width:100%;padding:6px 9px;color:var(--green);min-height:44px;cursor:pointer}
+.network{max-width:530px;margin:auto}
+.trace{margin-top:10px}
+.page3 .work .diagram{max-width:365px}
+.curve{font-size:14px;margin-top:10px}
+.weight{font-size:.95em;background:var(--mint);padding:14px;border-radius:12px;margin-block:12px}
+.history{display:block;margin-block:4px!important}
+.trainButtons{margin-top:4px}
+.reflect{margin-top:26px}
+.reflect label{display:block;margin-block:10px}
+textarea{display:block;width:100%;padding:12px;resize:vertical;line-height:1.45}
+.tpSheet,.page4{max-width:980px;margin:auto}
+.tpSheet>p{max-width:none}
+.printActions{justify-content:flex-end;margin:0 auto 16px;max-width:980px}
+.summaryGraph{grid-template-columns:1.3fr 1fr;margin-block:12px}
+.project .shell{max-width:1500px;padding:14px 3.5vw}
+.project .kicker,.project footer{display:none}
+.project .mission{padding-top:15px}
+.project .instruction button{padding-inline:8px}
+.project .instruction button svg{display:block}
+.project .mission .chapter{margin-bottom:10px}
+.project .mission .chapter span{display:none}
+.project .mission .chapter strong{color:var(--green)}
+.project .mission p{font-size:1.05em}
+.project header{padding-bottom:8px}
+.project nav{margin-bottom:10px}
+.project .tpFooter{padding-top:10px}
+#popup .presenter h2{margin:18px 0}
+#popup .presenter{margin-top:12px}
+@media(max-width:1040px){
+ .mission{padding-inline:1%}
+ .testrow .group{margin-block:14px}
+ .work{gap:3%}
+ .taskTabs button{min-width:56px}
+ .trace .group{gap:4px}.trace .bits button{padding-inline:8px;min-width:43px}
+ .page3 .actions button{padding-inline:11px}
+}
+@media(max-width:900px){
+ .work,.introTP,.summaryGraph{grid-template-columns:1fr;gap:16px}
+ .device{grid-row:1;max-width:475px;width:100%;margin:auto;padding:0}
+ .chapter,.introTP{margin-bottom:12px}
+ .work .diagram{max-width:385px}
+ .work .boundary{max-width:300px}
+ .curve{max-height:225px}
+ .mission{padding-block:16px}
+ .introTP h2{max-width:none;font-size:32px}
+ .summaryGraph .network{max-width:400px}
+ .project .instruction{flex-wrap:wrap}
+}
+@media(max-width:640px){
+ .mission h2,.introTP h2{font-size:26px}
+ .chapter{font-size:11px}.chapter span{font-size:12px}
+ .taskTabs{gap:5px;width:100%;flex-wrap:nowrap}
+ .taskTabs button{flex:1;min-width:0;padding-inline:7px}
+ .page1 .tpHead{gap:2px;margin-bottom:6px}
+ .page1 .tpHead button.plain{margin-left:auto}
+ .lower{padding-top:14px;margin-top:15px}
+ .mission .bits button{min-width:40px;padding:5px 7px;font-size:16px}
+ .testrow .group{gap:4px}.truthstrip{gap:4px}.truthstrip div{font-size:14px}
+ .answers{gap:6px}.answers button{flex:auto;justify-content:center}
+ .selectors{gap:5px}.selectors label{font-size:15px;gap:3px;display:grid;justify-items:center}
+ select{font-size:15px;padding:7px 3px;min-width:0}
+ .tpFooter{gap:6px;padding-top:10px}
+ .tpFooter button{font-size:14px;padding:7px}
+ .tpFooter button.plain{order:3;width:100%}
+ .tpFooter .primary{margin-left:auto}
+ .project .instruction .plain{padding:3px;flex-basis:auto}
+ .project .instruction span{min-width:55%}
+ .work .tableTitle{gap:3px}
+ .trainButtons{gap:5px}.trainButtons button{flex:auto}
+ .work .actions button{padding-inline:8px}
+ .work section .diagram{margin-top:7px}
+ .tpHead{gap:10px}.info{padding:11px}
+}
+@media screen and (min-width:901px) and (max-height:850px){
+ .mission{padding-top:14px}
+ .chapter,.tpHead{margin-bottom:9px}
+ .project .mission .chapter{display:none}
+ .project .mission{padding-top:12px}
+ .project .page2 .network{max-height:clamp(220px,35vh,290px)}
+ .project .page1 .diagram,.project .page3 .diagram{max-width:355px}
+ .project .wide+.work{margin-top:12px}
+ .project .curve{max-height:175px}
+ .project .page3 .wide{max-width:100%}
+ .project .taskTabs{margin-bottom:0}
+ .project .page3 h2{margin-block:6px}
+ .project .work .truth td,.project .work .truth th{height:40px;padding-block:4px}
+ .project .work .fine{margin-block:6px}
+}
+@media print{
+ .tpSheet{break-after:page}
+ .tpSheet h3,.tpReview h3{margin:6mm 0 2mm}
+ .tpSheet p,.tpReview p{max-width:none}
+ .tpSheet .summaryGraph{display:grid;grid-template-columns:1.2fr 1fr;gap:6mm;margin-block:5mm}
+ .tpSheet .truth td,.tpSheet .truth th{height:9mm;padding:1mm}
+ .tpReview h2{margin:0 0 5mm}
+ .writeHere{font-size:10.5pt;line-height:1.25;overflow-wrap:anywhere;min-height:48mm;border-bottom:var(--hair);padding:2mm 0}
+ .writeHere.ruled{padding:0}
+ .writeHere .line{display:block;height:9.5mm;border-bottom:var(--hair)}
+}
+
+.sides,.recapPlot{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}
+.sides section{min-width:0}
+.sides h2{font-size:clamp(27px,2.5vw,40px);max-width:24ch}
+.sides h3{font-size:1.1em}
+.sides .ask h3{font-size:1.04em;margin-top:16px}
+.sides .eyebrow{margin-bottom:10px}
+.sides p,.sides .feedback{line-height:1.38}
+.sides .caption{font-size:.96em;margin-top:12px}
+.sides .truth th{font-size:.9em}
+.introExamples h2{font-size:clamp(33px,3.5vw,53px)}
+.rack{position:relative;display:flex;justify-content:space-evenly;align-items:start;margin:auto;gap:1.8%;padding:8% 1% 6%;border-radius:24px;background:radial-gradient(circle,var(--line) .9px,transparent 1.1px) center/18px 18px}
+.railLine{position:absolute;top:calc(12% - 3px);width:98%;height:7px;border-radius:4px;background:var(--green)}
+.shirt{display:grid;text-align:center;justify-items:center;width:31%;position:relative;background:var(--bg);border-radius:70px 70px 15px 15px;padding-bottom:10px}
+.hanger{height:35px;width:6px;border-radius:4px;background:var(--green);margin-top:-14px}
+.hanger:after{content:'';display:block;height:12px;width:12px;background:var(--green);border-radius:50%;margin-left:-3px}
+.jersey{display:block;width:100%;margin:-12px auto 0}
+.shirt b,.piece b{color:var(--green);font-size:1.15em}
+.shirt span{font-size:.85em}
+.shirt.ted{background:var(--mint);box-shadow:0 0 0 4px var(--bg)}
+.shirt.ted span{font-weight:700}
+.tpHead .taskTabs{gap:6px}
+.taskTabs button{gap:8px}
+.taskTabs button span{border-radius:50%;min-width:23px;line-height:23px;background:var(--mint);color:var(--green);font-size:.9em}
+.taskTabs .selected span{background:var(--bg)}
+.taskTabs button:disabled{opacity:.6}
+.objects{display:flex;align-items:stretch;justify-content:space-evenly;gap:12px}
+.piece{display:grid;grid-template-rows:1fr auto auto;align-items:center;justify-items:center;gap:10px;color:var(--green);font-size:.92em;text-align:center;flex:1;padding:24px 5px 15px;background:var(--card);border:var(--hair);border-radius:16px}
+.piece i{display:block;width:clamp(55px,6.4vw,100px);aspect-ratio:1;margin:10px 0}
+.piece i.round{border-radius:50%}
+.piece i.green{background:var(--green)}
+.piece i.orange{background:var(--accent)}
+.piece b{font-size:1.35em}
+.piece:last-child{border:2px dashed var(--green);background:var(--mint)}
+.objects.compact .piece{padding-block:10px;gap:4px}
+.objects.compact .piece i{width:clamp(39px,4vw,60px);margin:5px 0}
+.objects.solo .piece{max-width:220px;padding-block:12px}
+.selection{background:var(--mint);color:var(--green);font-weight:700;padding:12px 14px;border-radius:11px;margin:12px 0;text-align:center}
+.parcel,.neighbours{display:block;width:100%;margin:auto;max-width:570px}
+.neighbours{margin-top:6px}
+.parcel{max-height:315px}
+.goals{display:flex;gap:12px;justify-content:center;align-items:stretch;margin-top:16px;flex-wrap:wrap}
+.goals span{flex:auto;border:var(--hair);border-radius:10px;padding:10px 12px;text-align:center;font-size:.95em}
+.goals .met{color:var(--primary);background:var(--mint);border-color:var(--green);font-weight:700}
+.kchoice{align-items:center;gap:10px}
+.kchoice button{min-width:45px}
+#targets .goals{border-top:var(--hair);padding-top:15px}
+.mission .info pre{margin-top:12px}
+.mission .param{grid-template-columns:85px 1fr 58px}
+.summaryTable{font-size:1em}
+.recapPlot{gap:3%;margin-block:12px}
+.tpSheet h3{margin-block:20px 9px}
+.tpSheet .objects{margin-block:10px}
+.tpSheet .objects .piece{border:var(--hair);background:var(--card)}
+@media(min-width:901px){
+ .project .sides h2{font-size:clamp(28px,2.5vw,42px)}
+ .project .sides{gap:4%}
+ .project .sides p,.project .sides .feedback{font-size:1em}
+ .project .sides .truth{margin-block:9px}
+ .project .sides .truth td,.project .sides .truth th{height:40px;padding-block:5px}
+ .project .sides .eyebrow{margin-bottom:7px}
+ .project .mission summary{min-height:34px;padding:6px}
+ .project .lower{margin-top:12px;padding-top:10px}
+ .project .parcel{max-height:32vh}
+ .project .neighbours{max-height:25vh}
+ .project .sides .answers{margin-top:10px}
+ .project .selection{padding-block:8px}
+}
+@media(max-width:900px){
+ .sides,.recapPlot{grid-template-columns:minmax(0,1fr);gap:18px}
+ .introExamples section:last-child,.page1 .sides>section:last-child,.page2 .sides:has(.parcel)>section:last-child{grid-row:1}
+ .rack{max-width:455px;padding:34px 5px 12px}
+ .railLine{top:20px}
+ .objects{max-width:520px;margin:auto}
+ .sides h2{max-width:none}
+ .parcel{max-height:230px}
+ .mission .taskTabs{flex:1}
+ .tpHead{gap:8px}
+ .tpHead .plain{margin-left:auto}
+ .tpSheet .recapPlot{gap:5px}
+}
+@media(max-width:640px){
+ .sides{gap:12px}
+ .taskTabs button{white-space:normal;gap:4px;padding:6px 3px;font-size:13px}
+ .taskTabs button span{min-width:17px;line-height:17px;font-size:11px}
+ .mission .taskTabs{flex:1 0 100%;gap:4px}
+ .tpHead .taskTabs+.plain{min-height:38px;padding:5px 3px}
+ .mission .tpHead{margin-bottom:8px;gap:3px}
+ .sides h2,.introExamples h2{font-size:26px}
+ .sides .answers,.answers,.goals{gap:6px}
+ .piece,.objects.compact .piece{padding:9px 3px;gap:5px;font-size:.85em}
+ .objects{gap:6px}
+ .piece i{width:45px;margin:3px 0}
+ .shirt b{font-size:1em}
+ .shirt span{font-size:.75em}
+ .compactTable,.rules,.summaryTable{font-size:.9em}
+ .compactTable td,.compactTable th{padding-inline:2px;white-space:nowrap}
+ .summaryTable td:first-child{width:37%}
+ .compactTable th:first-child{max-width:65px}
+ .sides .truth td,.sides .truth th{height:38px;font-size:.9em;padding-block:2px}
+ .goals span{padding:7px 6px}
+ .mission .param{grid-template-columns:1fr auto}
+ .mission .param output{grid-column:2}
+ .mission .adjust{grid-row:2;grid-column:1/-1}
+ .mission .info pre{font-size:13px}
+}
+@media print{
+ .tpSheet h3{margin:4mm 0 2mm}
+ .tpSheet .objects{gap:5mm;max-width:none;margin:2mm 0}
+ .tpSheet .objects.compact .piece{display:flex;justify-content:center;gap:2mm;padding:1mm;font-size:10pt}
+ .tpSheet .objects.compact .piece i{width:7mm;margin:0}
+ .tpSheet .objects.compact .piece b{font-size:11pt}
+ .recapPlot{display:grid;grid-template-columns:1fr 1.1fr;gap:4mm;margin:1mm 0}
+ .tpSheet .summaryTable{font-size:11pt;margin-block:2mm}
+ .tpSheet .summaryTable td:first-child{width:auto}
+ .tpSheet .summaryTable th,.tpSheet .summaryTable td{height:7mm}
+ .tpSheet .neighbours{margin-top:0}
+}
+
+.goals button.met{flex:auto;display:grid;grid-template-columns:auto 1fr;gap:4px 10px}
+.goals button.met svg{grid-row:span 2}
+.goals button.met small{font-weight:400;display:block}
+@media(min-width:901px) and (max-height:800px){
+ .project .mission{padding:9px 1%}
+ .project .mission h3{margin-top:10px}
+ .project .mission .tpHead{margin-bottom:6px}
+ .project .mission .sides p{font-size:.96em}
+ .project .mission .lower{padding-top:6px}
+ .project .mission .feedback{padding:8px 12px;margin-top:10px}
+ .project .mission .sides .answers{margin-top:8px}
+ .project .sides .truth td,.project .sides .truth th{height:34px;padding-block:3px}
+ .project .sides .goals{margin-top:6px}
+ .project .mission details{padding-block:0;margin-block:8px}
+ .project .mission .sides h2{font-size:29px}
+ .project .mission .lower h3{margin-top:3px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"title":"Apprendre à partir d’exemples","description":"Comparez deux règles de classement, entraînez un programme à trier des colis et expérimentez le vote des plus proches voisins.","nav":["Rappel","Forme ou couleur","Les colis","Les voisins","Bilan","Résumé"],"stages":[["Prédire","Départager","Tester"],["Régler","Entraîner","Comparer"],["Un voisin","Trois voix","Explorer"]],"objects":["Disque vert","Carré orange","Disque orange","Carré vert"],"rules":["Forme","Couleur"],"tips":["Reprenez l’exemple du cours 1. Prévoyez une réponse avant chaque essai.","Comparez les deux règles avant de demander une nouvelle étiquette.","Distinguez le seuil que vous fixez de celui que le programme choisit.","Gardez les exemples fixes. Changez un seul réglage à la fois.","Justifiez chaque réponse à partir d’une observation. Comparez ensuite vos explications.","La fiche imprimable contient le résumé et les trois questions du bilan."],"notes":[["Reprendre sans prérequis supplémentaire","Faire rappeler la prédiction du maillot. Réserver deux minutes au premier vote, deux au nouvel exemple et une au vocabulaire. Le cours 2 est indépendant.","Sam mesure 158 cm. Le voisin à 150 cm donne S. Ajouter 160 cm → M fait passer à M. Les distances utiles sont 8, 12 et 2 cm."],["Faire vivre le désaccord","Consacrer 5 min aux hypothèses, 8 au choix d’un exemple et 7 au test en binôme. Demander une justification de A et une de B. Garder le carré vert caché jusqu’au test.","Les deux règles obtiennent 2 sur 2. Avec le disque orange étiqueté A, la forme obtient 3 sur 3 et la couleur 2 sur 3. Vérifier le carré vert B séparément. La forme et la couleur sont fournies au modèle."],["Qui a choisi le seuil ?","Prévoir 7 min pour régler le portique, 8 pour comparer les scores des trois seuils et 10 pour changer un exemple. Faire expliquer à deux pourquoi le choix peut changer alors que le code est identique.","Le premier seuil manuel est 8 cm. Le programme part ensuite des exemples 6 admis et 12 refusé. Il choisit le plus petit seuil à égalité, soit 6 cm. Ajouter 9 admis donne 10 cm. Ajouter à la place 7 admis donne 8 cm par départage."],["Isoler le nombre de voisins","Prévoir 8 min pour classer les distances, 7 pour comparer les votes et 15 pour trouver les deux égalités et les expliquer. Demander aux élèves de se montrer les données de leurs essais.","En 5, l’ordre est 4, 7, 2. Un voisin donne triangle et trois donnent disque. Avec un voisin en 3, on hésite entre deux points. Avec deux voisins en 5, les votes sont partagés. Deux voix sur trois ne mesurent pas la fiabilité."],["Bilan en demi-classe","Laisser 6 min d’écriture puis 4 min de comparaison. Les cases remplies ne sont pas évaluées automatiquement. Conserver la mise en commun pour le début du cours 3 après les deux passages.","Chercher le rôle d’un exemple discriminant, une distinction entre la procédure et le seuil appris, et une justification du vote à partir des distances."],["Terminer et conserver une trace","Imprimer en A4, échelle 100 %, sans en-têtes ni pieds de page. La deuxième page peut contenir les réponses ou rester vierge. Sur un poste partagé, effacer la progression après impression.","Les réponses restent dans le navigateur. Les QR ouvrent les sections correspondantes sur chaque appareil. Ils ne transmettent pas les réponses."]],"review":[["Le choix d’un exemple","Pourquoi le disque orange départage-t-il les règles ? À quoi sert le carré vert ?","La forme donne A et la couleur B au disque orange. Son étiquette A départage les règles. Le carré vert, gardé à part, permet de tester la règle choisie sur un nouvel objet."],["Le seuil des colis","Pourquoi le seuil appris passe-t-il de 6 à 10 cm quand on ajoute 9 cm admis ?","Les seuils 6, 8 et 10 classent les deux premiers colis correctement. Le plus petit est retenu. Après l’ajout, seul 10 accepte 9 cm et classe les trois colis correctement. Le programme de sélection reste le même."],["Le vote des voisins","En 5, pourquoi le résultat change-t-il entre un et trois voisins ? Distinguez les deux sortes d’égalité.","Les distances à 4, 7 et 2 sont 1, 2 et 3. Le triangle en 4 gagne seul. Les deux disques gagnent ensemble. En 3, deux voisins sont aussi proches. En 5 avec deux voisins, ils sont à des distances différentes mais il y a une voix de chaque côté."]],"kicker":"Intelligence artificielle · Travaux pratiques","fs":"Plein écran","fsExit":"Quitter","backList":"← Retour au parcours IA","phrases":["Affichage agrandi. Le plein écran natif est indisponible.","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Un indice","Recommencer","Ajout","Exemple","Le vestiaire","Quel maillot pour Sam ?","Sam mesure 158 cm. Deux personnes ont déjà choisi leur maillot. Le programme propose celui de la personne la plus proche en taille.","Avec 150 cm et 170 cm, que propose-t-il ?","Égalité","S est à 8 cm, M à 12 cm. Le maillot choisi est l’étiquette, la taille est la caractéristique.","Comparez les deux écarts. Quelle taille est la plus proche de 158 ?","On ajoute 160 cm → M. Que prédit maintenant le programme pour Sam ?","Égalité","L’écart de 2 cm est le plus petit. L’entrée 158 reste fixe. Un exemple a suffi pour changer la prédiction.","Calculez aussi la distance entre 158 et 160.","Retrouver les mots du cours","Un exemple associe une caractéristique connue à une étiquette. Une règle indique comment prédire une étiquette pour une nouvelle entrée. Ici la distance est l’écart entre deux tailles.","Règle","Exemples justes","Disque orange","A se défend si la forme décide. La couleur donnerait B. Les deux règles restent possibles.","B se défend si la couleur décide. La forme donnerait A. Les deux règles restent possibles.","Exact. Les deux règles expliquent les deux exemples. Imaginez ce que chacune prédirait pour le disque orange.","Deux exemples","Où classer le disque orange ?","Le disque vert appartient à A, le carré orange à B. La machine reçoit déjà la forme et la couleur de chaque objet. Proposez une étiquette et justifiez-la à deux.","Les deux sont possibles","Essayez « tous les disques vont en A », puis « tous les objets verts vont en A ». Dans chaque cas, le reste va en B.","Choisir les données","Quel objet départage les règles ?","La forme envoie les disques en A. La couleur envoie les objets verts en A. Les autres objets vont en B. Vous avez droit à une étiquette supplémentaire.","Les règles prédisent des groupes différents. Demandez maintenant la véritable étiquette.","Les deux règles sont déjà d’accord sur cet objet. Cherchez un désaccord.","L’étiquette fournie est A. La règle de forme réussit trois fois sur trois. La règle de couleur fait une erreur.","Révéler l’étiquette","Quelle conclusion peut-on défendre ?","La couleur explique tout.","La forme convient aux trois exemples.","La forme marchera toujours.","On peut maintenant tester la forme sur un objet tenu à l’écart.","Lisez les scores. Trois réussites portent sur trois exemples connus.","Test indépendant","Et le carré vert ?","Gardez la règle de forme. Ce quatrième objet n’a servi ni à choisir ni à modifier la règle. Prévoyez son groupe avant de vérifier.","Vérifier la prédiction","Le carré vert appartient à B. Un test réussi est un indice. Il ne garantit pas le prochain résultat.","L’étiquette de test est B. Vous avez suivi la couleur. Appliquez la règle qui classe les carrés en B.","Le score d’entraînement reste calculé sur trois objets.","Et si le disque orange avait été étiqueté B, quelle règle aurait prédit le groupe A pour le carré vert ?","La couleur aurait obtenu trois points. Le carré vert aurait alors été classé A, en désaccord avec son étiquette de test B.","Imaginez que le disque et le carré orange vont tous deux en B. Que reste-t-il pour les objets verts ?","Pourquoi réserver un exemple ?","Si l’on modifie sa règle après avoir vu la réponse du carré vert, ce carré ne constitue plus un test indépendant de la nouvelle règle.","Admis","Refusé","Seuil","Largeur","Étiquette","Admis","Refusé","Score","Règle écrite","Réglez le portique","Un colis passe si sa largeur est inférieure ou égale au seuil. Choisissez un seuil qui accepte 8 cm et refuse 9 cm. Faites les deux essais.","Seuil du portique","Colis à tester","admis","refusé","Vous avez vérifié les deux cas avec le seuil de 8 cm. Vous avez choisi la règle à la main. À l’étape suivante, le programme choisira le seuil.","Vérifiez d’abord le cas où la largeur atteint exactement le seuil. Gardez ensuite le même seuil et ajoutez 1 cm au colis.","Apprentissage supervisé","Quel seuil le programme choisira-t-il ?","Nouveau dépôt, nouvelles données. Le programme essaie 6, 8 et 10 cm. Il garde le seuil qui classe le plus d’exemples correctement. En cas d’égalité, il prend le plus petit.","Votre prédiction avec deux exemples","Les trois seuils conviennent. La convention de départage choisit 6 cm.","6 cm passe même au seuil 6. 12 cm dépasse même le seuil 10. Appliquez la règle de départage.","Un point par décision juste","Seuil retenu","Avec ce seuil, un colis de 9 cm serait refusé. Et si l’on apprend qu’il fallait l’admettre ?","Entraîner sur les deux exemples","Avant de l’ajouter, prévoyez le futur seuil si 9 cm est admis.","Seul 10 cm admettrait le nouveau colis. Passez à l’étape suivante pour vérifier.","Quel seuil est au moins aussi grand que 9 cm ?","Réentraînement","Changez un exemple","Ajoutez d’abord 9 cm admis. Quel autre exemple permet de retenir 8 cm sans que ce soit le seul meilleur seuil ? Testez votre idée en remplaçant le troisième exemple.","Aucun ajout","9 cm admis","7 cm admis","9 cm refusé","Une coche indique que la prédiction correspond à l’étiquette. Une croix indique une erreur.","Seuil retenu","Un seul seuil maximise le score.","Seuils à égalité","Le plus petit est retenu.","Qu’est-ce que le programme apprend ici ?","La façon de départager","Le seuil à retenir","Les largeurs à essayer","Les valeurs candidates, le score et la convention de départage sont programmés. Le choix du seuil dépend des exemples.","Changez le troisième exemple. Quelle partie du système s’ajuste ?","Suivre le calcul en Python","Les seuils sont rangés du plus petit au plus grand. Avec >, un score égal au meilleur ne le remplace pas.","Disque","Triangle","Égalité des voix","Distance identique","Disques en 2 et 7, triangle en 4. Position à classer","À la dernière place, deux voisins sont à la même distance et portent des étiquettes différentes. On suspend la décision.","Les deux candidats à la dernière place sont des disques. Choisir l’un ou l’autre donne le même vote.","Un disque et un triangle votent. Aucun groupe n’a la majorité.","Les voisins entourés votent. Le groupe qui a le plus de voix l’emporte.","Position","Distance","Voix","Disques","Triangles","Deux premiers voisins à égalité de distance","Autant de voix pour chaque groupe","Revoir","À deux, rejouez chaque essai et expliquez à quel moment l’égalité apparaît. Puis trouvez deux distances égales qui ne changent pas le choix de l’étiquette d’un voisin.","Égalité","Un seul voisin","Qui est le plus proche de 5 ?","Deux disques sont placés en 2 et 7. Un triangle est en 4. Classez le point 5 en lui donnant l’étiquette de son plus proche voisin.","Quelle forme prévoyez-vous ?","Le triangle en 4 est à une unité du point 5. C’est lui qui vote.","Comparez les écarts, sans compter les formes. Ici, un seul voisin vote.","Calculez les trois distances sur papier et classez-les de la plus petite à la plus grande.","Pour obtenir une distance, enlevez la plus petite valeur de la plus grande. L’ordre des points sur la droite ne donne pas l’ordre des distances.","Changez le nombre de voisins","Même point, trois voix","Le point reste en 5. Chaque voisin sélectionné apporte une seule voix. La distance sert à choisir les voisins, chaque voix a le même poids.","Dépouiller les votes","Avec un voisin, le triangle gagne. Avec trois, les deux disques l’emportent. Seul le nombre de voisins a changé.","Prévoyez l’étiquette si les trois voisins votent.","Que signifie le résultat 2 sur 3 ?","La réponse a 67 % de chances d’être juste.","Deux voisins ont voté disque.","Le programme a déjà réussi deux tests.","C’est une part des votes. Il faudrait des cas indépendants avec leurs vraies étiquettes pour évaluer les prédictions.","Ces trois nombres représentent des voisins. Disposez-vous de la vraie étiquette du point 5 ?","Trouvez deux sortes d’égalité","5 et un voisin","Position","Reculer de 0,5","Avancer de 0,5","Voisins","x indique la position à classer et k le nombre de voisins. Retrouvez les deux cas ci-dessous. Chaque réussite garde vos derniers réglages.","Avec un voisin, cherchez le milieu entre un disque et le triangle. Avec deux voisins, cherchez un disque et un triangle à des distances différentes. En complément, essayez 4,5 avec deux voisins.","Reproduire le vote dans Thonny","D signifie disque, T triangle. Le programme distingue une égalité de distance à la limite du groupe et une égalité du nombre de voix.","Copier le code","Résumé du TP","Une caractéristique décrit une entrée, par exemple la forme d’un objet. L’étiquette est la réponse associée à un exemple. Une prédiction propose une réponse pour une nouvelle entrée.","Choisir un exemple qui départage deux règles","Sur les deux premiers exemples, la forme et la couleur fonctionnent. Le disque orange révèle leur désaccord. La forme prédit A, la couleur B. L’étiquette A favorise la forme. Un autre objet, gardé à part, sert à tester la règle.","Distinguer la procédure et le seuil appris","On accepte un colis si sa largeur ne dépasse pas le seuil. Le programme maximise le nombre de bonnes réponses et prend le plus petit seuil en cas d’égalité. Les données déterminent le choix final.","Exemples","Choix","Avec 9 cm admis","6 admis, 12 refusé","Expliquer un vote par les distances","Depuis 5, le triangle en 4 est à une unité. Les disques en 7 et 2 sont à deux et trois unités. Un voisin donne triangle. Avec trois voisins, le disque gagne par deux voix contre une.","Deux distances égales peuvent rendre le choix des voisins ambigu. Deux groupes peuvent aussi avoir le même nombre de voix. Une part des votes ne mesure pas la probabilité d’avoir raison.","Expliquez votre démarche","Imprimer mon bilan","Prenez six minutes pour écrire, puis quatre pour comparer avec un camarade. Vos réponses restent sur cet appareil. La comparaison avec le corrigé est personnelle.","Comparer avec une réponse possible","Mon bilan","Prénom et nom","Résumé et mon bilan","Résumé et fiche vierge","Effacer la progression de ce TP ?","Cette action efface vos réglages et vos réponses sur cet appareil. Imprimez votre bilan si vous voulez le conserver.","Annuler","Effacer","Le QR ouvre cette partie en ligne. Hors ligne, ouvrez le fichier puis le même onglet.","Notes de projection","Sur un écran dupliqué, les notes seront visibles par la classe. Utilisez un bureau étendu ou ouvrez-les avant la séance.","Fenêtre séparée","Lire ici","Fermer","Notes du TP","Quitter la projection","Enseignant","Notes","Rappel","Bilan individuel","Fiche de révision","Début","Retour","Réinitialiser la démo","Effacer ma progression","Stockage indisponible. Imprimez votre bilan avant de quitter.","Autorisez les fenêtres séparées."],"portal":"Portail du gymnase"},"en":{"title":"Learning from examples","description":"Compare two classification rules, train a program to sort parcels and investigate how nearest neighbours vote.","nav":["Warm-up","Shape or colour","Parcels","Neighbours","Review","Summary"],"stages":[["Predict","Decide","Test"],["Set","Train","Compare"],["One vote","Three votes","Explore"]],"objects":["Green disc","Orange square","Orange disc","Green square"],"rules":["Shape","Colour"],"tips":["Recall the example from lesson 1. Predict before each trial.","Compare both rules before you ask for a new label.","Distinguish the threshold you set from the one the program selects.","Keep the examples fixed. Change one setting at a time.","Use an observation to explain each answer. Then compare your explanations.","The printable sheet includes the summary and three review questions."],"notes":[["Recall the first lesson","Recall the jersey prediction. Spend two minutes on the first vote, two on the extra example and one on terms. Lesson 2 is independent.","Sam is 158 cm tall. The neighbour at 150 cm gives S. Adding 160 cm → M changes the prediction to M. The relevant distances are 8, 12 and 2 cm."],["Encourage disagreement","Use 5 minutes for hypotheses, 8 to choose an example and 7 to test in pairs. Ask for one argument for A and one for B. Keep the green square hidden until the test.","Both rules score 2 out of 2. With the orange disc labelled A, shape scores 3 out of 3 and colour 2 out of 3. Check the green square B separately. Shape and colour are supplied to the model."],["Who chose the threshold?","Use 7 minutes to set the gate, 8 to compare the three scores and 10 to change one example. Ask partners to explain how the choice changes while the code stays the same.","The manual threshold is 8 cm. Training then starts with 6 accepted and 12 rejected. The smallest tied threshold is 6 cm. Adding 9 accepted gives 10 cm. Adding 7 accepted instead selects 8 cm by the tie-break."],["Isolate the number of neighbours","Spend 8 minutes sorting distances, 7 comparing votes and 15 finding and explaining two types of tie. Ask students to show each other their trials.","At 5 the order is 4, 7, 2. One neighbour gives triangle, three give disc. With one neighbour at 3, two candidates tie. With two neighbours at 5 the votes split evenly. Two out of three votes does not measure reliability."],["Review in half-groups","Allow 6 minutes for writing and 4 for peer discussion. Completed text fields are not graded automatically. Discuss as a whole class at the start of lesson 3 after both groups have finished.","Listen for the role of an informative example, a distinction between the procedure and the learned threshold, and a justification of the vote using distances."],["Keep a record","Print at 100% on A4 without headers or footers. Page two can include the answers or be blank. Clear progress after printing on a shared computer.","Answers stay in the browser. QR codes open the corresponding sections on each device. They do not send answers."]],"review":[["Choosing an example","Why can the orange disc distinguish the rules? What is the green square for?","Shape gives A and colour gives B for the orange disc. Its label A distinguishes the rules. The green square was held out to test the chosen rule on a new object."],["The parcel threshold","Why does the learned threshold move from 6 to 10 cm when we add 9 cm accepted?","Thresholds 6, 8 and 10 classify the first two parcels correctly. The smallest wins. After the addition, only 10 admits 9 cm and classifies all three correctly. The selection procedure stays the same."],["Neighbour votes","At 5, why does the answer change from one to three neighbours? Distinguish the two types of tie.","The distances to 4, 7 and 2 are 1, 2 and 3. The triangle at 4 wins alone. The two discs win together. At 3, two neighbours are equally close. At 5 with two neighbours, their distances differ but they give one vote to each label."]],"kicker":"Artificial intelligence · Practical work","fs":"Fullscreen","fsExit":"Exit","backList":"← Back to the AI course","phrases":["Expanded view. Native fullscreen is unavailable.","Code copied","Code copied","Code selected. Use the Copy command.","Hint","Restart","Added","Example","The changing room","Which jersey for Sam?","Sam is 158 cm tall. Two people have chosen jerseys. The program suggests the jersey of the person closest to Sam in height.","With 150 and 170 cm, what does it suggest?","Tie","S is 8 cm away and M is 12 cm away. Jersey size is the label and height is the feature.","Compare the two gaps. Which height is closer to 158?","Add 160 cm → M. What does the program now predict for Sam?","Tie","The 2 cm gap is the smallest. The input 158 stayed fixed. One example changed the prediction.","Also calculate the gap between 158 and 160.","Review the terms","An example pairs a known feature with a label. A rule says how to predict a label for a new input. Here distance is the gap between two heights.","Rule","Examples matched","Orange disc","A fits if shape decides. Colour would give B. Both rules are still possible.","B fits if colour decides. Shape would give A. Both rules are still possible.","Exactly. Both rules fit both examples. Imagine what each predicts for the orange disc.","Two examples","Where does the orange disc belong?","The green disc belongs to A and the orange square to B. The machine is given each object’s shape and colour. Choose a label and justify it to a partner.","Both are possible","Try “all discs go into A”, then “all green objects go into A”. In each case the rest go into B.","Choose the data","Which object tells the rules apart?","Shape sends discs to A. Colour sends green objects to A. Everything else goes to B. You can request one more label.","The rules predict different groups. Now request the actual label.","Both rules already agree on this object. Look for a disagreement.","The supplied label is A. Shape matches all three examples. Colour makes one error.","Reveal the label","What can we conclude?","Colour explains everything.","Shape fits all three examples.","Shape will always work.","We can now test shape on a held-out object.","Read the scores. Three matches cover three known examples.","Independent test","What about the green square?","Keep the shape rule. This fourth object was never used to choose or adjust it. Predict its group before checking.","Check prediction","The green square belongs to B. One correct test provides evidence. It cannot guarantee the next result.","The test label is B. You followed colour. Apply the rule that places squares in B.","The training score still uses three objects.","If the orange disc had been labelled B, which rule would have predicted A for the green square?","Colour would have scored three points. It would have predicted A for the green square, in disagreement with its test label B.","Imagine both orange objects belong to B. What does that leave for green objects?","Why hold out an example?","If we change the rule after seeing the green square’s label, that square is no longer an independent test of the new rule.","Accepted","Rejected","Threshold","Width","Label","Accepted","Rejected","Score","Written rule","Set the gate width","A parcel passes if its width is at most the threshold. Set a threshold that admits 8 cm and rejects 9 cm. Test both.","Gate threshold","Test parcel","accepted","rejected","You verified both cases with an 8 cm threshold. You set the rule by hand. Next the program will choose the threshold.","First test a parcel as wide as the gate. Keep the same threshold and increase the parcel width by 1 cm.","Supervised learning","Which threshold will the program choose?","New depot, new data. The program tries 6, 8 and 10 cm. It keeps the threshold with the most correct decisions. Ties go to the smallest threshold.","Your prediction with two examples","All three fit. The tie-break selects 6 cm.","6 cm fits even at 6. 12 cm fails even at 10. Apply the tie-break.","One point per correct decision","Selected threshold","This threshold would reject a 9 cm parcel. What if it should have been accepted?","Train on both examples","Before adding it, predict the new threshold if 9 cm is accepted.","Only 10 cm would admit the new parcel. Check this in the next step.","Which threshold is at least 9 cm?","Retraining","Change one example","Start by adding 9 cm accepted. Which different example makes 8 cm win without being the only best threshold? Test your idea by replacing the third example.","No addition","9 cm accepted","7 cm accepted","9 cm rejected","A tick means the prediction matches the label. A cross marks an error.","Selected threshold","Only one threshold gives the highest score.","Tied thresholds","The smallest wins.","What does the program learn here?","How to break ties","Which threshold to use","Which widths to try","The candidates, score and tie-break are programmed. The selected threshold depends on the examples.","Change the third example. Which part of the system adjusts?","Follow the calculation in Python","Thresholds are in increasing order. Using > means an equal score does not replace the previous best.","Disc","Triangle","Tied vote","Distance tie","Discs at 2 and 7, triangle at 4. Query","Two different labels tie at the last available place. The decision is left open.","Both tied candidates are discs. Either choice gives the same vote.","One disc and one triangle vote. Neither has a majority.","The circled neighbours vote. The label with the most votes wins.","Position","Distance","Vote","Discs","Triangles","Two nearest neighbours tied on distance","Equal votes for each label","Replay","In pairs, replay the trials. Explain when each tie occurs. Then find two equal distances that leave the choice of a neighbour’s label unchanged.","Tie","One neighbour","Who is closest to 5?","Two discs sit at 2 and 7. A triangle sits at 4. Assign point 5 the label of its nearest neighbour.","Which shape do you predict?","The triangle at 4 is one unit away from 5. It casts the only vote.","Compare the gaps before counting shapes. Only one neighbour votes here.","Calculate the three distances on paper and list them from smallest to largest.","Subtract the smaller value from the larger to get a distance. Left-to-right order is not distance order.","Change the neighbour count","Same point, three votes","Keep the query at 5. Distance determines which neighbours take part. Each selected neighbour has one equally weighted vote.","Count votes","The triangle wins with one neighbour. The two discs win with three. Only the number of neighbours changed.","Predict the label if all three neighbours vote.","What does 2 out of 3 mean?","A 67% chance of being correct.","Two neighbours voted disc.","The program passed two tests.","That is a share of votes. Assessing predictions would require independent cases with known labels.","The three votes come from neighbours. Do we have the true label for point 5?","Find two types of tie","5 and one neighbour","Position","Subtract 0.5","Add 0.5","Neighbours","x is the query position and k is the number of neighbours. Find both cases below. Each success keeps your most recent settings.","With one neighbour, look halfway between a disc and the triangle. With two, find a disc and a triangle at different distances. As an extension, try 4.5 with two neighbours.","Reproduce the vote in Thonny","D means disc and T means triangle. The program distinguishes a distance tie at the cut-off from a tied vote.","Copy code","Lab summary","A feature describes an input, such as the shape of an object. A label is the answer attached to an example. A prediction proposes an answer for a new input.","Choosing an example that distinguishes two rules","Shape and colour both fit the first two examples. They disagree on the orange disc. Shape predicts A, colour predicts B. Its label A favours shape. A different, held-out object tests the rule.","Distinguishing the procedure from the learned threshold","A parcel is accepted if its width is at most the threshold. The program maximises correct decisions and takes the smallest threshold in a tie. The data determine the final choice.","Examples","Choice","Add 9 cm accepted","6 accepted, 12 rejected","Explaining a vote using distances","From 5, the triangle at 4 is one unit away. The discs at 7 and 2 are two and three units away. One neighbour gives triangle. With three neighbours, disc wins by two votes to one.","Equal distances can make neighbour selection ambiguous. Two labels can also receive the same vote count. A vote share does not measure the probability of being right.","Explain your approach","Print my review","Write for six minutes, then compare with a partner for four. Your answers stay on this device. Use the suggested answers to assess your own work.","Compare with a possible answer","My review","Name","Summary and my review","Summary and blank worksheet","Clear this lab’s progress?","This clears settings and answers on this device. Print your review first if you want to keep it.","Cancel","Clear","This QR opens this section online. Offline, open the file and select this tab.","Presenter notes","On mirrored displays, notes are visible to the class. Use an extended desktop or open them before the lab.","Separate window","Read here","Close","Lab notes","End projection","Teacher","Notes","Warm-up","Individual review","Revision sheet","Start","Back","Reset demo","Clear my progress","Storage unavailable. Print your review before leaving.","Allow pop-ups to open notes."],"portal":"School portal"}};
+const codes = {"rappel":{"url":"https://gymnase.fredericjaccard.com/ia/apprendre_par_exemples.html#rappel","size":45,"path":"M4 4H11v1H4ZM12 4H14v1H12ZM17 4H20v1H17ZM21 4H24v1H21ZM25 4H28v1H25ZM30 4H33v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM16 5H17v1H16ZM19 5H20v1H19ZM21 5H22v1H21ZM24 5H26v1H24ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM15 6H16v1H15ZM19 6H27v1H19ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H16v1H12ZM17 7H18v1H17ZM20 7H21v1H20ZM22 7H24v1H22ZM27 7H28v1H27ZM29 7H33v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM15 8H16v1H15ZM17 8H18v1H17ZM20 8H21v1H20ZM22 8H23v1H22ZM27 8H28v1H27ZM30 8H32v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM14 9H21v1H14ZM22 9H24v1H22ZM25 9H26v1H25ZM29 9H30v1H29ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM17 11H19v1H17ZM20 11H24v1H20ZM25 11H27v1H25ZM31 11H32v1H31ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H14v1H10ZM15 12H18v1H15ZM19 12H20v1H19ZM22 12H24v1H22ZM25 12H27v1H25ZM28 12H29v1H28ZM32 12H38v1H32ZM40 12H41v1H40ZM4 13H9v1H4ZM13 13H15v1H13ZM16 13H17v1H16ZM18 13H19v1H18ZM20 13H22v1H20ZM23 13H25v1H23ZM27 13H34v1H27ZM36 13H40v1H36ZM4 14H12v1H4ZM16 14H18v1H16ZM20 14H23v1H20ZM24 14H28v1H24ZM29 14H32v1H29ZM35 14H36v1H35ZM37 14H38v1H37ZM5 15H6v1H5ZM9 15H10v1H9ZM12 15H13v1H12ZM16 15H19v1H16ZM21 15H23v1H21ZM25 15H26v1H25ZM27 15H29v1H27ZM31 15H32v1H31ZM34 15H35v1H34ZM38 15H40v1H38ZM4 16H6v1H4ZM8 16H9v1H8ZM10 16H11v1H10ZM13 16H16v1H13ZM19 16H29v1H19ZM31 16H32v1H31ZM33 16H36v1H33ZM38 16H41v1H38ZM6 17H7v1H6ZM11 17H14v1H11ZM17 17H23v1H17ZM27 17H28v1H27ZM29 17H30v1H29ZM31 17H34v1H31ZM36 17H38v1H36ZM7 18H8v1H7ZM9 18H12v1H9ZM13 18H14v1H13ZM15 18H16v1H15ZM18 18H21v1H18ZM22 18H23v1H22ZM25 18H29v1H25ZM30 18H32v1H30ZM33 18H34v1H33ZM35 18H39v1H35ZM5 19H6v1H5ZM8 19H9v1H8ZM11 19H12v1H11ZM13 19H14v1H13ZM17 19H21v1H17ZM23 19H26v1H23ZM27 19H28v1H27ZM30 19H31v1H30ZM32 19H37v1H32ZM38 19H39v1H38ZM4 20H5v1H4ZM9 20H11v1H9ZM13 20H17v1H13ZM20 20H21v1H20ZM24 20H29v1H24ZM33 20H36v1H33ZM37 20H41v1H37ZM4 21H5v1H4ZM12 21H13v1H12ZM17 21H18v1H17ZM21 21H24v1H21ZM26 21H28v1H26ZM29 21H30v1H29ZM31 21H35v1H31ZM36 21H38v1H36ZM39 21H40v1H39ZM4 22H6v1H4ZM9 22H12v1H9ZM14 22H15v1H14ZM16 22H18v1H16ZM19 22H20v1H19ZM22 22H24v1H22ZM26 22H30v1H26ZM31 22H32v1H31ZM33 22H35v1H33ZM37 22H39v1H37ZM5 23H6v1H5ZM11 23H13v1H11ZM14 23H26v1H14ZM27 23H29v1H27ZM31 23H32v1H31ZM38 23H40v1H38ZM7 24H11v1H7ZM13 24H18v1H13ZM20 24H22v1H20ZM24 24H29v1H24ZM32 24H36v1H32ZM37 24H39v1H37ZM8 25H9v1H8ZM11 25H13v1H11ZM15 25H17v1H15ZM18 25H21v1H18ZM22 25H23v1H22ZM24 25H25v1H24ZM27 25H28v1H27ZM29 25H33v1H29ZM35 25H37v1H35ZM4 26H8v1H4ZM10 26H11v1H10ZM16 26H17v1H16ZM19 26H20v1H19ZM21 26H22v1H21ZM25 26H28v1H25ZM29 26H30v1H29ZM31 26H32v1H31ZM34 26H39v1H34ZM5 27H9v1H5ZM14 27H16v1H14ZM17 27H18v1H17ZM19 27H23v1H19ZM24 27H27v1H24ZM30 27H33v1H30ZM34 27H37v1H34ZM38 27H41v1H38ZM4 28H5v1H4ZM8 28H9v1H8ZM10 28H13v1H10ZM14 28H17v1H14ZM18 28H19v1H18ZM22 28H27v1H22ZM28 28H29v1H28ZM30 28H31v1H30ZM33 28H35v1H33ZM37 28H39v1H37ZM40 28H41v1H40ZM4 29H5v1H4ZM7 29H9v1H7ZM12 29H17v1H12ZM18 29H19v1H18ZM20 29H22v1H20ZM23 29H25v1H23ZM26 29H28v1H26ZM29 29H33v1H29ZM36 29H37v1H36ZM6 30H11v1H6ZM12 30H13v1H12ZM14 30H15v1H14ZM16 30H17v1H16ZM20 30H22v1H20ZM26 30H28v1H26ZM30 30H33v1H30ZM34 30H38v1H34ZM7 31H8v1H7ZM9 31H10v1H9ZM11 31H12v1H11ZM13 31H15v1H13ZM16 31H17v1H16ZM18 31H19v1H18ZM21 31H23v1H21ZM24 31H26v1H24ZM27 31H29v1H27ZM30 31H33v1H30ZM35 31H37v1H35ZM38 31H39v1H38ZM4 32H7v1H4ZM8 32H11v1H8ZM14 32H16v1H14ZM18 32H20v1H18ZM21 32H22v1H21ZM24 32H27v1H24ZM31 32H37v1H31ZM38 32H39v1H38ZM12 33H13v1H12ZM16 33H17v1H16ZM19 33H23v1H19ZM27 33H28v1H27ZM30 33H31v1H30ZM32 33H33v1H32ZM36 33H37v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM12 34H13v1H12ZM14 34H20v1H14ZM22 34H23v1H22ZM25 34H31v1H25ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM15 35H16v1H15ZM23 35H24v1H23ZM25 35H29v1H25ZM32 35H33v1H32ZM36 35H40v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM16 36H17v1H16ZM18 36H21v1H18ZM23 36H27v1H23ZM32 36H39v1H32ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM13 37H16v1H13ZM17 37H18v1H17ZM22 37H23v1H22ZM27 37H28v1H27ZM29 37H31v1H29ZM32 37H36v1H32ZM37 37H38v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM15 38H16v1H15ZM19 38H20v1H19ZM21 38H22v1H21ZM24 38H28v1H24ZM30 38H31v1H30ZM33 38H35v1H33ZM38 38H39v1H38ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM15 39H18v1H15ZM19 39H23v1H19ZM24 39H26v1H24ZM27 39H28v1H27ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H17v1H12ZM18 40H19v1H18ZM21 40H24v1H21ZM25 40H29v1H25ZM31 40H32v1H31ZM33 40H36v1H33ZM37 40H38v1H37ZM39 40H41v1H39Z"},"classification":{"url":"https://gymnase.fredericjaccard.com/ia/apprendre_par_exemples.html#classification","size":45,"path":"M4 4H11v1H4ZM14 4H16v1H14ZM19 4H20v1H19ZM21 4H25v1H21ZM27 4H28v1H27ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM19 5H22v1H19ZM24 5H25v1H24ZM29 5H32v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H16v1H12ZM17 6H21v1H17ZM23 6H24v1H23ZM25 6H26v1H25ZM27 6H29v1H27ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H15v1H12ZM16 7H18v1H16ZM20 7H22v1H20ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM15 8H16v1H15ZM17 8H18v1H17ZM22 8H26v1H22ZM27 8H28v1H27ZM29 8H30v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM14 9H15v1H14ZM16 9H17v1H16ZM18 9H20v1H18ZM22 9H23v1H22ZM24 9H25v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM17 11H18v1H17ZM20 11H21v1H20ZM23 11H24v1H23ZM25 11H29v1H25ZM31 11H33v1H31ZM4 12H5v1H4ZM6 12H11v1H6ZM13 12H14v1H13ZM16 12H17v1H16ZM18 12H19v1H18ZM21 12H22v1H21ZM26 12H27v1H26ZM28 12H33v1H28ZM34 12H39v1H34ZM4 13H10v1H4ZM14 13H15v1H14ZM17 13H22v1H17ZM23 13H26v1H23ZM27 13H29v1H27ZM32 13H34v1H32ZM35 13H36v1H35ZM38 13H40v1H38ZM5 14H8v1H5ZM10 14H11v1H10ZM13 14H15v1H13ZM17 14H19v1H17ZM24 14H26v1H24ZM28 14H36v1H28ZM37 14H41v1H37ZM4 15H6v1H4ZM8 15H9v1H8ZM11 15H12v1H11ZM14 15H17v1H14ZM18 15H19v1H18ZM20 15H21v1H20ZM25 15H27v1H25ZM31 15H34v1H31ZM40 15H41v1H40ZM6 16H8v1H6ZM10 16H11v1H10ZM12 16H13v1H12ZM16 16H17v1H16ZM20 16H24v1H20ZM26 16H31v1H26ZM33 16H35v1H33ZM36 16H41v1H36ZM4 17H7v1H4ZM13 17H14v1H13ZM15 17H19v1H15ZM20 17H21v1H20ZM22 17H25v1H22ZM27 17H28v1H27ZM30 17H31v1H30ZM32 17H34v1H32ZM35 17H36v1H35ZM4 18H5v1H4ZM8 18H14v1H8ZM15 18H16v1H15ZM17 18H18v1H17ZM19 18H20v1H19ZM25 18H27v1H25ZM30 18H33v1H30ZM34 18H38v1H34ZM39 18H41v1H39ZM4 19H5v1H4ZM9 19H10v1H9ZM11 19H13v1H11ZM14 19H20v1H14ZM22 19H26v1H22ZM28 19H29v1H28ZM30 19H31v1H30ZM35 19H37v1H35ZM39 19H41v1H39ZM9 20H13v1H9ZM14 20H15v1H14ZM16 20H17v1H16ZM19 20H22v1H19ZM23 20H24v1H23ZM26 20H32v1H26ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H41v1H38ZM6 21H8v1H6ZM9 21H10v1H9ZM12 21H14v1H12ZM15 21H20v1H15ZM21 21H26v1H21ZM27 21H28v1H27ZM30 21H31v1H30ZM32 21H36v1H32ZM39 21H40v1H39ZM5 22H8v1H5ZM10 22H15v1H10ZM19 22H22v1H19ZM29 22H30v1H29ZM31 22H33v1H31ZM37 22H38v1H37ZM39 22H41v1H39ZM9 23H10v1H9ZM12 23H15v1H12ZM16 23H17v1H16ZM19 23H20v1H19ZM23 23H27v1H23ZM31 23H35v1H31ZM40 23H41v1H40ZM4 24H5v1H4ZM7 24H11v1H7ZM14 24H15v1H14ZM16 24H17v1H16ZM18 24H22v1H18ZM26 24H35v1H26ZM36 24H37v1H36ZM38 24H39v1H38ZM4 25H5v1H4ZM7 25H8v1H7ZM17 25H18v1H17ZM20 25H24v1H20ZM25 25H26v1H25ZM27 25H28v1H27ZM32 25H33v1H32ZM37 25H38v1H37ZM5 26H6v1H5ZM7 26H8v1H7ZM10 26H12v1H10ZM13 26H14v1H13ZM19 26H21v1H19ZM22 26H23v1H22ZM25 26H26v1H25ZM28 26H30v1H28ZM31 26H34v1H31ZM35 26H38v1H35ZM39 26H41v1H39ZM4 27H6v1H4ZM8 27H10v1H8ZM11 27H13v1H11ZM16 27H17v1H16ZM18 27H20v1H18ZM24 27H29v1H24ZM30 27H32v1H30ZM33 27H34v1H33ZM35 27H37v1H35ZM4 28H6v1H4ZM7 28H8v1H7ZM9 28H11v1H9ZM15 28H16v1H15ZM17 28H20v1H17ZM21 28H22v1H21ZM26 28H27v1H26ZM28 28H30v1H28ZM31 28H32v1H31ZM33 28H37v1H33ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H5v1H4ZM6 29H7v1H6ZM8 29H9v1H8ZM11 29H12v1H11ZM16 29H18v1H16ZM19 29H28v1H19ZM32 29H33v1H32ZM35 29H36v1H35ZM37 29H38v1H37ZM4 30H5v1H4ZM6 30H7v1H6ZM9 30H11v1H9ZM13 30H14v1H13ZM15 30H19v1H15ZM22 30H23v1H22ZM24 30H25v1H24ZM28 30H29v1H28ZM30 30H32v1H30ZM33 30H34v1H33ZM35 30H41v1H35ZM4 31H5v1H4ZM7 31H8v1H7ZM11 31H13v1H11ZM15 31H16v1H15ZM17 31H19v1H17ZM20 31H21v1H20ZM25 31H27v1H25ZM30 31H32v1H30ZM33 31H37v1H33ZM39 31H41v1H39ZM4 32H5v1H4ZM8 32H9v1H8ZM10 32H11v1H10ZM13 32H14v1H13ZM16 32H18v1H16ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H27v1H26ZM29 32H31v1H29ZM32 32H39v1H32ZM40 32H41v1H40ZM12 33H17v1H12ZM18 33H19v1H18ZM20 33H26v1H20ZM27 33H28v1H27ZM29 33H30v1H29ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM13 34H14v1H13ZM15 34H16v1H15ZM17 34H22v1H17ZM29 34H31v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H15v1H12ZM20 35H21v1H20ZM23 35H24v1H23ZM25 35H27v1H25ZM32 35H33v1H32ZM36 35H38v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H16v1H12ZM17 36H19v1H17ZM21 36H22v1H21ZM26 36H27v1H26ZM29 36H37v1H29ZM38 36H39v1H38ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H15v1H12ZM17 37H18v1H17ZM19 37H20v1H19ZM22 37H28v1H22ZM31 37H35v1H31ZM36 37H37v1H36ZM39 37H41v1H39ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H14v1H12ZM15 38H16v1H15ZM19 38H20v1H19ZM22 38H23v1H22ZM24 38H26v1H24ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM39 38H41v1H39ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM16 39H17v1H16ZM18 39H19v1H18ZM20 39H21v1H20ZM23 39H24v1H23ZM25 39H27v1H25ZM28 39H29v1H28ZM32 39H35v1H32ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H13v1H12ZM15 40H19v1H15ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H31v1H26ZM33 40H35v1H33ZM36 40H37v1H36ZM39 40H41v1H39Z"},"programmer":{"url":"https://gymnase.fredericjaccard.com/ia/apprendre_par_exemples.html#programmer","size":45,"path":"M4 4H11v1H4ZM13 4H19v1H13ZM20 4H22v1H20ZM23 4H24v1H23ZM25 4H26v1H25ZM27 4H28v1H27ZM29 4H32v1H29ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM18 5H20v1H18ZM22 5H23v1H22ZM24 5H25v1H24ZM26 5H33v1H26ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM18 6H22v1H18ZM24 6H25v1H24ZM26 6H27v1H26ZM28 6H29v1H28ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM14 7H15v1H14ZM17 7H19v1H17ZM22 7H24v1H22ZM26 7H28v1H26ZM30 7H32v1H30ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM14 8H16v1H14ZM17 8H18v1H17ZM19 8H21v1H19ZM22 8H23v1H22ZM27 8H28v1H27ZM30 8H32v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H16v1H12ZM18 9H22v1H18ZM23 9H24v1H23ZM25 9H26v1H25ZM28 9H30v1H28ZM31 9H33v1H31ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM13 11H14v1H13ZM16 11H17v1H16ZM19 11H20v1H19ZM21 11H22v1H21ZM23 11H24v1H23ZM25 11H27v1H25ZM31 11H32v1H31ZM4 12H5v1H4ZM7 12H8v1H7ZM9 12H11v1H9ZM12 12H13v1H12ZM16 12H18v1H16ZM20 12H23v1H20ZM25 12H26v1H25ZM27 12H31v1H27ZM33 12H34v1H33ZM35 12H36v1H35ZM6 13H7v1H6ZM8 13H9v1H8ZM13 13H16v1H13ZM19 13H21v1H19ZM24 13H27v1H24ZM29 13H30v1H29ZM32 13H33v1H32ZM34 13H35v1H34ZM38 13H39v1H38ZM40 13H41v1H40ZM6 14H7v1H6ZM8 14H9v1H8ZM10 14H13v1H10ZM16 14H18v1H16ZM19 14H20v1H19ZM23 14H24v1H23ZM28 14H29v1H28ZM32 14H35v1H32ZM36 14H37v1H36ZM38 14H41v1H38ZM5 15H6v1H5ZM9 15H10v1H9ZM11 15H14v1H11ZM16 15H18v1H16ZM20 15H21v1H20ZM22 15H24v1H22ZM25 15H27v1H25ZM28 15H37v1H28ZM4 16H8v1H4ZM10 16H11v1H10ZM14 16H16v1H14ZM18 16H20v1H18ZM21 16H26v1H21ZM27 16H30v1H27ZM31 16H35v1H31ZM39 16H41v1H39ZM6 17H7v1H6ZM8 17H10v1H8ZM12 17H13v1H12ZM23 17H27v1H23ZM28 17H29v1H28ZM30 17H31v1H30ZM34 17H36v1H34ZM38 17H41v1H38ZM4 18H11v1H4ZM12 18H13v1H12ZM18 18H19v1H18ZM20 18H21v1H20ZM25 18H28v1H25ZM30 18H31v1H30ZM33 18H37v1H33ZM38 18H39v1H38ZM40 18H41v1H40ZM5 19H6v1H5ZM7 19H8v1H7ZM9 19H10v1H9ZM11 19H13v1H11ZM15 19H16v1H15ZM17 19H20v1H17ZM24 19H26v1H24ZM27 19H28v1H27ZM29 19H31v1H29ZM33 19H35v1H33ZM36 19H37v1H36ZM4 20H5v1H4ZM7 20H11v1H7ZM14 20H15v1H14ZM16 20H17v1H16ZM20 20H21v1H20ZM24 20H29v1H24ZM33 20H36v1H33ZM37 20H41v1H37ZM4 21H7v1H4ZM9 21H10v1H9ZM13 21H14v1H13ZM15 21H17v1H15ZM19 21H20v1H19ZM21 21H22v1H21ZM25 21H26v1H25ZM27 21H30v1H27ZM32 21H34v1H32ZM36 21H37v1H36ZM39 21H41v1H39ZM4 22H5v1H4ZM8 22H9v1H8ZM10 22H11v1H10ZM15 22H16v1H15ZM21 22H22v1H21ZM25 22H27v1H25ZM29 22H31v1H29ZM36 22H37v1H36ZM38 22H41v1H38ZM5 23H6v1H5ZM7 23H10v1H7ZM12 23H13v1H12ZM14 23H15v1H14ZM17 23H23v1H17ZM24 23H26v1H24ZM27 23H29v1H27ZM31 23H32v1H31ZM38 23H40v1H38ZM6 24H7v1H6ZM8 24H9v1H8ZM10 24H12v1H10ZM14 24H16v1H14ZM17 24H18v1H17ZM23 24H24v1H23ZM25 24H26v1H25ZM28 24H31v1H28ZM34 24H35v1H34ZM36 24H38v1H36ZM39 24H40v1H39ZM6 25H7v1H6ZM8 25H9v1H8ZM11 25H12v1H11ZM13 25H14v1H13ZM15 25H16v1H15ZM17 25H18v1H17ZM20 25H22v1H20ZM28 25H30v1H28ZM32 25H36v1H32ZM37 25H38v1H37ZM39 25H41v1H39ZM4 26H5v1H4ZM8 26H9v1H8ZM10 26H11v1H10ZM13 26H14v1H13ZM16 26H19v1H16ZM20 26H21v1H20ZM22 26H27v1H22ZM28 26H29v1H28ZM30 26H31v1H30ZM32 26H34v1H32ZM39 26H41v1H39ZM5 27H6v1H5ZM7 27H8v1H7ZM9 27H10v1H9ZM11 27H13v1H11ZM15 27H17v1H15ZM18 27H20v1H18ZM22 27H24v1H22ZM25 27H28v1H25ZM29 27H30v1H29ZM31 27H32v1H31ZM33 27H35v1H33ZM40 27H41v1H40ZM4 28H5v1H4ZM10 28H12v1H10ZM14 28H16v1H14ZM17 28H19v1H17ZM20 28H21v1H20ZM22 28H23v1H22ZM24 28H26v1H24ZM28 28H31v1H28ZM32 28H36v1H32ZM37 28H38v1H37ZM40 28H41v1H40ZM9 29H10v1H9ZM11 29H14v1H11ZM16 29H20v1H16ZM22 29H27v1H22ZM28 29H29v1H28ZM33 29H36v1H33ZM37 29H41v1H37ZM4 30H5v1H4ZM6 30H9v1H6ZM10 30H12v1H10ZM19 30H23v1H19ZM24 30H29v1H24ZM30 30H31v1H30ZM32 30H33v1H32ZM35 30H37v1H35ZM40 30H41v1H40ZM5 31H8v1H5ZM11 31H12v1H11ZM14 31H16v1H14ZM17 31H19v1H17ZM20 31H24v1H20ZM25 31H32v1H25ZM36 31H37v1H36ZM4 32H6v1H4ZM8 32H9v1H8ZM10 32H11v1H10ZM13 32H14v1H13ZM15 32H16v1H15ZM18 32H20v1H18ZM21 32H22v1H21ZM23 32H27v1H23ZM31 32H37v1H31ZM38 32H40v1H38ZM12 33H16v1H12ZM18 33H19v1H18ZM20 33H22v1H20ZM25 33H26v1H25ZM27 33H29v1H27ZM30 33H33v1H30ZM36 33H38v1H36ZM39 33H41v1H39ZM4 34H11v1H4ZM13 34H14v1H13ZM16 34H18v1H16ZM21 34H22v1H21ZM24 34H26v1H24ZM29 34H30v1H29ZM31 34H33v1H31ZM34 34H35v1H34ZM36 34H38v1H36ZM39 34H41v1H39ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM14 35H16v1H14ZM17 35H19v1H17ZM23 35H24v1H23ZM25 35H26v1H25ZM27 35H29v1H27ZM32 35H33v1H32ZM36 35H40v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM14 36H15v1H14ZM19 36H20v1H19ZM21 36H22v1H21ZM25 36H26v1H25ZM27 36H28v1H27ZM29 36H31v1H29ZM32 36H38v1H32ZM39 36H41v1H39ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM16 37H20v1H16ZM21 37H22v1H21ZM24 37H27v1H24ZM28 37H30v1H28ZM31 37H33v1H31ZM35 37H37v1H35ZM39 37H40v1H39ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM15 38H17v1H15ZM20 38H21v1H20ZM22 38H25v1H22ZM28 38H30v1H28ZM31 38H33v1H31ZM35 38H38v1H35ZM39 38H41v1H39ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM16 39H20v1H16ZM22 39H23v1H22ZM24 39H27v1H24ZM29 39H31v1H29ZM32 39H34v1H32ZM35 39H36v1H35ZM4 40H11v1H4ZM12 40H13v1H12ZM14 40H15v1H14ZM16 40H18v1H16ZM20 40H23v1H20ZM25 40H26v1H25ZM27 40H30v1H27ZM31 40H35v1H31ZM37 40H41v1H37Z"},"voisins":{"url":"https://gymnase.fredericjaccard.com/ia/apprendre_par_exemples.html#voisins","size":45,"path":"M4 4H11v1H4ZM15 4H16v1H15ZM17 4H18v1H17ZM21 4H22v1H21ZM26 4H28v1H26ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H15v1H13ZM21 5H22v1H21ZM24 5H25v1H24ZM29 5H32v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H15v1H12ZM17 6H20v1H17ZM25 6H26v1H25ZM27 6H29v1H27ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM16 7H18v1H16ZM20 7H22v1H20ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H16v1H12ZM18 8H26v1H18ZM27 8H28v1H27ZM29 8H30v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM15 9H16v1H15ZM20 9H22v1H20ZM24 9H25v1H24ZM26 9H27v1H26ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM16 11H17v1H16ZM18 11H19v1H18ZM20 11H24v1H20ZM25 11H26v1H25ZM27 11H29v1H27ZM31 11H33v1H31ZM4 12H5v1H4ZM6 12H11v1H6ZM13 12H14v1H13ZM15 12H16v1H15ZM17 12H18v1H17ZM19 12H21v1H19ZM26 12H27v1H26ZM28 12H33v1H28ZM34 12H39v1H34ZM5 13H6v1H5ZM7 13H9v1H7ZM11 13H12v1H11ZM14 13H15v1H14ZM16 13H17v1H16ZM19 13H20v1H19ZM21 13H23v1H21ZM24 13H26v1H24ZM27 13H29v1H27ZM32 13H34v1H32ZM35 13H36v1H35ZM38 13H40v1H38ZM6 14H7v1H6ZM10 14H11v1H10ZM14 14H15v1H14ZM19 14H21v1H19ZM23 14H24v1H23ZM25 14H26v1H25ZM28 14H36v1H28ZM37 14H41v1H37ZM4 15H6v1H4ZM7 15H10v1H7ZM11 15H13v1H11ZM14 15H16v1H14ZM17 15H20v1H17ZM23 15H27v1H23ZM31 15H34v1H31ZM40 15H41v1H40ZM5 16H7v1H5ZM10 16H12v1H10ZM13 16H14v1H13ZM15 16H16v1H15ZM18 16H24v1H18ZM26 16H31v1H26ZM33 16H35v1H33ZM36 16H41v1H36ZM4 17H7v1H4ZM14 17H18v1H14ZM20 17H21v1H20ZM22 17H25v1H22ZM27 17H28v1H27ZM30 17H31v1H30ZM32 17H34v1H32ZM35 17H36v1H35ZM5 18H7v1H5ZM8 18H9v1H8ZM10 18H12v1H10ZM13 18H16v1H13ZM19 18H20v1H19ZM22 18H23v1H22ZM26 18H27v1H26ZM30 18H33v1H30ZM34 18H38v1H34ZM39 18H41v1H39ZM5 19H8v1H5ZM9 19H10v1H9ZM13 19H15v1H13ZM17 19H18v1H17ZM19 19H20v1H19ZM23 19H27v1H23ZM28 19H29v1H28ZM30 19H31v1H30ZM35 19H37v1H35ZM39 19H41v1H39ZM6 20H14v1H6ZM17 20H20v1H17ZM22 20H24v1H22ZM26 20H32v1H26ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H41v1H38ZM4 21H5v1H4ZM6 21H8v1H6ZM14 21H22v1H14ZM25 21H26v1H25ZM27 21H28v1H27ZM30 21H31v1H30ZM32 21H36v1H32ZM39 21H40v1H39ZM7 22H12v1H7ZM13 22H14v1H13ZM15 22H16v1H15ZM17 22H19v1H17ZM21 22H22v1H21ZM24 22H25v1H24ZM29 22H30v1H29ZM31 22H33v1H31ZM37 22H38v1H37ZM39 22H41v1H39ZM5 23H7v1H5ZM8 23H9v1H8ZM11 23H13v1H11ZM17 23H19v1H17ZM20 23H21v1H20ZM23 23H24v1H23ZM25 23H27v1H25ZM31 23H35v1H31ZM40 23H41v1H40ZM4 24H7v1H4ZM8 24H9v1H8ZM10 24H11v1H10ZM16 24H17v1H16ZM20 24H22v1H20ZM26 24H35v1H26ZM36 24H37v1H36ZM38 24H39v1H38ZM4 25H5v1H4ZM7 25H8v1H7ZM11 25H12v1H11ZM15 25H16v1H15ZM20 25H24v1H20ZM27 25H28v1H27ZM32 25H33v1H32ZM37 25H38v1H37ZM4 26H6v1H4ZM7 26H11v1H7ZM13 26H14v1H13ZM15 26H16v1H15ZM17 26H18v1H17ZM19 26H22v1H19ZM25 26H26v1H25ZM28 26H30v1H28ZM31 26H34v1H31ZM35 26H38v1H35ZM39 26H41v1H39ZM4 27H7v1H4ZM8 27H10v1H8ZM11 27H12v1H11ZM13 27H14v1H13ZM15 27H16v1H15ZM17 27H18v1H17ZM19 27H20v1H19ZM21 27H23v1H21ZM24 27H29v1H24ZM30 27H32v1H30ZM33 27H34v1H33ZM35 27H37v1H35ZM7 28H8v1H7ZM10 28H13v1H10ZM15 28H16v1H15ZM19 28H21v1H19ZM24 28H25v1H24ZM26 28H27v1H26ZM28 28H30v1H28ZM31 28H32v1H31ZM33 28H37v1H33ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H5v1H4ZM8 29H9v1H8ZM11 29H13v1H11ZM15 29H17v1H15ZM18 29H20v1H18ZM21 29H28v1H21ZM32 29H33v1H32ZM35 29H36v1H35ZM37 29H38v1H37ZM4 30H5v1H4ZM8 30H9v1H8ZM10 30H11v1H10ZM15 30H17v1H15ZM18 30H21v1H18ZM22 30H23v1H22ZM28 30H29v1H28ZM30 30H32v1H30ZM33 30H34v1H33ZM35 30H41v1H35ZM4 31H5v1H4ZM7 31H8v1H7ZM9 31H10v1H9ZM11 31H14v1H11ZM15 31H16v1H15ZM17 31H20v1H17ZM23 31H27v1H23ZM30 31H32v1H30ZM33 31H37v1H33ZM4 32H5v1H4ZM6 32H7v1H6ZM8 32H11v1H8ZM12 32H13v1H12ZM15 32H18v1H15ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H27v1H26ZM29 32H31v1H29ZM32 32H39v1H32ZM12 33H13v1H12ZM14 33H18v1H14ZM20 33H21v1H20ZM22 33H26v1H22ZM27 33H28v1H27ZM29 33H30v1H29ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM14 34H15v1H14ZM18 34H21v1H18ZM22 34H23v1H22ZM29 34H31v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM15 35H16v1H15ZM17 35H18v1H17ZM20 35H21v1H20ZM23 35H24v1H23ZM25 35H27v1H25ZM32 35H33v1H32ZM36 35H38v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H16v1H14ZM18 36H19v1H18ZM22 36H23v1H22ZM26 36H27v1H26ZM29 36H37v1H29ZM38 36H39v1H38ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H15v1H12ZM16 37H17v1H16ZM19 37H21v1H19ZM23 37H26v1H23ZM27 37H28v1H27ZM31 37H35v1H31ZM36 37H37v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H14v1H12ZM15 38H16v1H15ZM17 38H18v1H17ZM22 38H23v1H22ZM24 38H26v1H24ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM39 38H41v1H39ZM4 39H5v1H4ZM10 39H11v1H10ZM14 39H16v1H14ZM20 39H21v1H20ZM25 39H27v1H25ZM28 39H29v1H28ZM32 39H35v1H32ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H13v1H12ZM14 40H16v1H14ZM17 40H19v1H17ZM21 40H25v1H21ZM26 40H31v1H26ZM33 40H35v1H33ZM36 40H37v1H36ZM39 40H41v1H39Z"},"bilan":{"url":"https://gymnase.fredericjaccard.com/ia/apprendre_par_exemples.html#bilan","size":45,"path":"M4 4H11v1H4ZM13 4H15v1H13ZM16 4H20v1H16ZM21 4H22v1H21ZM27 4H28v1H27ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H15v1H14ZM18 5H19v1H18ZM20 5H22v1H20ZM24 5H25v1H24ZM29 5H32v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM16 6H17v1H16ZM19 6H21v1H19ZM25 6H26v1H25ZM27 6H29v1H27ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM15 7H17v1H15ZM21 7H22v1H21ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM15 8H16v1H15ZM17 8H18v1H17ZM19 8H20v1H19ZM21 8H26v1H21ZM27 8H28v1H27ZM29 8H30v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H16v1H12ZM17 9H19v1H17ZM21 9H22v1H21ZM24 9H25v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H20v1H14ZM21 11H24v1H21ZM25 11H26v1H25ZM27 11H29v1H27ZM31 11H33v1H31ZM4 12H5v1H4ZM6 12H11v1H6ZM15 12H16v1H15ZM19 12H21v1H19ZM26 12H27v1H26ZM28 12H33v1H28ZM34 12H39v1H34ZM4 13H5v1H4ZM6 13H7v1H6ZM8 13H9v1H8ZM11 13H12v1H11ZM13 13H14v1H13ZM15 13H17v1H15ZM18 13H20v1H18ZM21 13H23v1H21ZM24 13H26v1H24ZM27 13H29v1H27ZM32 13H34v1H32ZM35 13H36v1H35ZM38 13H40v1H38ZM6 14H7v1H6ZM10 14H11v1H10ZM13 14H14v1H13ZM16 14H18v1H16ZM19 14H21v1H19ZM23 14H24v1H23ZM25 14H26v1H25ZM28 14H36v1H28ZM37 14H41v1H37ZM4 15H6v1H4ZM7 15H8v1H7ZM12 15H13v1H12ZM17 15H18v1H17ZM19 15H20v1H19ZM23 15H27v1H23ZM31 15H34v1H31ZM40 15H41v1H40ZM7 16H8v1H7ZM9 16H11v1H9ZM13 16H14v1H13ZM16 16H18v1H16ZM19 16H24v1H19ZM26 16H31v1H26ZM33 16H35v1H33ZM36 16H41v1H36ZM5 17H7v1H5ZM11 17H13v1H11ZM17 17H19v1H17ZM20 17H21v1H20ZM22 17H25v1H22ZM27 17H28v1H27ZM30 17H31v1H30ZM32 17H34v1H32ZM35 17H36v1H35ZM6 18H7v1H6ZM8 18H11v1H8ZM12 18H14v1H12ZM16 18H20v1H16ZM22 18H23v1H22ZM25 18H26v1H25ZM30 18H33v1H30ZM34 18H38v1H34ZM39 18H41v1H39ZM5 19H6v1H5ZM7 19H10v1H7ZM11 19H12v1H11ZM13 19H14v1H13ZM16 19H17v1H16ZM19 19H20v1H19ZM23 19H27v1H23ZM28 19H29v1H28ZM30 19H31v1H30ZM35 19H37v1H35ZM39 19H41v1H39ZM4 20H6v1H4ZM7 20H8v1H7ZM10 20H12v1H10ZM14 20H15v1H14ZM17 20H18v1H17ZM19 20H20v1H19ZM22 20H25v1H22ZM26 20H32v1H26ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H41v1H38ZM4 21H6v1H4ZM8 21H10v1H8ZM11 21H13v1H11ZM14 21H15v1H14ZM16 21H22v1H16ZM25 21H26v1H25ZM27 21H28v1H27ZM30 21H31v1H30ZM32 21H36v1H32ZM39 21H40v1H39ZM4 22H7v1H4ZM8 22H11v1H8ZM12 22H13v1H12ZM21 22H22v1H21ZM24 22H25v1H24ZM29 22H30v1H29ZM31 22H33v1H31ZM37 22H38v1H37ZM39 22H41v1H39ZM6 23H7v1H6ZM8 23H10v1H8ZM11 23H13v1H11ZM14 23H15v1H14ZM17 23H18v1H17ZM20 23H21v1H20ZM25 23H27v1H25ZM31 23H35v1H31ZM40 23H41v1H40ZM5 24H6v1H5ZM10 24H11v1H10ZM13 24H14v1H13ZM17 24H18v1H17ZM20 24H22v1H20ZM26 24H35v1H26ZM36 24H37v1H36ZM38 24H39v1H38ZM4 25H5v1H4ZM9 25H10v1H9ZM13 25H15v1H13ZM18 25H19v1H18ZM20 25H24v1H20ZM27 25H28v1H27ZM32 25H33v1H32ZM37 25H38v1H37ZM5 26H8v1H5ZM9 26H11v1H9ZM13 26H17v1H13ZM18 26H22v1H18ZM25 26H27v1H25ZM28 26H30v1H28ZM31 26H34v1H31ZM35 26H38v1H35ZM39 26H41v1H39ZM6 27H7v1H6ZM9 27H10v1H9ZM11 27H13v1H11ZM14 27H15v1H14ZM17 27H20v1H17ZM21 27H23v1H21ZM24 27H26v1H24ZM27 27H29v1H27ZM30 27H32v1H30ZM33 27H34v1H33ZM35 27H37v1H35ZM4 28H5v1H4ZM6 28H11v1H6ZM12 28H13v1H12ZM16 28H17v1H16ZM18 28H21v1H18ZM26 28H27v1H26ZM28 28H30v1H28ZM31 28H32v1H31ZM33 28H37v1H33ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H6v1H4ZM7 29H10v1H7ZM11 29H12v1H11ZM13 29H14v1H13ZM15 29H16v1H15ZM17 29H18v1H17ZM19 29H20v1H19ZM21 29H23v1H21ZM24 29H26v1H24ZM27 29H28v1H27ZM32 29H33v1H32ZM35 29H36v1H35ZM37 29H38v1H37ZM4 30H5v1H4ZM6 30H8v1H6ZM10 30H12v1H10ZM13 30H16v1H13ZM18 30H21v1H18ZM22 30H24v1H22ZM28 30H29v1H28ZM30 30H32v1H30ZM33 30H34v1H33ZM35 30H41v1H35ZM4 31H5v1H4ZM8 31H10v1H8ZM11 31H12v1H11ZM13 31H15v1H13ZM18 31H20v1H18ZM23 31H27v1H23ZM30 31H32v1H30ZM33 31H37v1H33ZM40 31H41v1H40ZM4 32H5v1H4ZM10 32H12v1H10ZM15 32H16v1H15ZM18 32H20v1H18ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H27v1H26ZM29 32H31v1H29ZM32 32H39v1H32ZM12 33H13v1H12ZM15 33H18v1H15ZM20 33H21v1H20ZM22 33H26v1H22ZM27 33H28v1H27ZM29 33H30v1H29ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM14 34H16v1H14ZM17 34H18v1H17ZM19 34H21v1H19ZM22 34H23v1H22ZM25 34H26v1H25ZM29 34H31v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM14 35H17v1H14ZM18 35H19v1H18ZM20 35H21v1H20ZM23 35H24v1H23ZM25 35H27v1H25ZM32 35H33v1H32ZM36 35H38v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM15 36H16v1H15ZM17 36H19v1H17ZM22 36H23v1H22ZM26 36H27v1H26ZM29 36H37v1H29ZM38 36H39v1H38ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM15 37H16v1H15ZM18 37H21v1H18ZM25 37H26v1H25ZM27 37H28v1H27ZM31 37H35v1H31ZM36 37H37v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM14 38H15v1H14ZM16 38H17v1H16ZM22 38H23v1H22ZM25 38H26v1H25ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM39 38H41v1H39ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM15 39H17v1H15ZM18 39H19v1H18ZM20 39H21v1H20ZM23 39H27v1H23ZM28 39H29v1H28ZM32 39H35v1H32ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H16v1H12ZM21 40H25v1H21ZM26 40H31v1H26ZM33 40H35v1H33ZM36 40H37v1H36ZM39 40H41v1H39Z"},"resume":{"url":"https://gymnase.fredericjaccard.com/ia/apprendre_par_exemples.html#resume","size":45,"path":"M4 4H11v1H4ZM12 4H16v1H12ZM17 4H18v1H17ZM19 4H20v1H19ZM21 4H24v1H21ZM25 4H28v1H25ZM30 4H33v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM15 5H16v1H15ZM20 5H22v1H20ZM24 5H26v1H24ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM15 6H16v1H15ZM19 6H27v1H19ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H16v1H12ZM17 7H18v1H17ZM19 7H21v1H19ZM22 7H24v1H22ZM27 7H28v1H27ZM29 7H33v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM15 8H16v1H15ZM17 8H18v1H17ZM20 8H21v1H20ZM22 8H23v1H22ZM27 8H28v1H27ZM30 8H32v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H17v1H12ZM19 9H21v1H19ZM22 9H24v1H22ZM25 9H26v1H25ZM29 9H30v1H29ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H14v1H12ZM20 11H24v1H20ZM25 11H27v1H25ZM31 11H32v1H31ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H17v1H10ZM19 12H20v1H19ZM22 12H24v1H22ZM25 12H27v1H25ZM28 12H29v1H28ZM32 12H38v1H32ZM40 12H41v1H40ZM4 13H5v1H4ZM7 13H9v1H7ZM12 13H15v1H12ZM16 13H17v1H16ZM18 13H19v1H18ZM20 13H22v1H20ZM23 13H25v1H23ZM27 13H34v1H27ZM36 13H40v1H36ZM4 14H11v1H4ZM12 14H13v1H12ZM17 14H18v1H17ZM20 14H23v1H20ZM24 14H28v1H24ZM29 14H32v1H29ZM35 14H36v1H35ZM37 14H38v1H37ZM5 15H6v1H5ZM7 15H8v1H7ZM9 15H10v1H9ZM12 15H13v1H12ZM17 15H19v1H17ZM21 15H23v1H21ZM25 15H26v1H25ZM27 15H29v1H27ZM31 15H32v1H31ZM34 15H35v1H34ZM38 15H40v1H38ZM4 16H6v1H4ZM8 16H9v1H8ZM10 16H12v1H10ZM13 16H15v1H13ZM19 16H29v1H19ZM31 16H32v1H31ZM33 16H36v1H33ZM38 16H41v1H38ZM4 17H5v1H4ZM6 17H7v1H6ZM11 17H14v1H11ZM17 17H23v1H17ZM27 17H28v1H27ZM29 17H30v1H29ZM31 17H34v1H31ZM36 17H38v1H36ZM4 18H6v1H4ZM7 18H8v1H7ZM9 18H12v1H9ZM15 18H16v1H15ZM19 18H21v1H19ZM22 18H23v1H22ZM25 18H26v1H25ZM27 18H29v1H27ZM30 18H32v1H30ZM33 18H34v1H33ZM35 18H39v1H35ZM4 19H5v1H4ZM8 19H10v1H8ZM11 19H12v1H11ZM17 19H21v1H17ZM23 19H26v1H23ZM27 19H28v1H27ZM30 19H31v1H30ZM32 19H37v1H32ZM38 19H39v1H38ZM5 20H6v1H5ZM7 20H8v1H7ZM10 20H11v1H10ZM12 20H13v1H12ZM14 20H16v1H14ZM18 20H19v1H18ZM20 20H21v1H20ZM24 20H29v1H24ZM33 20H36v1H33ZM37 20H41v1H37ZM4 21H6v1H4ZM7 21H8v1H7ZM9 21H10v1H9ZM12 21H13v1H12ZM15 21H16v1H15ZM17 21H18v1H17ZM21 21H24v1H21ZM26 21H28v1H26ZM29 21H30v1H29ZM31 21H35v1H31ZM36 21H38v1H36ZM39 21H40v1H39ZM4 22H6v1H4ZM9 22H11v1H9ZM12 22H13v1H12ZM14 22H15v1H14ZM17 22H18v1H17ZM19 22H20v1H19ZM22 22H24v1H22ZM26 22H30v1H26ZM31 22H32v1H31ZM33 22H35v1H33ZM37 22H39v1H37ZM5 23H6v1H5ZM7 23H8v1H7ZM11 23H12v1H11ZM14 23H15v1H14ZM16 23H26v1H16ZM27 23H29v1H27ZM31 23H32v1H31ZM38 23H40v1H38ZM6 24H11v1H6ZM13 24H18v1H13ZM20 24H22v1H20ZM24 24H29v1H24ZM32 24H36v1H32ZM37 24H39v1H37ZM4 25H5v1H4ZM8 25H9v1H8ZM11 25H13v1H11ZM15 25H17v1H15ZM18 25H21v1H18ZM22 25H23v1H22ZM24 25H25v1H24ZM27 25H28v1H27ZM29 25H33v1H29ZM35 25H37v1H35ZM6 26H8v1H6ZM10 26H11v1H10ZM13 26H14v1H13ZM16 26H20v1H16ZM21 26H22v1H21ZM26 26H28v1H26ZM29 26H30v1H29ZM31 26H32v1H31ZM34 26H39v1H34ZM4 27H5v1H4ZM6 27H10v1H6ZM15 27H16v1H15ZM17 27H23v1H17ZM24 27H26v1H24ZM30 27H33v1H30ZM34 27H37v1H34ZM38 27H41v1H38ZM4 28H5v1H4ZM10 28H13v1H10ZM14 28H17v1H14ZM22 28H27v1H22ZM28 28H29v1H28ZM30 28H31v1H30ZM33 28H35v1H33ZM37 28H39v1H37ZM40 28H41v1H40ZM4 29H5v1H4ZM6 29H7v1H6ZM8 29H9v1H8ZM11 29H14v1H11ZM20 29H22v1H20ZM23 29H25v1H23ZM26 29H28v1H26ZM29 29H33v1H29ZM36 29H37v1H36ZM6 30H13v1H6ZM14 30H16v1H14ZM20 30H22v1H20ZM24 30H25v1H24ZM26 30H28v1H26ZM30 30H33v1H30ZM34 30H38v1H34ZM9 31H10v1H9ZM11 31H15v1H11ZM18 31H19v1H18ZM21 31H23v1H21ZM24 31H26v1H24ZM27 31H29v1H27ZM30 31H33v1H30ZM35 31H37v1H35ZM38 31H39v1H38ZM4 32H6v1H4ZM8 32H12v1H8ZM14 32H15v1H14ZM18 32H20v1H18ZM21 32H22v1H21ZM23 32H27v1H23ZM31 32H37v1H31ZM38 32H39v1H38ZM12 33H14v1H12ZM16 33H18v1H16ZM19 33H23v1H19ZM27 33H28v1H27ZM30 33H31v1H30ZM32 33H33v1H32ZM36 33H37v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM12 34H13v1H12ZM14 34H17v1H14ZM18 34H20v1H18ZM22 34H23v1H22ZM25 34H26v1H25ZM27 34H31v1H27ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H14v1H13ZM15 35H16v1H15ZM23 35H24v1H23ZM25 35H26v1H25ZM27 35H29v1H27ZM32 35H33v1H32ZM36 35H40v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H15v1H12ZM16 36H18v1H16ZM19 36H21v1H19ZM23 36H27v1H23ZM32 36H39v1H32ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM13 37H15v1H13ZM16 37H18v1H16ZM22 37H23v1H22ZM27 37H28v1H27ZM29 37H31v1H29ZM32 37H36v1H32ZM37 37H38v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM15 38H16v1H15ZM19 38H20v1H19ZM21 38H22v1H21ZM24 38H28v1H24ZM30 38H31v1H30ZM33 38H35v1H33ZM38 38H39v1H38ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM15 39H18v1H15ZM19 39H23v1H19ZM24 39H26v1H24ZM27 39H28v1H27ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H15v1H12ZM16 40H17v1H16ZM18 40H19v1H18ZM21 40H23v1H21ZM25 40H29v1H25ZM31 40H32v1H31ZM33 40H36v1H33ZM37 40H38v1H37ZM39 40H41v1H39Z"}};
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[0])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[1])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[2]:T().phrases[3])}
+}
+
+const head=(label,title,desc='')=>tag(label)+`<h2>${title}</h2>${desc?`<p>${desc}</p>`:''}`;
+const help=(key,name,value)=>`<details data-help="${key}" ${s.open[key]?'open':''}><summary>${icon('light')}${name}</summary><div class="info">${value}</div></details>`;
+const hint=(k,v)=>help(k,T().phrases[4],v);
+function ask(num,question,options,answer,ok,why){
+ const val=s.answers[num];
+ return `<div class="ask"><h3>${question}</h3><div class="answers">${options.map((opt,j)=>pick('answer-'+num+'-'+j,opt,val===j)).join('')}</div>
+ ${val==null?'':msg(val===answer?ok:why,val===answer)}</div>`;
+}
+
+const jersey=(v)=>`<svg viewBox="0 0 152 140" class="jersey" aria-hidden="true" fill="none" stroke-linejoin="round">
+ <path d="M54 12L31 20L7 68L30 80L42 59V126H110V59L122 80L145 68L121 20L98 12Q76 26 54 12Z" fill="${v==='S'?'var(--mint)':'var(--soft)'}" stroke="var(--green)" stroke-width="3"/>
+ <path d="M54 12Q76 56 98 12M42 108H110M12 57L35 69M117 69L140 57" stroke="${v==='S'?'var(--green)':'var(--accent)'}" stroke-width="6"/>
+ <text x="76" y="88" font-size="48">${v}</text></svg>`;
+
+// Les trois premiers objets alimentent le choix de la règle. Le quatrième reste hors entraînement.
+const pieces=[{round:true,green:true,label:'A'},{round:false,green:false,label:'B'},
+ {round:true,green:false,label:'A'},{round:false,green:true,label:'B'}];
+function classify(i,rule){return pieces[i][rule===0?'round':'green']?'A':'B'}
+function scores(count){
+ if(count!==2&&count!==3)throw Error('Training set');
+ return [0,1].map(rule=>pieces.slice(0,count).filter((p,i)=>classify(i,rule)===p.label).length);
+}
+const thresholds=[6,8,10];
+const samples=[[6,true],[12,false],[9,true],[7,true],[9,false]];
+const passes=(w,t)=>w<=t;
+function trainThreshold(n=0){
+ const data=samples.slice(0,2);
+ if(n)data.push(samples[n+1]);
+ const scores=thresholds.map(t=>data.filter(([w,y])=>passes(w,t)===y).length);
+ const max=Math.max(...scores),best=thresholds.filter((t,i)=>scores[i]===max);
+ return {data,scores,best,threshold:Math.min(...best)}
+}
+// Une égalité à la limite du groupe ne change le résultat que si les étiquettes diffèrent.
+const points=[[2,'D'],[4,'T'],[7,'D']];
+function vote(x,k){
+ const ranked=points.map(([p,y])=>({p,y,d:Math.abs(p-x)})).sort((a,b)=>a.d-b.d||a.p-b.p);
+ const limit=ranked[k-1].d,edge=ranked.filter(r=>r.d===limit);
+ const cut=k<ranked.length&&ranked[k].d===limit,unclear=cut&&new Set(edge.map(r=>r.y)).size>1;
+ const selected=unclear?ranked.filter(r=>r.d<limit):ranked.slice(0,k);
+ const d=selected.filter(r=>r.y==='D').length,t=selected.length-d;
+ return {ranked,limit,cut,unclear,selected,d,t,result:unclear?'edge':d===t?'tie':d>t?'D':'T'};
+}
+function neighbourCode(x,k,en){
+ const text=`donnees = [(2, "D"), (4, "T"), (7, "D")]
+x, k = ${x}, ${k}
+ordre = sorted(donnees, key=lambda p: abs(p[0] - x))
+limite = abs(ordre[k-1][0] - x)
+bord = [y for p, y in ordre if abs(p-x) == limite]
+coupe = k < len(ordre) and abs(ordre[k][0] - x) == limite
+if coupe and len(set(bord)) > 1:
+    print("distance")
+else:
+    disques = sum(y == "D" for p, y in ordre[:k])
+    triangles = k - disques
+    if disques == triangles:
+        print("votes")
+    elif disques > triangles:
+        print("D")
+    else:
+        print("T")`;
+ if(!en)return text;
+ return text.replaceAll('donnees','data').replaceAll('ordre','order').replaceAll('limite','limit').replaceAll('bord','edge').replaceAll('coupe','cut').replaceAll('disques','discs');
+}
+
+const stages=()=>T().stages[section-1];
+function limit(){
+ if(section===1)return s.shown?2:s.guess!=null?1:0;
+ if(section===2)return s.trained?2:1;
+ if(section===3)return s.tried?2:s.answers[6]!=null?1:0;
+ return 0
+}
+function heading(){
+ const i=s.stage[section];
+ return `<div class="tpHead"><div class="taskTabs">${stages().map((v,j)=>btn('stage-'+j,`<span>${j+1}</span>${v}`,i===j?'selected':'','','aria-pressed="'+(i===j)+'" '+(j>limit()?'disabled':''))).join('')}</div>
+ ${btn('reset',T().phrases[5],'plain','reset')}</div>`
+}
+const choose=(a,labels,value)=>`<div class="answers">${labels.map((v,i)=>pick(a+'-'+i,v,i===value)).join('')}</div>`;
+const panel=(left,right,style='')=>`<div class="sides ${style}"><section>${left}</section><section>${right}</section></div>`;
+const below=txt=>`<div class="lower">${txt}</div>`;
+function warmup(){
+ const step=s.answers[0]===0,done=step&&s.answers[1]===1;
+ const heights=done?[150,158,160,170]:[150,158,170];
+ const art=`<div class="rack"><div class="railLine"></div>${heights.map(h=>`<div class="shirt ${h===158?'ted':''}"><div class="hanger"></div>${jersey(h===158?(done?'M':step?'S':'?'):h===150?'S':'M')}<b>${h} cm</b><span>${h===158?'Sam':h===160?T().phrases[6]:T().phrases[7]}</span></div>`).join('')}</div>`;
+ return panel(head(T().phrases[8],T().phrases[9],T().phrases[10])+
+ ask(0,T().phrases[11],['S','M',T().phrases[12]],0,T().phrases[13],T().phrases[14]),
+ art,'introExamples')+
+ (step?below(ask(1,T().phrases[15],['S','M',T().phrases[16]],1,T().phrases[17],T().phrases[18])):'')+
+ help('glossary',T().phrases[19],T().phrases[20]);
+}
+function piece(i,lab='?'){
+ const p=pieces[i];
+ return `<div class="piece"><i aria-hidden="true" class="${p.round?'round':''} ${p.green?'green':'orange'}"></i><span>${T().objects[i]}</span><b>${lab}</b></div>`
+}
+function ruleChart(n){
+ return `<table class="truth rules"><thead><tr><th>${T().phrases[21]}</th><th>${T().phrases[22]}</th><th>${T().phrases[23]}</th></tr></thead><tbody>${scores(n).map((score,i)=>`<tr class="${n===3&&score===3?'current':''}"><td>${T().rules[i]}</td><td>${score} / ${n}</td><td>${classify(2,i)}</td></tr>`).join('')}</tbody></table>`
+}
+function classification(){
+ const phase=s.stage[1],title=heading();
+ if(!phase){
+  const messages=[T().phrases[24],T().phrases[25],T().phrases[26]];
+  return title+panel(head(T().phrases[27],T().phrases[28],T().phrases[29])+
+  choose('guess',['A','B',T().phrases[30]],s.guess)+(s.guess==null?'':msg(messages[s.guess])),
+  `<div class="objects">${piece(0,'A')+piece(1,'B')+piece(2)}</div>`+(s.guess!=null?ruleChart(2):''))+
+  hint('m1a',T().phrases[31]);
+ }
+ if(phase===1){
+  const question=head(T().phrases[32],T().phrases[33],T().phrases[34]);
+  const why=s.candidate===2?msg(T().phrases[35]):s.candidate==null?'':msg(T().phrases[36],false);
+  return title+panel(question+(s.shown?msg(T().phrases[37]):choose('candidate',T().objects.slice(0,3),s.candidate)+why+
+   (s.candidate===2?`<div class="actions">${btn('show',T().phrases[38],'primary','show')}</div>`:'')),
+   `<div class="objects compact">${piece(0,'A')+piece(1,'B')+piece(2,s.shown?'A':'?')}</div>${ruleChart(s.shown?3:2)}`)+
+   (s.shown?below(ask(2,T().phrases[39],[T().phrases[40],T().phrases[41],T().phrases[42]],1,T().phrases[43],T().phrases[44])):'');
+ }
+ return title+panel(head(T().phrases[45],T().phrases[46],T().phrases[47])+
+ choose('held',['A','B'],s.held)+`<div class="actions">${btn('check',T().phrases[48],'primary','check',s.held==null?'disabled':'')}</div>`+
+ (s.checked?msg(s.held===1?T().phrases[49]:T().phrases[50],s.held===1):''),
+ `<div class="objects solo">${piece(3,s.checked?'B':'?')}</div>${ruleChart(3)}<p class="fine">${T().phrases[51]}</p>`)+
+ (s.checked?below(ask(9,T().phrases[52],T().rules,1,T().phrases[53],T().phrases[54])):'')+
+ help('m1test',T().phrases[55],T().phrases[56]);
+}
+
+function parcelDiagram(w,tmax){
+ const unit=30,hw=w*unit/2,gate=tmax*unit/2,ok=passes(w,tmax);
+ const status=ok?T().phrases[57]:T().phrases[58];
+ return `<svg class="parcel" viewBox="0 0 500 294" role="img" aria-label="${w} cm · ${tmax} cm · ${status}">
+ <path d="M23 231h454" stroke="var(--green)" stroke-width="5"/>
+ ${Array.from({length:13},(_,i)=>`<circle cx="${40+i*35}" cy="248" r="10" fill="var(--mint)" stroke="var(--green)" stroke-width="2"/>`).join('')}
+ <g fill="var(--mint)" stroke="var(--green)" stroke-width="3">
+ <path d="M${250-gate-18} 227V66H${250+gate+18}V227h-18V84H${250-gate}V227Z"/></g>
+ <g stroke="var(--green)" stroke-width="2" fill="none"><path d="M${250-gate} 40v20m0 -10h${gate*2}m0 -10v20"/></g>
+ <text x="250" y="30" font-size="21">${T().phrases[59]} · ${tmax} cm</text>
+ <g transform="translate(${250-hw} 111)">
+ <rect width="${hw*2}" height="115" rx="5" fill="var(--soft)" stroke="var(--accent)" stroke-width="3"/>
+ <path d="M${hw-14} 0v29l14 -7 14 7V0" fill="var(--accent)"/>
+ <text x="${hw}" y="67" font-size="26">${w} cm</text>
+ <path d="M10 96h${hw*2-20}M10 90v12M${hw*2-10} 90v12" stroke="var(--accent)" stroke-width="3"/></g>
+ ${ok?'':[-1,1].map(side=>`<path d="M${250+side*gate} 93V228" stroke="var(--error)" stroke-width="4" stroke-dasharray="6 5"/>`).join('')}
+ <text x="250" y="285" font-size="21">${w} ${ok?'≤':'&gt;'} ${tmax} · ${status}</text></svg>`
+}
+function scoreTable(index,visible=true){
+ const result=trainThreshold(index);
+ return `<table class="truth compactTable"><thead><tr><th>${T().phrases[60]}</th><th>${T().phrases[61]}</th>${thresholds.map(v=>`<th>${v} cm</th>`).join('')}</tr></thead>
+ <tbody>${result.data.map(([w,y])=>`<tr><td>${w} cm</td><td>${y?T().phrases[62]:T().phrases[63]}</td>${thresholds.map(v=>`<td>${visible?(passes(w,v)===y?'✓':'×'):'?'}</td>`).join('')}</tr>`).join('')}
+ <tr class="current"><th colspan="2">${T().phrases[64]}</th>${result.scores.map(n=>`<td>${visible?n+' / '+result.data.length:'?'}</td>`).join('')}</tr></tbody></table>`
+}
+function parcels(){
+ const n=s.stage[2],title=heading();
+ if(!n){
+  return title+panel(head(T().phrases[65],T().phrases[66],T().phrases[67])+
+  `<h3>${T().phrases[68]}</h3><div class="answers">${thresholds.map(v=>pick('manual-'+v,v+' cm',s.manual===v)).join('')}</div>
+  <h3>${T().phrases[69]}</h3><div class="answers">${[6,8,9,10,12].map(v=>pick('width-'+v,v+' cm',s.width===v)).join('')}</div>`,
+  parcelDiagram(s.width,s.manual)+
+  `<div class="goals">${[8,9].map(w=>goal(s.bounds.includes(w),w+' cm · '+(w===8?T().phrases[70]:T().phrases[71]))).join('')}</div>`)+
+  (s.bounds.length===2?msg(T().phrases[72]):hint('m2a',T().phrases[73]));
+ }
+ if(n===1){
+  return title+panel(head(T().phrases[74],T().phrases[75],T().phrases[76])+
+  ask(3,T().phrases[77],['6 cm','8 cm','10 cm'],0,T().phrases[78],T().phrases[79]),
+  `<h3>${T().phrases[80]}</h3>${scoreTable(0,s.trained)}
+  ${s.trained?`<div class="selection">${T().phrases[81]} · 6 cm</div><p>${T().phrases[82]}</p>`:`<div class="actions">${btn('train',T().phrases[83],'primary','play',s.answers[3]==null?'disabled':'')}</div>`}`)+
+  (s.trained?below(ask(4,T().phrases[84],['6 cm','8 cm','10 cm'],2,T().phrases[85],T().phrases[86])):'');
+ }
+ const r=trainThreshold(s.extra);
+ return title+panel(head(T().phrases[87],T().phrases[88],T().phrases[89])+
+ choose('extra',[T().phrases[90],T().phrases[91],T().phrases[92],T().phrases[93]],s.extra)+
+ `<p class="fine">${T().phrases[94]}</p>`,
+ scoreTable(s.extra)+`<div class="selection">${T().phrases[95]} · ${r.threshold} cm</div><p class="fine">${r.best.length===1?T().phrases[96]:T().phrases[97]+' · '+r.best.join(', ')+' cm. '+T().phrases[98]}</p>`)+
+ below(ask(5,T().phrases[99],[T().phrases[100],T().phrases[101],T().phrases[102]],1,T().phrases[103],T().phrases[104]))+
+ help('m2code',T().phrases[105],`<p>${T().phrases[106]}</p><pre>${esc(parcelCode(s.extra,lang==='en'))}</pre>`);
+}
+function parcelCode(index,en){
+ const code=`exemples = [${trainThreshold(index).data.map(([w,y])=>'('+w+', '+(y?'True':'False')+')').join(', ')}]
+meilleur = -1
+for seuil in [6, 8, 10]:
+    score = 0
+    for largeur, admis in exemples:
+        if (largeur <= seuil) == admis:
+            score += 1
+    if score > meilleur:
+        meilleur = score
+        choix = seuil
+print(choix)`;
+ return en?code.replaceAll('exemples','examples').replaceAll('meilleur','best').replaceAll('seuil','threshold').replaceAll('largeur','width').replaceAll('admis','accepted').replaceAll('choix','choice'):code;
+}
+
+const goal=(done,label)=>`<span class="${done?'met':''}">${done?'✓':'○'} ${label}</span>`;
+const mark=y=>y==='D'?T().phrases[107]:T().phrases[108];
+const verdict=y=>y==='tie'?T().phrases[109]:y==='edge'?T().phrases[110]:mark(y);
+function voteVisual(x,k,show=true){
+ const m=vote(x,k),X=n=>34+n*54;
+ const label=T().phrases[111]+' '+fmt(x);
+ return `<svg class="neighbours" viewBox="0 0 554 245" role="img" aria-label="${label}">
+ <path d="M22 137H532" stroke="var(--green)" stroke-width="3"/>
+ ${Array.from({length:19},(_,i)=>`<path d="M${X(i/2)} 131v${i%2?8:14}" stroke="var(--green)" stroke-width="2"/>${i%2?'':`<text x="${X(i/2)}" y="168" font-size="19">${i/2}</text>`}`).join('')}
+ ${m.ranked.map(({p,y,d})=>{
+ const selected=show&&m.selected.some(r=>r.p===p),tied=show&&m.cut&&m.limit===d;
+ return `<g transform="translate(${X(p)},0)">
+ <path d="M0 93V137" stroke="var(--green)" stroke-width="2"/>
+ ${selected||tied?`<circle cy="67" r="37" fill="var(--mint)" stroke="var(--green)" stroke-width="2.5" ${tied?'stroke-dasharray="5 5"':''}/>`:''}
+ ${y==='D'?'<circle cy="67" r="23" fill="var(--green)"/>':'<path d="M0 40L27 89H-27Z" fill="var(--accent)" stroke-linejoin="round"/>'}
+ ${show?`<text y="21" font-size="20">d = ${fmt(d)}</text>`:''}
+ </g>`}).join('')}
+ <path d="M${X(x)} 180l-10 16h20z" fill="var(--accent)"/>
+ <rect x="${X(x)-32}" y="198" width="64" height="39" rx="11" fill="var(--soft)" stroke="var(--accent)" stroke-width="2"/>
+ <text x="${X(x)}" y="225" font-size="22">${fmt(x)}</text></svg>`
+}
+function voteFacts(x,k){
+ const m=vote(x,k);
+ const why=m.unclear?T().phrases[112]:m.cut?
+ T().phrases[113]:
+ m.result==='tie'?T().phrases[114]:
+ T().phrases[115];
+ return `<table class="truth"><thead><tr><th>${T().phrases[116]}</th><th>${T().phrases[117]}</th><th>${T().phrases[118]}</th></tr></thead><tbody>
+ ${m.ranked.map(r=>{const picked=m.selected.includes(r);return `<tr class="${picked?'current':''}"><td>${r.p}</td><td>|${fmt(x)} − ${r.p}| = ${fmt(r.d)}</td><td>${m.unclear&&r.d===m.limit?'?':picked?mark(r.y):'—'}</td></tr>`}).join('')}</tbody></table>
+ <div class="selection" aria-live="polite">${verdict(m.result)}${m.unclear?'':' · '+T().phrases[119]+' '+m.d+' / '+k+' · '+T().phrases[120]+' '+m.t+' / '+k}</div>
+ <p class="fine">${why}</p>`
+}
+function targetList(){
+ const tasks=[['edge',T().phrases[121]],['tie',T().phrases[122]]];
+ return `<div class="goals">${tasks.map(([type,label])=>{
+  const o=s.seen.find(v=>v.type===type);
+  return o?btn('replay-'+type,`${label}<small>${T().phrases[123]} · x = ${fmt(o.x)} · k = ${o.k}</small>`,'met','check'):goal(false,label);
+ }).join('')}</div>`+(s.seen.length===2?msg(T().phrases[124]):'')
+}
+function neighbours(){
+ const phase=s.stage[3],title=heading(),options=[mark('D'),mark('T'),T().phrases[125]];
+ if(!phase){
+  const answered=s.answers[6]!=null;
+  return title+panel(head(T().phrases[126],T().phrases[127],T().phrases[128])+
+  ask(6,T().phrases[129],options,1,T().phrases[130],T().phrases[131]),
+  voteVisual(5,1,answered)+(answered?voteFacts(5,1):`<p class="fine">${T().phrases[132]}</p>`))+
+  hint('m3first',T().phrases[133]);
+ }
+ if(phase===1){
+  return title+panel(head(T().phrases[134],T().phrases[135],T().phrases[136])+
+  choose('answer-7',options,s.answers[7])+
+  `<div class="actions">${btn('try',T().phrases[137],'primary','check',s.answers[7]==null?'disabled':'')}</div>`+
+  (s.tried?msg(T().phrases[138],s.answers[7]===0):''),
+  voteVisual(5,3,s.tried)+(s.tried?`<div class="selection">${mark('D')} · 2 / 3 &nbsp; ${mark('T')} · 1 / 3</div>`:`<p class="fine">${T().phrases[139]}</p>`))+
+  (s.tried?below(ask(8,T().phrases[140],[T().phrases[141],T().phrases[142],T().phrases[143]],1,T().phrases[144],T().phrases[145])):'');
+ }
+ return title+`<div class="tpHead"><h2>${T().phrases[146]}</h2>${btn('origin',T().phrases[147],'plain','reset')}</div>`+
+ panel(`<div id="exploration">${voteVisual(s.x,s.k)}</div>
+ <div class="param"><label for="position">${T().phrases[148]}</label><div class="adjust">${tool('shift-0',T().phrases[149],'minus')}<input type="range" min="0" max="9" step=".5" value="${s.x}" id="position">${tool('shift-1',T().phrases[150],'plus')}</div><output id="readX" for="position">${fmt(s.x)}</output></div>
+ <div class="answers kchoice"><b>${T().phrases[151]}</b>${[1,2,3].map(k=>pick('count-'+k,k+'',s.k===k)).join('')}</div>`,
+ `<div id="voteFacts">${voteFacts(s.x,s.k)}</div>`)+
+ `<p class="fine">${T().phrases[152]}</p><div id="targets">${targetList()}</div>`+
+ hint('m3hint',T().phrases[153])+
+ help('m3code',T().phrases[154],`<p>${T().phrases[155]}</p><pre id="python">${esc(neighbourCode(s.x,s.k,lang==='en'))}</pre><div class="actions">${btn('copy',T().phrases[156],'outline','copy')}</div>`);
+}
+
+const questions=()=>T().review;
+function summary(){
+ return `<section class="tpSheet">
+ ${head(T().phrases[157],T().title)}
+ <p>${T().phrases[158]}</p>
+ <h3>1. ${T().phrases[159]}</h3>
+ <div class="objects compact">${piece(0,'A')+piece(1,'B')+piece(2,'A')}</div>
+ <p>${T().phrases[160]}</p>
+ <h3>2. ${T().phrases[161]}</h3>
+ <p>${T().phrases[162]}</p>
+ <table class="truth summaryTable"><thead><tr><th>${T().phrases[163]}</th><th>6 cm</th><th>8 cm</th><th>10 cm</th><th>${T().phrases[164]}</th></tr></thead><tbody>
+ ${[0,1].map(i=>{const r=trainThreshold(i);return `<tr><td>${i?T().phrases[165]:T().phrases[166]}</td>${r.scores.map(v=>`<td>${v} / ${r.data.length}</td>`).join('')}<td>${r.threshold} cm</td></tr>`}).join('')}</tbody></table>
+ <h3>3. ${T().phrases[167]}</h3>
+ <div class="recapPlot">${voteVisual(5,3)}
+ <p>${T().phrases[168]}</p></div>
+ <p>${T().phrases[169]}</p></section>`;
+}
+
+function review(){
+ return `<div class="tpHead"><h2>${T().phrases[170]}</h2>${btn('print',T().phrases[171],'outline','print')}</div>
+ <p class="wide">${T().phrases[172]}</p>
+ ${questions().map(([name,q,key],i)=>`<section class="reflect"><h3>${i+1}. ${name}</h3><label for="reflection${i}">${q}</label>
+ <textarea id="reflection${i}" data-text="${i}" rows="3" maxlength="480">${esc(s.notes[i])}</textarea>
+ ${help('review'+i,T().phrases[173],esc(key))}</section>`).join('')}`;
+}
+
+function printPages(blank=false){
+ $('printOnly').innerHTML=summary()+`<div class="tpReview"><h2>${T().phrases[174]}</h2><p>${T().phrases[175]} ________________________ &nbsp; Date ______________</p>
+ ${questions().map(([name,q],i)=>`<h3>${i+1}. ${name}</h3><p>${q}</p><div class="writeHere${blank||!s.notes[i].trim()?' ruled':''}">${blank||!s.notes[i].trim()?'<span class="line"></span>'.repeat(4):esc(s.notes[i].trim().replace(/\s+/g,' '))}</div>`).join('')}</div>`;
+}
+function summaryPage(){
+ return `<div class="actions printActions">${btn('print',T().phrases[176],'primary','print')+btn('blank',T().phrases[177],'outline','print')}</div>`+summary();
+}
+function dialogContent(k){
+ let title,inner;
+ if(k==='erase'){
+  title=T().phrases[178];
+  inner=`<p>${T().phrases[179]}</p><div class="actions">${btn('close',T().phrases[180])+btn('clear',T().phrases[181],'primary')}</div>`
+ }else if(k==='qr'){
+  title=T().nav[section];
+  const {url,size,path}=codes[routes[section]];
+  inner=`<div class="qrBox"><svg shape-rendering="crispEdges" viewBox="0 0 ${size} ${size}" role="img" aria-label="${url}"><rect width="${size}" height="${size}" fill="white"/><path d="${path}" fill="black"/></svg><p class="qrAddress">${url}</p>
+  ${location.href.split('#')[0]===url.split('#')[0]?'':`<small>${T().phrases[182]}</small>`}</div>`;
+ }else{
+  title=T().phrases[183];
+  inner=`<p>${T().phrases[184]}</p>
+  <div class="actions">${btn('window',T().phrases[185],'primary','open')}</div>
+  <details><summary>${T().phrases[186]}</summary>${presenter()}</details>`;
+ }
+ $('popup').innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[187],'close')}</div>`+inner;
+ $('popup').showModal()
+}
+function presenter(){
+ const [title,task,key]=T().notes[section];
+ return `<div class="presenter"><strong>${T().nav[section]} ${times[section]?'· '+times[section]+' min':''}</strong><h2>${title}</h2><p>${task}</p><hr><p>${key}</p></div>`;
+}
+
+let lang=startLanguage(),section=0,teacher=false,notesWindow=null,noticeTimer,blank=false;
+const routes=['rappel','classification','programmer','voisins','bilan','resume'],times=[5,20,25,30,10,0];
+const key='fj-tp-exemples-v1';
+function fresh(){
+ return {section:0,answers:[],open:{},notes:['','',''],stage:[0,0,0,0],
+  guess:null,candidate:null,shown:false,held:null,checked:false,
+  manual:6,width:8,bounds:[],trained:false,extra:0,compared:false,
+  x:5,k:1,seen:[],tried:false};
+}
+let s=fresh(),saved=null,canSave=true;
+function restore(){
+ try{
+  const d=JSON.parse(localStorage.getItem(key));
+  if(!d)return;
+  const int=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
+  if(int(d.section,0,5)&&d.stage.length===4&&d.stage.every(n=>int(n,0,2))&&
+    d.notes.length===3&&d.notes.every(v=>typeof v==='string'&&v.length<=480)&&d.open&&Array.isArray(d.answers)&&
+    [d.guess,d.candidate].every(v=>v==null||int(v,0,2))&&[null,0,1].includes(d.held)&&
+    thresholds.includes(d.manual)&&int(d.width,4,12)&&int(d.extra,0,3)&&Array.isArray(d.bounds)&&
+    int(d.k,1,3)&&int(d.x*2,0,18)&&Array.isArray(d.seen)&&d.seen.every(v=>int(v.k,1,3)&&int(v.x*2,0,18)&&['edge','tie'].includes(v.type)))s={...s,...d};
+ }catch{canSave=false}
+}
+function save(){
+ if(teacher)return;
+ s.section=section;
+ try{localStorage.setItem(key,JSON.stringify(s))}catch{canSave=false}
+}
+function showNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.title=T().phrases[188];doc.documentElement.lang=lang;
+  doc.body.innerHTML='<style>body{background:#FBFAF6;color:#20241F;font:20px/1.45 sans-serif;padding:4%}strong,h2{color:#155E4C}</style>'+presenter();
+ }catch{}
+}
+function completed(){
+ return [s.answers[0]===0&&s.answers[1]===1,
+  s.shown&&s.checked&&s.held===1&&s.answers[2]===1,
+  s.bounds.length===2&&s.trained&&s.compared&&s.answers[3]===0&&s.answers[4]===2&&s.answers[5]===1,
+  s.tried&&s.answers[6]===1&&s.answers[7]===0&&s.answers[8]===1&&s.seen.some(v=>v.type==='tie')&&s.seen.some(v=>v.type==='edge'),
+  s.notes.every(v=>v.trim())];
+}
+function parts(){
+ const complete=completed();
+ $('nav').innerHTML=T().nav.map((v,i)=>btn('go-'+i,v+(complete[i]&&!teacher?' ✓':''),'tab',['light','sliders','swap','play','edit','summary'][i],i===section?'aria-current="page"':'')).join('');
+}
+function render(top=false){
+ save();
+ document.body.classList.toggle('project',teacher);
+ $('teacher').className=teacher?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teacher));
+ $('teacher').innerHTML=icon('screen')+(teacher?T().phrases[189]:T().phrases[190]);
+ parts();
+ $('instruction').innerHTML=icon('light',21)+`<span>${T().tips[section]}</span>`+
+ (teacher?btn('qr','QR','plain','qr')+btn('notes',T().phrases[191],'plain','note'):'');
+ const title=[T().phrases[192],'Mission 1','Mission 2','Mission 3',T().phrases[193],T().phrases[194]][section];
+ $('main').innerHTML=`<article class="mission page${section}"><div class="chapter"><strong>${title}</strong> ${times[section]?`<span>${times[section]} min</span>`:''}</div>${[warmup,classification,parcels,neighbours,review,summaryPage][section]()}</article>`;
+ const mission=section>0&&section<4,pos=s.stage[section];
+ const next=mission&&pos<2?btn('stage-'+(pos+1),stages()[pos+1]+icon('next'),'primary','',pos<limit()?'':'disabled'):
+  section<5?btn('go-'+(section+1),T().nav[section+1]+icon('next'),'primary'):btn('go-0',T().phrases[195],'primary','reset');
+ $('bar').innerHTML=`<div class="tpFooter">${section?btn(mission&&pos?'stage-'+(pos-1):'go-'+(section-1),T().phrases[196],'outline','back'):''}
+ ${teacher?btn('resetDemo',T().phrases[197],'plain','reset'):btn('erase',T().phrases[198],'plain','reset')}${next}</div>
+ ${!canSave?`<p>${T().phrases[199]}</p>`:''}`;
+ showNotes();
+ if(top){window.scrollTo(0,0);$('main').focus({preventScroll:true})}
+}
+function navigate(i){
+ section=i;
+ if(!teacher)try{history.replaceState(null,'','#'+routes[section])}catch{}
+ render(true);
+}
+function switchTeacher(){
+ if(!teacher){save();saved=s;s=fresh();teacher=true}
+ else{s=saved;section=s.section;teacher=false}
+ render(true);
+}
+function rememberVote(){
+ const v=vote(s.x,s.k);
+ if(v.result==='tie'||v.result==='edge'){
+  s.seen=s.seen.filter(o=>o.type!==v.result);
+  s.seen.push({type:v.result,x:s.x,k:s.k});
+ }
+}
+function refreshVote(){
+ $('exploration').innerHTML=voteVisual(s.x,s.k);
+ $('voteFacts').innerHTML=voteFacts(s.x,s.k);
+ $('targets').innerHTML=targetList();
+ $('position').value=s.x;$('readX').textContent=fmt(s.x);
+ $('python').textContent=neighbourCode(s.x,s.k,lang==='en');
+ parts();save()
+}
+function action(a){
+ const [k,j,z]=a.split('-'),i=+j;
+ if($('popup').open)$('popup').close();
+ switch(k){
+ case 'go':return navigate(i);
+ case 'qr':case 'notes':case 'erase':return dialogContent(k);
+ case 'close':return;
+ case 'window':notesWindow=window.open('','tp-examples-notes','width=540,height=650,scrollbars=yes,resizable=yes');if(!notesWindow)notice(T().phrases[200]);return showNotes();
+ case 'clear':case 'resetDemo':s=fresh();return navigate(0);
+ case 'stage':if(i>limit())return;s.stage[section]=i;return render(true);
+ case 'reset':{
+  const old=s,defaults=fresh();
+  const fields=[[],['guess','candidate','shown','held','checked'],['manual','width','bounds','trained','extra','compared'],['x','k','seen','tried']][section];
+  for(const f of fields)old[f]=defaults[f];
+  for(const n of [[0,1],[2,9],[3,4,5],[6,7,8]][section])s.answers[n]=null;
+  s.stage[section]=0;
+  for(const key of Object.keys(s.open))if(key.startsWith('m'+section))delete s.open[key];
+  return render(true)
+ }
+ case 'answer':s.answers[i]=+z;if(i===7)s.tried=false;break;
+ case 'guess':s.guess=i;break;
+ case 'candidate':s.candidate=i;break;
+ case 'show':s.shown=true;break;
+ case 'held':s.held=i;s.checked=false;break;
+ case 'check':s.checked=true;break;
+ case 'manual':s.manual=i;break;
+ case 'width':s.width=i;break;
+ case 'train':s.trained=true;break;
+ case 'extra':s.extra=i;if(i===1)s.compared=true;break;
+ case 'count':s.k=i;rememberVote();break;
+ case 'replay':{const o=s.seen.find(v=>v.type===j);if(o){s.x=o.x;s.k=o.k}break}
+ case 'try':s.tried=true;break;
+ case 'shift':s.x=Math.max(0,Math.min(9,s.x+(i===1?.5:-.5)));rememberVote();return refreshVote();
+ case 'origin':s.x=5;s.k=1;break;
+ case 'copy':return copyCode();
+ case 'print':case 'blank':blank=k==='blank';printPages(blank);window.print();return;
+ default:return;
+ }
+ if((k==='manual'||k==='width')&&s.manual===8&&[8,9].includes(s.width)&&!s.bounds.includes(s.width))s.bounds.push(s.width);
+ render();
+}
+$('teacher').onclick=switchTeacher;
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ const item=ev.target.closest('[data-act],[data-row]');
+ if(!item||item.disabled)return;
+ const a=item.dataset.act||item.dataset.row;
+ action(a);
+ if(!item.isConnected&&!$('popup').open&&!a.startsWith('go-'))document.querySelector('[data-act="'+a+'"]')?.focus({preventScroll:true})
+});
+document.addEventListener('toggle',ev=>{
+ const key=ev.target.dataset?.help;
+ if(key&&ev.target.isConnected){s.open[key]=ev.target.open;save()}
+},true);
+document.addEventListener('input',ev=>{
+ const x=ev.target;
+ if(x.id==='position'){s.x=+x.value;rememberVote();refreshVote()}
+ if(x.dataset.text!=null){s.notes[+x.dataset.text]=x.value;parts();save()}
+});
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback'))toggleFS();
+ if(ev.target.matches('input,select,textarea,summary')||$('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+ if(['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(ev.key)){
+  ev.preventDefault();
+  const back=['ArrowLeft','PageUp'].includes(ev.key);
+  if(section>=1&&section<=3&&((back&&s.stage[section]>0)||(!back&&s.stage[section]<2))){
+   action('stage-'+(s.stage[section]+(back?-1:1)));return
+  }
+  navigate(Math.max(0,Math.min(5,section+(back?-1:1))))
+ }
+});
+window.addEventListener('beforeprint',()=>printPages(blank));
+window.addEventListener('afterprint',()=>{blank=false;$('printOnly').replaceChildren()});
+window.addEventListener('hashchange',()=>navigate(Math.max(0,routes.indexOf(location.hash.slice(1)))));
+restore();
+section=location.hash?Math.max(0,routes.indexOf(location.hash.slice(1))):s.section;
+applyLang();
+
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+
+</script>
+</body>
+</html>
