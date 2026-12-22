@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Réglez deux poids et un biais pour allumer une lampe, reproduire des portes logiques et découvrir les limites d’un neurone.">
+<title>Comment fonctionne un neurone ? · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"ex":[{"title":"Du score à la sortie","q":"Un neurone reçoit x₁ = 1 et x₂ = 0. Ses poids sont w₁ = 1,5 et w₂ = 2. Son biais vaut −1. Calculez le score, puis déterminez la sortie.","hint":"Multipliez chaque entrée par son poids, puis ajoutez le biais une seule fois.","fields":[["Score",0.5],["Sortie",1]],"solution":"Le score vaut 1,5 × 1 + 2 × 0 − 1 = 0,5. Ce score est positif, donc la sortie vaut 1."},{"title":"Un poids négatif","q":"Avec w₁ = −1,5, w₂ = 1 et b = −0,5, complétez les quatre sorties. Dans chaque paire, le premier chiffre représente x₁ et le second représente x₂.","hint":"Partez du biais. Si x₁ vaut 1, retirez 1,5. Si x₂ vaut 1, ajoutez 1.","fields":[["Sortie pour 00",0],["Sortie pour 01",1],["Sortie pour 10",0],["Sortie pour 11",0]],"solution":"Pour 00, 01, 10 et 11, les scores valent respectivement −0,5, 0,5, −2 et −1. Seule la paire 01 donne une sortie de 1."},{"title":"Tous les biais possibles","q":"Une alarme doit sonner dès qu’au moins un des deux capteurs est actif. Les poids sont fixés à w₁ = 1,5 et w₂ = 2. Trouvez tous les biais de −2 à 2 par pas de 0,5 qui réalisent cette fonction OU. Saisissez-les dans l’ordre croissant.","hint":"Pour 00, le score doit être strictement négatif. Parmi les deux capteurs, lequel donne le plus petit score lorsqu’il est actif seul ?","fields":[["Plus petit biais",-1.5],["Biais intermédiaire",-1],["Plus grand biais",-0.5]],"solution":"Pour 00, il faut b < 0. Pour 10, il faut 1,5 + b ≥ 0, donc b ≥ −1,5. Les scores de 01 et 11 sont encore plus élevés. Les seuls biais possibles sont −1,5, −1 et −0,5."}],"quiz":[{"q":"Le score vaut exactement 0. Quelle est la sortie du neurone à seuil étudié ?","options":["0","1","Elle dépend encore du biais."],"answer":1,"why":"La règle est « sortie 1 si le score est supérieur ou égal à 0 ». Le biais est déjà inclus dans le score."},{"q":"Pour une entrée donnée, x₂ vaut 0. Vous augmentez uniquement w₂. Que devient le score ?","options":["Il augmente.","Il diminue.","Il reste identique."],"answer":2,"why":"Le produit w₂ × 0 vaut toujours 0, quel que soit le poids."},{"q":"Vous passez le biais de −1 à −0,5 sans changer les poids. Quel effet est garanti ?","options":["Chaque score augmente de 0,5.","Chaque sortie augmente de 0,5.","Au moins une sortie passe à 1."],"answer":0,"why":"Le biais s’ajoute à chaque score. Une sortie change seulement si le score passe de négatif à positif ou nul."},{"q":"Deux paires d’entrées donnent les scores 0,5 et 1,5. Que pouvez-vous conclure avec la règle de seuil ?","options":["Seule la seconde paire donne 1.","Les deux paires donnent 1.","La première paire donne 1 dans 50 % des cas."],"answer":1,"why":"Les deux scores dépassent 0. Ici, le score sert à décider de la sortie. Il ne mesure pas une probabilité."},{"q":"Dans quel cas le neurone apprend-il à partir d’exemples étiquetés ?","options":["Il calcule une sortie avec des paramètres fixes.","Vous réglez les poids à la main.","Un algorithme ajuste les paramètres à partir des erreurs de prédiction."],"answer":2,"why":"L’algorithme compare les prédictions aux réponses attendues et ajuste les paramètres. Les deux autres cas correspondent à une prédiction et à un réglage manuel."}],"title":"Comment fonctionne un neurone ?","kicker":"Intelligence artificielle","backList":"← Retour au parcours IA","fs":"Plein écran","fsExit":"Quitter","nav":["Cours","Laboratoire","Exercices","Quiz","Résumé","Pour aller plus loin"],"steps":["La lampe mystère","Deux règles possibles","Le calcul du neurone","La table de vérité","De ET à OU","Le rôle du biais","Le défi XOR","Quiz en classe","À retenir"],"tips":["Observez les deux essais. Un interrupteur actif vaut 1 et un interrupteur inactif vaut 0.","Comparez les règles ET et OU sur la même paire d’entrées.","Suivez le signal des deux entrées jusqu’à la lampe. Révélez le calcul étape par étape.","Testez les quatre paires d’entrées. Prédisez la sortie avant de la révéler.","Reproduisez la porte OU en changeant uniquement le biais. Les deux poids restent fixés à 1.","Comparez les quatre réglages. Cherchez les deux qui produisent exactement les mêmes sorties.","Essayez de séparer les deux catégories de points avec une seule droite.","Choisissez une réponse, puis vérifiez votre raisonnement.","Expliquez le fonctionnement du neurone à quelqu’un qui ne l’a jamais vu."],"notes":[["Faire émerger deux hypothèses","Rappelez le TP 1 avec le bouton « Retour sur le TP 1 ». Demandez quel exemple permettait de départager forme et couleur. Faites rappeler le vote avec un puis trois voisins. Revenez à la lampe. Lisez 10 comme deux bits, 1 puis 0. Faites voter avant de sélectionner une proposition.","Deux observations sont compatibles avec plusieurs règles. Demandez aux élèves de justifier deux prédictions différentes."],["Isoler un cas décisif","Cliquez sur 00 puis 11. Invitez les élèves à choisir un essai plus utile. Montrez 10 puis 01. Demandez une phrase qui décrive chaque règle. Révélez seulement ensuite le choix du constructeur.","Pour 10, ET donne 0 et OU donne 1. OU accepte aussi le cas 11. La lampe choisie pour la suite suit la règle ET."],["Décomposer un calcul","Utilisez 10 avec des poids de 1. Demandez ce qu’apporte l’interrupteur ouvert. Révélez les produits, le biais, puis la comparaison à zéro. Reliez le calcul à une lampe commandée par deux capteurs.","Le score vaut −0,5. Insistez sur la différence entre le score et la sortie binaire. Ce modèle simple illustre une décision à seuil."],["Vérifier une hypothèse","Demandez une prédiction à voix haute pour chaque entrée. Révélez ensuite la ligne correspondante. Laissez les élèves nommer la fonction logique. Si nécessaire, masquez la ligne pour refaire le raisonnement.","Seule la paire 11 allume la lampe. Vérifier les quatre lignes permet de conclure ici parce que les entrées sont binaires."],["Lancer la manipulation individuelle","Affichez le QR du défi si la page est en ligne. Hors ligne, distribuez le fichier et indiquez Laboratoire, puis Défi OU. Faites noter le biais choisi et une justification. Les commandes ne synchronisent pas les écrans.","Les deux solutions par pas de 0,5 sont −1 et −0,5. Ne les révélez pas pendant la recherche. Si nécessaire, demandez ce qui doit se passer pour 00."],["Comparer les deux solutions","Faites venir deux propositions et comparez les lignes 01 et 10. Demandez ce que signifie exactement un score de zéro. Montrez ensuite pourquoi un biais de 0 allume aussi la lampe pour 00.","Il faut −1 ≤ b < 0. Changer le biais déplace tous les scores de la même quantité. Les sorties ne changent que si le seuil est franchi."],["Poser le problème de XOR","Rappelez que XOR vaut 1 pour une seule entrée active. Déplacez la frontière ou ajustez les paramètres. Distinguez une recherche infructueuse d’une preuve générale. Réservez la construction d’un réseau au TP 2.","Avec ces deux entrées brutes, une séparation parfaite par une droite est impossible. Les diagonales partagent leur milieu. La preuve est disponible en approfondissement."],["Faire expliquer une réponse","Faites voter à main levée sur les questions projetées ou ouvrez le QR du quiz individuel. Les élèves choisissent puis vérifient. Privilégiez les explications sur le seuil et la différence entre régler et apprendre.","Questionnez les erreurs avant de montrer le commentaire. Le score du quiz reste sur l’appareil utilisé."],["Clore la séance","Demandez une explication en trois phrases, puis un exemple de ce qui change pendant un réglage manuel. Indiquez où retrouver les exercices et la fiche imprimable. Gardez les résultats du TP 2 pour le cours 5.","Le TP 2 cherchera à combiner des neurones. Le prochain cours en classe entière étudiera les jetons de texte sans supposer que chaque groupe a déjà suivi le TP."]],"read":[["De la comparaison à la règle","Une lampe est commandée par deux capteurs. Le premier détecte une présence, le second signale qu’il fait sombre. Le bit 1 signifie que la condition est remplie. On observe la lampe éteinte pour 00 et allumée pour 11.","Pour 10, une personne est présente en plein jour. Que devrait faire un éclairage qui économise l’énergie ? Une autre règle pourrait-elle convenir aux deux observations ?"],["Un exemple décisif","ET exige les deux conditions. OU en exige au moins une. Ces deux règles prédisent 0 pour 00 et 1 pour 11. On ne peut pas choisir entre elles en répétant ces observations.","Pour les départager, testez 10 ou 01. C’est la même démarche qu’avec un disque orange qui permet de départager une règle de forme et une règle de couleur."],["Que représente un neurone artificiel ?","C’est un petit calcul qui transforme des nombres en une sortie. Ici, chaque entrée est un bit. Un poids positif favorise l’allumage lorsque son entrée vaut 1. Un poids négatif le freine. Une entrée à zéro ne contribue rien, quel que soit son poids.","Le biais fixe le point de départ du score. Par exemple, avec un biais de −1,5, les entrées doivent apporter au moins 1,5 au total. Notre règle de seuil transforme cette somme en un bit. D’autres neurones peuvent produire des valeurs continues."],["Pourquoi quatre essais ?","Chacun des deux interrupteurs peut valoir 0 ou 1. Les quatre combinaisons 00, 01, 10 et 11 épuisent les possibilités. On peut donc vérifier la règle sur tous les cas.","Dans le laboratoire, changez seulement le deuxième poids pendant que la deuxième entrée vaut 0. Le score de cette ligne reste fixe. D’autres lignes de la table peuvent pourtant changer."],["Comment chercher un bon réglage ?","Commencez par la ligne 00. Le score y est égal au biais. Pour garder la lampe éteinte, le biais doit donc être négatif. Examinez ensuite les lignes avec un seul 1.","Vous modifiez le paramètre vous-même. Lors d’un apprentissage supervisé, un algorithme utiliserait des exemples étiquetés pour ajuster les paramètres."],["Le score et la sortie","Ajouter 0,5 au biais fait monter chaque score de 0,5. La sortie reste un bit. Elle change uniquement pour les lignes qui passent d’un score négatif à un score positif ou nul.","Les deux poids valent 1. Avec un biais de −1, les entrées 01 et 10 donnent exactement zéro. Avec −0,5, elles donnent 0,5. Les deux réglages allument la lampe pour les mêmes entrées."],["Une frontière de décision","La position horizontale d’un point représente le premier bit et sa hauteur le second. Le nombre dans le cercle est la réponse demandée. Un signe ✓ indique que le calcul la reproduit.","Si au moins un poids est différent de zéro, les scores nuls forment une droite. Le neurone donne 1 sur la droite et du côté des scores positifs. Si les deux poids valent zéro, seul le biais décide et la sortie est constante."],["Se tester","Justifiez votre réponse avant d’afficher le commentaire. Si vous vous trompez, reproduisez dans le laboratoire le cas qui vous a posé problème.","Pour comprendre une sortie, identifiez d’abord ce qui a changé entre les deux essais. Une nouvelle entrée, un réglage manuel et une correction pendant l’apprentissage sont trois opérations différentes."],["Transférer le raisonnement","Imaginez qu’une alarme doive sonner lorsque l’une des deux portes est ouverte. Écrivez sa table à quatre lignes, puis cherchez un réglage du neurone.","L’exercice sur les biais propose deux capteurs de poids différents. Vous pourrez aussi copier le programme du laboratoire dans Thonny et retrouver les mêmes sorties."]],"phrases":["ET","OU","Toujours 0","Toujours 1","Entrées","Poids","Biais","score","Sortie","Règle cachée","Somme","Score","Sortie","Interrupteur","Score","Sortie","Résultat","Entrées","Poids 1","Poids 2","Biais","Diminuer","Augmenter","Ce code QR ouvre la version en ligne.","Agrandir le QR","Ouvrir sur cet appareil","Masquer","Révéler","Éteinte","Allumée","Impossible à dire","À vous de prédire","La lampe va‑t‑elle s’allumer ?","Deux interrupteurs commandent une lampe. Voici les deux essais déjà réalisés.","Et pour les entrées 1 et 0 ?","Vérifier la prédiction","Retour sur le TP 1","Impossible à dire. Les deux essais ne suffisent pas. Une règle peut exiger au moins un interrupteur actif, une autre les deux. Il faut un nouvel essai pour les départager.","Forme ou couleur ?","Le disque vert appartient à A et le carré orange à B. Où placez-vous le disque orange ?","Comparer les hypothèses","La forme donne A, la couleur donne B. Apprendre que le disque orange appartient à A départage les deux règles. Le carré vert teste ensuite la règle de forme.","Qui vote ?","Sur une droite, deux disques sont en 2 et 7. Un triangle est en 4. Quel symbole reçoit le point 5 avec un seul voisin ? Et avec trois ?","Comparer les votes","Le triangle est à une unité. Les disques sont à deux et trois unités. Le plus proche choisit le triangle. Les trois voisins choisissent les disques par deux voix contre une.","Confronter deux hypothèses","Quel essai permet de trancher ?","Choisissez les deux bits d’entrée. Un 1 représente un interrupteur fermé, un 0 un interrupteur ouvert.","Les deux prédictions diffèrent. Cet essai permet de choisir entre les règles.","Ici, les deux règles donnent la même réponse. Essayez une autre paire.","Quelle règle a été choisie ?","Pour la suite, le constructeur a choisi ET. Pour 10, la lampe reste donc éteinte.","Règle ET","Les deux interrupteurs sont actifs.","Règle OU","Au moins un interrupteur est actif.","Un neurone artificiel transforme des entrées en une sortie. Ici, il reçoit deux bits. Comment donner plus d’importance à l’un des signaux ?","Chaque poids multiplie son entrée. Avec deux poids de 1, la première branche apporte 1, la seconde 0.","Le biais est une constante ajoutée une seule fois. Ici, il vaut −1,5. Le résultat de la somme est le score.","Le score est négatif. La sortie vaut donc 0. Un score positif ou exactement nul donnerait 1. C’est la règle de seuil utilisée ici.","Un neurone à seuil","Deux signaux en entrée","Les poids","Le biais","La décision","Revenir d’une étape","Appliquer les poids","Ajouter le biais","Comparer à zéro","Revoir le calcul","Quand la lampe s’allume-t-elle ?","Choisissez une ligne","Révéler la ligne","Tout masquer","Seule la paire 11 donne 1. La table est bien celle de ET.","Le score doit atteindre zéro pour que la sortie vaille 1. Que prévoyez-vous ?","Défi individuel","Transformez ET en OU","La lampe doit s’allumer dès qu’un interrupteur est actif, y compris si les deux le sont.","Notez un biais qui convient. Pouvez-vous en trouver un deuxième ?","Essayer le défi","Mise en commun","Où est la limite ?","Les deux poids valent 1. Observez les lignes 01 et 10. À quel moment la sortie change-t-elle ?","Justifier les deux solutions","Pour 00, il faut b < 0. Pour 01 et 10, il faut 1 + b ≥ 0. L’intervalle est donc −1 ≤ b < 0. Par pas de 0,5, seuls −1 et −0,5 conviennent.","Sorties calculées","La colonne OU indique la valeur attendue. Un score nul active la sortie.","Sorties calculées","Poids nuls, sortie constante","Frontière hors du cadre","Dans les cercles, la cible XOR","Le OU exclusif","Une droite suffit-elle ?","XOR vaut 1 si une seule entrée vaut 1. Déplacez la frontière orange en modifiant les poids et le biais. Recherchez quatre ✓.","Voir la limite","Réinitialiser","Trois réussites sont le maximum. Les deux diagonales ont le même milieu. Voyez la preuve dans « Pour aller plus loin ». Au TP, vous combinerez des neurones.","À retenir","Trois gestes à distinguer","Fiche résumé","Exercices","Si s ≥ 0, la sortie vaut 1. Sinon, elle vaut 0.","Au TP, vous assemblerez plusieurs neurones. Au prochain cours, découvrez comment découper une phrase en unités qu’une machine peut manipuler.","Table de vérité","La lampe suit la règle OU pour les quatre entrées. Trouvez maintenant le deuxième biais possible.","Les croix indiquent les sorties différentes de la cible OU.","Masquer l’indice","Indice","Masquer la solution","Solution","Regardez 00 et 10. Le premier score doit rester négatif et le second doit atteindre au moins zéro.","Il faut −1 ≤ b &lt; 0. Essayez −1 puis −0,5. Avec −1, les scores de 01 et 10 valent exactement 0 et activent la lampe.","Comment ça marche ?","Schéma","Calcul","Chaque fil transporte un bit. La première branche apporte","la seconde","Le biais décale leur somme. La lampe s’allume pour tout score positif ou nul.","Contributions","Somme et biais","Test du seuil","Ouvrez un fichier vierge dans Thonny. Exécutez ce code, puis modifiez une seule valeur. Python utilise un point décimal.","Résultat attendu","Copier le code","Exploration libre","Défi OU","Cible","ET","OU","Recommencer","Entraînement individuel","Imprimer la fiche","Vérifier","Masquer l’indice","Indice","Effacer","Toutes vos réponses sont correctes.","Revoyez les champs signalés et vérifiez les signes.","Corrigé détaillé","Exercice suivant","Passer au quiz","Correction collective","Votre bilan","Refaire le quiz","Synthèse","Question","Exact. ","À revoir. ","Voir mon bilan","Question suivante","Révéler la réponse","Valider ma réponse","Recommencer","Prédire","On change les entrées. Les poids et le biais restent fixes.","Régler","Vous choisissez les poids et le biais à la main.","Apprendre","Un algorithme ajuste des paramètres à partir d’exemples.","Fiche de révision","Des entrées à la décision","Un neurone artificiel à seuil reçoit ici deux bits. Chaque poids indique l’effet d’une entrée active sur le score. Le biais décale le score pour toutes les entrées.","Si s ≥ 0, la sortie vaut 1. Sinon, elle vaut 0.","Exemple de la porte ET","Pour la paire 10, le score vaut 1 + 0 − 1,5 = −0,5. La sortie vaut 0. Avec un biais de −1, les mêmes poids donnent OU.","Prédiction, réglage et apprentissage","Pièges fréquents","Une entrée nulle contribue zéro, même si son poids est grand. Le biais s’ajoute une seule fois. Le score peut être négatif ou supérieur à 1. Il ne donne pas une probabilité. À zéro, la lampe s’allume.","Une limite du modèle","Un seul neurone à seuil sur les deux bits d’origine ne peut pas reproduire XOR. Une droite ne sépare pas les deux diagonales. Un réseau pourra combiner plusieurs décisions. D’autres neurones utilisent des fonctions d’activation continues.","Imprimer résumé et exercices","Exercices · Le neurone à seuil","Nom et prénom","Classe","Mathématiques et programmation","Pourquoi XOR résiste-t-il ?","Les diagonales se croisent","XOR exige 1 pour 01 et 10, et 0 pour 00 et 11. Les deux segments reliant les points de même classe ont le même milieu. Une droite ne peut pas les placer de part et d’autre.","Le dessin montre un réglage imparfait. Déplacez sa frontière dans le cours.","Manipuler la frontière","Une preuve qui vaut pour tous les poids","Le score des entrées 00 vaut b. Celui de 11 vaut w₁ + w₂ + b. Les deux autres scores valent w₂ + b et w₁ + b. Additionnez les scores par diagonale.","Pour XOR, le membre de gauche devrait être strictement négatif et celui de droite positif ou nul. C’est impossible. Cette preuve vaut aussi entre les graduations des curseurs.","Une expérience dans Thonny","Neuf valeurs par paramètre donnent 729 réglages. Testez-les sur chaque ligne. Changez ensuite la cible 0110 en 0111 pour comparer avec OU.","Copier le code","Qu’obtiendrez-vous ?","Pour XOR, le meilleur résultat est 3 sur 4 et aucun réglage ne réussit tout. Pour OU, le meilleur résultat est 4 et 30 réglages réussissent. L’essai numérique ne couvre que la grille choisie.","Affichage agrandi. Le plein écran natif est indisponible.","Quitter la projection","Enseignant","Sections de la séance","Cliquez sur les interrupteurs et réglez les trois curseurs. La lampe et la table suivent vos choix.","Calculez d’abord sur papier. Saisissez vos résultats, puis vérifiez-les ou demandez un indice.","Cinq questions pour vous tester. Une explication suit chaque réponse.","Relisez les idées clés. La version imprimable inclut une feuille d’exercices sans réponses.","Reliez la géométrie, le calcul et le programme Python. Chaque approche éclaire une limite du modèle.","Plan du cours","Retour au cours","Continuer","Révéler","Synthèse","Précédent","Notes","En détail","Terminer","Résumé","Étape suivante","Suivant","Retour au cours","Effacer ma progression","Repère de correction","Ensuite","Fin du cours","Notes de projection","Plan du cours","Utilisez les flèches ← et → pour naviguer.","Recommencer le cours","Quiz individuel","Défi OU","Notes de projection","Si vous dupliquez l’écran, la classe voit aussi ces notes. Sur un bureau étendu, déplacez la fenêtre séparée sur votre écran privé.","Ouvrir une fenêtre séparée","Afficher les notes sur cet écran","Retour sur le TP 1","Effacer ma progression ?","Les réglages du laboratoire et les réponses aux exercices et au quiz seront effacés sur cet appareil.","Annuler","Effacer","Fermer","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Progression effacée","Autorisez les fenêtres séparées pour les notes."],"portal":"Portail du gymnase"},"en":{"ex":[{"title":"From score to output","q":"A neuron receives x₁ = 1 and x₂ = 0. Its weights are w₁ = 1.5 and w₂ = 2. Its bias is −1. Calculate the score, then determine the output.","hint":"Multiply each input by its weight, then add the bias once.","fields":[["Score",0.5],["Output",1]],"solution":"The score is 1.5 × 1 + 2 × 0 − 1 = 0.5. The score is positive, so the output is 1."},{"title":"A negative weight","q":"With w₁ = −1.5, w₂ = 1 and b = −0.5, fill in all four outputs. In each pair, the first digit represents x₁ and the second represents x₂.","hint":"Start with the bias. If x₁ is 1, subtract 1.5. If x₂ is 1, add 1.","fields":[["Output for 00",0],["Output for 01",1],["Output for 10",0],["Output for 11",0]],"solution":"For 00, 01, 10 and 11, the scores are −0.5, 0.5, −2 and −1 respectively. Only the pair 01 gives an output of 1."},{"title":"All possible biases","q":"An alarm must sound whenever at least one of two sensors is active. The weights are fixed at w₁ = 1.5 and w₂ = 2. Find all biases from −2 to 2 in steps of 0.5 that implement this OR function. Enter them in increasing order.","hint":"For 00, the score must be strictly negative. Which sensor gives the lower score when active on its own?","fields":[["Smallest bias",-1.5],["Middle bias",-1],["Largest bias",-0.5]],"solution":"For 00, we need b < 0. For 10, we need 1.5 + b ≥ 0, so b ≥ −1.5. The scores for 01 and 11 are even higher. The only possible biases are −1.5, −1 and −0.5."}],"quiz":[{"q":"The score is exactly 0. What is the output of the threshold neuron used here?","options":["0","1","It still depends on the bias."],"answer":1,"why":"The rule gives an output of 1 when the score is greater than or equal to 0. The score already includes the bias."},{"q":"For a given input pair, x₂ is 0. You increase only w₂. What happens to the score?","options":["It increases.","It decreases.","It stays the same."],"answer":2,"why":"The product w₂ × 0 is always 0, whatever the weight."},{"q":"You change the bias from −1 to −0.5 and keep the weights fixed. Which effect is guaranteed?","options":["Every score increases by 0.5.","Every output increases by 0.5.","At least one output switches to 1."],"answer":0,"why":"The bias is added to each score. An output changes only if its score goes from negative to zero or above."},{"q":"Two input pairs give scores of 0.5 and 1.5. What can you conclude using the threshold rule?","options":["Only the second pair gives 1.","Both pairs give 1.","The first pair gives 1 in 50% of cases."],"answer":1,"why":"Both scores are above 0. Here the score determines the output. It does not measure a probability."},{"q":"When does the neuron learn from labelled examples?","options":["It calculates an output using fixed parameters.","You adjust the weights by hand.","An algorithm adjusts the parameters based on prediction errors."],"answer":2,"why":"The algorithm compares predictions with the expected answers and adjusts the parameters. The other two cases are prediction and manual adjustment."}],"title":"How does a neuron work?","kicker":"Artificial intelligence","backList":"← Back to the AI course","fs":"Fullscreen","fsExit":"Exit","nav":["Lesson","Lab","Exercises","Quiz","Summary","Go further"],"steps":["The mystery light","Two possible rules","Inside the neuron","The truth table","From AND to OR","The role of bias","The XOR challenge","Class quiz","Key ideas"],"tips":["Look at the two trials. A switch that is on gives 1 and a switch that is off gives 0.","Compare the AND and OR rules with the same pair of inputs.","Follow the signal from the two inputs to the light. Reveal the calculation step by step.","Test all four input pairs. Predict each output before revealing it.","Make an OR gate by changing only the bias. Both weights must stay at 1.","Compare the four settings. Find the two that produce exactly the same outputs.","Try to separate the two groups of points with just one straight line.","Choose an answer, then check your reasoning.","Explain how the neuron works to someone who has never seen one."],"notes":[["Invite two hypotheses","Use the Lab 1 recap. Which example could distinguish shape from colour? Recall the vote with one and then three neighbours. Go back to the light. Read 10 as two bits, a 1 followed by a 0. Take a vote before selecting a prediction.","Several rules fit both trials. Ask students to justify two different predictions."],["Find a decisive example","Click 00 and 11. Ask the class to suggest a more informative trial. Show 10 and 01. Ask for a sentence describing each rule. Only then reveal the designer’s choice.","For 10, AND gives 0 and OR gives 1. OR also accepts 11. We will use AND for the next experiment."],["Break down a calculation","Use 10 and two weights of 1. Ask what the inactive switch contributes. Reveal the products, the bias and finally the comparison with zero. Relate this to a light controlled by two sensors.","The score is −0.5. Distinguish the score from the binary output. This simplified model illustrates a threshold decision."],["Check a hypothesis","Ask for an oral prediction for each input. Reveal the relevant row. Have students name the logic gate. Hide a row to revisit the reasoning if necessary.","Only 11 turns on the light. Testing four rows covers every possibility here because the inputs are binary."],["Start individual practice","Show the challenge QR if the page is online. Offline, distribute the file and ask students to choose Lab, then OR challenge. Ask them to record and justify the bias. The devices work independently.","In steps of 0.5, the two valid values are −1 and −0.5. Keep them hidden during the search. If necessary, ask what should happen for 00."],["Compare two solutions","Collect two proposed settings and compare rows 01 and 10. Ask what a score of exactly zero means. Then show why zero bias also lights the bulb for 00.","We need −1 ≤ b < 0. The bias shifts all scores by the same amount. Only crossing the threshold changes an output."],["Introduce XOR","XOR gives 1 when exactly one input is active. Move the boundary by changing the parameters. Distinguish unsuccessful attempts from a proof. Leave network construction for Lab 2.","With these two raw inputs, no straight line can separate both classes perfectly. The diagonals share a midpoint. The proof is available under Go further."],["Discuss reasoning","Ask for a show of hands on the projected questions or display the QR for individual work. Students choose, check and explain. Focus on the threshold and on adjusting versus learning.","Discuss mistakes before revealing feedback. The quiz score stays on each device."],["Close the lesson","Ask for three sentences and one example of what changes in a manual adjustment. Show where to find exercises and the printable sheet. Save the review of Lab 2 for lesson 5.","Lab 2 explores combining neurons. The next whole-class lesson introduces text tokens independently of lab attendance."]],"read":[["From examples to a rule","Two sensors control a lamp. One detects a person and the other detects darkness. A 1 means a condition is met. We see the lamp off for 00 and on for 11.","With 10, a person is present in daylight. What should an energy-saving lamp do? Could another rule fit both observations?"],["A decisive example","AND requires both conditions. OR requires at least one. Both rules predict 0 for 00 and 1 for 11. Repeating these observations cannot distinguish them.","Try 10 or 01. This is like using an orange disc to decide between a shape rule and a colour rule."],["What does an artificial neuron represent?","It is a small computation that transforms numbers into an output. Here each input is a bit. A positive weight helps turn the light on when its input is 1. A negative weight works against it. A zero input contributes nothing, whatever its weight.","Bias sets the starting score. With a bias of −1.5, for instance, the inputs must contribute at least 1.5 in total. Our threshold rule turns the result into a bit. Other neurons can produce continuous values."],["Why four trials?","Both switches have two possible values, 0 and 1. The four combinations 00, 01, 10 and 11 cover every possible input. We can check the rule on every case.","In the lab, change only the second weight while the second input is 0. The score in that row stays the same. Other rows can still change."],["How can you find a good setting?","Start with 00. Its score equals the bias. For the light to stay off, the bias must be negative. Now examine the rows with a single 1.","You are adjusting a parameter by hand. In supervised learning an algorithm would use labelled examples to adjust the parameters."],["Score and output","Adding 0.5 to the bias increases every score by 0.5. The output is still a bit. It changes only for rows where a negative score reaches zero or becomes positive.","Both weights are 1. With bias −1, the inputs 01 and 10 give exactly zero. With −0.5, they give 0.5. Both settings light the bulb for the same inputs."],["A decision boundary","The horizontal position of each point represents the first bit and its height the second. The number inside each circle is the target. A tick means the computed output matches.","When at least one weight is non-zero, the points with a score of zero form a line. The neuron gives 1 on this line and on the side with positive scores. If both weights are zero, only the bias matters and the output is constant."],["Check your understanding","Justify your choice before revealing the explanation. If you miss a question, reproduce the case in the lab.","To explain an output, identify what changed between trials. A new input, a manual adjustment and an update during training are three different operations."],["Transfer the idea","Suppose an alarm must sound when at least one of two doors is open. Write a four-row table, then find a setting that works.","The bias exercise uses two sensors with different weights. You can also copy the program from the lab into Thonny and reproduce the outputs."]],"phrases":["AND","OR","Always 0","Always 1","Inputs","Weights","Bias","score","Output","Hidden rule","Sum","Score","Output","Switch","Score","Output","Result","Inputs","Weight 1","Weight 2","Bias","Decrease","Increase","This QR code opens the online lesson.","Enlarge QR","Open on this device","Hide","Reveal","Off","On","Not enough information","Make a prediction","Will the bulb light up?","Two switches control a bulb. These are the two trials we have seen so far.","What if the inputs are 1 and 0?","Check prediction","Lab 1 recap","The two trials are not enough. One rule may require at least one switch, another may require both. We need a new trial.","Shape or colour?","A green disc belongs to A and an orange square to B. Where does an orange disc belong?","Compare hypotheses","Shape predicts A, colour predicts B. Learning that the orange disc belongs to A distinguishes these two rules. Use the green square to test the shape rule.","Who votes?","On a number line, discs sit at 2 and 7 and a triangle at 4. Which symbol wins at 5 with one neighbour? With three?","Compare votes","The triangle is one unit away. The discs are two and three units away. The closest neighbour predicts a triangle. With three neighbours the discs win two to one.","Compare two hypotheses","Which trial settles it?","Choose both input bits. A 1 means a switch is on, a 0 means it is off.","The predictions differ. This trial distinguishes the rules.","Both rules agree here. Try a different pair.","Which rule was chosen?","We will use the AND rule from now on. For 10, the bulb stays off.","AND rule","Both switches are on.","OR rule","At least one switch is on.","An artificial neuron turns inputs into an output. Here it receives two bits. How can we give one signal more influence?","Each weight multiplies its input. With both weights at 1, the first branch contributes 1 and the second 0.","The bias is a constant added once. Here it is −1.5. The result is called the score.","The score is negative so the output is 0. A positive score or exactly zero would give 1. This is our threshold rule.","A threshold neuron","Two input signals","Weights","Bias","The decision","Previous step","Apply weights","Add bias","Compare with zero","Replay calculation","When does the bulb light up?","Choose a row","Reveal row","Hide all","Only 11 gives 1. This is the AND truth table.","The score must reach zero for the output to be 1. What do you predict?","Individual challenge","Turn AND into OR","Make the bulb light up when at least one switch is on, including when both are on.","Record a valid bias. Can you find another one?","Try the challenge","Discussion","Where is the boundary?","Both weights are 1. Watch rows 01 and 10. When does the output change?","Explain the two solutions","For 00 we need b < 0. For 01 and 10 we need 1 + b ≥ 0. That gives −1 ≤ b < 0. With steps of 0.5 only −1 and −0.5 work.","Computed outputs","The OR column shows the target. A zero score activates the output.","Computed outputs","Zero weights, constant output","Boundary outside the plot","Circles show the XOR target","Exclusive OR","Is one line enough?","XOR outputs 1 when exactly one input is 1. Move the orange boundary by changing the weights and bias. Aim for four ticks.","Reveal the limit","Reset","Three correct is the maximum. Both diagonals share their midpoint. See Go further for the proof. In the lab you will combine neurons.","Key ideas","Three different actions","Summary sheet","Exercises","If s ≥ 0, the output is 1. Otherwise it is 0.","In the lab, you will combine neurons. Next lesson, discover how to split a sentence into units a machine can handle.","Truth table","The light follows OR for all four inputs. Now find the second possible bias.","Crosses mark outputs that differ from the OR target.","Hide hint","Hint","Hide solution","Solution","Check 00 and 10. The first score must stay negative and the second must reach at least zero.","We need −1 ≤ b &lt; 0. Try −1 and then −0.5. With −1, the scores for 01 and 10 equal 0 and turn on the bulb.","How does it work?","Diagram","Calculation","Each wire carries a bit. The first branch contributes","the second","The bias shifts their sum. The light turns on for any non-negative score.","Contributions","Sum and bias","Threshold test","Open a blank file in Thonny. Run this code, then change one value. Python uses a decimal point.","Expected output","Copy code","Explore","OR challenge","Target","AND","OR","Reset","Individual practice","Print worksheet","Check","Hide hint","Hint","Clear","All your answers are correct.","Review the highlighted entries and check the signs.","Worked solution","Next exercise","Take the quiz","Class review","Your results","Try again","Summary","Question","Correct. ","Review this. ","See results","Next question","Reveal answer","Check answer","Restart","Predict","Inputs change. The weights and bias stay fixed.","Adjust","You choose weights and bias by hand.","Learn","An algorithm adjusts parameters using examples.","Revision sheet","From inputs to a decision","Our artificial threshold neuron receives two bits. Each weight determines how an active input affects the score. Bias shifts the score for all inputs.","If s ≥ 0, the output is 1. Otherwise it is 0.","An AND gate","For 10, the score is 1 + 0 − 1.5 = −0.5. The output is 0. With a bias of −1, the same weights implement OR.","Prediction, adjustment and learning","Common pitfalls","A zero input contributes zero even with a large weight. Add the bias only once. The score can be negative or greater than 1. It is not a probability. At zero the light comes on.","A limit of this model","One threshold neuron on the two original bits cannot implement XOR. No single line separates the two diagonals. A network can combine several decisions. Other neurons use continuous activation functions.","Print summary and exercises","Exercises · The threshold neuron","Name","Class","Mathematics and coding","Why is XOR different?","The diagonals cross","XOR needs 1 for 01 and 10, and 0 for 00 and 11. The two segments joining the points of each class share a midpoint. A line cannot put them on opposite sides.","This diagram shows an imperfect setting. Move the boundary in the lesson.","Move the boundary","A proof for any weights","The score for 00 is b. For 11 it is w₁ + w₂ + b. The other two scores are w₂ + b and w₁ + b. Add the scores along each diagonal.","For XOR, the left side would need to be strictly negative and the right side non-negative. That is impossible. This proof also holds between the slider settings.","An experiment in Thonny","Nine values per parameter give 729 settings. Test each one on all rows. Change the target from 0110 to 0111 to compare with OR.","Copy code","What should you see?","For XOR, the best score is 3 out of 4 with no perfect setting. For OR, the best is 4 and 30 settings are perfect. The computation only covers the selected grid.","Expanded view. Native fullscreen is unavailable.","End projection","Teacher","Lesson sections","Click the switches and adjust the three sliders. The bulb and table respond to your choices.","Work on paper first. Enter your results, then check them or ask for a hint.","Test yourself with five questions. Each answer comes with an explanation.","Review the key ideas. The print version includes a worksheet without answers.","Connect geometry, arithmetic and Python to understand a limitation of this model.","Lesson plan","Back to lesson","Continue","Reveal","Summary","Previous","Notes","Read more","Finish","Summary","Next step","Next","Back to lesson","Clear my progress","Teaching point","Up next","End of lesson","Presenter notes","Lesson plan","Use the ← and → keys to navigate.","Restart lesson","Individual quiz","OR challenge","Presenter notes","If you mirror your display the class sees these notes. On an extended desktop move the separate window to your private screen.","Open separate window","Show notes on this screen","Lab 1 recap","Clear my progress?","This clears lab settings, exercise answers and quiz results on this device.","Cancel","Clear","Close","Code copied","Code copied","Code selected. Use the Copy command.","Progress cleared","Allow pop-ups for notes."],"portal":"School portal"}};
+const codes = {"defi-ou":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_neurone.html#defi-ou","size":45,"path":"M4 4H11v1H4ZM13 4H14v1H13ZM17 4H20v1H17ZM21 4H22v1H21ZM27 4H30v1H27ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM17 5H22v1H17ZM24 5H25v1H24ZM29 5H32v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H14v1H12ZM15 6H16v1H15ZM17 6H18v1H17ZM20 6H21v1H20ZM25 6H26v1H25ZM28 6H29v1H28ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM14 7H15v1H14ZM16 7H17v1H16ZM19 7H22v1H19ZM26 7H31v1H26ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM15 8H16v1H15ZM19 8H25v1H19ZM27 8H28v1H27ZM29 8H30v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM16 9H17v1H16ZM18 9H19v1H18ZM21 9H22v1H21ZM24 9H27v1H24ZM31 9H33v1H31ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM16 11H17v1H16ZM18 11H19v1H18ZM21 11H24v1H21ZM25 11H29v1H25ZM31 11H33v1H31ZM4 12H5v1H4ZM6 12H11v1H6ZM13 12H16v1H13ZM17 12H18v1H17ZM20 12H21v1H20ZM26 12H27v1H26ZM28 12H32v1H28ZM34 12H39v1H34ZM4 13H5v1H4ZM8 13H9v1H8ZM12 13H17v1H12ZM18 13H20v1H18ZM21 13H23v1H21ZM24 13H26v1H24ZM27 13H28v1H27ZM30 13H31v1H30ZM35 13H36v1H35ZM39 13H40v1H39ZM4 14H5v1H4ZM7 14H9v1H7ZM10 14H13v1H10ZM14 14H17v1H14ZM19 14H21v1H19ZM23 14H24v1H23ZM25 14H26v1H25ZM28 14H35v1H28ZM36 14H37v1H36ZM39 14H41v1H39ZM6 15H7v1H6ZM11 15H13v1H11ZM15 15H17v1H15ZM18 15H20v1H18ZM23 15H28v1H23ZM31 15H34v1H31ZM35 15H37v1H35ZM40 15H41v1H40ZM7 16H8v1H7ZM10 16H12v1H10ZM13 16H15v1H13ZM17 16H18v1H17ZM19 16H20v1H19ZM21 16H24v1H21ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H41v1H36ZM6 17H7v1H6ZM9 17H10v1H9ZM12 17H14v1H12ZM16 17H19v1H16ZM20 17H21v1H20ZM22 17H25v1H22ZM27 17H28v1H27ZM30 17H31v1H30ZM32 17H34v1H32ZM35 17H36v1H35ZM6 18H8v1H6ZM10 18H11v1H10ZM13 18H14v1H13ZM19 18H21v1H19ZM22 18H23v1H22ZM26 18H27v1H26ZM30 18H38v1H30ZM39 18H41v1H39ZM12 19H13v1H12ZM16 19H17v1H16ZM18 19H19v1H18ZM20 19H21v1H20ZM23 19H27v1H23ZM28 19H29v1H28ZM33 19H37v1H33ZM8 20H11v1H8ZM14 20H15v1H14ZM18 20H19v1H18ZM22 20H25v1H22ZM26 20H32v1H26ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H39v1H38ZM40 20H41v1H40ZM4 21H6v1H4ZM7 21H8v1H7ZM9 21H10v1H9ZM12 21H13v1H12ZM16 21H22v1H16ZM25 21H28v1H25ZM32 21H34v1H32ZM35 21H36v1H35ZM38 21H40v1H38ZM4 22H5v1H4ZM10 22H15v1H10ZM18 22H19v1H18ZM21 22H22v1H21ZM24 22H25v1H24ZM29 22H30v1H29ZM31 22H32v1H31ZM35 22H41v1H35ZM4 23H5v1H4ZM6 23H8v1H6ZM12 23H13v1H12ZM14 23H15v1H14ZM18 23H19v1H18ZM20 23H21v1H20ZM25 23H27v1H25ZM32 23H37v1H32ZM40 23H41v1H40ZM4 24H6v1H4ZM9 24H13v1H9ZM14 24H18v1H14ZM21 24H22v1H21ZM26 24H27v1H26ZM28 24H31v1H28ZM32 24H35v1H32ZM36 24H39v1H36ZM4 25H5v1H4ZM6 25H8v1H6ZM11 25H12v1H11ZM13 25H15v1H13ZM20 25H24v1H20ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM39 25H40v1H39ZM4 26H5v1H4ZM6 26H7v1H6ZM8 26H11v1H8ZM12 26H13v1H12ZM15 26H17v1H15ZM19 26H22v1H19ZM25 26H27v1H25ZM28 26H29v1H28ZM30 26H38v1H30ZM39 26H41v1H39ZM5 27H6v1H5ZM9 27H10v1H9ZM11 27H12v1H11ZM13 27H14v1H13ZM16 27H19v1H16ZM21 27H23v1H21ZM24 27H29v1H24ZM30 27H32v1H30ZM33 27H37v1H33ZM40 27H41v1H40ZM4 28H7v1H4ZM9 28H12v1H9ZM14 28H15v1H14ZM16 28H17v1H16ZM19 28H21v1H19ZM25 28H26v1H25ZM28 28H32v1H28ZM33 28H36v1H33ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H5v1H4ZM11 29H12v1H11ZM14 29H18v1H14ZM19 29H20v1H19ZM21 29H23v1H21ZM24 29H26v1H24ZM27 29H28v1H27ZM32 29H34v1H32ZM35 29H36v1H35ZM4 30H5v1H4ZM6 30H9v1H6ZM10 30H12v1H10ZM13 30H14v1H13ZM15 30H21v1H15ZM22 30H24v1H22ZM28 30H29v1H28ZM30 30H34v1H30ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM7 31H10v1H7ZM12 31H14v1H12ZM16 31H18v1H16ZM19 31H20v1H19ZM23 31H27v1H23ZM30 31H31v1H30ZM32 31H36v1H32ZM4 32H5v1H4ZM6 32H8v1H6ZM9 32H13v1H9ZM14 32H15v1H14ZM16 32H20v1H16ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H27v1H26ZM29 32H31v1H29ZM32 32H37v1H32ZM38 32H41v1H38ZM12 33H15v1H12ZM18 33H19v1H18ZM20 33H21v1H20ZM22 33H25v1H22ZM27 33H28v1H27ZM29 33H30v1H29ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM14 34H15v1H14ZM16 34H17v1H16ZM18 34H21v1H18ZM22 34H23v1H22ZM26 34H27v1H26ZM30 34H31v1H30ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H16v1H12ZM17 35H18v1H17ZM20 35H21v1H20ZM23 35H24v1H23ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM16 36H18v1H16ZM22 36H23v1H22ZM24 36H27v1H24ZM28 36H30v1H28ZM31 36H37v1H31ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H13v1H12ZM14 37H15v1H14ZM16 37H17v1H16ZM18 37H21v1H18ZM25 37H26v1H25ZM27 37H28v1H27ZM31 37H35v1H31ZM36 37H38v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H16v1H12ZM22 38H23v1H22ZM24 38H26v1H24ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM16 39H17v1H16ZM18 39H19v1H18ZM20 39H21v1H20ZM25 39H29v1H25ZM31 39H33v1H31ZM34 39H35v1H34ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H19v1H12ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H27v1H26ZM28 40H31v1H28ZM36 40H41v1H36Z"},"quiz":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_neurone.html#quiz","size":45,"path":"M4 4H11v1H4ZM22 4H24v1H22ZM26 4H29v1H26ZM30 4H31v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM12 5H14v1H12ZM17 5H19v1H17ZM21 5H22v1H21ZM23 5H24v1H23ZM25 5H26v1H25ZM28 5H31v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM14 6H16v1H14ZM17 6H19v1H17ZM20 6H21v1H20ZM23 6H26v1H23ZM27 6H29v1H27ZM32 6H33v1H32ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H15v1H12ZM16 7H17v1H16ZM21 7H22v1H21ZM23 7H26v1H23ZM27 7H30v1H27ZM31 7H33v1H31ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM14 8H16v1H14ZM18 8H19v1H18ZM22 8H25v1H22ZM27 8H28v1H27ZM29 8H30v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM14 9H15v1H14ZM17 9H19v1H17ZM20 9H21v1H20ZM22 9H23v1H22ZM24 9H27v1H24ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM18 11H21v1H18ZM23 11H24v1H23ZM25 11H26v1H25ZM27 11H29v1H27ZM32 11H33v1H32ZM4 12H5v1H4ZM10 12H11v1H10ZM12 12H19v1H12ZM22 12H23v1H22ZM24 12H27v1H24ZM29 12H32v1H29ZM33 12H35v1H33ZM37 12H40v1H37ZM4 13H6v1H4ZM7 13H8v1H7ZM11 13H13v1H11ZM16 13H18v1H16ZM21 13H22v1H21ZM24 13H25v1H24ZM26 13H28v1H26ZM31 13H33v1H31ZM35 13H40v1H35ZM4 14H8v1H4ZM10 14H13v1H10ZM14 14H16v1H14ZM17 14H19v1H17ZM24 14H26v1H24ZM29 14H35v1H29ZM36 14H37v1H36ZM39 14H41v1H39ZM5 15H6v1H5ZM9 15H10v1H9ZM12 15H13v1H12ZM15 15H16v1H15ZM17 15H18v1H17ZM19 15H21v1H19ZM26 15H27v1H26ZM28 15H29v1H28ZM32 15H34v1H32ZM35 15H38v1H35ZM40 15H41v1H40ZM4 16H5v1H4ZM6 16H7v1H6ZM10 16H12v1H10ZM13 16H14v1H13ZM16 16H19v1H16ZM20 16H21v1H20ZM22 16H25v1H22ZM28 16H29v1H28ZM31 16H33v1H31ZM34 16H36v1H34ZM37 16H38v1H37ZM40 16H41v1H40ZM5 17H8v1H5ZM9 17H10v1H9ZM11 17H13v1H11ZM14 17H16v1H14ZM17 17H18v1H17ZM19 17H25v1H19ZM27 17H28v1H27ZM30 17H34v1H30ZM35 17H36v1H35ZM37 17H38v1H37ZM4 18H11v1H4ZM15 18H18v1H15ZM19 18H22v1H19ZM25 18H26v1H25ZM30 18H38v1H30ZM39 18H41v1H39ZM4 19H9v1H4ZM11 19H13v1H11ZM14 19H15v1H14ZM16 19H18v1H16ZM19 19H20v1H19ZM21 19H24v1H21ZM28 19H29v1H28ZM30 19H36v1H30ZM37 19H39v1H37ZM4 20H5v1H4ZM6 20H11v1H6ZM12 20H14v1H12ZM16 20H17v1H16ZM18 20H19v1H18ZM20 20H21v1H20ZM23 20H24v1H23ZM25 20H26v1H25ZM27 20H32v1H27ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H39v1H38ZM40 20H41v1H40ZM7 21H9v1H7ZM11 21H12v1H11ZM16 21H18v1H16ZM21 21H23v1H21ZM24 21H25v1H24ZM26 21H28v1H26ZM31 21H34v1H31ZM35 21H36v1H35ZM37 21H40v1H37ZM4 22H5v1H4ZM7 22H8v1H7ZM10 22H12v1H10ZM14 22H15v1H14ZM17 22H20v1H17ZM24 22H25v1H24ZM26 22H28v1H26ZM30 22H34v1H30ZM37 22H38v1H37ZM40 22H41v1H40ZM5 23H6v1H5ZM7 23H10v1H7ZM12 23H14v1H12ZM23 23H25v1H23ZM26 23H27v1H26ZM31 23H38v1H31ZM40 23H41v1H40ZM4 24H5v1H4ZM6 24H8v1H6ZM10 24H11v1H10ZM12 24H13v1H12ZM14 24H18v1H14ZM19 24H20v1H19ZM21 24H22v1H21ZM23 24H24v1H23ZM26 24H27v1H26ZM28 24H31v1H28ZM32 24H35v1H32ZM36 24H39v1H36ZM5 25H7v1H5ZM8 25H9v1H8ZM11 25H15v1H11ZM16 25H18v1H16ZM19 25H20v1H19ZM22 25H28v1H22ZM29 25H32v1H29ZM36 25H37v1H36ZM38 25H40v1H38ZM6 26H7v1H6ZM8 26H12v1H8ZM14 26H15v1H14ZM16 26H17v1H16ZM19 26H21v1H19ZM22 26H23v1H22ZM26 26H27v1H26ZM28 26H29v1H28ZM30 26H38v1H30ZM39 26H41v1H39ZM8 27H9v1H8ZM12 27H13v1H12ZM14 27H17v1H14ZM19 27H20v1H19ZM24 27H26v1H24ZM27 27H29v1H27ZM30 27H31v1H30ZM33 27H38v1H33ZM40 27H41v1H40ZM4 28H6v1H4ZM8 28H12v1H8ZM13 28H15v1H13ZM16 28H17v1H16ZM19 28H24v1H19ZM25 28H26v1H25ZM27 28H28v1H27ZM31 28H33v1H31ZM34 28H35v1H34ZM36 28H37v1H36ZM39 28H41v1H39ZM4 29H5v1H4ZM6 29H7v1H6ZM9 29H10v1H9ZM12 29H16v1H12ZM17 29H19v1H17ZM20 29H22v1H20ZM27 29H28v1H27ZM31 29H34v1H31ZM35 29H36v1H35ZM37 29H38v1H37ZM4 30H5v1H4ZM8 30H11v1H8ZM13 30H14v1H13ZM15 30H16v1H15ZM17 30H18v1H17ZM22 30H23v1H22ZM24 30H25v1H24ZM30 30H34v1H30ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM6 31H10v1H6ZM13 31H16v1H13ZM17 31H20v1H17ZM24 31H25v1H24ZM28 31H29v1H28ZM31 31H32v1H31ZM33 31H40v1H33ZM4 32H5v1H4ZM8 32H12v1H8ZM14 32H17v1H14ZM21 32H22v1H21ZM26 32H27v1H26ZM29 32H31v1H29ZM32 32H37v1H32ZM38 32H39v1H38ZM40 32H41v1H40ZM12 33H14v1H12ZM18 33H25v1H18ZM27 33H28v1H27ZM29 33H30v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM14 34H15v1H14ZM17 34H20v1H17ZM23 34H28v1H23ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H14v1H13ZM17 35H18v1H17ZM19 35H24v1H19ZM26 35H27v1H26ZM31 35H33v1H31ZM36 35H37v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM13 36H15v1H13ZM16 36H19v1H16ZM20 36H21v1H20ZM25 36H26v1H25ZM29 36H30v1H29ZM31 36H37v1H31ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM13 37H16v1H13ZM20 37H21v1H20ZM22 37H23v1H22ZM27 37H28v1H27ZM30 37H31v1H30ZM33 37H35v1H33ZM38 37H39v1H38ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM17 38H21v1H17ZM22 38H24v1H22ZM25 38H26v1H25ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM16 39H17v1H16ZM23 39H25v1H23ZM26 39H29v1H26ZM32 39H33v1H32ZM34 39H35v1H34ZM36 39H38v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H15v1H12ZM17 40H21v1H17ZM22 40H23v1H22ZM27 40H29v1H27ZM32 40H34v1H32ZM35 40H36v1H35ZM37 40H38v1H37ZM40 40H41v1H40Z"}};
+// Une seule règle pour la lampe, les courbes, la table et le code Python.
+const PAIRS = [[0,0],[0,1],[1,0],[1,1]];
+const AND = [1,1,-1.5];
+function model(params, input) {
+  const [w1,w2,b] = params, [x1,x2] = input;
+  const u = w1*x1, v = w2*x2, score = u+v+b;
+  return {x1,x2,w1,w2,b,u,v,score,y:Number(score>=0)};
+}
+function rows(p) { return PAIRS.map(x=>model(p,x)); }
+function bits(p) { return rows(p).map(r=>r.y).join(''); }
+function hits(p,goal) {return rows(p).reduce((s,r,i)=>s+(r.y===Number(goal[i])),0);}
+function python(p,pair) {
+  return ['x1, x2 = '+pair.join(', '),'w1, w2 = '+p.slice(0,2).join(', '),'b = '+p[2],'','score = w1 * x1 + w2 * x2 + b','y = int(score >= 0)','print(score, y)'].join('\n');
+}
+
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+const term=n=>n<0?'('+fmt(n)+')':fmt(n);
+const signed=n=>n<0?' − '+fmt(-n):' + '+fmt(n);
+const formula=r=>`${term(r.w1)} × ${r.x1} + ${term(r.w2)} × ${r.x2}${signed(r.b)} = <b>${fmt(r.score)}</b>`;
+const gateNames=()=>({'0001':T().phrases[0],'0111':T().phrases[1],'1110':'NAND','1000':'NOR','0110':'XOR','0000':T().phrases[2],'1111':T().phrases[3],'0011':'x₁','0101':'x₂','1100':'¬x₁','1010':'¬x₂','0010':'x₁ ∧ ¬x₂','0100':'¬x₁ ∧ x₂','1011':'x₂ ⇒ x₁','1101':'x₁ ⇒ x₂'});
+const seq=[5,5,5,5,8,5,5,4,3];
+function lamp(x,y,val,scale=1) {
+ const lit=val===1,unknown=val===null;
+ const rays=Array.from({length:9},(_,j)=>`<path d="M0 -53V-65" transform="rotate(${(j-4)*32})"/>`).join('');
+ return `<g transform="translate(${x} ${y}) scale(${scale})" stroke="var(--primary)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+ ${lit?`<circle r="68" fill="var(--accentLight)" stroke="none"/><g stroke="var(--accent)" stroke-width="4">${rays}</g>`:''}
+ <path d="M-15 42 C-15 25 -39 22 -39 -5 A39 39 0 0 1 39 -5 C39 22 15 25 15 42Z" fill="${lit?'var(--accentLight)':'var(--bg)'}"/>
+ <path d="M-28 -8Q-27 -24 -12 -31" stroke-width="4" stroke="${lit?'var(--accent)':'var(--line)'}"/>
+ ${unknown?'<text y="15" font-size="44" stroke="none">?</text>':`<path d="M-7 41L-14 -4L-5 4L0 -4L6 4L14 -4L7 41" stroke="${lit?'var(--accent)':'var(--primary)'}"/>`}
+ <path d="M-16 42H16V55Q16 62 9 62H-9Q-16 62 -16 55Z" fill="var(--primaryLight)"/>
+ <path d="M-15 51L15 47M-15 58L15 54M-7 63Q0 74 7 63" />
+ </g>`;
+}
+function miniLamp(y){return `<svg aria-hidden="true" class="miniLight" viewBox="0 0 40 40">${lamp(20,20,y,.256)}</svg>`}
+function trial(a,b,y) {
+ return `<span class="trial"><b>${a}</b><b>${b}</b>${icon('next',20)}${miniLamp(y)}<strong>${y}</strong></span>`;
+}
+// Les pastilles sont des boutons HTML natifs au-dessus du dessin.
+function circuit(p,idx,opts={}){
+ const {stage=3,action='',mystery=false}=opts,r=model(p,PAIRS[idx]),light=stage>=3?r.y:null;
+ const x=280, cy=161;
+ const tracks=[0,1].map((i)=>{
+  const from=87+i*148, to=cy+(i?28:-28), on=PAIRS[idx][i];
+  const d=`M86 ${from}C164 ${from} 161 ${to} 227 ${to}`;
+  return `<path d="${d}" class="wire ${on?'live':''}"/>${on?`<path class="pulse" d="${d}"/>`:''}`
+ }).join('');
+ const lbls=[0,1].map(i=>{
+  const yp=87+i*148,on=PAIRS[idx][i];
+  return `<g><text x="57" y="${yp-43}" font-size="19">x${i?'₂':'₁'}</text>
+  <g transform="translate(57 ${yp})">
+   <rect x="-42" y="-22" width="84" height="44" rx="22" fill="${on?'var(--primary)':'var(--bg)'}" stroke="var(--primary)" stroke-width="2.7"/>
+   <circle cx="${on?19:-19}" r="15" fill="${on?'var(--bg)':'var(--primaryLight)'}" stroke="${on?'none':'var(--primary)'}" stroke-width="1.8"/>
+   <text x="${on?-16:16}" y="8" font-size="24" class="${on?'inv':''}">${on}</text>
+  </g>
+  ${mystery||stage<1?'':`<rect x="125" y="${yp+(i?0:-38)}" width="84" height="34" rx="17" fill="var(--bg)" stroke="var(--line)"/><text x="167" y="${yp+(i?23:-15)}" font-size="19">× ${fmt(p[i])}</text>`}</g>`
+ }).join('');
+ const desc=`${T().phrases[4]} ${PAIRS[idx].join('')}. ${stage>=1?T().phrases[5]+' '+fmt(p[0])+', '+fmt(p[1])+'. ':''}${stage>=2?T().phrases[6]+' '+fmt(p[2])+', '+T().phrases[7]+' '+fmt(r.score)+'. ':''}${T().phrases[8]} ${light??'?'}`;
+ return `<div class="diagram">
+ <svg viewBox="0 0 542 313" class="circuit" role="img" aria-label="${desc}">
+ <circle cx="280" cy="161" r="115" stroke="var(--line)" fill="none" stroke-dasharray="2 7" stroke-width="1.5"/>
+ <circle cx="280" cy="161" r="85" fill="var(--primaryLight)" opacity=".74"/>
+ ${tracks}<path d="M335 161H423" class="wire ${light?'live':''}"/>
+ <path d="M411 154l10 7-10 7" stroke="${light?'var(--accent)':'var(--muted)'}" stroke-width="3" stroke-linecap="round" fill="none"/>
+ ${light?'<path d="M339 161H416" class="pulse"/>':''}
+ ${stage>=2?`<path d="M280 57V98m-6-8 6 8 6-8" stroke="var(--primary)" stroke-width="2.5" fill="none"/><text x="280" y="44" font-size="20">b = ${fmt(p[2])}</text>`:''}
+ <circle cx="280" cy="161" r="65" fill="var(--bg)" stroke="var(--primary)" stroke-width="2.2"/>
+ <circle cx="280" cy="161" r="58.5" fill="var(--primary)"/>
+ <text x="280" y="${mystery?179:172}" class="inv" font-size="${mystery?54:34}">${mystery?'?':stage<2?'Σ':fmt(r.score)}</text>
+ <text x="280" y="250" font-size="18">${mystery?T().phrases[9]:stage<2?T().phrases[10]:T().phrases[11]}</text>
+ ${lamp(477,153,light,.93)}
+ <text x="477" y="250" font-size="18">${T().phrases[12]} ${light??'?'}</text>
+ ${lbls}
+ </svg>
+ ${action?[0,1].map(i=>`<button type="button" role="switch" aria-checked="${!!PAIRS[idx][i]}" aria-label="${T().phrases[13]} ${i+1}" data-act="${action}-${i}" class="over sw${i}"></button>`).join(''):''}
+ </div>`
+}
+function inputs(idx,action){
+ return `<div class="group bits">${PAIRS.map((x,i)=>pick(action+'-'+i,x.join(''),i===idx)).join('')}</div>`;
+}
+function truth(p,idx,action,{goal='',mask=null,compare=false}={}) {
+ return `<table class="truth"><thead><tr><th>x₁</th><th>x₂</th><th>${T().phrases[14]}</th><th>${T().phrases[15]}</th>${goal?`<th>${gateNames()[goal]}</th><th aria-label="${T().phrases[16]}"></th>`:''}</tr></thead><tbody>${rows(p).map((r,i)=>{
+  const visible=mask===null||mask[i], good=goal[i]==r.y;
+  return `<tr class="${idx===i?'current':''} ${action?'taprow':''}" ${action?`data-row="${action}-${i}"`:''}>
+  <td>${action?btn(action+'-'+i,String(r.x1),'cell','','aria-label="'+T().phrases[17]+' '+r.x1+r.x2+'"'):r.x1}</td><td>${r.x2}</td>
+  <td>${visible?fmt(r.score):'?'}</td><td><strong>${visible?r.y:'?'}</strong></td>
+  ${goal?`<td>${goal[i]}</td><td>${good?'✓':'×'}</td>`:''}</tr>`
+ }).join('')}</tbody></table>`;
+}
+function slider(p,i,scope,lock=false) {
+ const title=[T().phrases[18],T().phrases[19],T().phrases[20]][i],v=p[i],id=scope+'-'+i;
+ return `<div class="param ${lock?'lock':''}">
+ <label for="${id}">${title} <span>${['w₁','w₂','b'][i]}</span></label><output id="${id}-value" for="${id}">${fmt(v)}</output>
+ <div class="adjust">${tool('less-'+id,T().phrases[21]+' · '+title,'minus')}<input id="${id}" data-scope="${scope}" data-param="${i}" type="range" min="-2" max="2" step="0.5" value="${v}" ${lock?'disabled':''}>${tool('more-'+id,T().phrases[22]+' · '+title,'plus')}</div></div>`
+}
+function controls(p,scope,fixed=false){
+ return `<div class="params">${fixed?`<p class="fixed">w₁ = 1 &nbsp; · &nbsp; w₂ = 1</p>`:slider(p,0,scope)+slider(p,1,scope)}${slider(p,2,scope)}</div>`;
+}
+function qrView(key,zoom=false){
+ const {size,path,url}=codes[key];
+ const online=location.href.split('#')[0]===url.split('#')[0];
+ return `<div class="qrBox"><svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-label="QR · ${url}" role="img"><rect width="${size}" height="${size}" fill="white"/><path fill="black" d="${path}"/></svg>
+ ${online?'':`<small>${T().phrases[23]}</small>`}
+ ${zoom?`<p class="qrAddress">${url}</p>`:btn('zoom-'+key,T().phrases[24],'plain','qr')}
+ ${(zoom||key==='quiz')?btn('openqr-'+key,T().phrases[25],'plain','open'):''}</div>`;
+}
+
+function split(left,right,c=''){
+ return `<div class="split ${c}"><section>${left}</section><section>${right}</section></div>`;
+}
+function lead(eye,title,copy=''){
+ return tag(eye)+`<h2>${title}</h2>${copy?`<p>${copy}</p>`:''}`;
+}
+function reveal(action,open,label){
+ return btn(action,open?T().phrases[26]:(label||T().phrases[27]),open?'outline':'primary','show');
+}
+function intro(){
+ const c=current(),yes=c.reveal[0];
+ const opts=[T().phrases[28],T().phrases[29],T().phrases[30]];
+ const a=lead(T().phrases[31],T().phrases[32],
+ T().phrases[33])
+ +`<div class="trials">${trial(0,0,0)}${trial(1,1,1)}</div>
+ <h3>${T().phrases[34]}</h3>
+ <div class="options">${opts.map((s,i)=>pick('vote-'+i,s,c.vote===i)).join('')}</div>
+ <div class="actions">${reveal('reveal',yes,T().phrases[35])}${btn('recap',T().phrases[36],'plain','reset')}</div>`
+;const explanation=(yes?msg(T().phrases[37],c.vote===null||c.vote===2):'');
+ return split(a+(teaching?'':explanation),`<div class="heroArt">${circuit(AND,2,{stage:0,mystery:true})}</div>${teaching?explanation:''}`,'hero');
+}
+function recap(){
+ return `<div class="recap"><h3>${T().phrases[38]}</h3>
+ <div class="shapes"><div><i class="disc"></i>A</div><div><i></i>B</div><div><i class="disc orange"></i>?</div></div>
+ <p>${T().phrases[39]}</p>
+ <details><summary>${T().phrases[40]}</summary><p>${T().phrases[41]}</p></details>
+ <h3>${T().phrases[42]}</h3>
+ <p>${T().phrases[43]}</p>
+ <details><summary>${T().phrases[44]}</summary><p>${T().phrases[45]}</p></details></div>`;
+}
+function compare(){
+ const c=current(), idx=c.pair, a=PAIRS[idx],different=idx===1||idx===2;
+ const gate=(name,cond,ex)=>`<div class="gate"><div><strong>${name}</strong><p>${ex}</p></div><div>${miniLamp(+cond)}<b>${+cond}</b></div></div>`;
+ return split(lead(T().phrases[46],T().phrases[47],T().phrases[48])+inputs(idx,'pair')+
+ `<p>${different?T().phrases[49]:T().phrases[50]}</p>
+ ${reveal('reveal',c.reveal[1],T().phrases[51])}`+
+ (c.reveal[1]?msg(T().phrases[52]):''),
+ gate(T().phrases[53],a[0]&&a[1],T().phrases[54])+gate(T().phrases[55],a[0]||a[1],T().phrases[56]));
+}
+function breakdown(){
+ const c=current(),k=c.phase,r=model(AND,PAIRS[2]);
+ const line=[
+ T().phrases[57],
+ T().phrases[58],
+ T().phrases[59],
+ T().phrases[60]];
+ return split(lead(T().phrases[61],[T().phrases[62],T().phrases[63],T().phrases[64],T().phrases[65]][k],line[k])+
+ `<div class="math">${k===2?'<small>s = w₁ × x₁ + w₂ × x₂ + b</small>':''}${['x₁ = 1 &ensp; x₂ = 0','1 × 1 + 1 × 0 = 1',formula(r),'−0,5 &lt; 0 &ensp; → &ensp; y = 0'.replace(',',lang==='fr'?',':'.')][k]}</div>
+ <div class="actions">${k?tool('phase-b',T().phrases[66],'back'):''}
+ ${btn('phase-f',[T().phrases[67],T().phrases[68],T().phrases[69],T().phrases[70]][k],'primary',k===3?'reset':'next')}</div>`,circuit(AND,2,{stage:k}));
+}
+function testTable(){
+ const c=current(),idx=c.tableIdx,visible=c.mask[idx],r=model(AND,PAIRS[idx]);
+ return split(`<h2>${T().phrases[71]}</h2>${circuit(AND,idx,{stage:visible?3:1,action:'flip'})}
+ <div class="math">${visible?formula(r):`1 × ${r.x1} + 1 × ${r.x2} − ${fmt(1.5)} = ?`}</div>`,
+ `<h3>${T().phrases[72]}</h3>${truth(AND,idx,'row',{mask:c.mask})}
+ <div class="actions">${reveal('rowshow',visible,T().phrases[73])}${btn('maskall',T().phrases[74],'plain','reset')}</div>
+ ${c.mask.every(Boolean)?msg(T().phrases[75]):`<p>${T().phrases[76]}</p>`}`,'simulation');
+}
+function mission(){
+ return split(lead(T().phrases[77],T().phrases[78],T().phrases[79])+
+ `<div class="target">${['00','01','10','11'].map((p,i)=>`<div><strong>${p}</strong>${miniLamp(+!!i)}<b>${+!!i}</b></div>`).join('')}</div>
+ <p>${T().phrases[80]}</p>
+ ${btn('openqr-defi-ou',T().phrases[81],'primary','sliders')}`,
+ `<div class="missionQR">${qrView('defi-ou')}</div>`,'mission');
+}
+function biases(){
+ const c=current(),p=[1,1,c.bias],yes=c.reveal[5];
+ return split(lead(T().phrases[82],T().phrases[83],T().phrases[84])+
+ `<div class="group">${[-1.5,-1,-.5,0].map((v,i)=>pick('bias-'+i,'b = '+fmt(v),c.bias===v)).join('')}</div>
+ ${reveal('reveal',yes,T().phrases[85])}`+
+ (yes?msg(T().phrases[86].replaceAll('<','&lt;')):''),
+ `<div class="tableTitle"><h3>${T().phrases[87]}</h3><strong>${gateNames()[bits(p)]}</strong></div>${truth(p,-1,'',{goal:'0111'})}
+ <p>${T().phrases[88]}</p>`);
+}
+function boundary(p,proof=false){
+ // La droite coupe le carré de visualisation, y compris lorsque w₂ = 0.
+ const [a,b,c]=p,lo=-.32,hi=1.32,valid=(x)=>x>=lo-1e-6&&x<=hi+1e-6;
+ const X=x=>194+(x-.5)*200,Y=y=>176-(y-.5)*200;
+ const pts=[];
+ for(const u of [lo,hi]){
+  if(b&&valid(-(a*u+c)/b))pts.push([u,-(a*u+c)/b]);
+  if(a&&valid(-(b*u+c)/a))pts.push([-(b*u+c)/a,u]);
+ }
+ let d='',dmax=0;
+ for(const u of pts)for(const v of pts){let dist=Math.hypot(u[0]-v[0],u[1]-v[1]);if(dist>dmax){dmax=dist;d=`M${X(u[0])} ${Y(u[1])}L${X(v[0])} ${Y(v[1])}`}}
+ const arr=rows(p);
+ return `<div class="boundary"><svg viewBox="0 0 388 356" role="img" aria-label="XOR · ${T().phrases[89]} ${bits(p)}">
+ <defs><pattern id="mesh" width="20" height="20" patternUnits="userSpaceOnUse" x="94" y="76"><circle cx="1" cy="1" r="1.1" fill="var(--line)"/></pattern></defs>
+ <rect x="30" y="12" width="328" height="328" fill="url(#mesh)"/>
+ <path d="M94 25V276H350M87 32l7-8 7 8m242 237 8 7-8 7" stroke="var(--muted)" stroke-width="1.5" fill="none"/>
+ <text x="356" y="306">x₁</text><text x="66" y="32">x₂</text>
+ ${proof?'<path d="M94 76L294 276M294 76L94 276" stroke="var(--green)" stroke-width="2" stroke-dasharray="6 4" fill="none"/><circle cx="194" cy="176" r="6" fill="var(--green)"/>':''}
+ ${d?`<path d="${d}"  fill="none" stroke="var(--accent)" stroke-width="4"/>`:''}
+ ${arr.map((r,i)=>`<g transform="translate(${X(r.x1)} ${Y(r.x2)})"><circle r="23" stroke="var(--primary)" stroke-width="2.3" fill="${+'0110'[i]?'var(--primary)':'var(--bg)'}"/><text class="${+'0110'[i]?'inv':''}" y="7">${'0110'[i]}</text><text font-size="16" y="44">${r.x1}${r.x2} ${r.y==+'0110'[i]?'✓':'×'}</text></g>`).join('')}
+ </svg><div class="boundCap"><strong>${hits(p,'0110')} / 4</strong> · ${!a&&!b?T().phrases[90]:!d?T().phrases[91]:T().phrases[92]}</div></div>`;
+}
+function xorPage(){
+ const c=current();
+ return split(lead(T().phrases[93],T().phrases[94],T().phrases[95])+
+ controls(c.xor,'xor')+
+ `<div class="actions">${reveal('reveal',c.reveal[6],T().phrases[96])}${btn('xorreset',T().phrases[97],'plain','reset')}</div>`+
+ (c.reveal[6]?msg(T().phrases[98]):''),
+ `<div id="plot">${boundary(c.xor,c.reveal[6])}</div>`,'xorPage')
+}
+function closing(){
+ return split(lead(T().phrases[99],T().phrases[100])+summaryActions()+
+ `<div class="actions">${btn('nav-4',T().phrases[101],'primary','summary')+btn('nav-2',T().phrases[102],'outline','edit')}</div>`,
+ `<div class="closingBox"><div class="math">s = w₁ × x₁ + w₂ × x₂ + b</div><h3>${T().phrases[103]}</h3>
+ <p>${T().phrases[104]}</p></div>`);
+}
+function course(){
+ const fn=[intro,compare,breakdown,testTable,mission,biases,xorPage,()=>quizView(true),closing][step];
+ return `<article class="stage step${step}">${fn()}</article>`;
+}
+
+function labOutput(){
+ const l=lab(),p=l.p,r=model(p,PAIRS[l.idx]),g=mode==='challenge',good=bits(p)==='0111';
+ return `<div class="labOut">
+ <div class="tableTitle"><h3>${T().phrases[105]}</h3><strong>${g?hits(p,'0111')+' / 4':gateNames()[bits(p)]}</strong></div>
+ ${truth(p,l.idx,'labrow',{goal:g?'0111':''})}
+ ${g?(good?msg(T().phrases[106]):`<p>${T().phrases[107]}</p>`):''}
+ <div class="equation">${formula(r)} <span>→ &nbsp;y = ${r.y}</span></div>
+ ${g?`<div class="actions">${btn('labhint',l.hint?T().phrases[108]:T().phrases[109],'plain','light')+btn('labanswer',l.answer?T().phrases[110]:T().phrases[111],'plain','show')}</div>`:''}
+ ${g&&l.hint?msg(T().phrases[112],false):''}
+ ${g&&l.answer?msg(T().phrases[113]):''}
+ </div>`;
+}
+function deepPanel(){
+ const l=lab(),p=l.p,r=model(p,PAIRS[l.idx]);
+ return `<section class="deep"><div class="tableTitle"><h3>${T().phrases[114]}</h3>
+ <div class="group">${[T().phrases[115],T().phrases[116],'Python'].map((s,i)=>pick('deep-'+i,s,l.depth===i)).join('')}</div></div>
+ ${l.depth===0?`<p>${T().phrases[117]} <strong>${fmt(r.u)}</strong>, ${T().phrases[118]} <strong>${fmt(r.v)}</strong>. ${T().phrases[119]}</p>`:l.depth===1?
+ `<div class="breakdown"><div>${T().phrases[120]}<b>${term(r.w1)} × ${r.x1} = ${fmt(r.u)}<br>${term(r.w2)} × ${r.x2} = ${fmt(r.v)}</b></div><div>${T().phrases[121]}<b>${fmt(r.u)}${signed(r.v)}${signed(r.b)} = ${fmt(r.score)}</b></div><div>${T().phrases[122]}<b>${fmt(r.score)} ${r.y?'≥':'&lt;'} 0 → ${r.y}</b></div></div>`:
+ `<div class="coding"><pre id="python"><code>${esc(python(p,PAIRS[l.idx]))}</code></pre><div><p>${T().phrases[123]}</p><p><strong>${T().phrases[124]}</strong> &nbsp; <code>${r.score} ${r.y}</code></p>${btn('copy',T().phrases[125],'outline','copy')}</div></div>`}
+ </section>`;
+}
+function labView(){
+ const l=lab(),g=mode==='challenge';
+ return `<article class="stage lab">
+ <div class="labHeader"><div class="group">${pick('labfree',T().phrases[126],!g)}${pick('labchallenge',T().phrases[127],g)}</div>
+ ${g?`<span class="goal">${T().phrases[128]} &nbsp; 0 1 1 1</span>`:`<div class="group">${['ET','OU','NAND'].map((s,i)=>btn('preset-'+i,[T().phrases[129],T().phrases[130],s][i],'outline')).join('')}</div>`}
+ ${btn('labreset',T().phrases[131],'plain','reset')}</div>
+ <div class="labGrid">
+ <section><div id="figure">${circuit(l.p,l.idx,{action:'switch'})}</div>${controls(l.p,'lab',g)}</section>
+ <section id="labResults">${labOutput()}</section></div><div id="deeper">${deepPanel()}</div>
+ </article>`;
+}
+function asNumber(x){return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim().replace('−','-').replace(',','.'))?Number(x.trim().replace('−','-').replace(',','.')):null}
+function exercise(){
+ const e=T().ex[exIdx],s=practice[exIdx],matches=e.fields.map((f,i)=>asNumber(s.ans[i])===f[1]);
+ const done=matches.every(Boolean);
+ return `<article class="stage exercise">
+ <aside>${tag(T().phrases[132])}
+ ${T().ex.map((v,i)=>pick('ex-'+i,`<b>${i+1}</b> ${v.title}${practice[i].pass?' ✓':''}`,i===exIdx)).join('')}
+ ${btn('print',T().phrases[133],'plain','print')}</aside>
+ <section><h2>${e.title}</h2><p>${e.q}</p>
+ <form id="answers" autocomplete="off"><div class="fields">
+ ${e.fields.map(([label,v],i)=>`<label>${label}<input id="field-${i}" aria-label="${label}" type="text" maxlength="14" spellcheck="false" autocomplete="off" inputmode="${exIdx===1?'numeric':'text'}" value="${esc(s.ans[i])}" ${s.checked?`aria-invalid="${!matches[i]}"`:''}></label>`).join('')}</div>
+ <div class="actions"><button type="submit" class="primary" id="verify">${icon('check')}${T().phrases[134]}</button>${btn('hint',s.hint?T().phrases[135]:T().phrases[136],'outline','light')+btn('exreset',T().phrases[137],'plain','reset')}</div></form>
+ <div id="response">${s.checked?msg(done?T().phrases[138]:matches.filter(Boolean).length+' / '+matches.length+' · '+T().phrases[139],done):''}</div>
+ ${s.hint?msg(e.hint,false):''}
+ <div class="actions">${reveal('solution',s.solution,T().phrases[140])}${s.pass?btn(exIdx<2?'ex-'+(exIdx+1):'nav-3',exIdx<2?T().phrases[141]:T().phrases[142],'primary','next'):''}</div>
+ ${s.solution?`<div class="worked">${esc(e.solution)}</div>`:''}
+ </section></article>`
+}
+function quizView(inside=false){
+ const q=quizState(inside),n=T().quiz.length,i=q.i,item=T().quiz[i],graded=q.given[i]!==undefined&&q.given[i]!==null,correct=graded&&q.given[i]===item?.answer;
+ const scores=T().quiz.map((it,k)=>q.given[k]===it.answer);
+ if(i===n){
+  return `<article class="finish"><h2>${q.given.includes(-1)?T().phrases[143]:T().phrases[144]+" · "+scores.filter(Boolean).length+" / "+n}</h2>
+  ${T().quiz.map((it,k)=>`<details><summary>${q.given[k]===-1?'•':scores[k]?'✓':'×'} &nbsp; ${esc(it.q)}</summary><p><b>${esc(it.options[it.answer])}</b> · ${esc(it.why)}</p></details>`).join('')}
+  <div class="actions">${btn('qreset',T().phrases[145],'outline','reset')+btn(inside?'next':'nav-4',T().phrases[146],'primary','summary')}</div></article>`
+ }
+ const body=`<div class="question">${tag(T().phrases[147]+' '+(i+1)+' / '+n)}
+ <h2>${esc(item.q)}</h2><div class="quizOpts">
+ ${item.options.map((opt,k)=>btn('choice-'+k,`<b>${String.fromCharCode(k+65)}</b><span>${esc(opt)}</span>`,
+ (graded?(k===item.answer?'ok':q.given[i]===k?'bad':''):q.pick===k?'selected':''),'',graded?'disabled':`aria-pressed="${q.pick===k}"`)).join('')}</div>
+ ${graded&&q.given[i]===-1?msg(esc(item.why)):graded?msg((correct?T().phrases[148]:T().phrases[149])+esc(item.why),correct):''}
+ <div class="actions">${graded?btn('qnext',i===n-1?T().phrases[150]:T().phrases[151],'primary','next'):btn('qcheck',inside?T().phrases[152]:T().phrases[153],'primary','check',q.pick==null&&!inside?'disabled':'')}
+ ${btn('qreset',T().phrases[154],'plain','reset')}</div></div>`;
+ return inside?split(body,qrView('quiz'),'quizSlide'):`<article class="stage quizSolo">${body}</article>`;
+}
+function summaryActions(){
+ return `<dl class="three">
+ <dt>${T().phrases[155]}</dt><dd>${T().phrases[156]}</dd>
+ <dt>${T().phrases[157]}</dt><dd>${T().phrases[158]}</dd>
+ <dt>${T().phrases[159]}</dt><dd>${T().phrases[160]}</dd>
+ </dl>`;
+}
+function sheet(){
+ return `<div class="sheet">
+ ${tag(T().phrases[161])}<h2>${T().title}</h2>
+ <div class="sheetGrid"><section><h3>${T().phrases[162]}</h3>
+ <p>${T().phrases[163]}</p>
+ <div class="math">s = w₁ × x₁ + w₂ × x₂ + b</div>
+ <p><strong>${T().phrases[164]}</strong></p>
+ ${circuit(AND,2)}
+ </section><section><h3>${T().phrases[165]}</h3>
+ <p>w₁ = w₂ = 1 &nbsp; · &nbsp; b = ${fmt(-1.5)}</p>
+ ${truth(AND,2,'')}
+ <p>${T().phrases[166]}</p></section></div>
+ <h3>${T().phrases[167]}</h3>${summaryActions()}
+ <h3>${T().phrases[168]}</h3><p>${T().phrases[169]}</p>
+ <h3>${T().phrases[170]}</h3><p>${T().phrases[171]}</p></div>`;
+}
+function summaryPage(){
+ return `<article class="stage summary"><div class="printBtn">${btn('print',T().phrases[172],'primary','print')}</div>${sheet()}</article>`;
+}
+function printSheets(){
+ $('printOnly').innerHTML=sheet()+`<section class="handout"><h2>${T().phrases[173]}</h2>
+ <p>${T().phrases[174]} ______________________ &ensp; ${T().phrases[175]} ________ &ensp; Date __________</p>
+ ${T().ex.map((e,i)=>`<h3>${i+1}. ${e.title}</h3><p>${esc(e.q)}</p>${e.fields.map(f=>`<div class="dotted">${f[0]}</div>`).join('')}<div class="dotted"></div>`).join('')}</section>`;
+}
+function morePage(){
+ return `<article class="stage extra">${lead(T().phrases[176],T().phrases[177])}
+ ${split(`<h3>${T().phrases[178]}</h3>
+ <p>${T().phrases[179]}</p>
+ <p>${T().phrases[180]}</p>
+ ${btn('step-6',T().phrases[181],'outline','sliders')}`,boundary([1,1,-.5],true),'proof')}
+ <h3>${T().phrases[182]}</h3>
+ <p>${T().phrases[183]}</p>
+ <div class="math">s₀₀ + s₁₁ = w₁ + w₂ + 2b = s₀₁ + s₁₀</div>
+ <p>${T().phrases[184]}</p>
+ <h3>${T().phrases[185]}</h3><p>${T().phrases[186]}</p>
+ <pre id="python"><code>${esc(lang==='fr'?exhaustiveCode:exhaustiveCode.replaceAll('valeurs','values').replaceAll('cible','target').replaceAll('meilleur','best').replaceAll('justes','correct'))}</code></pre><div class="actions">${btn('copy',T().phrases[187],'outline','copy')}</div>
+ <details><summary>${T().phrases[188]}</summary><p>${T().phrases[189]}</p></details>
+ </article>`;
+}
+const exhaustiveCode=`from itertools import product
+
+valeurs = [i / 2 for i in range(-4, 5)]
+cible = [0, 1, 1, 0]
+meilleur = 0
+solutions = 0
+for w1, w2, b in product(valeurs, repeat=3):
+    justes = 0
+    for i, (x1, x2) in enumerate(product([0, 1], repeat=2)):
+        s = w1 * x1 + w2 * x2 + b
+        if int(s >= 0) == cible[i]:
+            justes += 1
+    meilleur = max(meilleur, justes)
+    if justes == 4:
+        solutions += 1
+print(meilleur, solutions)`;
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+let lang=startLanguage(),teaching=false,section=0,step=0,mode='free',exIdx=0,modal='',notesWindow=null;
+const routes=['cours','laboratoire','exercices','quiz','resume','approfondir'];
+const emptyQuiz=()=>({i:0,pick:null,given:[]});
+function emptyLesson(){return {vote:null,pair:0,phase:0,tableIdx:2,mask:[false,false,false,false],bias:-1.5,xor:[1,1,-.5],reveal:Array(9).fill(false),quiz:emptyQuiz()}}
+const blankLab=()=>({p:AND.slice(),idx:2,depth:0,hint:false,answer:false});
+const blankEx=i=>({ans:T().ex[i].fields.map(()=>''),pass:false,checked:false,hint:false,solution:false});
+const sharedKey='fj-neurone-v1';
+let lessons=[emptyLesson(),emptyLesson()],labs={free:blankLab(),challenge:blankLab()},test=emptyQuiz(),practice=[0,1,2].map(blankEx);
+const lab=()=>labs[mode],current=()=>lessons[+teaching],quizState=inside=>inside?current().quiz:test;
+let returnStep=null,demo=null;
+function finishDemo(){
+ if(!demo)return;
+ ({labs,practice,test,mode}=demo);
+ demo=null;
+}
+function remember(){
+ if(demo)return;
+ try{localStorage.setItem(sharedKey,JSON.stringify({practice,labs,test}))}catch{}
+}
+function restore(){
+ try{
+  const o=JSON.parse(localStorage.getItem(sharedKey));
+  if(!o)return;
+  if(o.practice?.length===3&&o.practice.every((v,i)=>v.ans.length===T().ex[i].fields.length&&v.ans.every(a=>typeof a==='string')))practice=o.practice;
+  for(const k of ['free','challenge']){
+   const l=o.labs[k];
+   if(l.p.length===3&&l.p.every(x=>typeof x==='number'&&Math.abs(x)<=2&&Number.isInteger(2*x))&&PAIRS[l.idx]&&Number.isInteger(l.idx)&&[0,1,2].includes(l.depth)&&(k==='free'||(l.p[0]===1&&l.p[1]===1)))labs[k]=l;
+  }
+  if(Number.isInteger(o.test.i)&&o.test.i>=0&&o.test.i<=5&&Array.isArray(o.test.given)&&o.test.given.length<=5)test=o.test;
+ }catch{}
+}
+function syncHash(){
+ let dest=section===0?'cours-'+(step+1):section===1&&mode==='challenge'?'defi-ou':routes[section];
+ try{history.replaceState(null,'','#'+dest)}catch{}
+}
+function readRoute(first=false){
+ finishDemo();
+ const fragment=location.hash.slice(1);
+ let n=routes.indexOf(fragment);returnStep=null;teaching=false;
+ if(/^cours-[1-9]$/.test(fragment)){step=+fragment.at(-1)-1;n=0}
+ else if(fragment==='defi-ou'){n=1;mode='challenge';labs.challenge=blankLab()}
+ else if(fragment==='laboratoire')mode='free';
+ else if(fragment==='quiz'&&first)test=emptyQuiz();
+ else if(n<0||n===0)step=0;
+ section=Math.max(0,n);
+}
+function navTo(n){
+ if(demo&&n!==1&&n!==3&&n!==0){teaching=returnStep?.was||false;finishDemo();returnStep=null}
+ section=n;
+ if(n!==0)teaching=false;
+ if(n!==1&&n!==3)returnStep=null;
+ if(n===0)finishDemo();
+ syncHash();render(true);
+}
+function gotoSlide(idx){
+ step=Math.max(0,Math.min(8,idx));section=0;returnStep=null;finishDemo();
+ syncHash();render(true)
+}
+function advance(delta){
+ const c=current();
+ if(step===2&&((delta>0&&c.phase<3)||(delta<0&&c.phase>0))){c.phase+=delta;render();return}
+ if(step===7&&delta>0&&c.quiz.i<5){
+   if(c.quiz.given[c.quiz.i]!=null){doAction('qnext');return}
+   if(c.quiz.pick!=null||teaching){doAction('qcheck');return}
+ }
+ if(step===8&&delta>0){if(teaching){teaching=false;gotoSlide(0)}else navTo(4);return}
+ gotoSlide(step+delta)
+}
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[190])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+function nav(){
+ $('teacher').hidden=!!demo;
+ $('teacher').className=teaching?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teaching));
+ $('teacher').innerHTML=icon('screen')+(teaching?T().phrases[191]:T().phrases[192]);
+ const icons=['book','sliders','edit','quiz','summary','more'];
+ $('nav').setAttribute('aria-label',T().phrases[193]);
+ $('nav').innerHTML=teaching||demo?'':T().nav.map((s,i)=>btn('nav-'+i,s,'tab',icons[i],i===section?'aria-current="page"':'')).join('');
+ const info=[T().tips[step],mode==='challenge'?T().tips[4]:T().phrases[194],T().phrases[195],T().phrases[196],T().phrases[197],T().phrases[198]];
+ $('instruction').innerHTML=icon('light',22)+`<span>${info[section]}</span>`+
+ (section===0?btn('toc',T().phrases[199],'plain','list'):returnStep!=null?btn('tocourse',T().phrases[200],'plain','back'):'');
+}
+function courseBar(){
+ const end=step===8;
+ const q=current().quiz;
+ const qAction=step===7&&q.i<5? (q.given[q.i]!=null?T().phrases[201]:teaching||q.pick!=null?T().phrases[202]:T().phrases[203]):'';
+ return `<div class="courseBar">
+ ${btn('prev',T().phrases[204],'prev','back',step===0?'disabled':'')}
+ <div class="position"><div class="rail">${T().steps.map((s,i)=>btn('step-'+i,'',i===step?'here':i<step?'past':'','',`title="${s}" aria-label="${s}" ${step===i?'aria-current="step"':''}`)).join('')}</div>
+ <strong>${T().steps[step]}</strong></div>
+ ${teaching?btn('notes',T().phrases[205],'plain noteBtn','note'):btn('reading',T().phrases[206],'plain noteBtn','book')}
+ ${btn('next',(qAction||(end?teaching?T().phrases[207]:T().phrases[208]:step===2&&current().phase<3?T().phrases[209]:T().phrases[210]))+icon('next'),'primary next')}
+ </div>`
+}
+function render(top=false){
+ document.body.classList.toggle('teach',teaching);
+ nav();
+ $('main').innerHTML=[course,labView,exercise,()=>quizView(false),summaryPage,morePage][section]();
+ $('bar').innerHTML=section===0?courseBar():`<div class="subBar">${btn('tocourse',T().phrases[211],'plain','back')+(demo?'':btn('resetall',T().phrases[212],'plain','reset'))}</div>`;
+ $('printOnly').replaceChildren();
+ remember();
+ updateNotes();
+ if(top){window.scrollTo({top:0,behavior:'instant'});$('main').focus({preventScroll:true})}
+}
+function updateVisuals(scope){
+ const p=scope==='lab'?lab().p:current().xor;
+ for(let i=0;i<3;i++){
+  const el=$(scope+'-'+i);
+  if(!el)continue;
+  el.value=p[i]; $(el.id+'-value').textContent=fmt(p[i]);
+ }
+ if(scope==='lab'){
+  const l=lab();
+  $('figure').innerHTML=circuit(l.p,l.idx,{action:'switch'});
+  $('labResults').innerHTML=labOutput();
+  $('deeper').innerHTML=deepPanel();
+ }else $('plot').innerHTML=boundary(p,current().reveal[6]);
+ remember();
+}
+function notesMarkup(){
+ const [aim,task,result]=T().notes[step];
+ return tag(T().steps[step]+' · '+seq[step]+' min')+`<h2>${aim}</h2><p>${task}</p><h3>${T().phrases[213]}</h3><p>${result}</p><hr>
+ <p>${step<8?T().phrases[214]+' · '+T().steps[step+1]:T().phrases[215]}</p>`;
+}
+function updateNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.documentElement.lang=lang;
+  doc.title=T().phrases[216];
+  doc.body.innerHTML=`<style>body{font:20px/1.45 sans-serif;padding:5%;background:#FBFAF6;color:#20241F}h2,h3{color:#155E4C}hr{border:1px solid #D8D5CB}</style>`+notesMarkup();
+ }catch{}
+}
+function popup(k){
+ const dlg=$('popup');modal=k;
+ let title,html;
+ if(k==='toc'){
+  title=T().phrases[217];
+  html=`<div class="toc">${T().steps.map((s,i)=>btn('step-'+i,s+`<small>${teaching?seq[i]+' min':i===step?'●':''}</small>`,step===i?'selected':'')).join('')}</div>
+  <p>${T().phrases[218]}</p>
+  ${btn('restartLesson',T().phrases[219],'plain','reset')}
+  <p class="author">Frédéric Jaccard · <a href="mailto:frederic.jaccard@eduvaud.ch">frederic.jaccard@eduvaud.ch</a></p>`;
+ }else if(k==='defi-ou'||k==='quiz'){
+  title=k==='quiz'?T().phrases[220]:T().phrases[221];
+  html=qrView(k,true);
+ }else if(k==='reading'){
+  const [name,...paras]=T().read[step];
+  title=name;
+  html=paras.map(text=>`<p>${text}</p>`).join('');
+ }else if(k==='notes'){
+  title=T().phrases[222];
+  html=`<div class="panelNotes"><p class="notice">${T().phrases[223]}</p>
+  ${btn('window',T().phrases[224],'primary','open')}<details><summary>${T().phrases[225]}</summary>${notesMarkup()}</details></div>`;
+ }else if(k==='recap'){title=T().phrases[226];html=recap()}
+ else {title=T().phrases[227];html=`<p>${T().phrases[228]}</p>
+ <div class="actions">${btn('close',T().phrases[229])+btn('erase',T().phrases[230],'primary','reset')}</div>`}
+ dlg.innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[231],'close')}</div>`+html;
+ if(!dlg.open)dlg.showModal();
+}
+let noticeTimer;
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[232])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[233]:T().phrases[234])}
+}
+function doAction(raw){
+ const [a,j,z]=raw.split('-'),n=+j,c=current(),l=lab(),e=practice[exIdx],q=quizState(section===0);
+ if($('popup').open)$('popup').close();
+ switch(a){
+ case 'nav':return navTo(n);
+ case 'tocourse':if(returnStep!=null){teaching=returnStep.was;step=returnStep.idx;returnStep=null}return navTo(0);
+ case 'prev':return advance(-1);
+ case 'next':return advance(1);
+ case 'step':return gotoSlide(n);
+ case 'close':return;
+ case 'zoom':return popup(j==='defi'?'defi-ou':'quiz');
+ case 'reading':case 'toc':case 'notes':case 'recap':case 'resetall':return popup(a);
+ case 'restartLesson':lessons[+teaching]=emptyLesson();return gotoSlide(0);
+ case 'erase':labs={free:blankLab(),challenge:blankLab()};practice=[0,1,2].map(blankEx);lessons=[emptyLesson(),emptyLesson()];test=emptyQuiz();step=0;exIdx=0;notice(T().phrases[235]);break;
+ case 'window':notesWindow=window.open('','fj-neuron-notes','width=530,height=660,resizable=yes,scrollbars=yes');if(!notesWindow){notice(T().phrases[236]);return}return updateNotes();
+ case 'vote':c.vote=n;c.reveal[0]=false;break;
+ case 'reveal':c.reveal[step]=!c.reveal[step];break;
+ case 'pair':c.pair=n;break;
+ case 'phase':c.phase=j==='f'?(c.phase+1)%4:Math.max(0,c.phase-1);break;
+ case 'row':c.tableIdx=n;break;
+ case 'flip':c.tableIdx^=2>>n;break;
+ case 'rowshow':c.mask[c.tableIdx]=!c.mask[c.tableIdx];break;
+ case 'maskall':c.mask.fill(false);break;
+ case 'openqr':
+  if(teaching){demo={labs,practice,test,mode};labs={free:blankLab(),challenge:blankLab()};test=emptyQuiz();practice=[0,1,2].map(blankEx)}
+  returnStep={was:teaching,idx:step};
+  if(j==='defi'){labs.challenge=blankLab();mode='challenge';return navTo(1)}
+  test=emptyQuiz();return navTo(3);
+ case 'bias':c.bias=[-1.5,-1,-.5,0][n];break;
+ case 'xorreset':c.xor=[1,1,-.5];c.reveal[6]=false;break;
+ case 'less':case 'more':{
+   const p=j==='lab'?l.p:c.xor;
+   p[z]=Math.max(-2,Math.min(2,p[z]+(a==='less'?-.5:.5)));
+   return updateVisuals(j)}
+ case 'labfree':case 'labchallenge':mode=a==='labfree'?'free':'challenge';syncHash();break;
+ case 'labreset':labs[mode]=blankLab();break;
+ case 'preset':l.p=[[1,1,-1.5],[1,1,-.5],[-1,-1,1.5]][n];break;
+ case 'switch':l.idx^=2>>n;return updateVisuals('lab');
+ case 'labrow':l.idx=n;return updateVisuals('lab');
+ case 'labhint':l.hint=!l.hint;break;
+ case 'labanswer':l.answer=!l.answer;break;
+ case 'deep':l.depth=n;break;
+ case 'copy':return copyCode();
+ case 'ex':exIdx=n;return render(true);
+ case 'exreset':practice[exIdx]=blankEx(exIdx);break;
+ case 'hint':e.hint=!e.hint;break;
+ case 'solution':e.solution=!e.solution;break;
+ case 'check':e.checked=true;e.pass=T().ex[exIdx].fields.every((f,k)=>asNumber(e.ans[k])===f[1]);break;
+ case 'choice':q.pick=n;break;
+ case 'qcheck':q.given[q.i]=q.pick??-1;break;
+ case 'qnext':q.i=Math.min(T().quiz.length,q.i+1);q.pick=null;return render(true);
+ case 'qreset':if(section===0)c.quiz=emptyQuiz();else test=emptyQuiz();break;
+ case 'print':printSheets();window.print();return;
+ default:return;
+ }
+ render();
+}
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+$('teacher').onclick=()=>{
+ if(!teaching){lessons[1]=emptyLesson();if(section!==0)step=0}
+ teaching=!teaching;returnStep=null;navTo(0)
+};
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ if(ev.target===$('popup')){const r=ev.target.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)ev.target.close();return}
+ const target=ev.target.closest('[data-act], [data-row]');
+ if(!target||target.disabled)return;
+ const act=target.dataset.act||target.dataset.row;
+ doAction(act);
+ if(!document.contains(target)&&!$('popup').open&&!act.startsWith('nav-')&&!act.startsWith('step-')){
+  const b=document.querySelector('button[data-act="'+act+'"]');
+  if(b)b.focus({preventScroll:true});
+ }
+});
+document.addEventListener('input',ev=>{
+ const el=ev.target;
+ if(el.dataset.scope){
+  const k=el.dataset.scope,p=k==='lab'?lab().p:current().xor;
+  p[+el.dataset.param]=Number(el.value);updateVisuals(k);
+ }else if(el.id.startsWith('field-')){
+  const entry=practice[exIdx];entry.ans[+el.id.split('-')[1]]=el.value;entry.checked=entry.pass=false;
+  el.removeAttribute('aria-invalid');$('response').replaceChildren();remember();
+ }
+});
+document.addEventListener('submit',ev=>{ev.preventDefault();doAction('check');$('verify').focus({preventScroll:true})});
+document.addEventListener('keydown',ev=>{
+ if($('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey||ev.target.matches('input,textarea,select'))return;
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback')){toggleFS();return}
+ if(section!==0)return;
+ if(['ArrowRight','PageDown','ArrowLeft','PageUp'].includes(ev.key)){
+  ev.preventDefault();advance(['ArrowRight','PageDown'].includes(ev.key)?1:-1)
+ }
+});
+window.addEventListener('beforeprint',printSheets);
+window.addEventListener('afterprint',()=>$('printOnly').replaceChildren());
+window.addEventListener('hashchange',()=>{readRoute();render(true)});
+restore();readRoute(true);applyLang();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1315 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Transformez un dessin en nombres, déplacez un filtre de contours et vérifiez les calculs sur vos propres images.">
+<title>Que voit une machine ? · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+.camera{margin:0;display:grid;justify-items:center;padding:14px 0;gap:20px;background:radial-gradient(circle,var(--line) .9px,transparent 1.1px) center / 18px 18px;border-radius:20px}
+.frame{width:min(83%,375px);aspect-ratio:1;position:relative;background:var(--bg);padding:12px}
+.frame:before,.frame:after{content:'';position:absolute;inset:-1px;pointer-events:none;background:linear-gradient(var(--accent),var(--accent)) left top/34px 4px no-repeat,linear-gradient(var(--accent),var(--accent)) left top/4px 34px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/34px 4px no-repeat,linear-gradient(var(--accent),var(--accent)) bottom right/4px 34px no-repeat}
+.frame:after{transform:rotate(90deg)}
+.camera figcaption,.positionRead{font-size:.96em;font-weight:700;letter-spacing:.03em;text-align:center;color:var(--green);background:var(--bg);padding:3px 10px}
+.scanImage{width:100%;aspect-ratio:1;display:block;overflow:hidden}
+.scanImage text{font-family:ui-monospace,monospace}
+.vision .legend{margin-top:17px;color:var(--ink);font-size:.95em;line-height:1.4}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;margin:12px auto}
+.pair>svg,.pair>b,.products>b{color:var(--green);font-size:1.45em}
+.gridCard{min-width:0;text-align:center}
+.gridCard h3{margin:0 auto 12px;font-size:1em;line-height:1.25}
+.square,.matrix{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));grid-template-rows:repeat(var(--n,3),minmax(0,1fr));aspect-ratio:1;width:100%;margin:auto;gap:1px;background:var(--line);outline:1px solid var(--line);position:relative;font-variant-numeric:tabular-nums}
+.matrix{gap:3px;outline:none;background:none;max-width:213px}
+.square .px,.matrix>*{min-width:0;min-height:0;border:none;display:grid;place-items:center;padding:0;border-radius:0;font-weight:700;color:var(--green);background:var(--bg);line-height:1;letter-spacing:-.04em}
+.square .px{font-size:clamp(13px,1.18vw,22px)}
+.matrix>*{background:var(--card);border:var(--hair);font-size:clamp(21px,2vw,35px);border-radius:9px}
+.ink .on,.inputPixels .on,.responses .neg.v3,.matrix .neg,.value.neg{background:var(--green);color:var(--bg)}
+.inputPixels .on:hover,.ink button.on:hover{background:#237761;color:white}
+.responses .pos.v3,.matrix .pos,.value.pos{background:var(--accent);color:#191e19}
+.responses .v2.pos{background:#ffbc7e;color:#492100}
+.responses .v1.pos{background:var(--soft);color:#733900}
+.responses .v2.neg{background:#87cbb7;color:#103126}
+.responses .v1.neg{background:var(--mint)}
+.responses .off,.inputPixels .px:not(.on){color:#62695f}
+.responses .hiddenCell{background:var(--card)}
+.responses button.px:hover,.square button.px:focus-visible,.matrix button:focus-visible{box-shadow:inset 0 0 0 3px var(--green);outline:2px solid var(--accent);z-index:2}
+.square button.on:focus-visible,.responses button.v3:focus-visible,.matrix button.on:focus-visible{box-shadow:inset 0 0 0 3px white}
+.square .focusCell{z-index:1;box-shadow:inset 0 0 0 2px white,0 0 0 3px var(--ink)}
+.finder{position:absolute;width:33.33333%;height:33.33333%;box-shadow:inset 0 0 0 3px var(--accent),0 0 0 1px var(--bg);pointer-events:none}
+.formula{display:flex;align-items:center;justify-content:center;gap:.64em;flex-wrap:wrap;font-size:1.13em;font-weight:700;color:var(--green);margin:18px auto 0;background:var(--mint);border-radius:12px;padding:11px 12px}
+.formula span{font-size:.9em;margin-right:.45em}
+.value{display:inline-block;min-width:2.2em;text-align:center;background:var(--bg);border-radius:.4em;padding:4px 10px}
+.mapSlide{grid-template-columns:.93fr 1.17fr;gap:4%}
+.mapSlide .legend{text-align:center}
+.mapSlide h2{font-size:clamp(29px,2.65vw,45px)}
+.mapSlide .group button,.compact button,.views button{padding-inline:11px}
+.compact,.axis,.views{gap:7px}
+.mapSlide .compact{padding-bottom:14px;border-bottom:var(--hair);margin-bottom:12px}
+.mapSlide .axis{margin:10px 0}
+.puzzle .gridCard:only-child{max-width:340px;margin:auto}
+.vision .closingBox{padding:22px 26px}
+.closingBox .matrix{max-width:146px}
+.closingBox p{margin-top:20px}
+.challengeGrid{align-items:center;grid-template-columns:.96fr 1.04fr;gap:5%;padding:38px 0}
+.pixelLab .kernels{margin-top:0}
+.pixelLab .kernels .matrix{max-width:212px}
+.challengeGrid .matrix button{font-size:1.45em;min-height:0;padding:0}
+.targets,.artTools,.gridTop,#liveCalc,.products{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.targets{justify-content:start;color:var(--green);margin-top:19px}
+.targets span{background:var(--card);padding:9px 14px;border:var(--hair);font-size:1.15em;font-weight:700;border-radius:10px}
+.targets span.reached{color:var(--bg);background:var(--green)}
+.answerBox{border-top:var(--hair);padding-top:12px}
+.answerBox .kernels{max-width:350px;margin-block:16px}
+.artTools .group{margin:0}
+.artTools{margin:16px 0 6px}
+.drawGrid{grid-template-columns:1fr 1fr;gap:6%;padding-top:0}
+.drawGrid>section:last-child{padding-top:0}
+.gridTop{min-height:52px;max-width:356px;margin:0 auto 10px}
+.paint,.pixelLab .responses{max-width:356px}
+.paint,.paint button{touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.paint .px{font-size:18px}
+.pixelLab .responses .px{font-size:19px}
+.pixelLab .brushes,.pixelLab .axis{margin:15px 0 0;justify-content:center}
+.pixelLab .brushes button,.pixelLab .axis button,.pixelLab .compact button{padding-inline:10px}
+#liveCalc{justify-content:center;margin-bottom:24px}
+#liveCalc .formula{margin:0}
+.products{justify-content:center;margin-top:16px}
+.products .pair{gap:14px;grid-template-columns:1fr 20px 1fr;width:53%;margin:0}
+.products>.gridCard{width:24%}
+.sumLine{margin:24px auto 0;text-align:center;color:var(--green);font-weight:700}
+#pixelDetail pre{margin-top:12px}
+.greys{display:grid;grid-template-columns:1fr 1fr;gap:5%;margin:18px 0}
+.swatch{height:120px;border:var(--hair);border-radius:12px}
+.greyLab .math{margin-top:8px}
+.visionSheet .gridCard h3{font-size:.96em}
+.visionSheet .pair{gap:7px;margin-top:18px}
+.visionSheet .square .px{font-size:12px}
+.visionSheet .formula{font-size:1em}
+.visionSheet .matrix{max-width:131px}
+.visionSheet .pair h3{margin:0 auto 10px}
+.visionSheet .pair .matrix>*{font-size:1.08em}
+.direct nav{display:none}
+@media(min-width:901px){
+ .teach .frame{width:min(87%,54vh,560px)}
+ .teach .puzzle .gridCard:only-child{max-width:min(390px,50vh)}
+ .teach .matrix{max-width:min(250px,32vh)}
+ .teach .closingBox .matrix{max-width:16vh}
+ .teach .mapSlide .square .px{font-size:clamp(14px,1.28vw,28px)}
+ .teach .vision .formula{padding-block:9px}
+ .teach .camera{padding-block:5px;gap:12px}
+}
+@media(min-width:901px) and (max-height:820px){
+ .teach .vision .group{margin-block:13px}
+ .teach .mapSlide .group{gap:5px}
+ .teach .mapSlide .group button,.teach .views button{font-size:.8em;padding:7px 10px}
+ .teach .mapSlide p,.teach .vision .legend{font-size:.91em}
+ .teach .mapSlide h2{font-size:1.46em}
+ .teach .vision .formula{padding:7px 10px;margin-top:12px}
+ .teach .v8 .three>*{padding-block:9px}
+ .teach .v8 .closingBox{padding:18px}
+}
+@media(max-width:900px){
+ .mapSlide,.challengeGrid{grid-template-columns:minmax(0,1fr)}
+ .pair{max-width:610px}
+ .mystery .frame{width:min(340px,75vw)}
+ .vision .frame{width:min(300px,70vw)}
+ .vision .camera{padding:0;gap:6px}
+ .drawGrid{grid-template-columns:1fr 1fr;gap:5%}
+ .pixelLab .brushes,.pixelLab .axis{gap:5px}
+ .pixelLab .brushes button,.pixelLab .axis button{font-size:14px;padding:6px}
+ .challengeGrid{padding-block:18px;gap:20px}
+ .challengeGrid .kernels{max-width:450px}
+ .artTools{justify-content:center}
+ .v2 .split,.v3 .split,.v5 .split,.v6 .split{gap:12px}
+}
+@media(max-width:640px){
+ .views button,.mapSlide .group button,.pixelLab .compact button,.greyLab button{min-width:0;padding:7px 9px;font-size:14px}
+ .views,.compact,.axis{gap:5px}
+ .views button,.compact button{flex:auto}
+ .pair{gap:5px}.pair>svg{width:14px}
+ .gridCard h3,.visionSheet .gridCard h3{font-size:13px}
+ .vision .legend{font-size:15px}
+ .formula{font-size:16px;gap:8px;padding:9px}
+ .mapSlide .square .px,.visionSheet .square .px{font-size:clamp(10px,3.15vw,15px)}
+ .v6 .gridCard:only-child .px{font-size:15px}
+ .square .focusCell{box-shadow:inset 0 0 0 1.5px white,0 0 0 2px var(--ink)}
+ .finder{box-shadow:inset 0 0 0 2.3px var(--accent)}
+ .vision .closingBox{padding:14px}
+ .matrix{gap:2px}.matrix>*{border-radius:6px}
+ .drawGrid{grid-template-columns:1fr;gap:8px}
+ .drawGrid .square{max-width:320px}
+ .pixelLab .gridTop{min-height:44px}
+ .pixelLab .brushes,.pixelLab .axis{margin-top:10px}
+ .gridTop h3{font-size:16px}
+ .gridTop button,.pixelLab .group button{font-size:14px;padding-inline:9px}
+ .pixelLab .labHeader .plain{margin-left:auto}
+ .pixelLab .deep .tableTitle{gap:8px}
+ .pixelLab .deep .tableTitle .group{width:100%}
+ .pixelLab .deep .group button{flex:auto}
+ .challengeGrid h2,.mapSlide h2{font-size:26px}
+ .challengeGrid .matrix button{font-size:1.2em}
+ .targets{margin-top:9px;gap:8px}
+ .targets span{padding:5px 9px}
+ .targets b{font-size:14px}
+ .products .pair{width:65%;gap:4px;grid-template-columns:1fr 16px 1fr}
+ .products>.gridCard{width:28%}
+ .products{gap:3px}
+ .products .matrix>*{font-size:13px;border-radius:3px}
+ .products .gridCard h3{font-size:12px}
+ .sumLine{font-size:14px}
+ .greys .group{gap:6px}.greys .group button{flex:1 1 38%}
+ .direct .kicker{display:none}
+ .direct .challengeGrid{padding:8px 0}
+ .direct .challengeGrid .eyebrow{display:none}
+}
+@media print{
+ .visionSheet .pair{margin:4mm 0 2mm;gap:2mm}
+ .visionSheet .gridCard h3{font-size:10pt;margin:0 0 2mm}
+ .visionSheet .matrix{width:30mm;gap:1px}
+ .visionSheet .matrix>*{font-size:11pt;border-radius:3px}
+ .visionSheet .square .px{font-size:7pt}
+ .visionSheet .formula{font-size:10.5pt;padding:2mm 1mm;gap:1mm;margin-top:2mm}
+ .visionSheet .gridCard{min-width:0}
+ .visionSheet .sheetGrid{gap:5mm}
+ .visionSheet .three>*{padding:2mm 0}
+ .visionSheet .three dt{padding-right:3mm}
+ .visionSheet .finder{box-shadow:inset 0 0 0 1.5px var(--accent)}
+ .visionSheet .focusCell{box-shadow:inset 0 0 0 1px white,0 0 0 1px var(--ink)}
+ .handout .dotted{height:10mm}
+}
+.patchQuestion{display:grid;grid-template-columns:clamp(88px,21vw,136px) 1fr;gap:clamp(12px,2.5vw,26px);align-items:center;margin-block:1.1em}
+.patchQuestion p{margin:0}
+.patchQuestion .matrix>*{font-size:clamp(16px,2vw,23px);border-radius:5px}
+@media print{
+ .handout .patchQuestion{grid-template-columns:23mm 1fr;gap:5mm;margin:2mm 0}
+ .handout .matrix{gap:1px}
+ .handout .matrix>*{font-size:10pt;border-radius:2px;color:#16352e;border:1px solid #78918b;background:white}
+ .handout .matrix .on{background:#d0e7de}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"title":"Que voit une machine ?","description":"Transformez un dessin en nombres, déplacez un filtre de contours et vérifiez les calculs sur vos propres images.","steps":["L’image mystère","La résolution","Le filtre","La fenêtre","Défi des contours","L’orientation","Un trait invisible ?","Quiz","Synthèse"],"tips":["Votez avant de révéler le dessin. Comment lisez-vous les 0 et les 1 ?","Passez du dessin aux nombres. Changez ensuite la résolution.","Faites le calcul sur papier avant de révéler la réponse.","Décalez la fenêtre, puis choisissez une case dans la grille des réponses.","Obtenez +3 puis −3 avec trois pixels d’encre et le même filtre.","Gardez l’image fixe. Changez uniquement l’orientation du filtre.","Prévoyez le score au centre, puis comparez les deux positions voisines.","Choisissez une réponse et justifiez-la avant de vérifier.","Expliquez à votre voisin ce que mesure un filtre et ce qui reste à faire."],"notes":[["Faire émerger le code","Laisser vingt secondes de silence. Faire voter. Demander comment lire une ligne. Révéler, masquer et chercher la pointe du dessin dans les nombres.","Le motif est un cœur. Le code 1 pour l’encre est une convention locale. Le TP 1 peut se faire avant ou après cette séance. Réserver son bilan commun au cours 3."],["Faire varier la résolution","Choisir Centres, puis Pixels et Nombres. Comparer 5, 9 et 17 cases de côté. Avec le QR du laboratoire, proposer de dessiner un signe simple.","On échantillonne le même contour. Le nombre de centres dans le dessin vaut 9 sur 25, 35 sur 81 et 127 sur 289. Le capteur d’une vraie caméra mesure une quantité de lumière."],["Calculer ensemble","Faire pointer les cases correspondantes des deux tableaux. Calculer les sommes de droite et de gauche. Demander quel effet aurait une modification au milieu.","Trois produits valent 1, six valent 0. Le score est +3. Les poids sont choisis à la main. Pas de vocabulaire mathématique supplémentaire nécessaire."],["Relier une entrée et sa sortie","Décaler deux fois pour arriver à la troisième colonne. Faire prévoir la réponse suivante. Tout afficher, puis choisir le dernier coin. Demander pourquoi la grille rétrécit.","La fenêtre tient à sept positions par axe. Le pas vaut un pixel, sans marge ajoutée. Pour cette image, les colonnes 3 et 4 de la sortie donnent +3, les autres 0."],["Manipuler en binômes","Prévoir 1 min de consigne, 4 de manipulation et 3 d’explication. Ouvrir le défi ou donner le QR. Sans réseau, distribuer le HTML puis indiquer Laboratoire et Défi des contours.","Avec exactement trois pixels encrés, seule la colonne de droite pleine produit +3. Seule la colonne de gauche pleine donne −3. Les deux réussites peuvent être obtenues dans les deux ordres."],["Séparer orientation et signe","Essayer les deux filtres sur le bord vertical. Garder le filtre « Bords horizontaux » et changer l’image. Finir par le carré pour voir apparaître les deux signes.","Le nom du bouton désigne le bord recherché. Pour un bord vertical, on mesure une variation de gauche à droite. Pour un bord horizontal, on compare haut et bas."],["Montrer une limite","Faire calculer le score au centre du trait puis déplacer la fenêtre vers la gauche et la droite. Demander si un score nul prouve que l’image est vide.","Les deux colonnes externes sont vides au centre. Les trois scores de gauche à droite sont +3, 0 et −3. Un score local ne peut pas identifier le dessin."],["Vérifier les acquis","Laisser voter oralement ou proposer le quiz par QR. La commande Révéler permet une correction collective sans choix individuel.","Faire expliquer la quatrième question. Plusieurs configurations de pixels différentes peuvent produire zéro."],["Préparer le cours 3","Faire citer un exemple de poids positif, négatif et nul. Recueillir une phrase qui distingue filtre et reconnaissance.","Un filtre appris dans un réseau pourrait utiliser des poids différents. Ici aucune phase d’entraînement. Le cours suivant reliera les poids à la décision d’un neurone."]],"read":[["Une image sous forme de nombres","Une image numérique est organisée en lignes et en colonnes. Dans cette activité, chaque pixel prend deux valeurs possibles. La première valeur correspond au coin supérieur gauche.","Sans la largeur de la grille et la convention de couleur, une même suite de nombres peut être affichée de plusieurs façons."],["Du continu au discret","On découpe le dessin en cases. Notre programme vérifie si le centre de chaque case se situe dans la forme. Les centres intérieurs sont marqués en blanc sur le dessin vert.","C’est une règle d’échantillonnage possible. Une autre méthode pourrait mesurer la fraction de la case recouverte. Avec plusieurs niveaux de gris, on pourrait conserver cette proportion."],["Que signifie un poids ?","Pour obtenir un score, on multiplie chaque pixel par le poids qui occupe la même place dans le filtre. Un poids +1 ajoute la valeur, −1 la retranche et 0 l’ignore.","Additionner les neuf produits revient ici à soustraire la colonne de gauche à celle de droite. Ce raccourci dépend des poids choisis."],["Pourquoi 7 × 7 ?","Sur neuf colonnes, une fenêtre de largeur trois peut commencer en colonne 1, 2, 3, 4, 5, 6 ou 7. En colonne 8, elle dépasserait l’image. On retrouve les mêmes possibilités pour les lignes.","Une case de sortie correspond à la position du coin supérieur gauche de la fenêtre. Il y a sept fois sept calculs, soit 49 scores."],["Atteindre les deux extrêmes","La somme d’une colonne de trois pixels binaires va de 0 à 3. La différence de deux sommes de ce type est comprise entre −3 et +3.","Pour chaque extrême, demandez-vous ce qui doit être vrai simultanément à droite et à gauche."],["Sens du contraste","Un score positif pour le filtre vertical indique plus d’encre à droite qu’à gauche. Un score négatif indique l’inverse. Un bord vertical se repère par une différence horizontale.","Le filtre horizontal compare les lignes du bas et du haut. Essayez le carré dans le laboratoire et inspectez ses quatre côtés."],["Une perte d’information","Une fenêtre vide donne zéro. Une fenêtre pleine et une fenêtre contenant seulement une ligne centrale peuvent aussi donner zéro.","Le même score peut provenir de plusieurs dessins. Plusieurs filtres permettent de conserver des indices complémentaires."],["Stratégie de vérification","Repérez les pixels utilisés, lisez les poids dans le bon sens et calculez les deux sommes. Vérifiez ensuite le signe et les valeurs possibles."],["Faire le lien avec l’IA","Un filtre manuel fait partie des outils classiques de traitement d’images. Dans certains réseaux de neurones, l’entraînement ajuste les poids de nombreux filtres à partir d’exemples.","Les couches suivantes peuvent combiner les réponses locales pour produire des représentations plus complexes. Une décision de classement nécessite encore un modèle et peut être erronée."]],"extra":[["Une image en couleur","Une représentation RVB courante utilise trois nombres par pixel pour le rouge, le vert et le bleu. Une grille RVB de 9 × 9 contient alors 243 nombres. Le laboratoire principal utilise un seul canal binaire."],["Garder une sortie de même taille","Pour traiter aussi les pixels du bord, on peut ajouter une marge de zéros autour de la grille. Avec une marge d’une case et un filtre 3 × 3 de pas 1, la sortie retrouve la taille de l’entrée. Cette convention peut créer des contrastes artificiels au bord."],["Corrélation ou convolution ?","Le filtre glisse sans être retourné. Le nom mathématique précis est corrélation croisée. Une convolution au sens strict retournerait le filtre sur ses deux axes. Avec nos deux filtres, cela inverserait le signe."]],"ex":[{"title":"Compter les pixels","q":"Une image binaire possède 5 lignes de 7 pixels. Elle contient 12 pixels encrés. Chaque pixel occupe un bit, sans en-tête ni marge.","fields":[["Nombre total de pixels",35],["Pixels de papier",23],["Nombre de bits",35]],"hint":"Multipliez les deux dimensions, puis retirez le nombre de pixels encrés pour compter les autres.","solution":"5 × 7 = 35 pixels. Il reste 35 − 12 = 23 pixels de papier. À un bit par pixel, il faut 35 bits."},{"title":"Déplacer la fenêtre","q":"Une image comporte 8 lignes et 10 colonnes. Un filtre de 3 × 3 se déplace d’une case à la fois, sans dépasser le bord. Trouvez les dimensions de la sortie.","fields":[["Lignes en sortie",6],["Colonnes en sortie",8],["Nombre de scores",48]],"hint":"Pour une dimension de longueur n, comptez n − 3 + 1 positions.","solution":"8 − 3 + 1 = 6 lignes et 10 − 3 + 1 = 8 colonnes. Le filtre produit 6 × 8 = 48 scores."},{"title":"Retrouver le signe","q":"Appliquez à cette fenêtre le filtre droite moins gauche, puis le filtre bas moins haut. Expliquez le signe de chaque résultat.","fields":[["Somme de droite",1],["Somme de gauche",3],["Droite moins gauche",-2],["Bas moins haut",0]],"hint":"Lisez verticalement les colonnes externes. Pour le second filtre, utilisez seulement les lignes du bas et du haut.","solution":"À droite, 0 + 1 + 0 = 1. À gauche, 1 + 1 + 1 = 3. Le premier filtre donne 1 − 3 = −2. Les deux lignes extrêmes ont chacune un seul 1. Le second filtre donne 0."}],"quiz":[{"q":"Combien de valeurs contient une grille binaire de 9 × 9 ?","options":["18","81","49"],"answer":1,"why":"Chaque ligne contient 9 valeurs et il y a 9 lignes."},{"q":"Chaque ligne d’une fenêtre vaut 1 0 0. Que donne droite moins gauche ?","options":["−3","0","+3"],"answer":0,"why":"La somme de droite vaut 0 et celle de gauche vaut 3."},{"q":"Pourquoi un filtre 3 × 3 de pas 1 donne-t-il 7 colonnes à partir de 9, sans marge ?","options":["Il efface deux colonnes au hasard.","Les pixels blancs sont ignorés.","La dernière fenêtre commence en colonne 7."],"answer":2,"why":"Elle couvre alors les colonnes 7, 8 et 9."},{"q":"Le score droite moins gauche vaut zéro. Que peut-on affirmer ?","options":["La fenêtre est vide.","Les deux colonnes externes ont la même somme.","Tous les pixels ont la même valeur."],"answer":1,"why":"Un trait central ou une zone uniforme peuvent tous deux donner zéro."},{"q":"Le filtre répond +3. Que sait-on du dessin ?","options":["Il représente un cœur.","Il y a 3 % de chances de se tromper.","La fenêtre présente un fort contraste local."],"answer":2,"why":"Ce score décrit les pixels d’une fenêtre. Le dessin complet reste à identifier."}],"nav":["Cours","Laboratoire","Exercices","Quiz","Résumé","Pour aller plus loin"],"backList":"← Retour au parcours IA","kicker":"Intelligence artificielle","fs":"Plein écran","fsExit":"Quitter","phrases":["Masquer","Révéler","Entraînement individuel","Imprimer la fiche","Vérifier","Masquer l’indice","Indice","Effacer","Toutes vos réponses sont correctes.","Corrigé détaillé","Exercice suivant","Passer au quiz","Correction collective","Votre bilan","Refaire le quiz","Synthèse","Question","Exact. ","À revoir. ","Voir mon bilan","Question suivante","Révéler la réponse","Valider ma réponse","Recommencer","Imprimer résumé et exercices","Le QR ouvre la version en ligne. Hors ligne, ouvrez le fichier sur chaque appareil.","Agrandir le QR","Ouvrir sur cet appareil","Ligne","colonne","Dessin d’un cœur","Grille d’entrée","Carte des réponses","Bas − haut","Droite − gauche","Entrée","Réponses","Bords verticaux","Bords horizontaux","Cœur","Bord vertical","Bord horizontal","Trait","Carré","Pixels","Filtre","L’image mystère","Que cachent ces 81 nombres ?","Chaque ligne contient neuf nombres. Imaginez que les 1 représentent de l’encre et les 0 du papier.","Une flèche","Un cœur","Un T","Révéler le dessin","Un cœur. Les 81 valeurs restent identiques. Seule la façon de les afficher change.","35 pixels encrés sur 81","Dessin","Centres","Pixels","Nombres","On pose une grille sur un dessin. Quelle décision faut-il prendre pour chaque case ?","Le centre de la case est-il dans le dessin ? Si oui, on écrit 1. Sinon, on écrit 0. Une case partiellement couverte peut donc rester vide.","Chaque case devient un pixel. Les petits détails peuvent disparaître. Comparez la pointe du cœur à plusieurs résolutions.","Ce tableau de nombres est la donnée d’entrée. À 9 × 9, les 81 valeurs sont exactement celles du premier écran.","Échantillonnage","Du dessin aux pixels","Résolution","Dessiner à mon tour","cases","centres dans le cœur","Filtre de contours","Quel score pour ces neuf pixels ?","Additionnez les valeurs de la colonne de droite, puis retirez la somme de gauche. La colonne du milieu ne compte pas.","Voir le calcul","Chaque pixel est multiplié par le nombre qui lui fait face dans le filtre. On additionne les neuf produits.","1 = encre · 0 = papier. Les signes du filtre indiquent ce qu’on ajoute et ce qu’on retire.","Fenêtre glissante","Un calcul à chaque position","La fenêtre de 3 × 3 avance d’une case à la fois. À chaque position, le même filtre produit un nombre.","Repartir","Décaler","Pas à pas","Tout afficher","Position dans la sortie","Cliquez dans la sortie pour déplacer la fenêtre. Elle doit rester entièrement dans l’image.","À vous de dessiner","Trois pixels pour obtenir +3","Encrez exactement trois cases de la fenêtre pour obtenir +3. Gardez le même filtre et cherchez ensuite −3. Comparez vos dessins à deux.","Ouvrir le défi","Sans téléphone, tracez une grille de 3 × 3 sur papier.","Deux orientations","Quel bord fait réagir le filtre ?","Le filtre compare le bas au haut. Il réagit aux changements dans le sens vertical.","Le filtre compare la droite à la gauche. Il réagit aux changements dans le sens horizontal.","Choisissez une case de la sortie. Le signe indique le sens du changement.","Un piège","Le filtre répond-il au milieu du trait ?","Déplacez la fenêtre d’une case. Où se trouve le trait par rapport à la colonne centrale ?","La colonne encrée passe exactement au milieu de la fenêtre. Prévoyez le score droite moins gauche.","À gauche","Au milieu","À droite","Vérifier","Au milieu, les deux côtés sont vides. Le zéro cache un trait bien visible. Les fenêtres voisines répondent +3 et −3.","Entrée","Synthèse","Du pixel à la prédiction","Pour le prochain cours","Et si l’on changeait le poids d’une seule case ? Au prochain cours, vous réglerez les poids d’un neurone pour prendre une décision.","Les deux dessins sont réussis. Expliquez pourquoi inverser les colonnes inverse le signe.","Une cible atteinte. Effacez les pixels et cherchez le score opposé.","Il y a trop de pixels encrés. Retirez-en pour n’en garder que trois.","Touchez une case pour passer de 0 à 1 ou de 1 à 0. La cible exige exactement trois pixels encrés.","Défi individuel","Obtenez +3 puis −3","pixels","Effacer le dessin","Masquer l’indice","Un indice","Pour maximiser le score, dans quelle colonne chaque pixel ajoute-t-il un point ?","Votre dessin","Filtre","Comparer avec les deux solutions","La colonne centrale a des poids nuls. Avec seulement trois pixels d’encre, il faut tous les placer du même côté.","Ce programme calcule toute la sortie et affiche ensuite la case choisie. Les indices Python commencent à zéro.","Copier pour Thonny","Produits","La fenêtre orange indique les neuf pixels utilisés pour la case de sortie choisie. Le filtre reste le même sur toute la grille. Une valeur nulle peut correspondre à un fond uniforme ou à deux côtés équilibrés.","Explorer","Défi des contours","Recommencer","Vider","Entrée","Nombres","Inverser","Encrer","Effacer","Réponses","Comment ça marche ?","Schéma","Calcul","Coder","Chaque case reçoit un nombre. Dans notre image binaire, 1 signifie encre et 0 papier.","Filtrer","Les mêmes poids s’appliquent à chaque fenêtre. Un score mesure un contraste local.","Reconnaître","Pour proposer une étiquette, un modèle peut combiner de nombreux indices appris sur des exemples.","Fiche de révision","Du dessin à la grille","Notre règle attribue 1 si le centre du pixel se trouve dans le dessin. Une grille de 9 × 9 donne 81 valeurs. Une autre résolution peut conserver ou perdre certains détails.","Calcul en une position","Multipliez les neuf pixels par leurs poids respectifs. Additionnez ensuite les produits.","Déplacer la fenêtre","Avec un pas de 1 et sans ajouter de bordure, il reste 9 − 3 + 1 = 7 positions par axe, donc 49 scores.","Chaque nombre de sortie correspond à une fenêtre de 3 × 3 en entrée.","Lire le signe et l’orientation","Droite moins gauche mesure un changement horizontal et met en évidence les bords verticaux. Bas moins haut fait ressortir les bords horizontaux. Avec des pixels binaires, le score va de −3 à +3. Zéro signifie que les deux sommes sont égales.","Qu’est-ce qui est appris ?","Ici, les poids sont fixés à la main. Dans un réseau de neurones convolutif, des filtres peuvent être appris pendant l’entraînement. Une réponse locale ne suffit pas à identifier un objet.","Niveaux de gris","Que change l’intensité ?","Cette fois, 0 code le noir et 255 le blanc. La fenêtre contient trois lignes identiques. Réglez ses colonnes de gauche et de droite. La colonne centrale a toujours un poids nul.","Gauche","Droite","Obtenez le même score avec deux paires de gris différentes. Le score dépend de l’écart. Si on inverse le codage clair et sombre, le signe s’inverse.","Exercices · Pixels et contours","Nom et prénom","Classe","Justification","Affichage agrandi. Le plein écran natif est indisponible.","Quitter la projection","Enseignant","Sections de la séance","Dessinez dans la grille d’entrée. Sélectionnez une valeur de sortie pour comprendre son calcul.","Calculez d’abord sur papier. Saisissez vos résultats, puis vérifiez-les ou demandez un indice.","Cinq questions pour vous tester. Une explication suit chaque réponse.","Relisez les idées clés. La version imprimable inclut une feuille d’exercices sans réponses.","Faites varier les niveaux de gris et observez le contraste mesuré.","Cours complet","Plan du cours","Retour au cours","Continuer","Révéler","Synthèse","Précédent","Notes","En détail","Terminer","Résumé","Révéler","Suivant","Retour au cours","Effacer ma progression","Repère de correction","Ensuite","Fin du cours","Notes de projection","Plan du cours","Utilisez les flèches ← et → pour naviguer.","Recommencer le cours","Quiz individuel","Laboratoire","Défi des contours","Notes de projection","Si vous dupliquez l’écran, la classe voit aussi ces notes. Sur un bureau étendu, déplacez la fenêtre séparée sur votre écran privé.","Ouvrir une fenêtre séparée","Afficher les notes sur cet écran","Effacer ma progression ?","Les réglages du laboratoire et les réponses aux exercices et au quiz seront effacés sur cet appareil.","Annuler","Effacer","Fermer","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Progression effacée","Autorisez les fenêtres séparées pour les notes."],"portal":"Portail du gymnase"},"en":{"title":"What does a machine see?","description":"Turn a drawing into numbers, slide an edge filter across it and check each calculation on your own images.","steps":["Mystery image","Resolution","Filter","Sliding window","Edge challenge","Orientation","An invisible line?","Quiz","Key ideas"],"tips":["Vote before revealing the drawing. How do you interpret the zeros and ones?","Switch from drawing to numbers, then change the resolution.","Calculate on paper before revealing the answer.","Move the window, then choose a cell in the output grid.","Get +3 and then −3 with three inked pixels and the same filter.","Keep the image fixed. Change only the orientation of the filter.","Predict the score at the centre, then compare the neighbouring positions.","Choose an answer and justify it before checking.","Tell a partner what a filter measures and what remains to be done."],"notes":[["Establish the code","Allow twenty seconds of silence, then vote. Ask how to read a row. Reveal, hide and locate the tip of the drawing in the numbers.","The picture is a heart. Ink is 1 by convention. This lesson is independent of Lab 1. Discuss that lab in lesson 3."],["Change resolution","Choose Centres, then Pixels and Numbers. Compare grids of width 5, 9 and 17. Use the lab QR to draw a simple sign.","The same outline is sampled. The counts inside are 9 of 25, 35 of 81 and 127 of 289. A real camera sensor measures light."],["Calculate together","Ask students to match cells in the two grids. Sum the right and left columns. Ask what changing the middle would do.","Three products are 1 and six are 0. The score is +3. The weights are set by hand. No further mathematical terminology is required."],["Connect input and output","Move twice to reach column three. Predict the next score. Reveal all and choose the last corner. Ask why the grid shrinks.","Seven positions fit on each axis with stride one and no padding. For this image, columns 3 and 4 give +3. All other columns give 0."],["Work in pairs","Allow 1 minute for instructions, 4 for experimenting and 3 for explaining. Open the challenge or use the QR code. Offline, share the HTML and select Lab then Edge challenge.","With exactly three inked pixels, only the full right column gives +3. Only the full left column gives −3. Both orders are accepted."],["Separate orientation and sign","Try both filters on the vertical edge. Keep the horizontal filter and change the image. Finish with the square to see both signs.","Buttons name the edge being detected. For a vertical edge, compare left to right. For a horizontal edge, compare top and bottom."],["Explore a limitation","Ask for the score at the centre of the line. Move left and right. Does zero prove that the image is blank?","Both outer columns are empty at the centre. Left to right, scores are +3, 0 and −3. A local score cannot identify a drawing."],["Check understanding","Vote aloud or take the individual quiz via QR. Use Reveal for a class review without an individual choice.","Ask students to explain question four. Several patterns can give zero."],["Prepare for lesson 3","Ask for examples of a positive, a negative and a zero weight. Ask how detecting an edge differs from recognising an object.","A learned filter could use different weights. No training takes place here. Next time weights will influence a neuron’s decision."]],"read":[["Images as numbers","A digital image has rows and columns. In this activity each pixel has two possible values. The first value is in the upper left.","Without a width and a colour convention, the same data could be displayed in different ways."],["From continuous to discrete","Our program checks whether the centre of each cell is inside the shape. Centres inside the green area are shown in white.","This is one sampling rule. We could also measure the fraction covered in each cell. Several shades of grey could preserve this fraction."],["What does a weight mean?","Multiply each pixel by the weight in the matching position. A weight of +1 adds the value, −1 subtracts it and 0 ignores it.","Here the sum of all products equals the right column sum minus the left. This shortcut depends on the chosen weights."],["Why 7 × 7?","In nine columns, a window three cells wide can start in column 1, 2, 3, 4, 5, 6 or 7. Starting in column 8 would go outside the image. The same applies to rows.","An output position corresponds to the top left corner of the input window. Seven times seven calculations give 49 scores."],["Reaching the extremes","A column of three binary pixels adds up to between 0 and 3. The difference of two such sums lies between −3 and +3.","For each extreme, what conditions must hold on the right and left at the same time?"],["Direction of contrast","For our vertical edge filter, a positive score means more ink on the right. A negative score means more on the left. A horizontal change reveals a vertical edge.","The horizontal edge filter compares bottom and top. Choose the square in the lab and examine all four sides."],["Losing information","A blank window gives zero. A filled window and a single line down the middle can also give zero.","Different patterns can produce the same score. Multiple filters preserve complementary features."],["Checking your answer","Identify the pixels, read the weights in the correct direction and calculate both sums. Check the sign and the possible range."],["Connecting with AI","Manual filters are a classical image processing tool. In some neural networks training adjusts the weights of many filters using examples.","Later layers can combine local responses into more complex representations. Classification still requires a model and can be wrong."]],"extra":[["Colour images","A common RGB representation uses three values per pixel for red, green and blue. A 9 × 9 RGB grid then holds 243 numbers. The main lab uses a single binary channel."],["Keeping the output size","A border of zeros allows the window to cover outer pixels as well. With one cell of padding on each side, a 3 × 3 filter and stride one, input and output sizes match. This may introduce artificial contrasts along the border."],["Correlation or convolution?","The filter slides without being flipped. The precise mathematical term is cross-correlation. Strict convolution would flip the filter on both axes, reversing the sign for our two filters."]],"ex":[{"title":"Counting pixels","q":"A binary image has 5 rows of 7 pixels and 12 inked pixels. Each pixel takes one bit, without headers or padding.","fields":[["Total pixels",35],["Paper pixels",23],["Bits",35]],"hint":"Multiply the dimensions, then subtract the inked pixels to count the rest.","solution":"5 × 7 = 35 pixels. There are 35 − 12 = 23 paper pixels. At one bit per pixel, the image takes 35 bits."},{"title":"Sliding the window","q":"An image has 8 rows and 10 columns. A 3 × 3 filter moves by one cell at a time and stays inside the image. Find the output dimensions.","fields":[["Output rows",6],["Output columns",8],["Number of scores",48]],"hint":"A length of n gives n − 3 + 1 positions.","solution":"8 − 3 + 1 = 6 rows and 10 − 3 + 1 = 8 columns. The filter produces 6 × 8 = 48 scores."},{"title":"Checking signs","q":"Apply the right minus left filter to this window, then the bottom minus top filter. Explain the sign of each result.","fields":[["Right sum",1],["Left sum",3],["Right minus left",-2],["Bottom minus top",0]],"hint":"Read the outer columns vertically. For the second filter, use only the bottom and top rows.","solution":"Right is 0 + 1 + 0 = 1. Left is 1 + 1 + 1 = 3. The first filter gives 1 − 3 = −2. The top and bottom each have a single 1. The second filter gives 0."}],"quiz":[{"q":"How many values are in a 9 × 9 binary grid?","options":["18","81","49"],"answer":1,"why":"There are 9 rows of 9 values."},{"q":"Each row in a window is 1 0 0. What does right minus left give?","options":["−3","0","+3"],"answer":0,"why":"The right sum is 0 and the left sum is 3."},{"q":"Why does a 3 × 3 filter with stride one and no padding turn 9 columns into 7?","options":["Two columns are deleted at random.","White pixels are ignored.","The last window starts in column 7."],"answer":2,"why":"It then covers columns 7, 8 and 9."},{"q":"Right minus left gives zero. What can we conclude?","options":["The window is empty.","Both outer columns have equal sums.","All pixels have the same value."],"answer":1,"why":"Both a central line and a uniform region can give zero."},{"q":"The filter returns +3. What do we know?","options":["The image is a heart.","There is a 3% chance of error.","The window has strong local contrast."],"answer":2,"why":"This score describes a window of pixels. The complete image is still unidentified."}],"nav":["Lesson","Lab","Exercises","Quiz","Summary","Go further"],"backList":"← Back to the AI course","kicker":"Artificial intelligence","fs":"Fullscreen","fsExit":"Exit","phrases":["Hide","Reveal","Individual practice","Print worksheet","Check","Hide hint","Hint","Clear","All your answers are correct.","Worked solution","Next exercise","Take the quiz","Class review","Your results","Try again","Summary","Question","Correct. ","Review this. ","See results","Next question","Reveal answer","Check answer","Restart","Print summary and exercises","The QR opens the online version. Offline, open the file on each device.","Enlarge QR","Open on this device","Row","column","Drawing of a heart","Input grid","Response map","Bottom − top","Right − left","Input","Responses","Vertical edges","Horizontal edges","Heart","Vertical edge","Horizontal edge","Line","Square","Pixels","Filter","Mystery image","What do these 81 numbers hide?","There are nine numbers in each row. Imagine that each 1 stands for ink and each 0 for paper.","An arrow","A heart","A T","Reveal drawing","A heart. The 81 values stay the same. Only the display changes.","35 inked pixels out of 81","Drawing","Centres","Pixels","Numbers","Place a grid over a drawing. What decision must we make for each cell?","Is the cell centre inside the drawing? If so, record 1. Otherwise, record 0. A partly covered cell may end up blank.","Each cell becomes one pixel. Small details can vanish. Compare the tip of the heart at different resolutions.","The numerical grid is the input. At 9 × 9 these are exactly the 81 values on the first screen.","Sampling","From drawing to pixels","Resolution","Draw my own","cells","centres inside the heart","Edge filter","What score do these nine pixels give?","Add the right column, then subtract the sum of the left column. The middle column does not count.","Show calculation","Multiply each pixel by the matching filter weight. Add all nine products.","1 = ink · 0 = paper. The signs in the filter tell us what to add and subtract.","Sliding window","One calculation at each position","The 3 × 3 window moves one cell at a time. At each position the same filter produces one number.","Start over","Move window","Step by step","Show all","Output position","Select an output cell to move the window. It must stay entirely within the input.","Your turn to draw","Three pixels to get +3","Ink exactly three cells in the window to get +3. Keep the same filter and try for −3. Compare your drawings with a partner.","Open challenge","Without a phone, draw a 3 × 3 grid on paper.","Two orientations","Which edge triggers a response?","This filter compares bottom with top. It responds to changes in the vertical direction.","This filter compares right with left. It responds to changes in the horizontal direction.","Pick an output cell. The sign tells us the direction of change.","A puzzle","Does the filter respond at the centre of the line?","Move the window by one cell. Where is the line in relation to the middle column?","The inked column runs exactly through the middle of the window. Predict the right minus left score.","Left","Centre","Right","Check","At the centre both sides are blank. A visible line can give zero. Neighbouring windows return +3 and −3.","Input","Summary","From pixel to prediction","For next time","What if we changed one weight? Next time you will adjust a neuron’s weights to make a decision.","Both drawings worked. Explain why swapping columns reverses the sign.","One target reached. Clear the grid and try for the opposite score.","Too many inked pixels. Remove some to leave exactly three.","Tap a cell to switch between 0 and 1. The target requires exactly three inked pixels.","Individual challenge","Get +3 and −3","pixels","Clear drawing","Hide hint","Hint","To maximise your score, which column adds a point for each pixel?","Your drawing","Filter","Compare with both solutions","The middle column has zero weights. With just three inked pixels, all must go on the same side.","This program computes the full output and then prints the selected cell. Python indices start at zero.","Copy for Thonny","Products","The orange frame shows which nine pixels contribute to the selected output. The same filter is used across the grid. A zero may indicate a uniform background or balanced sides.","Explore","Edge challenge","Reset","Clear","Input","Numbers","Toggle","Ink","Erase","Responses","How does it work?","Diagram","Calculation","Encode","Each cell receives a number. In our binary image 1 means ink and 0 means paper.","Filter","The same weights apply to every window. A score measures local contrast.","Recognise","To predict a label, a model can combine many features learned from examples.","Revision sheet","From drawing to grid","Our rule assigns 1 if the pixel centre lies inside the drawing. A 9 × 9 grid gives 81 values. Changing resolution can preserve or lose detail.","Calculation at one position","Multiply all nine pixels by their matching weights. Then add the products.","Moving the window","With stride 1 and no padding, 9 − 3 + 1 = 7 positions fit on each axis, giving 49 scores.","Each output number corresponds to a 3 × 3 input window.","Reading sign and orientation","Right minus left measures horizontal change and highlights vertical edges. Bottom minus top highlights horizontal edges. With binary pixels the score ranges from −3 to +3. Zero means the two sums are equal.","What is learned?","We chose the weights by hand. A convolutional neural network can learn filters during training. A local response alone cannot identify an object.","Greyscale","How does intensity affect the score?","This time, 0 means black and 255 white. The window has three identical rows. Adjust its left and right columns. The middle column still has zero weight.","Left","Right","Find two different pairs of greys with the same score. The difference matters. Reversing the dark and light coding flips the sign.","Exercises · Pixels and edges","Name","Class","Reasoning","Expanded view. Native fullscreen is unavailable.","End projection","Teacher","Lesson sections","Draw on the input grid. Pick an output value to inspect its calculation.","Work on paper first. Enter your results, then check them or ask for a hint.","Test yourself with five questions. Each answer comes with an explanation.","Review the key ideas. The print version includes a worksheet without answers.","Change the grey levels and observe the measured contrast.","Full lesson","Lesson plan","Back to lesson","Continue","Reveal","Summary","Previous","Notes","Read more","Finish","Summary","Reveal","Next","Back to lesson","Clear my progress","Teaching point","Up next","End of lesson","Presenter notes","Lesson plan","Use the ← and → keys to navigate.","Restart lesson","Individual quiz","Lab","Edge challenge","Presenter notes","If you mirror your display the class sees these notes. On an extended desktop move the separate window to your private screen.","Open separate window","Show notes on this screen","Clear my progress?","This clears lab settings, exercise answers and quiz results on this device.","Cancel","Clear","Close","Code copied","Code copied","Code selected. Use the Copy command.","Progress cleared","Allow pop-ups for notes."],"portal":"School portal"}};
+const codes = {"pixels":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_pixels.html#pixels","size":45,"path":"M4 4H11v1H4ZM14 4H16v1H14ZM17 4H18v1H17ZM20 4H22v1H20ZM26 4H28v1H26ZM29 4H31v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM17 5H18v1H17ZM19 5H22v1H19ZM24 5H25v1H24ZM28 5H32v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM14 6H17v1H14ZM18 6H19v1H18ZM25 6H26v1H25ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM14 7H18v1H14ZM21 7H22v1H21ZM26 7H31v1H26ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H16v1H14ZM18 8H20v1H18ZM21 8H26v1H21ZM27 8H28v1H27ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM16 9H18v1H16ZM20 9H22v1H20ZM24 9H25v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H18v1H12ZM19 11H24v1H19ZM25 11H29v1H25ZM31 11H33v1H31ZM4 12H5v1H4ZM6 12H11v1H6ZM14 12H16v1H14ZM18 12H19v1H18ZM20 12H21v1H20ZM25 12H26v1H25ZM28 12H32v1H28ZM34 12H39v1H34ZM5 13H7v1H5ZM8 13H10v1H8ZM15 13H17v1H15ZM19 13H20v1H19ZM21 13H23v1H21ZM24 13H26v1H24ZM27 13H28v1H27ZM32 13H33v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM4 14H5v1H4ZM6 14H7v1H6ZM8 14H9v1H8ZM10 14H11v1H10ZM12 14H14v1H12ZM17 14H18v1H17ZM19 14H21v1H19ZM23 14H24v1H23ZM25 14H26v1H25ZM29 14H32v1H29ZM33 14H35v1H33ZM39 14H41v1H39ZM8 15H10v1H8ZM11 15H12v1H11ZM14 15H17v1H14ZM19 15H20v1H19ZM23 15H27v1H23ZM32 15H34v1H32ZM40 15H41v1H40ZM5 16H7v1H5ZM9 16H12v1H9ZM13 16H15v1H13ZM16 16H17v1H16ZM18 16H20v1H18ZM21 16H24v1H21ZM26 16H27v1H26ZM28 16H31v1H28ZM33 16H35v1H33ZM36 16H41v1H36ZM6 17H7v1H6ZM8 17H10v1H8ZM11 17H12v1H11ZM14 17H16v1H14ZM17 17H18v1H17ZM20 17H21v1H20ZM22 17H25v1H22ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM4 18H13v1H4ZM14 18H18v1H14ZM19 18H21v1H19ZM22 18H23v1H22ZM26 18H27v1H26ZM30 18H33v1H30ZM35 18H38v1H35ZM39 18H41v1H39ZM6 19H7v1H6ZM11 19H13v1H11ZM14 19H15v1H14ZM20 19H21v1H20ZM23 19H25v1H23ZM28 19H29v1H28ZM30 19H31v1H30ZM33 19H37v1H33ZM4 20H7v1H4ZM10 20H11v1H10ZM16 20H17v1H16ZM18 20H19v1H18ZM22 20H32v1H22ZM33 20H37v1H33ZM38 20H39v1H38ZM40 20H41v1H40ZM4 21H5v1H4ZM7 21H10v1H7ZM12 21H13v1H12ZM14 21H15v1H14ZM16 21H18v1H16ZM19 21H22v1H19ZM25 21H26v1H25ZM27 21H28v1H27ZM33 21H34v1H33ZM35 21H36v1H35ZM38 21H40v1H38ZM5 22H6v1H5ZM7 22H8v1H7ZM10 22H13v1H10ZM14 22H18v1H14ZM21 22H22v1H21ZM24 22H25v1H24ZM28 22H30v1H28ZM31 22H33v1H31ZM35 22H41v1H35ZM4 23H7v1H4ZM9 23H10v1H9ZM15 23H17v1H15ZM20 23H21v1H20ZM25 23H27v1H25ZM28 23H29v1H28ZM33 23H37v1H33ZM40 23H41v1H40ZM5 24H7v1H5ZM8 24H11v1H8ZM12 24H16v1H12ZM21 24H22v1H21ZM26 24H35v1H26ZM36 24H39v1H36ZM6 25H7v1H6ZM9 25H10v1H9ZM15 25H16v1H15ZM17 25H19v1H17ZM20 25H24v1H20ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM39 25H40v1H39ZM4 26H6v1H4ZM10 26H11v1H10ZM12 26H16v1H12ZM17 26H18v1H17ZM19 26H22v1H19ZM25 26H26v1H25ZM28 26H29v1H28ZM30 26H33v1H30ZM35 26H38v1H35ZM39 26H41v1H39ZM4 27H5v1H4ZM8 27H10v1H8ZM11 27H13v1H11ZM14 27H19v1H14ZM21 27H23v1H21ZM24 27H29v1H24ZM31 27H32v1H31ZM34 27H37v1H34ZM40 27H41v1H40ZM5 28H6v1H5ZM10 28H11v1H10ZM12 28H13v1H12ZM15 28H16v1H15ZM17 28H18v1H17ZM19 28H21v1H19ZM25 28H26v1H25ZM29 28H30v1H29ZM31 28H36v1H31ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H5v1H4ZM6 29H8v1H6ZM9 29H10v1H9ZM11 29H12v1H11ZM13 29H14v1H13ZM15 29H17v1H15ZM18 29H20v1H18ZM21 29H23v1H21ZM24 29H28v1H24ZM32 29H33v1H32ZM35 29H36v1H35ZM4 30H5v1H4ZM6 30H8v1H6ZM10 30H12v1H10ZM14 30H21v1H14ZM22 30H24v1H22ZM30 30H32v1H30ZM33 30H34v1H33ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM9 31H10v1H9ZM12 31H16v1H12ZM19 31H20v1H19ZM23 31H27v1H23ZM28 31H29v1H28ZM30 31H36v1H30ZM40 31H41v1H40ZM4 32H5v1H4ZM6 32H9v1H6ZM10 32H11v1H10ZM14 32H16v1H14ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H28v1H26ZM29 32H31v1H29ZM32 32H37v1H32ZM38 32H41v1H38ZM12 33H13v1H12ZM18 33H19v1H18ZM20 33H21v1H20ZM22 33H25v1H22ZM27 33H28v1H27ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM14 34H21v1H14ZM22 34H23v1H22ZM26 34H27v1H26ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H17v1H12ZM18 35H19v1H18ZM20 35H21v1H20ZM23 35H24v1H23ZM30 35H31v1H30ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H15v1H14ZM17 36H18v1H17ZM22 36H23v1H22ZM24 36H27v1H24ZM28 36H37v1H28ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H13v1H12ZM15 37H17v1H15ZM19 37H21v1H19ZM25 37H26v1H25ZM27 37H28v1H27ZM30 37H35v1H30ZM36 37H38v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM17 38H18v1H17ZM22 38H23v1H22ZM24 38H26v1H24ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM14 39H17v1H14ZM20 39H21v1H20ZM25 39H27v1H25ZM28 39H29v1H28ZM31 39H35v1H31ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H13v1H12ZM14 40H15v1H14ZM16 40H17v1H16ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H27v1H26ZM28 40H31v1H28ZM33 40H35v1H33ZM36 40H41v1H36Z"},"defi-contours":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_pixels.html#defi-contours","size":45,"path":"M4 4H11v1H4ZM13 4H18v1H13ZM19 4H23v1H19ZM24 4H25v1H24ZM27 4H28v1H27ZM29 4H31v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H17v1H14ZM19 5H22v1H19ZM23 5H24v1H23ZM29 5H32v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H14v1H12ZM17 6H18v1H17ZM19 6H21v1H19ZM23 6H26v1H23ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H17v1H12ZM18 7H19v1H18ZM21 7H22v1H21ZM23 7H24v1H23ZM26 7H31v1H26ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H16v1H14ZM17 8H18v1H17ZM22 8H26v1H22ZM27 8H28v1H27ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM14 9H15v1H14ZM17 9H19v1H17ZM20 9H21v1H20ZM22 9H23v1H22ZM24 9H25v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM17 11H19v1H17ZM23 11H24v1H23ZM25 11H29v1H25ZM31 11H33v1H31ZM4 12H5v1H4ZM6 12H11v1H6ZM13 12H14v1H13ZM16 12H18v1H16ZM19 12H20v1H19ZM22 12H23v1H22ZM26 12H27v1H26ZM28 12H32v1H28ZM34 12H39v1H34ZM4 13H6v1H4ZM8 13H9v1H8ZM12 13H13v1H12ZM14 13H15v1H14ZM16 13H17v1H16ZM19 13H22v1H19ZM25 13H26v1H25ZM27 13H29v1H27ZM32 13H33v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM5 14H6v1H5ZM8 14H12v1H8ZM13 14H14v1H13ZM15 14H16v1H15ZM17 14H18v1H17ZM24 14H26v1H24ZM29 14H32v1H29ZM33 14H35v1H33ZM39 14H41v1H39ZM4 15H6v1H4ZM13 15H14v1H13ZM15 15H16v1H15ZM18 15H19v1H18ZM20 15H21v1H20ZM23 15H24v1H23ZM25 15H27v1H25ZM28 15H29v1H28ZM32 15H34v1H32ZM40 15H41v1H40ZM5 16H7v1H5ZM8 16H13v1H8ZM14 16H16v1H14ZM18 16H19v1H18ZM21 16H23v1H21ZM26 16H31v1H26ZM33 16H35v1H33ZM36 16H41v1H36ZM4 17H6v1H4ZM7 17H8v1H7ZM9 17H10v1H9ZM11 17H14v1H11ZM15 17H16v1H15ZM17 17H18v1H17ZM20 17H25v1H20ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM4 18H6v1H4ZM9 18H17v1H9ZM18 18H22v1H18ZM26 18H27v1H26ZM30 18H33v1H30ZM35 18H38v1H35ZM39 18H41v1H39ZM4 19H5v1H4ZM6 19H7v1H6ZM12 19H13v1H12ZM14 19H16v1H14ZM20 19H27v1H20ZM28 19H29v1H28ZM30 19H31v1H30ZM33 19H37v1H33ZM5 20H6v1H5ZM8 20H13v1H8ZM17 20H18v1H17ZM20 20H21v1H20ZM23 20H25v1H23ZM26 20H32v1H26ZM33 20H37v1H33ZM38 20H39v1H38ZM40 20H41v1H40ZM4 21H9v1H4ZM11 21H13v1H11ZM14 21H17v1H14ZM19 21H20v1H19ZM21 21H26v1H21ZM27 21H28v1H27ZM33 21H34v1H33ZM35 21H36v1H35ZM38 21H40v1H38ZM4 22H5v1H4ZM7 22H8v1H7ZM10 22H11v1H10ZM12 22H13v1H12ZM14 22H15v1H14ZM18 22H22v1H18ZM28 22H30v1H28ZM31 22H33v1H31ZM35 22H41v1H35ZM6 23H9v1H6ZM11 23H12v1H11ZM13 23H14v1H13ZM15 23H16v1H15ZM18 23H20v1H18ZM23 23H24v1H23ZM25 23H28v1H25ZM33 23H37v1H33ZM40 23H41v1H40ZM4 24H6v1H4ZM7 24H11v1H7ZM15 24H18v1H15ZM19 24H20v1H19ZM21 24H22v1H21ZM26 24H27v1H26ZM28 24H35v1H28ZM36 24H39v1H36ZM4 25H5v1H4ZM6 25H9v1H6ZM12 25H14v1H12ZM15 25H16v1H15ZM17 25H18v1H17ZM20 25H21v1H20ZM22 25H24v1H22ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM39 25H40v1H39ZM4 26H6v1H4ZM8 26H11v1H8ZM13 26H15v1H13ZM19 26H21v1H19ZM22 26H23v1H22ZM26 26H27v1H26ZM28 26H29v1H28ZM30 26H33v1H30ZM35 26H38v1H35ZM39 26H41v1H39ZM5 27H6v1H5ZM7 27H8v1H7ZM11 27H13v1H11ZM14 27H15v1H14ZM17 27H18v1H17ZM24 27H26v1H24ZM27 27H29v1H27ZM31 27H32v1H31ZM34 27H37v1H34ZM40 27H41v1H40ZM4 28H7v1H4ZM9 28H11v1H9ZM12 28H14v1H12ZM17 28H20v1H17ZM22 28H23v1H22ZM24 28H25v1H24ZM26 28H27v1H26ZM28 28H30v1H28ZM31 28H36v1H31ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H6v1H4ZM7 29H10v1H7ZM13 29H15v1H13ZM16 29H22v1H16ZM23 29H28v1H23ZM32 29H33v1H32ZM35 29H36v1H35ZM4 30H5v1H4ZM7 30H8v1H7ZM9 30H13v1H9ZM14 30H18v1H14ZM22 30H23v1H22ZM24 30H25v1H24ZM30 30H32v1H30ZM33 30H34v1H33ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM6 31H9v1H6ZM11 31H12v1H11ZM15 31H18v1H15ZM20 31H21v1H20ZM24 31H27v1H24ZM30 31H36v1H30ZM39 31H40v1H39ZM4 32H5v1H4ZM8 32H16v1H8ZM17 32H18v1H17ZM21 32H22v1H21ZM26 32H27v1H26ZM29 32H31v1H29ZM32 32H37v1H32ZM38 32H39v1H38ZM12 33H15v1H12ZM17 33H19v1H17ZM20 33H26v1H20ZM27 33H28v1H27ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM16 34H18v1H16ZM19 34H22v1H19ZM25 34H27v1H25ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H14v1H12ZM15 35H16v1H15ZM17 35H19v1H17ZM20 35H24v1H20ZM25 35H26v1H25ZM30 35H31v1H30ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM18 36H19v1H18ZM20 36H21v1H20ZM24 36H25v1H24ZM26 36H27v1H26ZM28 36H37v1H28ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H15v1H12ZM17 37H20v1H17ZM22 37H26v1H22ZM27 37H28v1H27ZM31 37H35v1H31ZM36 37H38v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM14 38H16v1H14ZM17 38H18v1H17ZM19 38H21v1H19ZM22 38H23v1H22ZM24 38H26v1H24ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H20v1H13ZM23 39H27v1H23ZM31 39H35v1H31ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H14v1H12ZM19 40H20v1H19ZM21 40H25v1H21ZM26 40H27v1H26ZM28 40H31v1H28ZM33 40H35v1H33ZM36 40H41v1H36Z"},"quiz":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_pixels.html#quiz","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM17 4H20v1H17ZM21 4H22v1H21ZM23 4H26v1H23ZM31 4H33v1H31ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H16v1H13ZM17 5H18v1H17ZM19 5H20v1H19ZM21 5H22v1H21ZM23 5H24v1H23ZM25 5H26v1H25ZM27 5H29v1H27ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM14 6H16v1H14ZM17 6H20v1H17ZM21 6H23v1H21ZM25 6H27v1H25ZM28 6H29v1H28ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H15v1H12ZM17 7H20v1H17ZM22 7H23v1H22ZM29 7H31v1H29ZM32 7H33v1H32ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H16v1H14ZM18 8H23v1H18ZM27 8H28v1H27ZM29 8H32v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H15v1H12ZM16 9H17v1H16ZM21 9H22v1H21ZM23 9H24v1H23ZM29 9H30v1H29ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H14v1H12ZM15 11H20v1H15ZM23 11H24v1H23ZM25 11H26v1H25ZM31 11H32v1H31ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H13v1H10ZM15 12H17v1H15ZM20 12H21v1H20ZM23 12H25v1H23ZM28 12H29v1H28ZM33 12H38v1H33ZM40 12H41v1H40ZM4 13H5v1H4ZM7 13H10v1H7ZM11 13H12v1H11ZM13 13H15v1H13ZM17 13H18v1H17ZM21 13H24v1H21ZM26 13H27v1H26ZM28 13H33v1H28ZM36 13H38v1H36ZM39 13H40v1H39ZM8 14H11v1H8ZM13 14H16v1H13ZM17 14H20v1H17ZM21 14H24v1H21ZM25 14H28v1H25ZM29 14H33v1H29ZM38 14H39v1H38ZM4 15H6v1H4ZM11 15H12v1H11ZM13 15H14v1H13ZM16 15H26v1H16ZM34 15H35v1H34ZM38 15H40v1H38ZM6 16H8v1H6ZM10 16H14v1H10ZM17 16H18v1H17ZM21 16H23v1H21ZM24 16H29v1H24ZM31 16H32v1H31ZM33 16H36v1H33ZM38 16H41v1H38ZM4 17H5v1H4ZM6 17H7v1H6ZM8 17H10v1H8ZM11 17H16v1H11ZM19 17H21v1H19ZM22 17H23v1H22ZM25 17H26v1H25ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM4 18H5v1H4ZM9 18H13v1H9ZM17 18H18v1H17ZM19 18H20v1H19ZM21 18H22v1H21ZM27 18H29v1H27ZM30 18H32v1H30ZM33 18H39v1H33ZM4 19H6v1H4ZM7 19H8v1H7ZM9 19H10v1H9ZM11 19H12v1H11ZM13 19H15v1H13ZM21 19H25v1H21ZM26 19H28v1H26ZM30 19H31v1H30ZM32 19H33v1H32ZM35 19H37v1H35ZM38 19H41v1H38ZM5 20H7v1H5ZM10 20H12v1H10ZM15 20H16v1H15ZM18 20H20v1H18ZM22 20H23v1H22ZM26 20H28v1H26ZM33 20H35v1H33ZM37 20H39v1H37ZM40 20H41v1H40ZM6 21H8v1H6ZM11 21H15v1H11ZM17 21H18v1H17ZM20 21H22v1H20ZM23 21H25v1H23ZM27 21H28v1H27ZM29 21H32v1H29ZM33 21H34v1H33ZM36 21H40v1H36ZM4 22H6v1H4ZM7 22H8v1H7ZM9 22H11v1H9ZM12 22H13v1H12ZM14 22H18v1H14ZM20 22H21v1H20ZM22 22H23v1H22ZM24 22H25v1H24ZM26 22H30v1H26ZM31 22H32v1H31ZM33 22H38v1H33ZM11 23H12v1H11ZM16 23H17v1H16ZM18 23H19v1H18ZM21 23H23v1H21ZM25 23H26v1H25ZM27 23H28v1H27ZM32 23H33v1H32ZM35 23H37v1H35ZM38 23H40v1H38ZM4 24H7v1H4ZM8 24H13v1H8ZM17 24H18v1H17ZM19 24H20v1H19ZM21 24H22v1H21ZM23 24H29v1H23ZM32 24H36v1H32ZM38 24H39v1H38ZM4 25H6v1H4ZM7 25H10v1H7ZM12 25H16v1H12ZM18 25H23v1H18ZM24 25H25v1H24ZM27 25H28v1H27ZM30 25H33v1H30ZM35 25H37v1H35ZM39 25H40v1H39ZM4 26H7v1H4ZM8 26H9v1H8ZM10 26H12v1H10ZM15 26H18v1H15ZM19 26H20v1H19ZM22 26H23v1H22ZM25 26H28v1H25ZM30 26H32v1H30ZM33 26H39v1H33ZM11 27H12v1H11ZM13 27H14v1H13ZM16 27H17v1H16ZM20 27H21v1H20ZM24 27H26v1H24ZM31 27H34v1H31ZM35 27H37v1H35ZM38 27H40v1H38ZM5 28H6v1H5ZM8 28H12v1H8ZM13 28H15v1H13ZM16 28H17v1H16ZM18 28H19v1H18ZM20 28H21v1H20ZM23 28H25v1H23ZM28 28H29v1H28ZM30 28H31v1H30ZM32 28H35v1H32ZM36 28H39v1H36ZM40 28H41v1H40ZM4 29H5v1H4ZM7 29H8v1H7ZM14 29H15v1H14ZM16 29H17v1H16ZM21 29H24v1H21ZM26 29H28v1H26ZM29 29H33v1H29ZM36 29H38v1H36ZM6 30H7v1H6ZM10 30H11v1H10ZM17 30H20v1H17ZM21 30H22v1H21ZM23 30H24v1H23ZM26 30H29v1H26ZM30 30H33v1H30ZM34 30H36v1H34ZM37 30H39v1H37ZM6 31H7v1H6ZM8 31H10v1H8ZM11 31H12v1H11ZM16 31H18v1H16ZM19 31H26v1H19ZM27 31H29v1H27ZM30 31H32v1H30ZM35 31H36v1H35ZM38 31H41v1H38ZM4 32H6v1H4ZM10 32H11v1H10ZM16 32H17v1H16ZM21 32H22v1H21ZM24 32H27v1H24ZM31 32H39v1H31ZM40 32H41v1H40ZM12 33H13v1H12ZM15 33H16v1H15ZM17 33H21v1H17ZM22 33H23v1H22ZM25 33H26v1H25ZM27 33H28v1H27ZM29 33H31v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM12 34H17v1H12ZM18 34H20v1H18ZM21 34H22v1H21ZM27 34H30v1H27ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H14v1H13ZM16 35H17v1H16ZM21 35H24v1H21ZM26 35H29v1H26ZM30 35H31v1H30ZM32 35H33v1H32ZM36 35H39v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H17v1H12ZM19 36H20v1H19ZM22 36H24v1H22ZM26 36H27v1H26ZM32 36H40v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM14 37H15v1H14ZM16 37H19v1H16ZM20 37H21v1H20ZM23 37H25v1H23ZM27 37H28v1H27ZM29 37H30v1H29ZM32 37H36v1H32ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM14 38H15v1H14ZM17 38H19v1H17ZM20 38H22v1H20ZM24 38H29v1H24ZM30 38H31v1H30ZM33 38H35v1H33ZM37 38H38v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM17 39H19v1H17ZM21 39H23v1H21ZM25 39H26v1H25ZM27 39H28v1H27ZM31 39H32v1H31ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H14v1H12ZM15 40H17v1H15ZM18 40H20v1H18ZM21 40H24v1H21ZM25 40H27v1H25ZM28 40H29v1H28ZM31 40H32v1H31ZM33 40H36v1H33ZM38 40H41v1H38Z"}};
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+
+function split(left,right,c=''){
+ return `<div class="split ${c}"><section>${left}</section><section>${right}</section></div>`;
+}
+function lead(eye,title,copy=''){
+ return tag(eye)+`<h2>${title}</h2>${copy?`<p>${copy}</p>`:''}`;
+}
+function reveal(action,open,label){
+ return btn(action,open?T().phrases[0]:(label||T().phrases[1]),open?'outline':'primary','show');
+}
+
+function asNumber(x){return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim().replace('−','-').replace(',','.'))?Number(x.trim().replace('−','-').replace(',','.')):null}
+function exercise(){
+ const e=T().ex[exIdx],s=practice[exIdx],matches=e.fields.map((f,i)=>asNumber(s.ans[i])===f[1]);
+ const done=matches.every(Boolean);
+ return `<article class="stage exercise">
+ <aside>${tag(T().phrases[2])}
+ ${T().ex.map((v,i)=>pick('ex-'+i,`<b>${i+1}</b> ${v.title}${practice[i].pass?' ✓':''}`,i===exIdx)).join('')}
+ ${btn('print',T().phrases[3],'plain','print')}</aside>
+ <section><h2>${e.title}</h2>${visionPrompt(e,exIdx)}
+ <form id="answers" autocomplete="off"><div class="fields">
+ ${e.fields.map(([label,v],i)=>`<label>${label}<input id="field-${i}" aria-label="${label}" type="text" maxlength="14" spellcheck="false" autocomplete="off" inputmode="${exIdx===1?'numeric':'text'}" value="${esc(s.ans[i])}" ${s.checked?`aria-invalid="${!matches[i]}"`:''}></label>`).join('')}</div>
+ <div class="actions"><button type="submit" class="primary" id="verify">${icon('check')}${T().phrases[4]}</button>${btn('hint',s.hint?T().phrases[5]:T().phrases[6],'outline','light')+btn('exreset',T().phrases[7],'plain','reset')}</div></form>
+ <div id="response">${s.checked?msg(done?T().phrases[8]:matches.filter(Boolean).length+' / '+matches.length+' · '+e.hint,done):''}</div>
+ ${s.hint?msg(e.hint,false):''}
+ <div class="actions">${reveal('solution',s.solution,T().phrases[9])}${s.pass?btn(exIdx<2?'ex-'+(exIdx+1):'nav-3',exIdx<2?T().phrases[10]:T().phrases[11],'primary','next'):''}</div>
+ ${s.solution?`<div class="worked">${esc(e.solution)}</div>`:''}
+ </section></article>`
+}
+function quizView(inside=false){
+ const q=quizState(inside),n=T().quiz.length,i=q.i,item=T().quiz[i],graded=q.given[i]!==undefined&&q.given[i]!==null,correct=graded&&q.given[i]===item?.answer;
+ const scores=T().quiz.map((it,k)=>q.given[k]===it.answer);
+ if(i===n){
+  return `<article class="finish"><h2>${q.given.includes(-1)?T().phrases[12]:T().phrases[13]+" · "+scores.filter(Boolean).length+" / "+n}</h2>
+  ${T().quiz.map((it,k)=>`<details><summary>${q.given[k]===-1?'•':scores[k]?'✓':'×'} &nbsp; ${esc(it.q)}</summary><p><b>${esc(it.options[it.answer])}</b> · ${esc(it.why)}</p></details>`).join('')}
+  <div class="actions">${btn('qreset',T().phrases[14],'outline','reset')+btn(inside?'next':'nav-4',T().phrases[15],'primary','summary')}</div></article>`
+ }
+ const body=`<div class="question">${tag(T().phrases[16]+' '+(i+1)+' / '+n)}
+ <h2>${esc(item.q)}</h2><div class="quizOpts">
+ ${item.options.map((opt,k)=>btn('choice-'+k,`<b>${String.fromCharCode(k+65)}</b><span>${esc(opt)}</span>`,
+ (graded?(k===item.answer?'ok':q.given[i]===k?'bad':''):q.pick===k?'selected':''),'',graded?'disabled':`aria-pressed="${q.pick===k}"`)).join('')}</div>
+ ${graded&&q.given[i]===-1?msg(esc(item.why)):graded?msg((correct?T().phrases[17]:T().phrases[18])+esc(item.why),correct):''}
+ <div class="actions">${graded?btn('qnext',i===n-1?T().phrases[19]:T().phrases[20],'primary','next'):btn('qcheck',inside?T().phrases[21]:T().phrases[22],'primary','check',q.pick==null&&!inside?'disabled':'')}
+ ${btn('qreset',T().phrases[23],'plain','reset')}</div></div>`;
+ return inside?split(body,qrView('quiz'),'quizSlide'):`<article class="stage quizSolo">${body}</article>`;
+}
+
+function summaryPage(){
+ return `<article class="stage summary"><div class="printBtn">${btn('print',T().phrases[24],'primary','print')}</div>${sheet()}</article>`;
+}
+
+function qrView(key,zoom=false){
+ const {size,path,url}=codes[key],live=location.href.split('#')[0]===url.split('#')[0];
+ return `<div class="qrBox"><svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-label="QR · ${url}" role="img"><rect width="${size}" height="${size}" fill="white"/><path fill="black" d="${path}"/></svg>
+ ${live?'':`<small>${T().phrases[25]}</small>`}
+ ${zoom?`<p class="qrAddress">${url}</p>`:btn('zoom-'+key,T().phrases[26],'plain','qr')}
+ ${(zoom||key==='quiz')&&key!=='vote'?btn('openqr-'+key,T().phrases[27],'plain','open'):''}</div>`;
+}
+const group=(action,opts,idx,cl='')=>`<div class="group ${cl}">${opts.map((v,i)=>pick(action+'-'+i,v,i===idx)).join('')}</div>`;
+
+const seq=[4,5,6,5,8,5,5,4,3];
+// A single outline feeds both the projected drawing and all sampled grids.
+const outline=Array.from({length:240},(_,i)=>{
+ const a=2*Math.PI*i/240;
+ const x=16*Math.sin(a)**3;
+ const y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);
+ return [.5+x*.0269,.44-y*.0278];
+});
+function inside(x,y){
+ let hit=false;
+ for(let i=0,j=outline.length-1;i<outline.length;j=i++){
+  const [ax,ay]=outline[i],[bx,by]=outline[j];
+  if((ay>y)!==(by>y)&&x<(bx-ax)*(y-ay)/(by-ay)+ax)hit=!hit;
+ }
+ return +hit;
+}
+function sample(n){
+ return Array.from({length:n*n},(_,i)=>inside((i%n+.5)/n,(Math.floor(i/n)+.5)/n));
+}
+function pattern(shape){
+ if(shape===0)return sample(9);
+ return Array.from({length:81},(_,i)=>{
+  const x=i%9,y=Math.floor(i/9);
+  return +(shape===1?(x>=4):shape===2?(y>=4):shape===3?(x===4):shape===4?(x>=2&&x<=6&&y>=2&&y<=6):false);
+ });
+}
+const filters=[[-1,0,1,-1,0,1,-1,0,1],[-1,-1,-1,0,0,0,1,1,1]];
+const index=(p,j)=>9*(Math.floor(p/7)+Math.floor(j/3))+p%7+j%3;
+function evaluate(pixels,pos,dir){
+ const patch=Array.from({length:9},(_,j)=>pixels[index(pos,j)]),kernel=filters[dir];
+ let plus=0,minus=0;
+ patch.forEach((v,j)=>{if(kernel[j]===1)plus+=v;else if(kernel[j]===-1)minus+=v});
+ return {patch,kernel,plus,minus,value:plus-minus};
+}
+const applyFilter=(pixels,dir)=>Array.from({length:49},(_,i)=>evaluate(pixels,i,dir).value);
+const signedValue=v=>v>0?'+'+v:String(v).replace('-','−');
+function codeFor(pixels,dir,loc,en){
+ const row=a=>'['+a.join(', ')+']';
+ const img=Array.from({length:9},(_,r)=>row(pixels.slice(r*9,r*9+9)));
+ const f=filters[dir];
+ const code=`image = [
+    ${img.join(',\n    ')}
+]
+filtre = [${[0,3,6].map(i=>row(f.slice(i,i+3))).join(', ')}]
+
+sortie = []
+for y in range(7):
+    ligne = []
+    for x in range(7):
+        total = 0
+        for i in range(3):
+            for j in range(3):
+                total += image[y+i][x+j] * filtre[i][j]
+        ligne.append(total)
+    sortie.append(ligne)
+    print(ligne)
+print(sortie[${Math.floor(loc/7)}][${loc%7}])`;
+ return en?code.replaceAll('filtre','kernel').replaceAll('sortie','output').replaceAll('ligne','row'):code;
+}
+
+const xy=(pos,n)=>[Math.floor(pos/n)+1,pos%n+1];
+const coords=(pos,n=7)=>T().phrases[28]+' '+xy(pos,n)[0]+' · '+T().phrases[29]+' '+xy(pos,n)[1];
+const matrix=(values,style='ink')=>`<div class="matrix ${style}">${values.map(v=>`<span class="${style==='ink'?(v?'on':''):v===0?'off':v<0?'neg':'pos'}">${style==='ink'?v:signedValue(v)}</span>`).join('')}</div>`;
+const cap=(title,content)=>`<div class="gridCard"><h3>${title}</h3>${content}</div>`;
+const num=(v)=>`<strong class="value ${v>0?'pos':v<0?'neg':'off'}">${signedValue(v)}</strong>`;
+function vector(n,view){
+ const cells=sample(n),pixels=view>=2;
+ const line=Array.from({length:n+1},(_,i)=>`M${i} 0v${n}M0 ${i}h${n}`).join('');
+ const outlinePath=outline.map(([x,y])=>(n*x).toFixed(4)+','+(n*y).toFixed(4)).join(' ');
+ const data=cells.map((b,i)=>{
+  const x=i%n,y=Math.floor(i/n);
+  if(view===1)return `<circle cx="${x+.5}" cy="${y+.5}" r=".096" fill="${b?'var(--bg)':'var(--accent)'}"/>`;
+  if(view===2)return b?`<rect x="${x}" y="${y}" width="1" height="1" fill="var(--green)"/>`:'';
+  if(view===3)return `<text x="${x+.5}" y="${y+.72}" font-size=".63">${b}</text>`;
+  return ''
+ }).join('');
+ return `<svg class="scanImage" role="img" viewBox="0 0 ${n} ${n}" aria-label="${pixels?cells.join('').match(new RegExp('.{'+n+'}','g')).join(', '):T().phrases[30]}">
+ ${pixels?'':`<polygon points="${outlinePath}" fill="var(--green)"/>`}
+ ${data}
+ ${view?`<path d="${line}" stroke="${view===1?'var(--accent)':view===3?'var(--line)':'var(--bg)'}" stroke-width=".025" opacity="${view===1?.74:1}"/>`:''}</svg>`;
+}
+function framePic(n,view,caption){
+ return `<figure class="camera"><div class="frame">${vector(n,view)}</div><figcaption>${caption}</figcaption></figure>`
+}
+function gridInput(pixels,pos,editable=false,numbers=true){
+ const origin=index(pos,0);
+ const parts=pixels.map((v,i)=>{
+  const label=coords(i,9)+' · '+v;
+  const cl='px '+(v?'on':'');
+  return editable?btn('pixel-'+i,numbers?String(v):'',cl,'',`aria-label="${label}" aria-pressed="${!!v}" data-i="${i}"`):`<span class="${cl}">${numbers?v:''}</span>`
+ }).join('');
+ return `<div class="square inputPixels ${editable?'paint':''}" style="--n:9;" role="group" aria-label="${T().phrases[31]}">${parts}<span class="finder" style="left:${origin%9*100/9}%;top:${Math.floor(origin/9)*100/9}%"></span></div>`
+}
+function gridOutput(pixels,dir,pos,action,until=48){
+ return `<div class="square responses" style="--n:7" role="group" aria-label="${T().phrases[32]}">${applyFilter(pixels,dir).map((v,i)=>{
+  const shown=i<=until, label=coords(i)+' · '+(shown?signedValue(v):'?');
+  const cl='px '+(shown?(v<0?'neg':v>0?'pos':'off')+' v'+Math.abs(v):'hiddenCell')+(i===pos?' focusCell':'');
+  return action?btn(action+'-'+i,shown?signedValue(v):'·',cl,'',`aria-label="${label}" aria-pressed="${i===pos}"`):`<span class="${cl}">${signedValue(v)}</span>`;
+ }).join('')}</div>`
+}
+function equation({plus,minus,value},dir){
+ const names=dir?T().phrases[33]:T().phrases[34];
+ return `<div class="formula"><span>${names}</span><b>${plus} − ${minus} =</b> ${num(value)}</div>`;
+}
+function pair(pixels,dir,pos,action,until=48){
+ return `<div class="pair">${cap(T().phrases[35]+' · 9 × 9',gridInput(pixels,pos))}
+ ${icon('next',22)}
+ ${cap(T().phrases[36]+' · 7 × 7',gridOutput(pixels,dir,pos,action,until))}</div>`;
+}
+const axes=()=>[T().phrases[37],T().phrases[38]];
+const patterns=()=>[T().phrases[39],T().phrases[40],T().phrases[41],T().phrases[42],T().phrases[43]];
+function kernelPair(model){
+ return `<div class="pair kernels">${cap(T().phrases[44],matrix(model.patch))}<b>×</b>${cap(T().phrases[45],matrix(model.kernel,'weights'))}</div>`;
+}
+
+function mystery(){
+ const c=current(),opened=c.reveal[0];
+ const left=lead(T().phrases[46],T().phrases[47],
+ T().phrases[48])+
+ group('guess',[T().phrases[49],T().phrases[50],T().phrases[51]],c.guess)+reveal('reveal',opened,T().phrases[52])+
+ (opened?msg(T().phrases[53],c.guess===null||c.guess===1):'');
+ return split(left,framePic(9,opened?2:3,opened?T().phrases[54]:'9 × 9'),'hero mystery')
+}
+function sampling(){
+ const c=current(),size=c.size,view=c.view;
+ const items=[T().phrases[55],T().phrases[56],T().phrases[57],T().phrases[58]];
+ const text=[
+ T().phrases[59],
+ T().phrases[60],
+ T().phrases[61],
+ T().phrases[62]
+ ];
+ return split(lead(T().phrases[63],T().phrases[64],text[view])+
+ group('view',items,view,'views')+`<h3>${T().phrases[65]}</h3>`+group('size',[5,9,17].map(n=>n+' × '+n),[5,9,17].indexOf(size))+
+ `<div class="actions">${btn('openqr-pixels',T().phrases[66],'outline','edit')+btn('zoom-pixels','QR','plain','qr')}</div>`,
+ framePic(size,view,view===0?items[view]:size*size+' '+T().phrases[67]+' · '+sample(size).reduce((a,b)=>a+b,0)+' '+T().phrases[68]))
+}
+function calculate(){
+ const c=current(),m=evaluate(pattern(1),24,0),show=c.reveal[2];
+ return split(lead(T().phrases[69],T().phrases[70],
+ T().phrases[71])+
+ group('score',['0','+1','+3'],c.score)+reveal('reveal',show,T().phrases[72])+
+ (show?msg(T().phrases[73],c.score===null||c.score===2):''),
+ kernelPair(m)+(show?equation(m,0):`<p class="legend">${T().phrases[74]}</p>`))
+}
+function sweep(){
+ const c=current(),values=pattern(1),m=evaluate(values,c.scan,0);
+ return split(lead(T().phrases[75],T().phrases[76],
+ T().phrases[77])+
+ `<div class="actions">${btn('nextpx',c.scan===48?T().phrases[78]:T().phrases[79],'primary','next')+btn('whole',c.all?T().phrases[80]:T().phrases[81],'outline','show')}</div>
+ <p class="legend">${T().phrases[82]} · ${coords(c.scan)}</p>`+equation(m,0),
+ pair(values,0,c.scan,'scan',c.all?48:c.scan)+`<p class="legend">${T().phrases[83]}</p>`,'mapSlide')
+}
+function challenge(){
+ return split(lead(T().phrases[84],T().phrases[85],
+ T().phrases[86])+
+ `<div class="actions">${btn('openqr-defi-contours',T().phrases[87],'primary','sliders')}</div><p class="legend">${T().phrases[88]}</p>`,qrView('defi-contours'),'quizSlide')
+}
+function orientation(){
+ const c=current(),values=pattern(c.sample),dir=c.orientation;
+ return split(lead(T().phrases[89],T().phrases[90])+
+ group('sample',patterns(),c.sample,'compact')+group('orientation',axes(),dir,'axis')+
+ `<p>${dir?T().phrases[91]:T().phrases[92]}</p>`+
+ equation(evaluate(values,c.where,dir),dir),
+ pair(values,dir,c.where,'where')+`<p class="legend">${T().phrases[93]}</p>`,'mapSlide')
+}
+function blindSpot(){
+ const c=current(),visible=c.reveal[6],values=pattern(3),m=evaluate(values,c.centre,0);
+ const left=lead(T().phrases[94],T().phrases[95],
+ visible?T().phrases[96]:
+ T().phrases[97])+
+ (visible?group('centre',[T().phrases[98],T().phrases[99],T().phrases[100]],c.centre-23):group('blind',['−3','0','+3'],c.blind))+
+ reveal('reveal',visible,T().phrases[101])+
+ (visible?msg(T().phrases[102],c.blind===null||c.blind===1):'');
+ const art=visible?pair(values,0,c.centre,'')+equation(m,0):cap(T().phrases[103],gridInput(values,24));
+ return split(left,art,'mapSlide puzzle')
+}
+function closeLesson(){
+ return split(lead(T().phrases[104],T().phrases[105])+takeaways(),
+ `<div class="closingBox"><h3>${T().phrases[106]}</h3>${kernelPair(evaluate(pattern(1),24,0))}
+ <p>${T().phrases[107]}</p></div>`)
+}
+function course(){
+ const fn=[mystery,sampling,calculate,sweep,challenge,orientation,blindSpot,()=>quizView(true),closeLesson][step];
+ return `<article class="stage vision v${step}">${fn()}</article>`
+}
+
+function progress(l){
+ const count=l.pixels.reduce((a,v)=>a+v,0),m=evaluate(l.pixels,24,0);
+ if(count===3)l.mask|=m.value===3?1:m.value===-3?2:0;
+}
+function challengeLab(){
+ const l=lab(),m=evaluate(l.pixels,24,0),count=m.patch.reduce((a,v)=>a+v,0);
+ const editable=`<div class="matrix ink">${m.patch.map((v,i)=>btn('pixel-'+index(24,i),String(v),v?'on':'','',`aria-label="${coords(i,3)} · ${v}" aria-pressed="${!!v}"`)).join('')}</div>`;
+ const tip=l.mask===3?T().phrases[108]:
+ l.mask?T().phrases[109]:
+ count>3?T().phrases[110]:
+ T().phrases[111];
+ return `<div class="labGrid challengeGrid"><section>
+ ${lead(T().phrases[112],T().phrases[113],tip)}
+ <div class="targets">${[1,2].map(i=>`<span class="${l.mask&i?'reached':''}">${l.mask&i?'✓':'○'} ${i===1?'+3':'−3'}</span>`).join('')}<b>${count} / 3 ${T().phrases[114]}</b></div>
+ <div class="actions">${btn('clear',T().phrases[115],'outline','reset')+btn('labhint',l.hint?T().phrases[116]:T().phrases[117],'plain','light')}</div>
+ ${l.hint?msg(T().phrases[118],false):''}
+ </section><section>
+ <div class="pair kernels">${cap(T().phrases[119],editable)}<b>×</b>${cap(T().phrases[120],matrix(m.kernel,'weights'))}</div>${equation(m,0)}
+ </section></div>
+ <details class="answerBox"><summary>${T().phrases[121]}</summary>
+ <div class="pair kernels">${cap('+3',matrix([0,0,1,0,0,1,0,0,1]))}<b>↔</b>${cap('−3',matrix([1,0,0,1,0,0,1,0,0]))}</div>
+ <p>${T().phrases[122]}</p></details>`
+}
+function detailsLab(){
+ const l=lab(),m=evaluate(l.pixels,l.loc,l.dir);
+ if(l.depth===2)return `<p>${T().phrases[123]}</p>
+ <pre id="python">${esc(codeFor(l.pixels,l.dir,l.loc,lang==='en'))}</pre><div class="actions">${btn('copy',T().phrases[124],'outline','copy')}</div>`;
+ if(l.depth===1)return `<div class="products">${kernelPair(m)}<b>=</b>${cap(T().phrases[125],matrix(m.patch.map((v,i)=>v*m.kernel[i]),'weights'))}</div>
+ <p class="sumLine">${m.patch.map((v,i)=>{const x=v*m.kernel[i];return x<0?'(−1)':String(x)}).join(' + ')} = <b>${m.value}</b></p>`;
+ return `<p>${T().phrases[126]}</p>`
+}
+function resultPanel(){
+ const l=lab();
+ return `<div class="positionRead">${coords(l.loc)}</div>${equation(evaluate(l.pixels,l.loc,l.dir),l.dir)}`;
+}
+function labView(){
+ const l=lab(),g=mode==='challenge';
+ return `<article class="stage lab pixelLab">
+ <div class="labHeader"><div class="group">${pick('labfree',T().phrases[127],!g)+pick('labchallenge',T().phrases[128],g)}</div>
+ ${btn('labreset',T().phrases[129],'plain','reset')}</div>
+ ${g?challengeLab():`<div class="artTools">${group('preset',patterns(),-1,'compact')}
+ ${btn('clear',T().phrases[130],'plain','reset')}</div>
+ <div class="labGrid drawGrid"><section><div class="gridTop"><h3>${T().phrases[131]} · 9 × 9</h3>${pick('numbers',T().phrases[132],l.num)}</div>
+ <div id="drawing">${gridInput(l.pixels,l.loc,true,l.num)}</div>
+ ${group('brush',[T().phrases[133],T().phrases[134],T().phrases[135]],l.tool,'brushes')}</section>
+ <section><div class="gridTop"><h3>${T().phrases[136]} · 7 × 7</h3></div>
+ <div id="responseMap">${gridOutput(l.pixels,l.dir,l.loc,'inspect')}</div>
+ ${group('axis',axes(),l.dir,'axis')}</section></div>
+ <div id="liveCalc" aria-live="polite">${resultPanel()}</div>
+ <div class="deep"><div class="tableTitle"><h3>${T().phrases[137]}</h3>${group('deep',[T().phrases[138],T().phrases[139],'Python'],l.depth)}</div>
+ <div id="pixelDetail">${detailsLab()}</div></div>`}
+ </article>`
+}
+function refreshLab(){
+ const l=lab(),area=document.querySelector('.paint');
+ if(!area)return;
+ const rect=area.querySelector('.finder'),origin=index(l.loc,0);
+ rect.style.left=origin%9*100/9+'%';rect.style.top=Math.floor(origin/9)*100/9+'%';
+ for(const cell of area.querySelectorAll('button')){
+  const i=+cell.dataset.i,v=l.pixels[i];
+  cell.classList.toggle('on',!!v);cell.setAttribute('aria-pressed',String(!!v));
+  cell.setAttribute('aria-label',coords(i,9)+' · '+v);
+  cell.textContent=l.num?String(v):'';
+ }
+ $('responseMap').innerHTML=gridOutput(l.pixels,l.dir,l.loc,'inspect');
+ $('liveCalc').innerHTML=resultPanel();$('pixelDetail').innerHTML=detailsLab();remember()
+}
+function editPixel(i){
+ const l=lab(),g=mode==='challenge';
+ l.pixels[i]=g||l.tool===0?1-l.pixels[i]:+(l.tool===1);
+ if(g){progress(l);render()}else refreshLab();
+}
+// Interpolate a stroke when the pointer crosses several cells between events.
+function stroke(pixels,a,b,v){
+ const x=a%9,y=Math.floor(a/9),dx=b%9-x,dy=Math.floor(b/9)-y,n=Math.max(1,Math.abs(dx),Math.abs(dy));
+ for(let j=0;j<=n;j++)pixels[9*Math.round(y+dy*j/n)+Math.round(x+dx*j/n)]=v
+}
+let pen=null;
+document.addEventListener('pointerdown',ev=>{
+ const area=ev.target.closest('.paint');
+ if(!area||!ev.isPrimary||ev.button!==0)return;
+ const cell=ev.target.closest('[data-i]');
+ if(!cell)return;
+ const i=+cell.dataset.i,l=lab();
+ pen={area,id:ev.pointerId,i,v:l.tool?+(l.tool===1):1-l.pixels[i]};
+ area.setPointerCapture(ev.pointerId);
+ editPixel(i);
+});
+document.addEventListener('pointermove',ev=>{
+ if(!pen||ev.pointerId!==pen.id||!pen.area.isConnected)return;
+ const r=pen.area.getBoundingClientRect(),x=Math.floor((ev.clientX-r.left)*9/r.width),y=Math.floor((ev.clientY-r.top)*9/r.height);
+ if(x<0||x>8||y<0||y>8||pen.i===y*9+x)return;
+ const j=y*9+x;stroke(lab().pixels,pen.i,j,pen.v);pen.i=j;refreshLab()
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,ev=>{if(pen?.id===ev.pointerId)pen=null});
+document.addEventListener('click',ev=>{
+ if(ev.detail>0&&ev.target.closest('.paint')&&window.PointerEvent)ev.stopImmediatePropagation()
+},true);
+
+function takeaways(){
+ return `<dl class="three">
+ <dt>${T().phrases[140]}</dt><dd>${T().phrases[141]}</dd>
+ <dt>${T().phrases[142]}</dt><dd>${T().phrases[143]}</dd>
+ <dt>${T().phrases[144]}</dt><dd>${T().phrases[145]}</dd></dl>`
+}
+function sheet(){
+ return `<div class="sheet visionSheet">${tag(T().phrases[146])}<h2>${T().title}</h2>
+ ${takeaways()}
+ <h3>${T().phrases[147]}</h3>
+ <p>${T().phrases[148]}</p>
+ <div class="sheetGrid"><section><h3>${T().phrases[149]}</h3>
+ <p>${T().phrases[150]}</p>
+ ${kernelPair(evaluate(pattern(1),24,0))}${equation(evaluate(pattern(1),24,0),0)}</section>
+ <section><h3>${T().phrases[151]}</h3>
+ <p>${T().phrases[152]}</p>
+ ${pair(pattern(1),0,24,'')}
+ <p>${T().phrases[153]}</p></section></div>
+ <h3>${T().phrases[154]}</h3>
+ <p>${T().phrases[155]}</p>
+ <h3>${T().phrases[156]}</h3>
+ <p>${T().phrases[157]}</p></div>`;
+}
+let grey=[85,170];
+function morePage(){
+ const slider=(i,label)=>`<section><div class="swatch" style="background:rgb(${Array(3).fill(grey[i]).join(',')})"></div>
+ <h3>${label} · ${grey[i]}</h3>${group('grey-'+i,[0,85,170,255].map(String),grey[i]/85)}</section>`;
+ return `<article class="stage extra greyLab">${lead(T().phrases[158],T().phrases[159],
+ T().phrases[160])}
+ <div class="greys">${slider(0,T().phrases[161])+slider(1,T().phrases[162])}</div>
+ <div class="math">3 × ${grey[1]} − 3 × ${grey[0]} = ${signedValue(3*(grey[1]-grey[0]))}</div>
+ <p>${T().phrases[163]}</p>
+ ${T().extra.map(([title,copy])=>`<details><summary>${title}</summary><p>${copy}</p></details>`).join('')}</article>`
+}
+function visionPrompt(e,i){
+ const question='<p>'+esc(e.q)+'</p>';
+ return i===2?'<div class="patchQuestion">'+matrix([1,0,0,1,1,1,1,0,0])+question+'</div>':question
+}
+function printSheets(){
+ $('printOnly').innerHTML=sheet()+`<section class="handout"><h2>${T().phrases[164]}</h2>
+ <p>${T().phrases[165]} ______________________ &ensp; ${T().phrases[166]} ________ &ensp; Date __________</p>
+ ${T().ex.map((e,i)=>`<h3>${i+1}. ${e.title}</h3>${visionPrompt(e,i)}${e.fields.map(f=>`<div class="dotted">${f[0]}</div>`).join('')}<div class="dotted">${T().phrases[167]}</div>`).join('')}</section>`;
+}
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+let lang=startLanguage(),teaching=false,section=0,step=0,mode='free',exIdx=0,modal='',notesWindow=null;
+const routes=['cours','laboratoire','exercices','quiz','resume','approfondir'];
+const emptyQuiz=()=>({i:0,pick:null,given:[]});
+function emptyLesson(){return {size:9,view:0,guess:null,score:null,scan:0,all:false,
+ sample:1,orientation:0,where:24,centre:24,blind:null,reveal:Array(9).fill(false),quiz:emptyQuiz()}}
+const blankLab=(challenge=false)=>({pixels:challenge?Array(81).fill(0):pattern(0),loc:24,dir:0,depth:0,hint:false,answer:false,mask:0,num:false,tool:0});
+const blankEx=i=>({ans:T().ex[i].fields.map(()=>''),pass:false,checked:false,hint:false,solution:false});
+const sharedKey='fj-vision-v1';
+let lessons=[emptyLesson(),emptyLesson()],labs={free:blankLab(),challenge:blankLab()},test=emptyQuiz(),practice=[0,1,2].map(blankEx);
+const lab=()=>labs[mode],current=()=>lessons[+teaching],quizState=inside=>inside?current().quiz:test;
+let returnStep=null,demo=null;
+function finishDemo(){
+ if(!demo)return;
+ ({labs,practice,test,mode}=demo);
+ demo=null;
+}
+function remember(){
+ if(demo)return;
+ try{localStorage.setItem(sharedKey,JSON.stringify({practice,labs,test}))}catch{}
+}
+labs.challenge=blankLab(true);
+function restore(){
+ try{
+  const o=JSON.parse(localStorage.getItem(sharedKey));
+  if(!o)return;
+  if(o.practice?.length===3&&o.practice.every((v,i)=>v.ans.length===T().ex[i].fields.length&&v.ans.every(a=>typeof a==='string')))practice=o.practice;
+  for(const k of ['free','challenge']){
+   const l=o.labs[k];
+   if(l&&Array.isArray(l.pixels)&&l.pixels.length===81&&l.pixels.every(v=>v===0||v===1)&&
+     Number.isInteger(l.loc)&&l.loc>=0&&l.loc<49&&[0,1].includes(l.dir)&&[0,1,2].includes(l.depth)&&[0,1,2].includes(l.tool)&&
+     [0,1,2,3].includes(l.mask)&&(k==='free'||l.dir===0&&l.loc===24))labs[k]=l;
+  }
+  if(Number.isInteger(o.test.i)&&o.test.i>=0&&o.test.i<=5&&Array.isArray(o.test.given)&&o.test.given.length<=5)test=o.test;
+ }catch{}
+}
+function syncHash(){
+ let dest=section===0?'cours-'+(step+1):section===1&&mode==='challenge'?'defi-contours':routes[section];
+ try{history.replaceState(null,'','#'+dest)}catch{}
+}
+let fromQR=false;
+function readRoute(first=false){
+ finishDemo();
+ const fragment=location.hash.slice(1);
+ fromQR=Object.hasOwn(codes,fragment);
+ let n=routes.indexOf(fragment);returnStep=null;teaching=false;
+ if(/^cours-[1-9]$/.test(fragment)){step=+fragment.at(-1)-1;n=0}
+ else if(fragment==='pixels'){n=1;mode='free'}
+ else if(fragment==='defi-contours'){n=1;mode='challenge';labs.challenge=blankLab(true)}
+ else if(fragment==='laboratoire')mode='free';
+ else if(fragment==='quiz'&&first)test=emptyQuiz();
+ else if(n<0||n===0)step=0;
+ section=Math.max(0,n);
+}
+function navTo(n){
+ if(demo&&n!==1&&n!==3&&n!==0){teaching=returnStep?.was||false;finishDemo();returnStep=null}
+ section=n;
+ if(n!==0)teaching=false;
+ if(n!==1&&n!==3)returnStep=null;
+ if(n===0)finishDemo();
+ syncHash();render(true);
+}
+function gotoSlide(idx){
+ step=Math.max(0,Math.min(8,idx));section=0;returnStep=null;finishDemo();
+ syncHash();render(true)
+}
+function advance(delta){
+ const c=current();
+ if(step===2&&delta>0&&!c.reveal[2]){doAction('reveal');return}
+ if(step===7&&delta>0&&c.quiz.i<5){
+   if(c.quiz.given[c.quiz.i]!=null){doAction('qnext');return}
+   if(c.quiz.pick!=null||teaching){doAction('qcheck');return}
+ }
+ if(step===8&&delta>0){if(teaching){teaching=false;gotoSlide(0)}else navTo(4);return}
+ gotoSlide(step+delta)
+}
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[168])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+function nav(){
+ const direct=fromQR&&!teaching&&!demo&&((section===0&&step===0)||section===1||section===3);
+ document.body.classList.toggle('direct',direct);
+ if(!direct)fromQR=false;
+ $('teacher').hidden=!!demo;
+ $('teacher').className=teaching?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teaching));
+ $('teacher').innerHTML=icon('screen')+(teaching?T().phrases[169]:T().phrases[170]);
+ const icons=['book','sliders','edit','quiz','summary','more'];
+ $('nav').setAttribute('aria-label',T().phrases[171]);
+ $('nav').innerHTML=teaching||demo?'':T().nav.map((s,i)=>btn('nav-'+i,s,'tab',icons[i],i===section?'aria-current="page"':'')).join('');
+ const info=[T().tips[step],mode==='challenge'?T().tips[4]:T().phrases[172],T().phrases[173],T().phrases[174],T().phrases[175],T().phrases[176]];
+ $('instruction').innerHTML=icon('light',22)+`<span>${info[section]}</span>`+
+ (direct?btn('fullcourse',T().phrases[177],'plain','book'):section===0?btn('toc',T().phrases[178],'plain','list'):returnStep!=null?btn('tocourse',T().phrases[179],'plain','back'):'');
+}
+function courseBar(){
+ const end=step===8;
+ const q=current().quiz;
+ const qAction=step===7&&q.i<5? (q.given[q.i]!=null?T().phrases[180]:teaching||q.pick!=null?T().phrases[181]:T().phrases[182]):'';
+ return `<div class="courseBar">
+ ${btn('prev',T().phrases[183],'prev','back',step===0?'disabled':'')}
+ <div class="position"><div class="rail">${T().steps.map((s,i)=>btn('step-'+i,'',i===step?'here':i<step?'past':'','',`title="${s}" aria-label="${s}" ${step===i?'aria-current="step"':''}`)).join('')}</div>
+ <strong>${T().steps[step]}</strong></div>
+ ${teaching?btn('notes',T().phrases[184],'plain noteBtn','note'):btn('reading',T().phrases[185],'plain noteBtn','book')}
+ ${btn('next',(qAction||(end?teaching?T().phrases[186]:T().phrases[187]:step===2&&!current().reveal[2]?T().phrases[188]:T().phrases[189]))+icon('next'),'primary next')}
+ </div>`
+}
+function render(top=false){
+ document.body.classList.toggle('teach',teaching);
+ nav();
+ $('main').innerHTML=[course,labView,exercise,()=>quizView(false),summaryPage,morePage][section]();
+ $('bar').innerHTML=section===0?courseBar():`<div class="subBar">${btn('tocourse',T().phrases[190],'plain','back')+(demo?'':btn('resetall',T().phrases[191],'plain','reset'))}</div>`;
+ $('printOnly').replaceChildren();
+ remember();
+ updateNotes();
+ if(top){window.scrollTo({top:0,behavior:'instant'});$('main').focus({preventScroll:true})}
+}
+
+function notesMarkup(){
+ const [aim,task,result]=T().notes[step];
+ return tag(T().steps[step]+' · '+seq[step]+' min')+`<h2>${aim}</h2><p>${task}</p><h3>${T().phrases[192]}</h3><p>${result}</p><hr>
+ <p>${step<8?T().phrases[193]+' · '+T().steps[step+1]:T().phrases[194]}</p>`;
+}
+function updateNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.documentElement.lang=lang;
+  doc.title=T().phrases[195];
+  doc.body.innerHTML=`<style>body{font:20px/1.45 sans-serif;padding:5%;background:#FBFAF6;color:#20241F}h2,h3{color:#155E4C}hr{border:1px solid #D8D5CB}</style>`+notesMarkup();
+ }catch{}
+}
+function popup(k){
+ const dlg=$('popup');modal=k;
+ let title,html;
+ if(k==='toc'){
+  title=T().phrases[196];
+  html=`<div class="toc">${T().steps.map((s,i)=>btn('step-'+i,s+`<small>${teaching?seq[i]+' min':i===step?'●':''}</small>`,step===i?'selected':'')).join('')}</div>
+  <p>${T().phrases[197]}</p>
+  ${btn('restartLesson',T().phrases[198],'plain','reset')}
+  <p class="author">Frédéric Jaccard · <a href="mailto:frederic.jaccard@eduvaud.ch">frederic.jaccard@eduvaud.ch</a></p>`;
+ }else if(Object.hasOwn(codes,k)){
+  title=k==='quiz'?T().phrases[199]:k==='pixels'?T().phrases[200]:T().phrases[201];
+  html=qrView(k,true);
+ }else if(k==='reading'){
+  const [name,...paras]=T().read[step];
+  title=name;
+  html=paras.map(text=>`<p>${text}</p>`).join('');
+ }else if(k==='notes'){
+  title=T().phrases[202];
+  html=`<div class="panelNotes"><p class="notice">${T().phrases[203]}</p>
+  ${btn('window',T().phrases[204],'primary','open')}<details><summary>${T().phrases[205]}</summary>${notesMarkup()}</details></div>`;
+ }
+ else {title=T().phrases[206];html=`<p>${T().phrases[207]}</p>
+ <div class="actions">${btn('close',T().phrases[208])+btn('erase',T().phrases[209],'primary','reset')}</div>`}
+ dlg.innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[210],'close')}</div>`+html;
+ if(!dlg.open)dlg.showModal();
+}
+let noticeTimer;
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[211])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[212]:T().phrases[213])}
+}
+function doAction(raw){
+ const [a,j,z]=raw.split('-'),n=+j,c=current(),l=lab(),e=practice[exIdx],q=quizState(section===0);
+ if($('popup').open)$('popup').close();
+ switch(a){
+ case 'nav':return navTo(n);
+ case 'tocourse':if(returnStep!=null){teaching=returnStep.was;step=returnStep.idx;returnStep=null}return navTo(0);
+ case 'prev':return advance(-1);
+ case 'next':return advance(1);
+ case 'step':return gotoSlide(n);
+ case 'close':return;
+ case 'zoom':return popup(j==='defi'?'defi-contours':j);
+ case 'reading':case 'toc':case 'notes':case 'resetall':return popup(a);
+ case 'restartLesson':lessons[+teaching]=emptyLesson();return gotoSlide(0);
+ case 'erase':labs={free:blankLab(),challenge:blankLab(true)};practice=[0,1,2].map(blankEx);lessons=[emptyLesson(),emptyLesson()];test=emptyQuiz();step=0;exIdx=0;notice(T().phrases[214]);break;
+ case 'window':notesWindow=window.open('','fj-vision-notes','width=530,height=660,resizable=yes,scrollbars=yes');if(!notesWindow){notice(T().phrases[215]);return}return updateNotes();
+ case 'fullcourse':fromQR=false;step=0;return navTo(0);
+ case 'reveal':if(step===6)c.centre=24;c.reveal[step]=!c.reveal[step];break;
+ case 'guess':c.guess=n;c.reveal[0]=false;break;
+ case 'view':c.view=n;break;
+ case 'size':c.size=[5,9,17][n];if(c.view===0)c.view=1;break;
+ case 'score':c.score=n;c.reveal[2]=false;break;
+ case 'scan':c.scan=n;break;
+ case 'nextpx':c.scan=(c.scan+1)%49;break;
+ case 'whole':c.all=!c.all;break;
+ case 'sample':c.sample=n;break;
+ case 'orientation':c.orientation=n;break;
+ case 'where':c.where=n;break;
+ case 'centre':c.centre=n+23;break;
+ case 'blind':c.blind=n;c.reveal[6]=false;break;
+ case 'openqr':
+
+  if(teaching){demo={labs,practice,test,mode};labs={free:blankLab(),challenge:blankLab(true)};test=emptyQuiz();practice=[0,1,2].map(blankEx)}
+  returnStep={was:teaching,idx:step};
+  if(j==='pixels'){mode='free';return navTo(1)}
+  if(j==='defi'){labs.challenge=blankLab(true);mode='challenge';return navTo(1)}
+  test=emptyQuiz();return navTo(3);
+ case 'pixel':editPixel(n);return;
+ case 'inspect':l.loc=n;return refreshLab();
+ case 'brush':l.tool=n;break;
+ case 'numbers':l.num=!l.num;break;
+ case 'preset':l.pixels=pattern(n);l.answer=false;break;
+ case 'axis':l.dir=n;break;
+ case 'clear':l.pixels.fill(0);l.answer=false;break;
+ case 'grey':grey[n]=[0,85,170,255][+z];break;
+ case 'labfree':case 'labchallenge':mode=a==='labfree'?'free':'challenge';syncHash();break;
+ case 'labreset':labs[mode]=blankLab(mode==='challenge');break;
+ case 'labhint':l.hint=!l.hint;break;
+ case 'labanswer':l.answer=!l.answer;break;
+ case 'deep':l.depth=n;break;
+ case 'copy':return copyCode();
+ case 'ex':exIdx=n;return render(true);
+ case 'exreset':practice[exIdx]=blankEx(exIdx);break;
+ case 'hint':e.hint=!e.hint;break;
+ case 'solution':e.solution=!e.solution;break;
+ case 'check':e.checked=true;e.pass=T().ex[exIdx].fields.every((f,k)=>asNumber(e.ans[k])===f[1]);break;
+ case 'choice':q.pick=n;break;
+ case 'qcheck':q.given[q.i]=q.pick??-1;break;
+ case 'qnext':q.i=Math.min(T().quiz.length,q.i+1);q.pick=null;return render(true);
+ case 'qreset':if(section===0)c.quiz=emptyQuiz();else test=emptyQuiz();break;
+ case 'print':printSheets();window.print();return;
+ default:return;
+ }
+ render();
+}
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+$('teacher').onclick=()=>{
+ if(!teaching){lessons[1]=emptyLesson();if(section!==0)step=0}
+ teaching=!teaching;returnStep=null;navTo(0)
+};
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ if(ev.target===$('popup')){const r=ev.target.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)ev.target.close();return}
+ const target=ev.target.closest('[data-act], [data-row]');
+ if(!target||target.disabled)return;
+ const act=target.dataset.act||target.dataset.row;
+ doAction(act);
+ if(!document.contains(target)&&!$('popup').open&&!act.startsWith('nav-')&&!act.startsWith('step-')){
+  const b=document.querySelector('button[data-act="'+act+'"]');
+  if(b)b.focus({preventScroll:true});
+ }
+});
+document.addEventListener('input',ev=>{
+ const el=ev.target;
+ if(el.id.startsWith('field-')){
+  const entry=practice[exIdx];entry.ans[+el.id.split('-')[1]]=el.value;entry.checked=entry.pass=false;
+  el.removeAttribute('aria-invalid');$('response').replaceChildren();remember();
+ }
+});
+document.addEventListener('submit',ev=>{ev.preventDefault();doAction('check');$('verify').focus({preventScroll:true})});
+document.addEventListener('keydown',ev=>{
+ if($('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey||ev.target.matches('input,textarea,select'))return;
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback')){toggleFS();return}
+ if(section!==0)return;
+ if(['ArrowRight','PageDown','ArrowLeft','PageUp'].includes(ev.key)){
+  ev.preventDefault();advance(['ArrowRight','PageDown'].includes(ev.key)?1:-1)
+ }
+});
+window.addEventListener('beforeprint',printSheets);
+window.addEventListener('afterprint',()=>$('printOnly').replaceChildren());
+window.addEventListener('hashchange',()=>{readRoute();render(true)});
+restore();readRoute(true);applyLang();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Comparez les erreurs d’entraînement et de validation, choisissez une version et vérifiez sa réussite sur des cartes inédites.">
+<title>Comment vérifier une prédiction ? · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+.validation .under,.decision .under,.parcels .under,.sampleBox p,.valLab .replay{font-size:.94em;line-height:1.37;margin-top:16px}
+.validation .hero.recall{grid-template-columns:1fr 1.04fr}
+.recall .pairs button{min-width:62px;font-size:1.08em;letter-spacing:.1em}
+.switchBoard{padding:14px 0 0;background:radial-gradient(circle,var(--line) .85px,transparent 1.1px) center / 17px 17px;border-radius:17px}
+.switchBoard svg,.digits,.envelope{display:block;width:100%;margin:auto}
+.switchBoard text{font-size:24px}
+.switchBoard .gateOutput{margin-top:12px}
+.gateOutput,.bigScore,.summaryScore{font-weight:700;background:var(--mint);color:var(--green);text-align:center;line-height:1.3;border-radius:13px;padding:12px 10px;font-size:1.13em}
+.gateOutput span{color:var(--accent)}
+.digits{max-width:480px}
+.bigScore{display:flex;align-items:center;justify-content:center;gap:.7em;font-size:1.88em;margin:8px auto 0;max-width:470px}
+.bigScore small{font-size:.48em}
+.folders,.group.jobs{display:grid;gap:14px}
+.group.jobs{grid-template-columns:1fr;gap:8px}
+.group.jobs button{justify-content:flex-start;padding:12px 16px}
+.folders .folder{display:flex;align-items:center;justify-content:start;gap:22px;padding:16px 20px;text-align:left;border:1.5px solid var(--line);font-size:1.05em}
+.folders .folder small{display:block;font-weight:400;color:var(--ink);font-size:.82em;margin-top:4px}
+.folderTab{position:relative;isolation:isolate;width:59px;height:40px;display:grid;place-items:center;border-radius:4px 8px 8px 8px;background:var(--green);color:var(--bg);margin-top:6px}
+.folderTab:before{content:"";position:absolute;z-index:-1;left:0;top:-7px;width:28px;height:10px;background:var(--green);border-radius:5px 7px 0 0}
+.folder svg{margin-left:auto}
+.folders .pickedSet{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.pickedSet .folderTab,.pickedSet .folderTab:before{background:var(--accent);color:var(--ink)}
+.folders .correctSet{background:var(--mint);border-color:var(--green);box-shadow:none}
+.curveSlide,.decision{grid-template-columns:minmax(0,.96fr) minmax(0,1.12fr);gap:4.5%}
+.learningCurve{margin:0;padding:16px 17px 15px;border:var(--hair);background:#fffefa;border-radius:18px;min-width:0}
+.figTop,.chartKey,.caseHead,.summaryScore>div,.calcs,.parcelChoices{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+.figTop{color:var(--green);font-size:1.07em;margin-bottom:10px}
+.figTop small{color:#5e635d;font-size:.78em}
+.learningCurve svg{max-width:100%;width:100%;display:block}
+.learningCurve svg text{font:600 18px/1 Arial,sans-serif}
+.learningCurve svg .chartNumber{font-size:23px;font-weight:bold;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.chartKey{justify-content:center;font-weight:bold;font-size:.88em;gap:9px 24px}
+.chartKey span{position:relative;display:flex;align-items:center;gap:9px;color:var(--green)}
+.chartKey span:before{content:"";width:31px;border-top:3px solid currentColor}
+.chartKey span:after{content:"";position:absolute;left:11px;width:10px;height:10px;background:currentColor;border-radius:50%}
+.chartKey span+span{color:#ac4700}
+.chartKey span+span:before{border-top-style:dashed}
+.chartKey span+span:after{border-radius:0;transform:rotate(45deg)}
+.versions,.why,.validation .pairs{gap:8px}
+.versions button,.why button{padding:10px 12px}
+.scoreTable{width:100%;margin:14px auto 0;border-collapse:collapse;text-align:center;font-size:1.02em;font-variant-numeric:tabular-nums}
+.scoreTable caption{text-align:left;margin-bottom:16px;color:var(--green);font-weight:bold}
+.scoreTable td,.scoreTable th{padding:12px 5px;border-bottom:var(--hair)}
+.scoreTable th{color:var(--green)}
+.scoreTable thead th{font-size:.9em}
+.scoreTable td{font-weight:bold;font-size:1.14em}
+.scoreTable .selectedRow{background:var(--mint)}
+.scoreTable button{min-width:63px;padding:8px 11px;font-size:1em}
+.scoreTable th:has(button){padding:7px 5px}
+.decision h3{font-size:1.06em;margin-top:19px}
+.decision .group{margin:9px 0 14px}
+.decision .feedback{font-size:.9em}
+.mobilePick{display:none}
+.sampleBox{margin:auto;text-align:center}
+.sampleBox b{color:var(--green);display:block;margin-top:13px}
+.sampleBox .envelope{max-width:433px}
+.hundred{display:grid;grid-template-columns:repeat(10,1fr);width:min(100%,310px,40vh);aspect-ratio:1;gap:5px;margin:auto}
+.hundred i{background:var(--green);border-radius:4px}
+.hundred .miss{position:relative;display:grid;place-items:center;background:var(--soft)}
+.hundred .miss:before,.hundred .miss:after{content:"";width:76%;height:3px;transform:rotate(45deg);background:#a64400;border-radius:3px;position:absolute}
+.hundred .miss:after{transform:rotate(-45deg)}
+.closingBox .digits{max-width:310px;margin:18px auto}
+.step8 .closingBox{padding:24px}
+.valLab .decision{padding-top:22px}
+.valLab .labGrid{grid-template-columns:minmax(0,.96fr) minmax(0,1.09fr);gap:5%}
+.valLab .labGrid>section:last-child{padding-top:0}
+.valLab .scoreTable{margin-top:21px}
+.valLab .scoreTable caption{margin-bottom:4px}
+.valLab .caseHead{margin-bottom:10px}
+.caseHead .group{gap:6px;margin:0}
+.caseHead button{min-width:48px}
+.summaryScore{margin-top:14px;font-size:1em}
+.summaryScore>div{justify-content:center;margin-top:8px;font-size:.95em;gap:6px 20px}
+.summaryScore b+b{color:#933b00}
+.valLab .deep pre{margin-top:14px}
+.calcs{margin-block:20px}
+.calcs>div{flex:1 1 auto;font-size:1.1em;padding:13px 20px;background:var(--mint);border-radius:11px}
+.calcs h3{font-size:.85em;margin-bottom:8px}
+.direct nav{display:none}
+.parcels h3{font-size:1.1em}
+.parcelChoices{margin-top:14px}
+.parcelChoices .group{margin:5px 0}
+.parcelRow,.probeRow{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;margin-top:18px}
+.parcel{display:grid;text-align:center;background:var(--card);border:var(--hair);border-radius:7px}
+.parcel strong{background:var(--mint);color:var(--green);border-radius:6px 6px 0 0}
+.parcel>*{padding:6px 0}
+.parcel.near{outline:2px solid var(--green);outline-offset:1px}
+.parcel.mislabel span{background:var(--soft);color:#8c3700;font-weight:bold}
+.probeRow{grid-template-columns:repeat(10,1fr)}
+.probeRow button{padding:9px 4px}
+.valSheet .learningCurve{font-size:16px}
+.valSheet .sheetGrid{gap:4%;grid-template-columns:1.12fr 1fr;align-items:center}
+.valSheet .sheetGrid h3{margin-top:0}
+.valSheet .math{font-size:1.14em}
+@media(min-width:901px){
+ .teach .validation .step8,.teach .step8 .three,.teach .step8 .closingBox{font-size:.96em}
+ .teach .validation .versions button,.teach .validation .why button{font-size:.84em;padding:8px 11px}
+ .teach .decision .feedback{font-size:.84em}
+ .teach .decision .group{margin:8px 0 10px}
+ .teach .validation .decision h3{margin-top:14px}
+ .teach .validation .figTop{font-size:.96em}
+ .teach .validation .folders{gap:10px}
+ .teach .curveSlide h2,.teach .decision h2{font-size:1.58em}
+ .teach .curveSlide .gateOutput{font-size:1.04em}
+ .teach .curveSlide .learningCurve{max-width:77vh;margin:auto;padding:12px 16px}
+ .teach .learningCurve .chartKey{font-size:.8em}
+}
+@media(max-width:900px){
+ .curveSlide,.decision,.valSheet .sheetGrid,.valLab .labGrid,.validation .hero.recall{grid-template-columns:1fr;gap:20px}
+ .validation .hero>section:last-child,.decision.uncommitted>section:last-child{grid-row:1}
+ .validation .hero>section:last-child{width:100%;max-width:480px;margin:auto}
+ .folders{gap:7px}
+ .folders .folder{padding:10px 15px}
+ .learningCurve{max-width:590px;margin:auto;padding:12px}
+ .valLab .labGrid{padding:14px 0}
+ .labHeader{gap:6px}
+ .valLab .decision{padding-top:12px}
+ .decision.uncommitted .scoreTable{margin:0}
+ .parcelChoices{gap:4px}
+ .probeRow{grid-template-columns:repeat(5,1fr)}
+ .valSheet .learningCurve{font-size:17px}
+}
+@media(max-width:600px){
+ .validation .versions button,.valLab .group button,.decision .group button{padding-inline:9px;min-width:36px;font-size:14px}
+ .validation .versions,.decision .group{gap:5px;justify-content:space-between}
+ .validation .pairs button{min-width:54px}
+ .bigScore{font-size:1.55em}
+ .gateOutput{font-size:1.05em}
+ .learningCurve{padding:12px 9px}
+ .learningCurve svg text{font-size:21px}
+ .learningCurve .figTop{font-size:.98em;gap:6px}
+ .learningCurve .chartKey{font-size:.85em;gap:5px 12px}
+ .learningCurve .chartKey span:before{width:23px}
+ .learningCurve .chartKey span:after{left:7px}
+ .scoreTable{font-size:15px}
+ .scoreTable caption{margin-bottom:3px}
+ .scoreTable td,.scoreTable th{padding:9px 2px}
+ .scoreTable th:has(button){padding:4px 1px}
+ .scoreTable button{min-width:48px;min-height:43px}
+ .direct .kicker{display:none}
+ .valLab .labHeader{gap:4px;padding-bottom:8px}
+ .valLab .labHeader .group{margin:0;gap:4px}
+ .valLab .labHeader .plain{font-size:13px;padding-inline:4px}
+ .valLab .deep .group{margin:0;gap:5px}
+ .valLab .deep .tableTitle{flex-wrap:wrap;gap:10px}
+ .valLab .caseHead .group button{min-width:44px}
+ .caseHead{gap:5px;font-size:16px}
+ .decision h2{font-size:26px}
+ .decision .under{font-size:15px;margin-top:8px}
+ .decision h3{font-size:17px;margin-top:13px}
+ .decision .mobilePick{display:block;margin:0 0 9px}
+ .decision.uncommitted{gap:0}
+ .decision.uncommitted>section:first-child>:is(.versions,h3:first-of-type,h2,.tag,.eyebrow){display:none}
+ .decision.uncommitted .under{display:none}
+ .decision .actions{gap:4px}
+ .decision .actions button{padding-inline:8px}
+ .decision .group button{flex:auto}
+ .decision .group.why button{padding-inline:6px}
+ .parcelRow{gap:5px;font-size:14px}
+ .probeRow{gap:5px}
+ .probeRow button{font-size:15px;gap:4px}
+ .parcelChoices .group{width:100%;gap:6px}
+ .parcelChoices button{padding:6px;flex:auto}
+ .calcs>div{padding:11px;font-size:1em}
+}
+@media print{
+ .valSheet .sheetGrid{grid-template-columns:1.08fr 1fr;display:grid;gap:5mm;margin:6mm 0;align-items:start}
+ .valSheet .learningCurve{font-size:10pt;padding:2mm 1.5mm}
+ .valSheet .chartKey{font-size:8.8pt;gap:2mm}
+ .valSheet .chartKey span{gap:1.4mm}
+ .valSheet .figTop{font-size:10pt;gap:1mm}
+ .valSheet .math{font-size:11.5pt}
+ .valSheet h3{margin-top:4mm}
+ .valSheet .sheetGrid h3{margin-top:0}
+ .valPrint .dotted{height:10mm}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"title":"Comment vérifier une prédiction ?","description":"Comparez les erreurs d’entraînement et de validation, choisissez une version et vérifiez sa réussite sur des cartes inédites.","steps":["Retour au TP 2","La promesse","Trois lots","Premier vote","Défi du test","Surapprentissage","Test final","Quiz","Synthèse"],"tips":["Reprenez le montage XOR, puis vérifiez ce que change la correction d’un seul neurone.","Avant de conclure, demandez sur quelles données le programme a été évalué.","Choisissez une action à gauche et le lot qui lui correspond. Vérifiez les trois associations.","Votez pour une version. Quelle information vous manque pour décider ?","Choisissez une version, justifiez votre décision et attendez la mise en commun avant d’ouvrir le test.","Comparez les deux courbes entre 20 et 50 passages. Qu’est-ce qui change ?","Fixez le choix avant d’ouvrir le test. Annoncez ensuite le taux de réussite et sa limite.","Justifiez votre choix avant de révéler la réponse.","Expliquez ce qu’un taux de réussite permet de dire sur la prochaine carte."],"notes":[["Mettre en commun les deux demi-classes","Demander qui écarte 00 et qui écarte 11. Cliquer sur Revoir une correction et faire prédire l’effet sur 10 et 11. Reprendre une observation de chaque groupe.","Le circuit OU, NAND puis ET réalise XOR sur les quatre entrées possibles. Le second écran reprend un autre exercice du TP, un seul perceptron pour ET. La correction change un poids et le biais. Dans le réseau entraîné du TP, la rétropropagation servait à calculer des gradients."],["Faire préciser le 99 %","Faire voter avant de révéler la provenance des cartes. Demander pourquoi la vérification exhaustive de XOR est possible et pourquoi celle de toutes les écritures est difficile.","Les 100 cartes étaient connues. Un bon résultat en entraînement ne garantit pas le même taux sur d’autres écritures. Les chiffres de la séance sont fictifs."],["Attribuer un rôle à chaque lot","Choisir une action puis faire désigner le bon lot. Vérifier et changer d’action. Demander pourquoi toutes les cartes d’une personne restent dans le même lot.","L’entraînement ajuste les poids. La validation sert au choix de la version. Le test reste à l’écart. On souhaite évaluer la lecture de personnes absentes des autres lots, donc on sépare les personnes avant de constituer les lots."],["Faire un premier pari","Relever les votes pour 5, 20 et 50 passages sans trancher. Faire transformer les nombres d’erreurs en réussites. Demander où apparaissent les cartes inconnues.","Les taux d’entraînement sont 84 %, 94 % et 99 %. Aucune mesure ne porte encore sur d’autres cartes. Les traits relient trois relevés fictifs. Les valeurs intermédiaires sont inconnues."],["Laisser les élèves choisir","Prévoir 1 minute pour lancer, 4 pour chercher individuellement et 3 pour justifier le choix à deux. S’arrêter devant l’enveloppe fermée. Hors ligne, indiquer Laboratoire puis Défi du test. Sans appareil, ouvrir le défi en projection.","Retenir 20 passages avec la validation, car 10 erreurs sur 100 est le minimum observé. Laisser le test fermé. Le mode de démonstration est indépendant du vote de la classe."],["Expliquer les tendances","Passer de 20 à 50 passages. Quelles erreurs diminuent ? Lesquelles augmentent ? Si le temps le permet, ouvrir Changer les données et comparer les scénarios B et C.","De 20 à 50, l’entraînement perd 5 erreurs et la validation en gagne 7. L’écart entre les deux taux d’erreur passe de 4 à 16 points. Le signe important est la dégradation de la validation. B favorise 50 passages et C en favorise 5."],["Ouvrir le test au bon moment","Fixer la version et le lot avec la classe. Faire ouvrir le test sur les appareils en même temps. Laisser calculer la réussite, puis demander si la carte suivante sera forcément bien lue.","Le test est réservé au modèle retenu. Soustraire les erreurs du total avant de calculer le pourcentage. Ne pas modifier la version en fonction du test. Le résultat ne garantit aucune réponse individuelle."],["Vérifier les acquis","Faire justifier chaque réponse. En projection, Révéler affiche le corrigé sans saisir de choix. Le QR permet une tentative individuelle.","Insister sur la question de la réutilisation du test. Dès qu’un lot oriente les choix, son résultat devient moins informatif pour une évaluation indépendante."],["Préparer le TP 3","Faire résumer les trois rôles avec les verbes ajuster, choisir et évaluer. Demander un exemple inédit qui pourrait mettre la lecture de chiffres en difficulté.","Écouter plusieurs propositions et réserver l’expérience aux deux demi-classes. Le TP 3 travaillera sur les chiffres, les indices trompeurs et les écarts entre groupes."]],"read":[["Pourquoi le montage réussit-il ?","OU laisse passer toute paire sauf 00. NAND laisse passer toute paire sauf 11. La porte ET exige les deux conditions. Il reste 01 et 10.","Le deuxième exemple utilise un seul neurone pour ET. Sur 10, la correction vaut 0,5 × (0 − 1) = −0,5. On obtient les paramètres (−0,5, 0, −0,5). Sur 11, le nouveau score vaut −1 et la cible reste 1."],["Généraliser","Un programme généralise lorsqu’il réussit aussi sur des cas nouveaux du même type. Les prédictions sont comparées à des réponses de référence connues des personnes qui évaluent le modèle.","Deux chiffres identiques peuvent s’écrire de nombreuses façons. Un lot de cartes ne contient qu’une partie des écritures possibles."],["Éviter les répétitions cachées","Une copie de la même carte dans deux lots peut donner une fausse impression de réussite. Si la question porte sur de nouvelles personnes, il faut aussi séparer les personnes.","La validation influence le choix de la version. Le test reste donc nécessaire pour évaluer le résultat de ce choix sur des données mises à part."],["Lire les axes","Sur l’axe horizontal, un passage correspond à un parcours complet du lot d’entraînement. L’axe vertical indique le nombre d’erreurs sur 100. Plus le point est bas, moins il y a d’erreurs.","Les trois points correspondent à des versions enregistrées. La courbe ne donne pas de mesure après 12 ou 35 passages."],["Comparer à conditions égales","Les trois versions sont comparées sur les mêmes cartes de validation. Ici chaque erreur compte autant que les autres. Avec 100 cartes par lot, 10 erreurs correspondent à 90 % de réussite.","Si les tailles diffèrent, comparez les proportions. Pour 8 erreurs sur 40 cartes, on calcule (40 − 8) ÷ 40 × 100 = 80 % de réussite."],["Le surapprentissage","Le modèle peut s’adapter à des particularités des exemples d’entraînement qui ne se retrouvent pas ailleurs. On parle de surapprentissage si cette adaptation nuit à la généralisation.","Une remontée des erreurs de validation accompagnée d’une baisse en entraînement est un indice. Trois mesures ne suffisent pas à connaître le meilleur arrêt possible entre les relevés."],["Le test reste indépendant","La règle de décision est fixée avant l’ouverture du test. Mesurer le résultat des trois versions sur ce lot pour choisir la meilleure lui donnerait le rôle de validation.","Le pourcentage obtenu décrit les données observées. Une autre série peut donner un résultat différent. Si vous modifiez le modèle après avoir vu le résultat, réservez un nouveau test."],["Choisir le bon dénominateur","Pour calculer un taux, divisez le nombre de réussites par la taille du lot concerné. Comptez uniquement les cartes de ce lot.","Deux résultats peuvent s’écarter de plusieurs points de pourcentage. Cet écart ne dit pas à lui seul pourquoi les erreurs sont différentes."],["Que signifie une moyenne ?","Une réussite globale élevée peut cacher des difficultés sur un type particulier d’écriture. On peut examiner les erreurs par catégorie et vérifier que les exemples ressemblent à ceux de l’usage prévu.","Une bonne évaluation indique sur quelles données elle porte, combien de cas ont été vérifiés, quelle version a été utilisée et quelles limites restent à explorer."]],"ex":[{"title":"Comparer deux lots","q":"Un lecteur réussit 32 cartes sur 40 dans le lot A et 85 sur 100 dans le lot B. Calculez les taux en % et l’écart positif en points de pourcentage.","fields":[["Réussite A (%)",80],["Réussite B (%)",85],["Écart en points",5]],"hint":"Divisez chaque nombre de réussites par la taille de son lot.","solution":"32 ÷ 40 × 100 = 80 %. Le lot B donne 85 %. L’écart vaut 85 − 80 = 5 points."},{"title":"Choisir un arrêt","q":"Après 10, 30 et 60 passages, les erreurs sur 100 sont respectivement 12, 5 et 2 en entraînement, puis 10, 12 et 16 en validation. Gardez la meilleure version selon la validation.","fields":[["Passages retenus",10],["Réussite en validation (%)",90],["Écart à 60 passages (points)",14]],"hint":"Minimisez les erreurs de validation. À 60 passages, soustrayez le taux d’erreur d’entraînement de celui de validation.","solution":"Le minimum de validation est 10 erreurs après 10 passages, donc 90 % de réussite. À 60 passages, l’écart est 16 − 2 = 14 points."},{"title":"Réserver le test","q":"Sur 1 200 cartes, on en réserve 150 pour la validation et 250 pour le test final. Les autres servent à entraîner le modèle. Une fois le choix fixé, 225 cartes du test sont bien lues.","fields":[["Cartes d’entraînement",800],["Erreurs au test",25],["Réussite au test (%)",90]],"hint":"Pour le taux final, divisez par la taille du test.","solution":"1 200 − 150 − 250 = 800 cartes. Au test, 250 − 225 = 25 erreurs. La réussite vaut 225 ÷ 250 × 100 = 90 %."}],"quiz":[{"q":"Quel lot sert à corriger les poids ?","options":["Le test final.","L’entraînement.","La validation."],"answer":1,"why":"Les corrections utilisent les exemples d’entraînement."},{"q":"Quand choisir le nombre de passages ?","options":["Après comparaison sur la validation.","En cherchant le meilleur score sur le test.","Dès que l’entraînement atteint 100 %."],"answer":0,"why":"La validation guide le choix. Le test final attend."},{"q":"Quel indice suggère un surapprentissage ?","options":["Les deux taux d’erreur baissent.","Les deux taux sont identiques.","Les erreurs baissent en entraînement et remontent en validation."],"answer":2,"why":"Les progrès sur les exemples connus ne se retrouvent plus sur les autres cartes."},{"q":"Une version lit correctement 36 cartes sur 40. Quelle est sa réussite ?","options":["36 %","90 %","96 %"],"answer":1,"why":"36 ÷ 40 × 100 = 90 %."},{"q":"Après le test, on ajuste le modèle grâce aux erreurs observées. Comment l’évaluer ?","options":["Reprendre uniquement les erreurs.","Publier le score précédent.","Utiliser un nouveau test indépendant."],"answer":2,"why":"L’ancien test a influencé le nouveau modèle."}],"nav":["Cours","Laboratoire","Exercices","Quiz","Résumé","Pour aller plus loin"],"backList":"← Retour au parcours IA","kicker":"Intelligence artificielle","fs":"Plein écran","fsExit":"Quitter","phrases":["Masquer","Révéler","Entraînement individuel","Imprimer la fiche","Vérifier","Masquer l’indice","Indice","Effacer","Toutes vos réponses sont correctes.","Corrigé détaillé","Exercice suivant","Passer au quiz","Correction collective","Votre bilan","Refaire le quiz","Synthèse","Question","Exact. ","À revoir. ","Voir mon bilan","Question suivante","Révéler la réponse","Valider ma réponse","Recommencer","Imprimer résumé et exercices","Le QR ouvre la version en ligne. Hors ligne, ouvrez le fichier sur chaque appareil.","Agrandir le QR","Ouvrir sur cet appareil","Entraînement","Validation","Test final","passages","Données fictives","Erreurs sur 100","Passages","Passages","Test ouvert","Test réservé","Cartes de chiffres manuscrits","Entrées","OU","ET","OU","ET","Alerte","Pas d’alerte","Retour sur le TP 2","Quatre essais suffisent-ils ?","Les deux capteurs surveillent une porte. L’alerte doit s’allumer uniquement s’ils sont en désaccord. Essayez les quatre entrées.","Revoir une correction","OU écarte 00. NAND écarte 11. ET exige les deux conditions. Ces quatre cas couvrent toutes les entrées binaires.","Un seul neurone · ET","Que change une correction ?","On repart de trois paramètres nuls. Pour 10, la sortie vaut 1 et la cible vaut 0. Corrigez avec un pas de 0,5. Surveillez aussi 11.","Corriger sur 10","Retour à XOR","La correction réussit sur 10 et modifie aussi 11, qui devient faux. Une prédiction seule laisse les paramètres intacts.","Entrées","Cible","Sortie","Lecture de chiffres","99 % de réussite. Sur quelles cartes ?","Sur 100 cartes manuscrites, le programme lit 99 chiffres correctement. Cela suffit-il pour prévoir sa réussite sur les prochaines cartes ?","Oui","Non","Voir l’origine des cartes","Les 100 cartes ont servi à l’entraînement. Pour vérifier la généralisation, il faut d’autres écritures.","Corriger les poids","Choisir quand arrêter","Évaluer le choix final","Les erreurs sur ces cartes servent à ajuster les paramètres.","On compare les versions sans corriger les poids sur ces cartes.","Le test mesure la réussite de la version déjà choisie. On le garde fermé jusque-là.","Trois lots distincts","Quel lot utiliser ?","On répartit les cartes avant de commencer. Chaque personne fournit des chiffres pour un seul lot, afin de séparer les écritures.","Vérifier","cartes","Choisissez un lot pour l’action indiquée.","Premier vote","À quel moment garder le modèle ?","Un passage parcourt toutes les cartes d’entraînement. On conserve une version après 5, 20 et 50 passages. Choisissez-en une.","erreur sur 100","erreurs sur 100","de réussite","Chaque point est une mesure. Quels résultats manquent encore pour décider ?","À vous de choisir","Quelle version conserver ?","Comparez les erreurs sur les deux premiers lots. Choisissez une version et indiquez quel lot justifie votre choix. Laissez le test fermé jusqu’à la mise en commun.","Ouvrir le défi","Sans téléphone, ouvrez le défi au tableau et faites noter les deux choix sur papier.","Surapprentissage","Moins d’erreurs ici, plus ailleurs ?","Entre 20 et 50 passages, les erreurs d’entraînement passent de 6 à 1. En validation, elles remontent de 10 à 17.","Écart","Changer les données","La hausse en validation pendant que l’entraînement s’améliore est un indice de surapprentissage.","Synthèse","Que vaut la prédiction ?","Prochain TP","Deux personnes écrivent le même chiffre différemment. Quel exemple inédit proposeriez-vous pour mettre le programme à l’épreuve ?","Le test doit rester à l’écart de la décision. Quel autre lot contient des cartes qui n’ont pas servi aux corrections ?","Les cartes d’entraînement ont déjà servi à ajuster les poids. Cherchez une mesure sur d’autres écritures.","Vous avez choisi le bon lot. Comparez ses trois nombres et gardez le plus petit nombre d’erreurs.","Test final","Quel taux de réussite annoncer ?","La version retenue se trompe sur {e} des {n} nouvelles cartes. Calculez le pourcentage de réponses correctes.","88 réponses correctes sur 100 dans ce test. La prochaine carte peut encore être mal lue.","Vous avez calculé le taux d’erreur. Combien de cartes sont bien lues ?","Ce taux vient de la validation. Utilisez les erreurs du test final.","Une case par carte. Une croix indique une erreur.","choix fixé","Choix fixé","Cette version fait le moins d’erreurs en validation. On peut maintenant l’évaluer sur les cartes mises à part. Le choix ne changera plus.","Ouvrir le test final","100 cartes inédites · données fictives","Décision de la classe","Défi individuel","Quelle version tester ?","Nombre de passages","Quel lot justifie ce choix ?","Vérifier et fixer le choix","Indice","Le lot recherché sert à comparer les versions avant le test. Repérez-y le minimum d’erreurs.","Choisissez une version dans le tableau.","Chaque lot contient 100 cartes. Le test final reste fermé jusqu’à ce que le choix soit justifié.","Ce programme sélectionne le minimum de validation, puis affiche les passages et la réussite en validation.","Le programme affiche les passages et le pourcentage de réussite en entraînement. Ajoutez la validation pour comparer les versions.","Copier pour Thonny","Écart entre les taux d’erreur","Chaque lot contient 100 cartes. Pour une autre taille, divisez le nombre de bonnes réponses par le nombre de cartes, puis multipliez par 100.","Après 20 passages, la validation se dégrade tandis que l’entraînement s’améliore. Ce contraste suggère un surapprentissage.","Les deux courbes descendent encore. Parmi ces trois essais, la dernière version a le moins d’erreurs en validation.","La validation se dégrade dès le deuxième relevé. Le premier relevé est le meilleur parmi ceux qu’on a mesurés.","Sans validation, on voit les progrès sur les cartes déjà utilisées. Il manque une mesure sur d’autres cartes pour choisir.","Meilleur résultat de validation","Scénario fictif","L’entraînement reste identique. Seules les mesures de validation varient entre les scénarios.","Masquer la validation","Ajouter la validation","Réussite","Comment ça marche ?","Schéma","Calcul","Rejouer la simulation","Recommencer","Explorer","Défi du test","Rejouer sert à réviser. Après avoir consulté un test, il faut de nouvelles données pour évaluer un autre choix de façon indépendante.","Ajuster les paramètres à partir d’exemples.","Comparer les versions et choisir les réglages.","Évaluer la version retenue sur des données mises à part.","Fiche de révision","Généraliser","Généraliser, c’est réussir sur des cas nouveaux. Séparez les données avant de commencer. Pour mesurer la lecture d’écritures inconnues, placez toutes les cartes d’une même personne dans un seul lot.","Quand arrêter ?","Un passage traite tout le lot d’entraînement. Parmi les trois versions, on garde celle de 20 passages. Elle fait 10 erreurs de validation sur 100, contre 18 et 17.","À 50 passages, les erreurs d’entraînement diminuent encore mais les erreurs de validation remontent. C’est un indice de surapprentissage.","Comparer des taux de réussite","Réussite en % = (réponses correctes ÷ total) × 100","20 erreurs sur 200 et 10 erreurs sur 100 donnent la même réussite de 90 %. Un passage de 90 % à 83 % représente une baisse de 7 points de pourcentage.","Un résultat à interpréter","Le test final estime la réussite sur des cas semblables. Il ne garantit pas la prochaine réponse. Si le résultat sert à modifier le modèle, il faut réserver un nouveau test indépendant.","Exercices · Vérifier une prédiction","Nom et prénom","Classe","Justification","Expérience · Les proches voisins","Que coûte une étiquette fausse ?","Reprenez le tri du TP 1 avec de nouvelles mesures fictives. Un colis de 22 cm ou moins va en A, les autres en B. Le programme ignore cette règle. Il fait voter les colis d’entraînement les plus proches en taille.","Étiquettes correctes","Erreur à 12 cm","1 voisin","3 voisins","Entraînement · longueurs en cm","Les cases encadrées votent pour le colis sélectionné. L’astérisque signale une étiquette incorrecte.","Validation · choisissez un colis","Votes","Destination attendue","Erreurs","Erreurs","Inversez l’étiquette de 12 cm. Comparez un et trois voisins pour les colis de 11 et 13 cm. Quel réglage résiste à l’erreur ici ?","Pourquoi ce résultat ?","En entraînement, chaque colis fait partie de ses propres voisins. Avec un voisin, on reproduit donc chaque étiquette fournie, même fausse. Avec l’erreur à 12 cm, cela fait échouer deux nouveaux colis. Trois voisins retrouvent A par deux voix contre une.","Les scores sont calculés ici à partir des colis. Cette expérience compare deux réglages sur un petit lot de validation. Elle ne prouve pas que trois voisins sont toujours préférables.","Affichage agrandi. Le plein écran natif est indisponible.","Quitter la projection","Enseignant","Sections de la séance","Choisissez un nombre de passages, puis ajoutez la validation et comparez les scénarios.","Calculez sur papier avant de vérifier. Un indice est disponible pour chaque exercice.","Cinq questions pour vous tester. Une explication suit chaque réponse.","Relisez les idées clés. La version imprimable inclut une feuille d’exercices sans réponses.","Modifiez une étiquette, puis comparez un voisin et trois voisins.","Cours complet","Plan du cours","Retour au cours","Continuer","Révéler","Synthèse","Précédent","Notes","En détail","Terminer","Résumé","Révéler","Suivant","Retour au cours","Effacer ma progression","Repère de correction","Ensuite","Fin du cours","Notes de projection","Plan du cours","Utilisez les flèches ← et → pour naviguer.","Recommencer le cours","Quiz individuel","Laboratoire","Défi du test","Notes de projection","Si vous dupliquez l’écran, la classe voit aussi ces notes. Sur un bureau étendu, déplacez la fenêtre séparée sur votre écran privé.","Ouvrir une fenêtre séparée","Afficher les notes sur cet écran","Effacer ma progression ?","Les réglages du laboratoire et les réponses aux exercices et au quiz seront effacés sur cet appareil.","Annuler","Effacer","Fermer","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Progression effacée","Autorisez les fenêtres séparées pour les notes."],"portal":"Portail du gymnase"},"en":{"title":"How can we check a prediction?","description":"Compare training and validation errors, choose a version and measure accuracy on unseen cards.","steps":["Lab 2 review","The claim","Three sets","First vote","Test challenge","Overfitting","Final test","Quiz","Summary"],"tips":["Revisit the XOR circuit, then check what changes when a single neuron is updated.","Before drawing a conclusion, ask which data the program was evaluated on.","Choose an action and its matching set. Check all three pairs.","Vote for a version. What evidence do you still need?","Choose a version, justify your choice and wait for the class discussion before opening the test.","Compare the curves between 20 and 50 epochs. What changes?","Lock the choice before opening the test. Report accuracy and one limitation.","Justify your choice before revealing the answer.","Explain what the accuracy rate tells you about the next card."],"notes":[["Bring both groups together","Which gate rules out 00 and which rules out 11? Click Review one update. Predict the effects on 10 and 11. Ask each group for an observation.","OR and NAND followed by AND give XOR on all four possible inputs. The second screen revisits a different task, a single perceptron for AND. One update changes a weight and the bias. In the trained network from the lab, backpropagation computed gradients."],["Question the 99% figure","Vote before revealing where the cards came from. Why is exhaustive verification possible for XOR but difficult for all handwriting?","All 100 cards were familiar. High training accuracy does not guarantee the same results on other handwriting. The lesson uses fictitious data."],["Assign the sets","Choose an action and ask students to select the matching set. Check and switch actions. Why keep all cards from each writer in one set?","Training adjusts weights. Validation selects a version. The test is held back. To assess handwriting from new people, split writers before forming the sets."],["Ask for an initial prediction","Record the votes for 5, 20 and 50 epochs. Convert the error counts to accuracy. Which observations involve unseen cards?","Training accuracy is 84%, 94% and 99%. None of the measurements involve new cards yet. The lines join three fictitious measurements. Intermediate values are unknown."],["Let students decide","Allow one minute to start, four for individual work and three to compare in pairs. Stop at the sealed envelope. Offline, select Lab then Test challenge. Without devices, project the challenge.","Keep 20 epochs based on validation. Ten errors out of 100 is the lowest observed count. Keep the test closed. The demonstration is separate from the class vote."],["Explain the trends","Move from 20 to 50 epochs. Which errors fall? Which increase? If time permits, select Change the data and compare scenarios B and C.","From 20 to 50, training errors fall by 5 and validation errors rise by 7. The gap goes from 4 to 16 percentage points. Look for validation getting worse. B favours 50 epochs and C favours 5."],["Open the test together","Agree on a version and set with the class. Ask everyone to open the test together. Calculate accuracy, then ask whether the next card is guaranteed to be correct.","The test is for the selected model. Subtract errors from the total before computing the percentage. Keep the model fixed after testing. The result cannot guarantee a particular prediction."],["Check understanding","Ask students to justify each answer. Reveal in teacher mode shows the explanation without a vote. The QR starts an individual attempt.","Focus on reusing the test. When a set influences decisions, its result becomes less useful for independent evaluation."],["Prepare Lab 3","Ask for three verbs to describe the roles, such as adjust, choose and evaluate. Ask for an unseen example that could make digit recognition difficult.","Hear several suggestions and save the actual experiments for both groups. Lab 3 covers digits, misleading clues and differences between groups."]],"read":[["Why does this circuit work?","OR accepts every pair except 00. NAND accepts every pair except 11. AND requires both conditions. Only 01 and 10 remain.","The second example uses a single neuron for AND. On input 10 the update is 0.5 × (0 − 1) = −0.5. The new parameters are (−0.5, 0, −0.5). On 11 the new score is −1 while the target is still 1."],["Generalisation","A program generalises when it performs well on new cases of the same kind. Predictions are checked against reference answers known to the evaluators.","The same digit can be written in many ways. A set of cards only captures part of the possible variation."],["Avoid hidden duplication","A copy of a card in two sets can give a misleading impression of accuracy. To measure performance on new writers, keep writers separate too.","Validation affects the choice of version. A separate test is therefore needed to evaluate that choice on held-out data."],["Read the axes","One epoch on the horizontal axis is one pass through all the training cards. The vertical axis shows mistakes out of 100. Lower points mean fewer errors.","The three points correspond to saved versions. The line does not give a measurement after 12 or 35 epochs."],["Compare like with like","All three versions are evaluated on the same validation cards. Each error has the same cost here. With 100 cards, 10 errors mean 90% accuracy.","Compare proportions when sizes differ. With 8 errors on 40 cards, accuracy is (40 − 8) ÷ 40 × 100 = 80%."],["Overfitting","A model can adapt to details of the training examples that do not recur elsewhere. When this harms generalisation we call it overfitting.","Rising validation errors alongside falling training errors are a sign. Three measurements cannot tell us the best possible stopping point between observations."],["Keep the test independent","Fix the decision rule before opening the test. Using the test to compare the three versions and choose a winner would turn it into a validation set.","The percentage describes the observed data. Another set may give a different result. If you change the model after seeing the result, reserve a new test."],["Choose the denominator","To compute accuracy, divide correct answers by the size of the relevant set. Count only cards from that set.","Two rates may differ by several percentage points. This gap alone does not explain why the errors differ."],["What does an average mean?","High overall accuracy can hide difficulty with one particular type of handwriting. Look at errors by category and check whether examples resemble the intended use.","A useful evaluation describes the data, sample size, selected version and remaining limitations."]],"ex":[{"title":"Compare two sets","q":"A reader gets 32 cards out of 40 right in set A and 85 out of 100 in set B. Calculate accuracy in % and the positive gap in percentage points.","fields":[["Accuracy A (%)",80],["Accuracy B (%)",85],["Gap in points",5]],"hint":"Divide the number of correct readings by the size of each set.","solution":"32 ÷ 40 × 100 = 80%. Set B gives 85%. The gap is 85 − 80 = 5 points."},{"title":"When to stop","q":"After 10, 30 and 60 epochs, training errors out of 100 are 12, 5 and 2 respectively. Validation errors are 10, 12 and 16. Choose the best version by validation.","fields":[["Selected epochs",10],["Validation accuracy (%)",90],["Gap at 60 epochs (points)",14]],"hint":"Minimise validation errors. At 60 epochs subtract the training error rate from the validation error rate.","solution":"Validation is best at 10 epochs with 10 errors, giving 90% accuracy. At 60 epochs the gap is 16 − 2 = 14 points."},{"title":"Hold back the test","q":"Of 1,200 cards, 150 are held for validation and 250 for the final test. The others are used for training. After selection, the model gets 225 test cards right.","fields":[["Training cards",800],["Test errors",25],["Test accuracy (%)",90]],"hint":"For test accuracy divide by the test set size.","solution":"1,200 − 150 − 250 = 800 cards. The test has 250 − 225 = 25 errors. Accuracy is 225 ÷ 250 × 100 = 90%."}],"quiz":[{"q":"Which set is used to update weights?","options":["Final test.","Training.","Validation."],"answer":1,"why":"Updates use training examples."},{"q":"When should we choose the number of epochs?","options":["After comparing validation results.","By looking for the best test score.","When training reaches 100%."],"answer":0,"why":"Validation guides the choice. The final test waits."},{"q":"Which pattern suggests overfitting?","options":["Both error rates fall.","The two rates are equal.","Training errors fall and validation errors rise."],"answer":2,"why":"Progress on familiar examples no longer carries over to other cards."},{"q":"A version reads 36 of 40 cards correctly. What is its accuracy?","options":["36%","90%","96%"],"answer":1,"why":"36 ÷ 40 × 100 = 90%."},{"q":"After the test we adjust the model using the errors we saw. How do we evaluate it?","options":["Check only the errors again.","Report the previous score.","Use a fresh independent test."],"answer":2,"why":"The old test influenced the new model."}],"nav":["Lesson","Lab","Exercises","Quiz","Summary","Go further"],"backList":"← Back to the AI course","kicker":"Artificial intelligence","fs":"Fullscreen","fsExit":"Exit","phrases":["Hide","Reveal","Individual practice","Print worksheet","Check","Hide hint","Hint","Clear","All your answers are correct.","Worked solution","Next exercise","Take the quiz","Class review","Your results","Try again","Summary","Question","Correct. ","Review this. ","See results","Next question","Reveal answer","Check answer","Restart","Print summary and exercises","The QR opens the online version. Offline, open the file on each device.","Enlarge QR","Open on this device","Training","Validation","Final test","epochs","Fictitious data","Errors out of 100","Epochs","Epochs","Test opened","Test held back","Handwritten digit cards","Inputs","OR","AND","OR","AND","Alert","No alert","Lab 2 review","Are four trials enough?","Two sensors monitor a door. The alert should turn on only when they disagree. Try all four inputs.","Review one update","OR rules out 00. NAND rules out 11. AND requires both conditions. These four cases cover every binary input.","One neuron · AND","What changes after one update?","Start from three zero parameters. For 10, the output is 1 and the target is 0. Update with a step size of 0.5. Watch 11 as well.","Update on 10","Back to XOR","The update fixes 10 but also changes 11, now incorrect. A prediction alone leaves the parameters unchanged.","Inputs","Target","Output","Reading digits","99% correct. On which cards?","The program reads 99 of 100 handwritten digits correctly. Is that enough to predict how well it will do on the next cards?","Yes","No","Where did the cards come from?","The 100 cards were used for training. To check generalisation, we need other handwriting samples.","Update the weights","Choose when to stop","Evaluate the final choice","Errors on these cards guide parameter updates.","We compare versions without updating weights on these cards.","The test measures the performance of the chosen version. Keep it closed until then.","Three separate sets","Which set should we use?","Split the cards before starting. Each person contributes digits to just one set, keeping handwriting samples separate.","Check","cards","Choose the set for the selected action.","First vote","When would you keep the model?","One epoch goes through every training card. We save a version after 5, 20 and 50 epochs. Choose one.","error out of 100","errors out of 100","correct","Each point is a measurement. What evidence is still missing for a decision?","Your decision","Which version should we keep?","Compare errors on the first two sets. Pick a version and identify the set that justifies your choice. Keep the test closed until the class discussion.","Open challenge","Without phones, project the challenge and write both choices on paper.","Overfitting","Fewer errors here, more elsewhere?","From 20 to 50 epochs, training errors drop from 6 to 1. Validation errors rise from 10 to 17.","Gap","Change the data","Rising validation errors while training improves are a sign of overfitting.","Summary","How reliable is the prediction?","Next lab","Two people write the same digit differently. Which unseen example would you use to put the program to the test?","Keep the test out of the decision. Which other set contains cards that were not used for updates?","Training cards have already guided the weight updates. Look for a measure on other handwriting samples.","You chose the right set. Compare its three numbers and keep the smallest error count.","Final test","What accuracy should we report?","The chosen version makes {e} mistakes on {n} new cards. Calculate the percentage of correct predictions.","88 correct readings out of 100 on this test. The next card may still be misread.","You calculated the error rate. How many cards were read correctly?","That figure comes from validation. Use the errors on the final test.","One square per card. A cross marks an error.","selection fixed","Selection fixed","This version has the fewest validation errors. We can now evaluate it on the cards we held back. The choice is final.","Open final test","100 unseen cards · fictitious data","Class decision","Individual challenge","Which version should we test?","Number of epochs","Which set supports that choice?","Check and lock choice","Hint","The set you need compares versions before testing. Find its lowest error count.","Choose a version in the table.","Each set has 100 cards. The final test stays closed until you justify your choice.","This program finds the validation minimum, then prints the number of epochs and validation accuracy.","The program prints epochs and training accuracy. Add validation to compare versions.","Copy for Thonny","Gap in error rates","Each set contains 100 cards. For a different size, divide correct predictions by the number of cards, then multiply by 100.","After 20 epochs, validation gets worse while training improves. This contrast suggests overfitting.","Both curves are still falling. Of these three versions, the last has the fewest validation errors.","Validation gets worse by the second observation. The first observation is best among those measured.","Without validation, you see progress on the training cards. You still need a measure on other cards to choose.","Best validation result","Fictitious scenario","Training stays the same. Only the validation measurements differ across scenarios.","Hide validation","Add validation","Accuracy","How does it work?","Diagram","Calculation","Replay simulation","Reset","Explore","Test challenge","Replay is for revision. After seeing a test, you need fresh data to evaluate another choice independently.","Use examples to adjust parameters.","Compare versions and select settings.","Evaluate the chosen version on data held back from selection.","Revision sheet","Generalisation","Generalisation means performing well on new cases. Split the data before training. To assess unfamiliar handwriting, keep all cards from each writer in just one set.","When should we stop?","One epoch processes the entire training set. Of the three versions, we choose 20 epochs. It makes 10 validation errors out of 100, compared with 18 and 17.","At 50 epochs, training errors fall further while validation errors rise. This suggests overfitting.","Compare accuracy rates","Accuracy in % = (correct answers ÷ total) × 100","20 mistakes out of 200 and 10 out of 100 both give 90% accuracy. A drop from 90% to 83% is a decrease of 7 percentage points.","Interpreting the result","A final test estimates performance on similar cases. It cannot guarantee the next answer. If its result guides changes to the model, use a fresh independent test.","Exercises · Evaluating predictions","Name","Class","Reasoning","Experiment · Nearest neighbours","What if a label is wrong?","Revisit Lab 1 with new fictional measurements. Parcels up to 22 cm go to A and longer ones to B. The program does not know the rule. The training parcels closest in length vote.","Correct labels","Error at 12 cm","1 neighbour","3 neighbours","Training · lengths in cm","Outlined entries vote on the selected parcel. An asterisk marks an incorrect label.","Validation · select a parcel","Votes","Expected destination","Errors","Errors","Flip the label at 12 cm. Compare one and three neighbours for the 11 and 13 cm parcels. Which setting resists this error here?","Why does this happen?","For training accuracy, a parcel is its own nearest neighbour. One neighbour therefore copies every supplied label, even a wrong one. With the 12 cm error, this misroutes two new parcels. Three neighbours restore A by two votes to one.","These scores are calculated from the parcels. This experiment compares two settings on a small validation set. It does not prove that three neighbours are always better.","Expanded view. Native fullscreen is unavailable.","End projection","Teacher","Lesson sections","Choose the number of epochs, add validation and compare scenarios.","Work on paper before checking. Each exercise has a hint.","Test yourself with five questions. Each answer comes with an explanation.","Review the key ideas. The print version includes a worksheet without answers.","Change one label, then compare one neighbour with three.","Full lesson","Lesson plan","Back to lesson","Continue","Reveal","Summary","Previous","Notes","Read more","Finish","Summary","Reveal","Next","Back to lesson","Clear my progress","Teaching point","Up next","End of lesson","Presenter notes","Lesson plan","Use the ← and → keys to navigate.","Restart lesson","Individual quiz","Lab","Test challenge","Presenter notes","If you mirror your display the class sees these notes. On an extended desktop move the separate window to your private screen.","Open separate window","Show notes on this screen","Clear my progress?","This clears lab settings, exercise answers and quiz results on this device.","Cancel","Clear","Close","Code copied","Code copied","Code selected. Use the Copy command.","Progress cleared","Allow pop-ups for notes."],"portal":"School portal"}};
+const codes = {"surapprentissage":{"url":"https://gymnase.fredericjaccard.com/ia/verifier_prediction.html#surapprentissage","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM16 4H18v1H16ZM20 4H21v1H20ZM26 4H27v1H26ZM30 4H31v1H30ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM12 5H14v1H12ZM17 5H20v1H17ZM21 5H22v1H21ZM23 5H24v1H23ZM25 5H26v1H25ZM28 5H29v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM16 6H17v1H16ZM25 6H30v1H25ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM13 7H14v1H13ZM15 7H18v1H15ZM19 7H20v1H19ZM21 7H22v1H21ZM24 7H26v1H24ZM28 7H30v1H28ZM31 7H33v1H31ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM15 8H16v1H15ZM17 8H18v1H17ZM20 8H24v1H20ZM25 8H26v1H25ZM29 8H31v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM13 9H15v1H13ZM16 9H17v1H16ZM20 9H21v1H20ZM22 9H23v1H22ZM24 9H25v1H24ZM26 9H28v1H26ZM29 9H31v1H29ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM14 11H21v1H14ZM24 11H25v1H24ZM26 11H31v1H26ZM32 11H33v1H32ZM4 12H5v1H4ZM7 12H14v1H7ZM15 12H18v1H15ZM19 12H20v1H19ZM21 12H22v1H21ZM23 12H25v1H23ZM30 12H34v1H30ZM36 12H37v1H36ZM38 12H41v1H38ZM4 13H6v1H4ZM8 13H10v1H8ZM16 13H17v1H16ZM20 13H24v1H20ZM27 13H28v1H27ZM30 13H32v1H30ZM35 13H37v1H35ZM39 13H40v1H39ZM4 14H5v1H4ZM6 14H12v1H6ZM13 14H16v1H13ZM18 14H22v1H18ZM25 14H26v1H25ZM27 14H28v1H27ZM29 14H30v1H29ZM31 14H33v1H31ZM34 14H37v1H34ZM40 14H41v1H40ZM4 15H5v1H4ZM11 15H14v1H11ZM15 15H19v1H15ZM20 15H22v1H20ZM27 15H28v1H27ZM31 15H32v1H31ZM35 15H36v1H35ZM37 15H41v1H37ZM4 16H5v1H4ZM6 16H8v1H6ZM10 16H11v1H10ZM13 16H20v1H13ZM22 16H23v1H22ZM24 16H25v1H24ZM27 16H29v1H27ZM32 16H33v1H32ZM34 16H36v1H34ZM37 16H38v1H37ZM40 16H41v1H40ZM4 17H6v1H4ZM8 17H10v1H8ZM18 17H21v1H18ZM22 17H23v1H22ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM4 18H6v1H4ZM7 18H11v1H7ZM12 18H13v1H12ZM14 18H15v1H14ZM17 18H20v1H17ZM22 18H24v1H22ZM25 18H27v1H25ZM29 18H30v1H29ZM31 18H32v1H31ZM33 18H35v1H33ZM36 18H41v1H36ZM4 19H9v1H4ZM11 19H12v1H11ZM16 19H17v1H16ZM23 19H24v1H23ZM26 19H27v1H26ZM28 19H29v1H28ZM30 19H33v1H30ZM34 19H36v1H34ZM37 19H39v1H37ZM5 20H8v1H5ZM9 20H12v1H9ZM13 20H18v1H13ZM19 20H20v1H19ZM23 20H25v1H23ZM26 20H27v1H26ZM29 20H30v1H29ZM31 20H32v1H31ZM34 20H35v1H34ZM38 20H39v1H38ZM40 20H41v1H40ZM4 21H7v1H4ZM8 21H9v1H8ZM14 21H16v1H14ZM18 21H19v1H18ZM22 21H25v1H22ZM30 21H32v1H30ZM33 21H34v1H33ZM35 21H36v1H35ZM37 21H39v1H37ZM4 22H6v1H4ZM10 22H12v1H10ZM13 22H14v1H13ZM20 22H21v1H20ZM23 22H25v1H23ZM26 22H28v1H26ZM30 22H32v1H30ZM33 22H34v1H33ZM35 22H36v1H35ZM38 22H39v1H38ZM40 22H41v1H40ZM4 23H7v1H4ZM9 23H10v1H9ZM12 23H15v1H12ZM18 23H21v1H18ZM23 23H24v1H23ZM26 23H31v1H26ZM33 23H38v1H33ZM40 23H41v1H40ZM6 24H9v1H6ZM10 24H11v1H10ZM12 24H14v1H12ZM17 24H19v1H17ZM20 24H22v1H20ZM23 24H24v1H23ZM28 24H29v1H28ZM30 24H31v1H30ZM33 24H37v1H33ZM5 25H8v1H5ZM14 25H15v1H14ZM16 25H18v1H16ZM19 25H20v1H19ZM22 25H25v1H22ZM26 25H28v1H26ZM30 25H32v1H30ZM36 25H37v1H36ZM38 25H39v1H38ZM5 26H6v1H5ZM7 26H8v1H7ZM9 26H11v1H9ZM13 26H14v1H13ZM15 26H16v1H15ZM17 26H20v1H17ZM24 26H26v1H24ZM27 26H29v1H27ZM31 26H34v1H31ZM35 26H36v1H35ZM37 26H38v1H37ZM40 26H41v1H40ZM5 27H6v1H5ZM7 27H8v1H7ZM11 27H13v1H11ZM14 27H16v1H14ZM17 27H18v1H17ZM19 27H20v1H19ZM21 27H22v1H21ZM24 27H25v1H24ZM26 27H27v1H26ZM28 27H29v1H28ZM32 27H33v1H32ZM34 27H39v1H34ZM40 27H41v1H40ZM4 28H5v1H4ZM9 28H12v1H9ZM15 28H16v1H15ZM19 28H20v1H19ZM23 28H24v1H23ZM27 28H28v1H27ZM31 28H33v1H31ZM34 28H35v1H34ZM39 28H40v1H39ZM4 29H7v1H4ZM8 29H10v1H8ZM11 29H12v1H11ZM14 29H15v1H14ZM18 29H19v1H18ZM21 29H23v1H21ZM26 29H28v1H26ZM29 29H33v1H29ZM36 29H37v1H36ZM4 30H6v1H4ZM7 30H9v1H7ZM10 30H11v1H10ZM15 30H20v1H15ZM22 30H24v1H22ZM26 30H27v1H26ZM29 30H34v1H29ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM8 31H9v1H8ZM12 31H14v1H12ZM15 31H16v1H15ZM18 31H19v1H18ZM20 31H21v1H20ZM23 31H24v1H23ZM27 31H29v1H27ZM33 31H35v1H33ZM36 31H39v1H36ZM40 31H41v1H40ZM4 32H5v1H4ZM6 32H7v1H6ZM8 32H9v1H8ZM10 32H11v1H10ZM18 32H21v1H18ZM23 32H25v1H23ZM26 32H28v1H26ZM29 32H30v1H29ZM31 32H37v1H31ZM39 32H41v1H39ZM12 33H15v1H12ZM17 33H20v1H17ZM21 33H25v1H21ZM26 33H27v1H26ZM29 33H30v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM38 33H40v1H38ZM4 34H11v1H4ZM12 34H13v1H12ZM14 34H17v1H14ZM18 34H20v1H18ZM21 34H22v1H21ZM23 34H25v1H23ZM26 34H28v1H26ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM16 35H18v1H16ZM19 35H21v1H19ZM24 35H25v1H24ZM29 35H30v1H29ZM31 35H33v1H31ZM36 35H37v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM17 36H18v1H17ZM20 36H21v1H20ZM22 36H24v1H22ZM28 36H29v1H28ZM30 36H37v1H30ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H13v1H12ZM14 37H15v1H14ZM16 37H17v1H16ZM22 37H24v1H22ZM26 37H29v1H26ZM30 37H31v1H30ZM33 37H35v1H33ZM37 37H38v1H37ZM39 37H41v1H39ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H14v1H13ZM16 38H19v1H16ZM21 38H23v1H21ZM25 38H26v1H25ZM27 38H29v1H27ZM32 38H34v1H32ZM36 38H37v1H36ZM38 38H39v1H38ZM40 38H41v1H40ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H16v1H13ZM19 39H20v1H19ZM21 39H22v1H21ZM24 39H25v1H24ZM27 39H28v1H27ZM31 39H32v1H31ZM33 39H35v1H33ZM36 39H41v1H36ZM4 40H11v1H4ZM12 40H14v1H12ZM17 40H19v1H17ZM20 40H21v1H20ZM22 40H24v1H22ZM28 40H29v1H28ZM32 40H33v1H32ZM35 40H36v1H35ZM40 40H41v1H40Z"},"defi-validation":{"url":"https://gymnase.fredericjaccard.com/ia/verifier_prediction.html#defi-validation","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM15 4H16v1H15ZM17 4H18v1H17ZM22 4H23v1H22ZM26 4H27v1H26ZM30 4H31v1H30ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM12 5H14v1H12ZM15 5H17v1H15ZM18 5H22v1H18ZM23 5H26v1H23ZM28 5H29v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H14v1H12ZM18 6H21v1H18ZM23 6H28v1H23ZM29 6H30v1H29ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM13 7H14v1H13ZM16 7H17v1H16ZM18 7H20v1H18ZM21 7H22v1H21ZM24 7H26v1H24ZM28 7H30v1H28ZM31 7H33v1H31ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM15 8H16v1H15ZM18 8H19v1H18ZM22 8H24v1H22ZM29 8H31v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM14 9H16v1H14ZM18 9H19v1H18ZM21 9H23v1H21ZM24 9H25v1H24ZM26 9H28v1H26ZM29 9H31v1H29ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM13 11H18v1H13ZM24 11H25v1H24ZM26 11H31v1H26ZM32 11H33v1H32ZM4 12H5v1H4ZM7 12H15v1H7ZM16 12H17v1H16ZM19 12H22v1H19ZM23 12H25v1H23ZM26 12H27v1H26ZM28 12H29v1H28ZM30 12H34v1H30ZM36 12H37v1H36ZM38 12H41v1H38ZM5 13H6v1H5ZM8 13H9v1H8ZM13 13H15v1H13ZM16 13H18v1H16ZM21 13H24v1H21ZM26 13H28v1H26ZM30 13H32v1H30ZM35 13H37v1H35ZM39 13H40v1H39ZM4 14H6v1H4ZM7 14H8v1H7ZM9 14H11v1H9ZM13 14H14v1H13ZM15 14H17v1H15ZM18 14H19v1H18ZM21 14H22v1H21ZM25 14H26v1H25ZM27 14H28v1H27ZM29 14H30v1H29ZM31 14H33v1H31ZM34 14H37v1H34ZM40 14H41v1H40ZM4 15H6v1H4ZM8 15H9v1H8ZM12 15H13v1H12ZM14 15H15v1H14ZM17 15H20v1H17ZM21 15H22v1H21ZM27 15H28v1H27ZM31 15H32v1H31ZM35 15H36v1H35ZM37 15H41v1H37ZM4 16H5v1H4ZM6 16H8v1H6ZM10 16H11v1H10ZM12 16H14v1H12ZM18 16H19v1H18ZM22 16H25v1H22ZM27 16H29v1H27ZM32 16H33v1H32ZM34 16H36v1H34ZM37 16H38v1H37ZM40 16H41v1H40ZM6 17H8v1H6ZM9 17H10v1H9ZM12 17H13v1H12ZM15 17H18v1H15ZM19 17H23v1H19ZM25 17H26v1H25ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM4 18H5v1H4ZM8 18H17v1H8ZM19 18H20v1H19ZM21 18H22v1H21ZM23 18H24v1H23ZM25 18H26v1H25ZM29 18H30v1H29ZM31 18H32v1H31ZM33 18H35v1H33ZM36 18H41v1H36ZM5 19H6v1H5ZM7 19H10v1H7ZM11 19H12v1H11ZM13 19H14v1H13ZM18 19H19v1H18ZM23 19H24v1H23ZM28 19H29v1H28ZM30 19H33v1H30ZM34 19H36v1H34ZM37 19H39v1H37ZM5 20H6v1H5ZM10 20H13v1H10ZM14 20H15v1H14ZM19 20H21v1H19ZM23 20H25v1H23ZM26 20H27v1H26ZM28 20H30v1H28ZM31 20H32v1H31ZM34 20H35v1H34ZM38 20H39v1H38ZM40 20H41v1H40ZM4 21H6v1H4ZM8 21H10v1H8ZM12 21H14v1H12ZM15 21H18v1H15ZM20 21H21v1H20ZM22 21H25v1H22ZM30 21H32v1H30ZM33 21H34v1H33ZM35 21H36v1H35ZM37 21H39v1H37ZM5 22H8v1H5ZM9 22H12v1H9ZM19 22H20v1H19ZM23 22H25v1H23ZM26 22H29v1H26ZM30 22H32v1H30ZM33 22H34v1H33ZM35 22H36v1H35ZM38 22H39v1H38ZM40 22H41v1H40ZM4 23H5v1H4ZM6 23H7v1H6ZM9 23H10v1H9ZM12 23H13v1H12ZM16 23H18v1H16ZM23 23H24v1H23ZM26 23H27v1H26ZM29 23H31v1H29ZM33 23H38v1H33ZM40 23H41v1H40ZM7 24H8v1H7ZM9 24H12v1H9ZM15 24H17v1H15ZM18 24H22v1H18ZM23 24H24v1H23ZM28 24H29v1H28ZM30 24H31v1H30ZM33 24H37v1H33ZM4 25H7v1H4ZM9 25H10v1H9ZM11 25H12v1H11ZM13 25H15v1H13ZM16 25H17v1H16ZM19 25H20v1H19ZM21 25H25v1H21ZM26 25H28v1H26ZM30 25H32v1H30ZM36 25H37v1H36ZM38 25H39v1H38ZM4 26H6v1H4ZM7 26H8v1H7ZM9 26H11v1H9ZM12 26H13v1H12ZM14 26H18v1H14ZM19 26H20v1H19ZM24 26H25v1H24ZM26 26H29v1H26ZM31 26H34v1H31ZM35 26H36v1H35ZM37 26H38v1H37ZM40 26H41v1H40ZM4 27H8v1H4ZM11 27H12v1H11ZM14 27H16v1H14ZM17 27H20v1H17ZM21 27H23v1H21ZM24 27H25v1H24ZM26 27H27v1H26ZM28 27H29v1H28ZM32 27H33v1H32ZM34 27H39v1H34ZM40 27H41v1H40ZM4 28H5v1H4ZM7 28H8v1H7ZM10 28H12v1H10ZM14 28H17v1H14ZM18 28H25v1H18ZM27 28H29v1H27ZM31 28H33v1H31ZM34 28H35v1H34ZM39 28H40v1H39ZM4 29H5v1H4ZM8 29H10v1H8ZM13 29H16v1H13ZM17 29H19v1H17ZM20 29H23v1H20ZM27 29H28v1H27ZM29 29H33v1H29ZM36 29H37v1H36ZM4 30H6v1H4ZM10 30H11v1H10ZM14 30H15v1H14ZM18 30H19v1H18ZM20 30H21v1H20ZM22 30H25v1H22ZM26 30H27v1H26ZM29 30H34v1H29ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM11 31H15v1H11ZM18 31H20v1H18ZM24 31H25v1H24ZM27 31H29v1H27ZM33 31H35v1H33ZM36 31H40v1H36ZM4 32H5v1H4ZM6 32H7v1H6ZM8 32H9v1H8ZM10 32H11v1H10ZM12 32H13v1H12ZM14 32H15v1H14ZM18 32H19v1H18ZM20 32H21v1H20ZM23 32H25v1H23ZM26 32H28v1H26ZM29 32H30v1H29ZM31 32H37v1H31ZM12 33H13v1H12ZM15 33H16v1H15ZM18 33H20v1H18ZM22 33H25v1H22ZM26 33H27v1H26ZM29 33H30v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM38 33H40v1H38ZM4 34H11v1H4ZM12 34H13v1H12ZM14 34H15v1H14ZM19 34H20v1H19ZM23 34H28v1H23ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM15 35H23v1H15ZM24 35H25v1H24ZM26 35H27v1H26ZM29 35H30v1H29ZM31 35H33v1H31ZM36 35H37v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H16v1H14ZM18 36H19v1H18ZM23 36H24v1H23ZM28 36H29v1H28ZM30 36H37v1H30ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM15 37H19v1H15ZM20 37H21v1H20ZM22 37H24v1H22ZM26 37H29v1H26ZM30 37H31v1H30ZM33 37H35v1H33ZM37 37H38v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM14 38H15v1H14ZM17 38H18v1H17ZM19 38H23v1H19ZM24 38H26v1H24ZM27 38H29v1H27ZM32 38H34v1H32ZM36 38H37v1H36ZM38 38H39v1H38ZM40 38H41v1H40ZM4 39H5v1H4ZM10 39H11v1H10ZM14 39H19v1H14ZM20 39H22v1H20ZM24 39H25v1H24ZM27 39H28v1H27ZM31 39H32v1H31ZM33 39H35v1H33ZM36 39H41v1H36ZM4 40H11v1H4ZM12 40H13v1H12ZM15 40H18v1H15ZM19 40H21v1H19ZM22 40H23v1H22ZM28 40H29v1H28ZM32 40H33v1H32ZM35 40H36v1H35ZM40 40H41v1H40Z"},"quiz":{"url":"https://gymnase.fredericjaccard.com/ia/verifier_prediction.html#quiz","size":45,"path":"M4 4H11v1H4ZM12 4H15v1H12ZM16 4H17v1H16ZM19 4H21v1H19ZM23 4H25v1H23ZM30 4H31v1H30ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM12 5H13v1H12ZM15 5H17v1H15ZM18 5H20v1H18ZM21 5H22v1H21ZM23 5H24v1H23ZM25 5H26v1H25ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H15v1H12ZM16 6H20v1H16ZM23 6H24v1H23ZM25 6H27v1H25ZM28 6H30v1H28ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM13 7H17v1H13ZM18 7H19v1H18ZM21 7H22v1H21ZM24 7H26v1H24ZM27 7H30v1H27ZM31 7H33v1H31ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H16v1H12ZM17 8H18v1H17ZM22 8H24v1H22ZM29 8H31v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM13 9H20v1H13ZM24 9H28v1H24ZM29 9H31v1H29ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM13 11H14v1H13ZM16 11H17v1H16ZM21 11H23v1H21ZM24 11H25v1H24ZM27 11H31v1H27ZM32 11H33v1H32ZM4 12H5v1H4ZM7 12H16v1H7ZM17 12H20v1H17ZM23 12H24v1H23ZM25 12H27v1H25ZM28 12H29v1H28ZM30 12H34v1H30ZM36 12H37v1H36ZM38 12H41v1H38ZM4 13H5v1H4ZM7 13H10v1H7ZM12 13H13v1H12ZM15 13H16v1H15ZM17 13H19v1H17ZM20 13H23v1H20ZM26 13H28v1H26ZM30 13H32v1H30ZM35 13H37v1H35ZM39 13H40v1H39ZM7 14H9v1H7ZM10 14H11v1H10ZM14 14H18v1H14ZM19 14H22v1H19ZM23 14H26v1H23ZM27 14H28v1H27ZM29 14H30v1H29ZM31 14H33v1H31ZM34 14H37v1H34ZM40 14H41v1H40ZM5 15H6v1H5ZM7 15H9v1H7ZM12 15H13v1H12ZM14 15H15v1H14ZM20 15H22v1H20ZM23 15H25v1H23ZM27 15H28v1H27ZM31 15H32v1H31ZM35 15H36v1H35ZM37 15H41v1H37ZM4 16H6v1H4ZM8 16H9v1H8ZM10 16H12v1H10ZM13 16H15v1H13ZM16 16H18v1H16ZM19 16H20v1H19ZM22 16H23v1H22ZM24 16H25v1H24ZM27 16H29v1H27ZM32 16H33v1H32ZM34 16H36v1H34ZM37 16H38v1H37ZM40 16H41v1H40ZM6 17H8v1H6ZM9 17H10v1H9ZM12 17H14v1H12ZM17 17H18v1H17ZM19 17H21v1H19ZM22 17H23v1H22ZM25 17H26v1H25ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM4 18H6v1H4ZM8 18H9v1H8ZM10 18H11v1H10ZM18 18H20v1H18ZM22 18H24v1H22ZM29 18H30v1H29ZM31 18H32v1H31ZM33 18H35v1H33ZM36 18H41v1H36ZM8 19H10v1H8ZM11 19H13v1H11ZM17 19H19v1H17ZM23 19H24v1H23ZM25 19H27v1H25ZM28 19H29v1H28ZM30 19H33v1H30ZM34 19H36v1H34ZM37 19H39v1H37ZM6 20H9v1H6ZM10 20H11v1H10ZM13 20H14v1H13ZM15 20H17v1H15ZM19 20H20v1H19ZM21 20H24v1H21ZM25 20H27v1H25ZM29 20H30v1H29ZM31 20H32v1H31ZM34 20H35v1H34ZM38 20H39v1H38ZM40 20H41v1H40ZM8 21H9v1H8ZM12 21H16v1H12ZM17 21H18v1H17ZM26 21H27v1H26ZM30 21H32v1H30ZM33 21H34v1H33ZM35 21H36v1H35ZM37 21H39v1H37ZM5 22H15v1H5ZM16 22H17v1H16ZM20 22H21v1H20ZM23 22H24v1H23ZM26 22H28v1H26ZM30 22H32v1H30ZM33 22H34v1H33ZM35 22H36v1H35ZM38 22H39v1H38ZM40 22H41v1H40ZM5 23H6v1H5ZM9 23H10v1H9ZM11 23H12v1H11ZM13 23H14v1H13ZM17 23H21v1H17ZM23 23H25v1H23ZM26 23H27v1H26ZM28 23H31v1H28ZM33 23H38v1H33ZM40 23H41v1H40ZM4 24H11v1H4ZM15 24H17v1H15ZM20 24H22v1H20ZM23 24H24v1H23ZM28 24H29v1H28ZM30 24H31v1H30ZM33 24H37v1H33ZM4 25H7v1H4ZM8 25H10v1H8ZM11 25H13v1H11ZM14 25H17v1H14ZM18 25H20v1H18ZM21 25H25v1H21ZM26 25H28v1H26ZM30 25H32v1H30ZM36 25H37v1H36ZM38 25H39v1H38ZM4 26H6v1H4ZM7 26H9v1H7ZM10 26H14v1H10ZM15 26H16v1H15ZM17 26H18v1H17ZM19 26H20v1H19ZM24 26H26v1H24ZM27 26H29v1H27ZM31 26H34v1H31ZM35 26H36v1H35ZM37 26H38v1H37ZM40 26H41v1H40ZM4 27H7v1H4ZM8 27H10v1H8ZM11 27H12v1H11ZM13 27H14v1H13ZM15 27H16v1H15ZM17 27H18v1H17ZM19 27H20v1H19ZM22 27H23v1H22ZM24 27H25v1H24ZM28 27H29v1H28ZM32 27H33v1H32ZM34 27H39v1H34ZM40 27H41v1H40ZM6 28H8v1H6ZM10 28H11v1H10ZM12 28H15v1H12ZM19 28H20v1H19ZM21 28H22v1H21ZM23 28H28v1H23ZM31 28H33v1H31ZM34 28H35v1H34ZM39 28H40v1H39ZM4 29H5v1H4ZM6 29H7v1H6ZM9 29H10v1H9ZM11 29H13v1H11ZM16 29H17v1H16ZM21 29H24v1H21ZM26 29H28v1H26ZM29 29H33v1H29ZM36 29H37v1H36ZM4 30H8v1H4ZM10 30H12v1H10ZM13 30H14v1H13ZM19 30H20v1H19ZM22 30H23v1H22ZM26 30H27v1H26ZM29 30H34v1H29ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM7 31H8v1H7ZM11 31H19v1H11ZM20 31H21v1H20ZM23 31H24v1H23ZM27 31H29v1H27ZM33 31H35v1H33ZM36 31H39v1H36ZM40 31H41v1H40ZM4 32H5v1H4ZM6 32H9v1H6ZM10 32H12v1H10ZM15 32H16v1H15ZM17 32H21v1H17ZM23 32H25v1H23ZM26 32H28v1H26ZM29 32H30v1H29ZM31 32H37v1H31ZM40 32H41v1H40ZM12 33H13v1H12ZM17 33H18v1H17ZM19 33H20v1H19ZM21 33H27v1H21ZM29 33H30v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM38 33H40v1H38ZM4 34H11v1H4ZM12 34H14v1H12ZM15 34H17v1H15ZM19 34H20v1H19ZM21 34H25v1H21ZM27 34H28v1H27ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H14v1H12ZM15 35H16v1H15ZM18 35H21v1H18ZM24 35H26v1H24ZM29 35H30v1H29ZM31 35H33v1H31ZM36 35H37v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H15v1H12ZM16 36H17v1H16ZM20 36H21v1H20ZM22 36H26v1H22ZM28 36H29v1H28ZM30 36H37v1H30ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H15v1H12ZM16 37H17v1H16ZM24 37H25v1H24ZM26 37H29v1H26ZM30 37H31v1H30ZM33 37H35v1H33ZM37 37H38v1H37ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H15v1H13ZM18 38H19v1H18ZM21 38H23v1H21ZM25 38H26v1H25ZM27 38H29v1H27ZM32 38H34v1H32ZM36 38H37v1H36ZM38 38H39v1H38ZM40 38H41v1H40ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H14v1H13ZM16 39H18v1H16ZM19 39H20v1H19ZM21 39H22v1H21ZM27 39H28v1H27ZM31 39H32v1H31ZM33 39H35v1H33ZM36 39H41v1H36ZM4 40H11v1H4ZM12 40H13v1H12ZM15 40H16v1H15ZM17 40H19v1H17ZM20 40H21v1H20ZM22 40H24v1H22ZM28 40H29v1H28ZM32 40H33v1H32ZM35 40H36v1H35ZM40 40H41v1H40Z"}};
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+
+function split(left,right,c=''){
+ return `<div class="split ${c}"><section>${left}</section><section>${right}</section></div>`;
+}
+function lead(eye,title,copy=''){
+ return tag(eye)+`<h2>${title}</h2>${copy?`<p>${copy}</p>`:''}`;
+}
+function reveal(action,open,label){
+ return btn(action,open?T().phrases[0]:(label||T().phrases[1]),open?'outline':'primary','show');
+}
+
+function asNumber(x){return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim().replace('−','-').replace(',','.'))?Number(x.trim().replace('−','-').replace(',','.')):null}
+function exercise(){
+ const e=T().ex[exIdx],s=practice[exIdx],matches=e.fields.map((f,i)=>asNumber(s.ans[i])===f[1]);
+ const done=matches.every(Boolean);
+ return `<article class="stage exercise">
+ <aside>${tag(T().phrases[2])}
+ ${T().ex.map((v,i)=>pick('ex-'+i,`<b>${i+1}</b> ${v.title}${practice[i].pass?' ✓':''}`,i===exIdx)).join('')}
+ ${btn('print',T().phrases[3],'plain','print')}</aside>
+ <section><h2>${e.title}</h2><p>${e.q}</p>
+ <form id="answers" autocomplete="off"><div class="fields">
+ ${e.fields.map(([label,v],i)=>`<label>${label}<input id="field-${i}" aria-label="${label}" type="text" maxlength="14" spellcheck="false" autocomplete="off" inputmode="${exIdx===1?'numeric':'text'}" value="${esc(s.ans[i])}" ${s.checked?`aria-invalid="${!matches[i]}"`:''}></label>`).join('')}</div>
+ <div class="actions"><button type="submit" class="primary" id="verify">${icon('check')}${T().phrases[4]}</button>${btn('hint',s.hint?T().phrases[5]:T().phrases[6],'outline','light')+btn('exreset',T().phrases[7],'plain','reset')}</div></form>
+ <div id="response">${s.checked?msg(done?T().phrases[8]:matches.filter(Boolean).length+' / '+matches.length+' · '+e.hint,done):''}</div>
+ ${s.hint?msg(e.hint,false):''}
+ <div class="actions">${reveal('solution',s.solution,T().phrases[9])}${s.pass?btn(exIdx<2?'ex-'+(exIdx+1):'nav-3',exIdx<2?T().phrases[10]:T().phrases[11],'primary','next'):''}</div>
+ ${s.solution?`<div class="worked">${esc(e.solution)}</div>`:''}
+ </section></article>`
+}
+function quizView(inside=false){
+ const q=quizState(inside),n=T().quiz.length,i=q.i,item=T().quiz[i],graded=q.given[i]!==undefined&&q.given[i]!==null,correct=graded&&q.given[i]===item?.answer;
+ const scores=T().quiz.map((it,k)=>q.given[k]===it.answer);
+ if(i===n){
+  return `<article class="finish"><h2>${q.given.includes(-1)?T().phrases[12]:T().phrases[13]+" · "+scores.filter(Boolean).length+" / "+n}</h2>
+  ${T().quiz.map((it,k)=>`<details><summary>${q.given[k]===-1?'•':scores[k]?'✓':'×'} &nbsp; ${esc(it.q)}</summary><p><b>${esc(it.options[it.answer])}</b> · ${esc(it.why)}</p></details>`).join('')}
+  <div class="actions">${btn('qreset',T().phrases[14],'outline','reset')+btn(inside?'next':'nav-4',T().phrases[15],'primary','summary')}</div></article>`
+ }
+ const body=`<div class="question">${tag(T().phrases[16]+' '+(i+1)+' / '+n)}
+ <h2>${esc(item.q)}</h2><div class="quizOpts">
+ ${item.options.map((opt,k)=>btn('choice-'+k,`<b>${String.fromCharCode(k+65)}</b><span>${esc(opt)}</span>`,
+ (graded?(k===item.answer?'ok':q.given[i]===k?'bad':''):q.pick===k?'selected':''),'',graded?'disabled':`aria-pressed="${q.pick===k}"`)).join('')}</div>
+ ${graded&&q.given[i]===-1?msg(esc(item.why)):graded?msg((correct?T().phrases[17]:T().phrases[18])+esc(item.why),correct):''}
+ <div class="actions">${graded?btn('qnext',i===n-1?T().phrases[19]:T().phrases[20],'primary','next'):btn('qcheck',inside?T().phrases[21]:T().phrases[22],'primary','check',q.pick==null&&!inside?'disabled':'')}
+ ${btn('qreset',T().phrases[23],'plain','reset')}</div></div>`;
+ return inside?split(body,qrView('quiz'),'quizSlide'):`<article class="stage quizSolo">${body}</article>`;
+}
+
+function summaryPage(){
+ return `<article class="stage summary"><div class="printBtn">${btn('print',T().phrases[24],'primary','print')}</div>${sheet()}</article>`;
+}
+
+function qrView(key,zoom=false){
+ const {size,path,url}=codes[key],live=location.href.split('#')[0]===url.split('#')[0];
+ return `<div class="qrBox"><svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-label="QR · ${url}" role="img"><rect width="${size}" height="${size}" fill="white"/><path fill="black" d="${path}"/></svg>
+ ${live?'':`<small>${T().phrases[25]}</small>`}
+ ${zoom?`<p class="qrAddress">${url}</p>`:btn('zoom-'+key,T().phrases[26],'plain','qr')}
+ ${(zoom||key==='quiz')&&key!=='vote'?btn('openqr-'+key,T().phrases[27],'plain','open'):''}</div>`;
+}
+const group=(action,opts,idx,cl='')=>`<div class="group ${cl}">${opts.map((v,i)=>pick(action+'-'+i,v,i===idx)).join('')}</div>`;
+
+// Une seule règle pour la lampe, les courbes, la table et le code Python.
+const PAIRS = [[0,0],[0,1],[1,0],[1,1]];
+const AND = [1,1,-1.5];
+function model(params, input) {
+  const [w1,w2,b] = params, [x1,x2] = input;
+  const u = w1*x1, v = w2*x2, score = u+v+b;
+  return {x1,x2,w1,w2,b,u,v,score,y:Number(score>=0)};
+}
+function rows(p) { return PAIRS.map(x=>model(p,x)); }
+function bits(p) { return rows(p).map(r=>r.y).join(''); }
+function hits(p,goal) {return rows(p).reduce((s,r,i)=>s+(r.y===Number(goal[i])),0);}
+function python(p,pair) {
+  return ['x1, x2 = '+pair.join(', '),'w1, w2 = '+p.slice(0,2).join(', '),'b = '+p[2],'','score = w1 * x1 + w2 * x2 + b','y = int(score >= 0)','print(score, y)'].join('\n');
+}
+
+const gates=['0001','0111','1110','0110'];
+const presets=[[1,1,-1.5],[1,1,-.5],[-1,-1,1.5]];
+const target='0110';
+const gateValues=(wiring,xyz=presets)=>PAIRS.map(input=>{
+ const [a,b,c]=wiring.map(i=>xyz[i]);
+ const h1=model(a,input).y,h2=model(b,input).y;
+ return [h1,h2,model(c,[h1,h2]).y];
+});
+function gridResult(goal){
+ let best=0,count=0;
+ for(let a=-2;a<=2;a+=.5)for(let b=-2;b<=2;b+=.5)for(let c=-2;c<=2;c+=.5){
+  const n=hits([a,b,c],goal);best=Math.max(best,n);count+=Number(n===4);
+ }
+ return {best,count};
+}
+// Correction sur un exemple, puis descente de gradient sur quatre exemples.
+function correction(p,x,y,rate=.5){
+ const d=rate*(y-model(p,x).y);
+ return [p[0]+d*x[0],p[1]+d*x[1],p[2]+d];
+}
+const init=[.1,-.1,-.8, -.3,.2,-1, .7,.7,-.9];
+const sigmoid=x=>1/(1+Math.exp(-x));
+function forward(p,x,y){
+ const u=sigmoid(p[0]*x+p[1]*y+p[2]),v=sigmoid(p[3]*x+p[4]*y+p[5]);
+ const r=sigmoid(p[6]*u+p[7]*v+p[8]);return {u,v,r,out:+(r>=.5)};
+}
+function evaluateBatch(p){
+ const grad=Array(9).fill(0);
+ let loss=0,ok=0;
+ const outputs=PAIRS.map(([x,y],i)=>{
+  const z=forward(p,x,y),{u,v,r}=z,label=+target[i];
+  const d=(r-label)/4,a=d*p[6]*u*(1-u),b=d*p[7]*v*(1-v);
+  const g=[a*x,a*y,a,b*x,b*y,b,d*u,d*v,d];
+  g.forEach((n,j)=>grad[j]+=n);
+  loss-=(label?Math.log(r):Math.log1p(-r))/4;
+  ok+=+(z.out===label);
+  return z;
+ });
+ return {p,grad,loss,ok,outputs};
+}
+const historyNet=[evaluateBatch(init)];
+function frame(n){
+ while(historyNet.length<=n){
+  const {p,grad}=historyNet[historyNet.length-1];
+  historyNet.push(evaluateBatch(p.map((x,i)=>x-3*grad[i])));
+ }
+ return historyNet[n];
+}
+
+const seq=[5,4,5,5,8,5,5,5,3];
+// Fictitious classroom counts. No test observation enters the selection routine.
+const passes=[5,20,50],trainingErrors=[16,6,1],heldOut=[[18,10,17],[18,13,7],[9,12,16]];
+const checkpoints=run=>passes.map((n,i)=>({n,train:trainingErrors[i],valid:heldOut[run][i]}));
+function bestIndex(run){
+ const rows=checkpoints(run);
+ return rows.reduce((best,r,i)=>r.valid<rows[best].valid?i:best,0);
+}
+const accuracy=(wrong,total=100)=>100*(total-wrong)/total;
+const difference=r=>r.valid-r.train;
+const freshDecision=()=>({pick:null,why:null,checked:false,locked:false,opened:false,answer:null});
+const validDecision=d=>d.pick===bestIndex(0)&&d.why===1;
+function lockDecision(d){
+ d.checked=true;
+ if(validDecision(d))d.locked=true;
+}
+function finalResult(d){
+ if(!d.opened||!d.locked||!validDecision(d))return null;
+ const errors=12,total=100;
+ return {errors,total,score:accuracy(errors,total)};
+}
+function codeFor(run,shown,loc){
+ const en=loc==='en',count=en?'epochs':'passages',train=en?'training':'entrainement',i=en?'best':'meilleur';
+ const rows=checkpoints(run),values=k=>'['+rows.map(r=>r[k]).join(', ')+']';
+ const intro=`# ${en?'Fictitious error counts out of 100':'Erreurs fictives sur 100'}
+${count} = ${values('n')}
+${train} = ${values('train')}`;
+ if(!shown)return intro+`
+for i in range(len(${count})):
+    print(${count}[i], 100 - ${train}[i])`;
+ return intro+`
+validation = ${values('valid')}
+
+${i} = 0
+for i in range(len(${count})):
+    if validation[i] < validation[${i}]:
+        ${i} = i
+
+print(${count}[${i}])
+print(100 - validation[${i}])`
+}
+// Independent 1-D classification experiment. A = 0 and B = 1.
+const sizes=[4,8,12,16,20,24,28,32,36];
+const probes=[3,7,11,13,17,19,21,23,29,35];
+const standard=x=>+(x>22);
+function parcels(noisy,k){
+ const train=sizes.map(x=>({x,y:noisy&&x===12?1:standard(x)}));
+ function predict({x,y}){
+  const near=train.slice().sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x)||a.x-b.x).slice(0,k);
+  const vote=+(near.filter(r=>r.y===1).length>k/2);
+  return {x,y,near,vote,ok:y===vote}
+ }
+ const fit=train.map(predict),val=probes.map(x=>predict({x,y:standard(x)}));
+ return {fit,val,badFit:fit.filter(r=>!r.ok).length,badVal:val.filter(r=>!r.ok).length}
+}
+
+const pct=n=>fmt(n)+(lang==='fr'?' %':'%');
+const phases=()=>[T().phrases[28],T().phrases[29],T().phrases[30]];
+const passage=n=>n+' '+T().phrases[31];
+const fictional=()=>T().phrases[32];
+const heading=()=>T().phrases[33];
+const versionButtons=(action,idx)=>group(action,passes.map(passage),idx,'versions');
+function curve(run,visible,idx){
+ const rows=checkpoints(run),x=i=>46+passes[i]*9,y=n=>239-10.4*n;
+ const legend=`<div class="chartKey"><span>${phases()[0]}</span>${visible?`<span>${phases()[1]}</span>`:''}</div>`;
+ const traces=(visible?['train','valid']:['train']).map((k,b)=>{
+  const color=b?'#BD5000':'var(--green)';
+  const line=rows.map((r,i)=>x(i)+','+y(r[k])).join(' ');
+  return `<polyline points="${line}" stroke="${color}" fill="none" stroke-width="4.5" ${b?'stroke-dasharray="11 7"':''}/>
+  ${rows.map((r,i)=>{
+   const high=visible?r[k]>r[b?'train':'valid']:true;
+   const horizontal=r[k]<=2;
+   return `<g transform="translate(${x(i)} ${y(r[k])})">
+   ${b?`<path d="M0 -9L9 0L0 9L-9 0Z" fill="${color}"/>`:`<circle r="7" fill="${color}"/>`}
+   <text x="${horizontal?23:0}" y="${horizontal?7:high?-15:31}" class="chartNumber" style="fill:${color}">${r[k]}</text></g>`
+  }).join('')}`
+ }).join('');
+ const aria=rows.map(r=>passage(r.n)+' · '+phases()[0]+' '+r.train+(visible?' · '+phases()[1]+' '+r.valid:'')).join('. ');
+ return `<figure class="learningCurve"><div class="figTop"><strong>${heading()}</strong><small>${fictional()}</small></div>
+ <svg viewBox="0 0 553 289" role="img" aria-label="${heading()} · ${aria}">
+ ${idx!==null?`<rect x="${x(idx)-31}" y="7" width="62" height="267" rx="12" fill="var(--mint)"/>`:''}
+ ${[0,5,10,15,20].map(v=>`<text x="19" y="${y(v)+6}">${v}</text><path d="M46 ${y(v)}H540" stroke="var(--line)" stroke-width="1.5"/>`).join('')}
+ <path d="M46 19V239H540" fill="none" stroke="var(--green)" stroke-width="2"/>
+ ${rows.map((r,i)=>`<path d="M${x(i)} 239v6" stroke="var(--green)" stroke-width="2"/><text x="${x(i)}" y="267">${r.n}</text>`).join('')}
+ <text x="359" y="267">${T().phrases[34]}</text>${traces}</svg>${legend}</figure>`
+}
+function scoreTable(run,visible,idx,action=''){
+ return `<table class="scoreTable"><caption>${heading()} · ${fictional()}</caption>
+ <thead><tr><th>${T().phrases[35]}</th><th>${phases()[0]}</th>${visible?'<th>'+phases()[1]+'</th>':''}</tr></thead>
+ <tbody>${checkpoints(run).map((r,i)=>`<tr class="${i===idx?'selectedRow':''}"><th scope="row">${action?pick(action+'-'+i,String(r.n),i===idx):r.n}</th><td>${r.train}</td>${visible?`<td>${r.valid}</td>`:''}</tr>`).join('')}</tbody></table>`
+}
+function hundred(errors){
+ return `<div class="hundred" role="img" aria-label="${100-errors} / 100">
+ ${Array.from({length:100},(_,i)=>`<i class="${i>=100-errors?'miss':''}"></i>`).join('')}</div>`
+}
+function testEnvelope(open){
+ return `<svg class="envelope" role="img" aria-label="${open?T().phrases[36]:T().phrases[37]}" viewBox="0 0 400 240">
+ <rect x="44" y="31" width="312" height="185" rx="18" fill="var(--mint)" stroke="var(--green)" stroke-width="3"/>
+ <path d="M50 211L162 115H238L350 211" fill="none" stroke="var(--green)" stroke-width="2"/>
+ <path d="M46 46Q48 31 64 31H336Q352 31 354 46L213 147Q200 156 187 147Z" fill="var(--bg)" stroke="var(--green)" stroke-width="3"/>
+ <circle cx="200" cy="135" r="42" fill="var(--accent)" stroke="var(--bg)" stroke-width="6"/>
+ <g stroke="white" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+ <rect x="184" y="131" width="32" height="25" rx="4"/><path d="M189 130v-7a11 11 0 0 1 22 0${open?'':'v7'}M200 141v6"/></g></svg>`
+}
+function digitDeck(){
+ return `<svg class="digits" role="img" aria-label="${T().phrases[38]}" viewBox="0 0 500 247">
+ <defs><pattern id="paper" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="#d8e7df" stroke-width="1.7"/></pattern></defs>
+ ${['M54 62Q76 52 93 28L96 155M60 157L126 154','M56 46Q88 6 116 39T89 91Q132 80 127 122T54 145','M40 42L137 32Q96 90 83 157M63 96L126 89'].map((path,i)=>`<g transform="translate(${[29,163,296][i]} ${[40,14,32][i]}) rotate(${[-10,4,11][i]} 85 91)">
+ <rect width="171" height="184" rx="12" fill="var(--bg)" stroke="var(--green)" stroke-width="2.5"/><rect width="171" height="184" rx="12" fill="url(#paper)"/>
+ <path d="${path}" stroke="${i===2?'var(--accent)':'var(--green)'}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>`).join('')}</svg>`
+}
+function gateBoard(pair){
+ const [a,b]=PAIRS[pair],out=gateValues([1,2,0])[pair];
+ const chip=(x,y,label,v)=>`<g transform="translate(${x},${y})"><rect x="-63" y="-31" width="126" height="62" rx="17" fill="${v?'var(--green)':'var(--bg)'}" stroke="var(--green)" stroke-width="3"/><text y="8" class="${v?'inv':''}">${label} · ${v}</text></g>`;
+ const pin=(y,v)=>`<circle cx="40" cy="${y}" r="29" fill="${v?'var(--green)':'var(--bg)'}" stroke="var(--green)" stroke-width="3"/><text x="40" y="${y+9}" class="${v?'inv':''}">${v}</text>`;
+ const wire=(path,v)=>`<path d="${path}" fill="none" stroke="${v?'var(--accent)':'#adafa9'}" stroke-width="${v?5:3}" stroke-linejoin="round"/>`;
+ return `<div class="switchBoard"><svg viewBox="0 0 570 270" role="img" aria-label="${T().phrases[39]} ${a} ${b}. ${T().phrases[40]} ${out[0]}, NAND ${out[1]}, ${T().phrases[41]} ${out[2]}">
+ ${wire('M67 68H175 M101 68V185H175',a)}
+ <path d="M137 177v16" stroke="var(--bg)" stroke-width="13"/>
+ ${wire('M67 202H137V86H175 M137 218H175M137 202V218',b)}
+ <circle cx="101" cy="68" r="6" fill="${a?'var(--accent)':'#adafa9'}"/>
+ <circle cx="137" cy="202" r="6" fill="${b?'var(--accent)':'#adafa9'}"/>
+ ${wire('M293 68H340V118H388',out[0])}
+ ${wire('M293 202H340V152H388',out[1])}
+ ${wire('M495 135H549',out[2])}
+ ${pin(68,a)+pin(202,b)+chip(234,68,T().phrases[42],out[0])+chip(234,202,'NAND',out[1])+chip(440,135,T().phrases[43],out[2])}
+ <circle cx="546" cy="135" r="17" stroke="var(--green)" fill="${out[2]?'var(--accent)':'var(--bg)'}" stroke-width="3"/></svg>
+ <div class="gateOutput">${PAIRS[pair].join('')} <span>→</span> ${out[2]} · ${out[2]?T().phrases[44]:T().phrases[45]}</div></div>`
+}
+
+function recap(){
+ const c=current(),corrected=c.reveal[0];
+ if(c.task===0)return split(
+ lead(T().phrases[46],T().phrases[47],
+ T().phrases[48])+
+ group('pair',PAIRS.map(p=>p.join('')),c.pair,'pairs')+
+ btn('task-1',T().phrases[49],'primary','next'),
+ gateBoard(c.pair)+`<p class="under">${T().phrases[50]}</p>`,'hero recall');
+ const p=corrected?correction([0,0,0],[1,0],0):[0,0,0];
+ return split(lead(T().phrases[51],T().phrases[52],
+ T().phrases[53])+
+ `<div class="actions">${reveal('reveal',corrected,T().phrases[54])+btn('task-0',T().phrases[55],'plain','back')}</div>`+
+ (corrected?msg(T().phrases[56]):''),`<div class="gateOutput">w₁ = ${fmt(p[0])} &nbsp; w₂ = 0 &nbsp; b = ${fmt(p[2])}</div>
+ <table class="scoreTable"><thead><tr><th>${T().phrases[57]}</th><th>${T().phrases[58]}</th><th>${T().phrases[59]}</th></tr></thead>
+ <tbody>${rows(p).map((r,i)=>`<tr class="${i===2?'selectedRow':''}"><th>${PAIRS[i].join('')}</th><td>${+(i===3)}</td><td>${r.y} ${r.y===+(i===3)?'✓':'×'}</td></tr>`).join('')}</tbody></table>`)
+}
+function claim(){
+ const c=current(),seen=c.reveal[1];
+ return split(lead(T().phrases[60],T().phrases[61],
+ T().phrases[62])+
+ group('guess',[T().phrases[63],T().phrases[64]],c.guess)+reveal('reveal',seen,T().phrases[65]),
+ digitDeck()+`<div class="bigScore">99 / 100 <small>${fictional()}</small></div>`+
+ (seen?msg(T().phrases[66],c.guess===null||c.guess===1):''),'hero')
+}
+function assign(){
+ const c=current(),i=c.job,open=c.reveal[2];
+ const prompts=[T().phrases[67],T().phrases[68],T().phrases[69]];
+ const help=[T().phrases[70],T().phrases[71],T().phrases[72]];
+ return split(lead(T().phrases[73],T().phrases[74],
+ T().phrases[75])+
+ group('job',prompts,i,'jobs')+reveal('reveal',open,T().phrases[76]),
+ `<div class="folders">${phases().map((s,k)=>btn('role-'+k,`<span class="folderTab">${String.fromCharCode(65+k)}</span><span>${s}<small>100 ${T().phrases[77]}</small></span>${open&&k===i?icon('check',26):''}`,
+ 'folder'+(open&&k===i?' correctSet':'')+(c.role===k?' pickedSet':''),'',`aria-pressed="${k===c.role}"`)).join('')}</div>
+ ${open?msg(help[i],c.role===null||c.role===i):`<p class="under">${T().phrases[78]}</p>`}`, 'allocation')
+}
+function oneCurve(){
+ const c=current(),r=c.first===null?null:checkpoints(0)[c.first];
+ return split(lead(T().phrases[79],T().phrases[80],
+ T().phrases[81])+
+ versionButtons('first',c.first)+
+ (r?`<div class="gateOutput">${r.train} ${r.train===1?T().phrases[82]:T().phrases[83]} · ${pct(accuracy(r.train))} ${T().phrases[84]}</div>`:''),
+ curve(0,false,c.first)+`<p class="under">${T().phrases[85]}</p>`,'curveSlide')
+}
+function mission(){
+ return split(lead(T().phrases[86],T().phrases[87],
+ T().phrases[88])+
+ `<div class="actions">${btn('openqr-defi-validation',T().phrases[89],'primary','sliders')}</div>
+ <p class="under">${T().phrases[90]}</p>`,qrView('defi-validation'),'quizSlide')
+}
+function twoCurves(){
+ const c=current(),r=checkpoints(0)[c.inspected];
+ return split(lead(T().phrases[91],T().phrases[92],
+ T().phrases[93])+
+ versionButtons('inspected',c.inspected)+
+ `<div class="gateOutput">${T().phrases[94]} · ${pct(r.valid)} − ${pct(r.train)} = ${difference(r)} points</div>
+ <div class="actions">${btn('openqr-surapprentissage',T().phrases[95],'outline','sliders')+btn('zoom-surapprentissage','QR','plain','qr')}</div>`,
+ curve(0,true,c.inspected)+`<p class="under">${T().phrases[96]}</p>`,'curveSlide')
+}
+function closing(){
+ return split(lead(T().phrases[97],T().phrases[98])+takeaways(),
+ `<div class="closingBox"><h3>${T().phrases[99]}</h3>${digitDeck()}<p>${T().phrases[100]}</p></div>`)
+}
+function course(){
+ const fn=[recap,claim,assign,oneCurve,mission,twoCurves,()=>decisionView(teaching?current().decision:labs.challenge,true),()=>quizView(true),closing][step];
+ return `<article class="stage validation step${step}">${fn()}</article>`
+}
+
+const pendingDecision=()=>section===0&&teaching?current().decision:labs.challenge;
+function decisionWarning(d){
+ if(!d.checked)return '';
+ if(d.why===2)return msg(T().phrases[101],false);
+ if(d.why===0)return msg(T().phrases[102],false);
+ return msg(T().phrases[103],false);
+}
+function decisionView(d,projected=false){
+ const res=finalResult(d);
+ if(res){
+  const choices=[res.errors,accuracy(checkpoints(0)[d.pick].valid),res.score];
+  const good=d.answer===2;
+  return split(lead(T().phrases[104]+' · '+fictional(),T().phrases[105],
+  T().phrases[106].replace('{e}',res.errors).replace('{n}',res.total))+
+  group('rate',choices.map(pct),d.answer)+
+  (d.answer===null?'':good?msg(T().phrases[107]):msg(d.answer===0?T().phrases[108]:T().phrases[109],false)),
+  `<div class="sampleBox">${hundred(res.errors)}<p>${T().phrases[110]}</p><b>${passage(passes[d.pick])} · ${T().phrases[111]}</b></div>`,'decision testDone')
+ }
+ if(d.locked)return split(lead(T().phrases[112],passage(passes[d.pick]),
+ T().phrases[113])+
+ `<div class="actions">${btn('unseal',T().phrases[114],'primary','show')}</div>`,
+ `<div class="sampleBox">${testEnvelope(false)}<p>${T().phrases[115]}</p></div>`,'decision');
+ const body=lead(projected?T().phrases[116]:T().phrases[117],T().phrases[118])+
+ `<h3>1. ${T().phrases[119]}</h3>${versionButtons('selectepoch',d.pick)}
+ <h3>2. ${T().phrases[120]}</h3>${group('why',phases(),d.why,'why')}
+ <div class="actions">${btn('confirm',T().phrases[121],'primary','check',d.pick===null||d.why===null?'disabled':'')+(!projected?btn('labhint',T().phrases[122],'plain','light'):'')}</div>
+ ${decisionWarning(d)}${!projected&&d.hint&&!d.checked?msg(T().phrases[123],false):''}`;
+ const mobile=`<h3 class="mobilePick">1. ${T().phrases[124]}</h3>`;
+ return split(body,mobile+scoreTable(0,true,d.pick,'selectrow')+`<p class="under">${T().phrases[125]}</p>`,'decision uncommitted')
+}
+function exploreDetails(l){
+ const rows=checkpoints(l.run),r=rows[l.idx],best=rows[bestIndex(l.run)];
+ if(l.depth===2)return `<p>${l.visible?T().phrases[126]:T().phrases[127]}</p>
+ <pre id="python">${esc(codeFor(l.run,l.visible,lang))}</pre><div class="actions">${btn('copy',T().phrases[128],'outline','copy')}</div>`;
+ if(l.depth===1)return `<div class="calcs"><div><h3>${phases()[0]}</h3>${pct(100)} − ${pct(r.train)} = <b>${pct(accuracy(r.train))}</b></div>
+ ${l.visible?`<div><h3>${phases()[1]}</h3>${pct(100)} − ${pct(r.valid)} = <b>${pct(accuracy(r.valid))}</b></div><div><h3>${T().phrases[129]}</h3>${pct(r.valid)} − ${pct(r.train)} = <b>${fmt(difference(r))} points</b></div>`:''}</div>
+ <p>${T().phrases[130]}</p>`;
+ return `<p>${l.visible?[T().phrases[131],T().phrases[132],T().phrases[133]][l.run]:T().phrases[134]}</p>
+ ${l.visible?msg(T().phrases[135]+' · '+passage(best.n)+' · '+pct(accuracy(best.valid))):''}`
+}
+function explore(){
+ const l=lab(),r=checkpoints(l.run)[l.idx];
+ return `<div class="labGrid"><section>
+ <div class="caseHead"><h3>${T().phrases[136]}</h3>${group('scenario',['A','B','C'],l.run)}</div>
+ <p>${T().phrases[137]}</p>
+ ${scoreTable(l.run,l.visible,l.idx,'inspect')}
+ <div class="actions">${btn('visible',l.visible?T().phrases[138]:T().phrases[139],l.visible?'outline':'primary','show')}</div>
+ </section><section>${curve(l.run,l.visible,l.idx)}
+ <div class="summaryScore">${passage(r.n)} · ${T().phrases[140]}
+ <div><b>${phases()[0]} · ${pct(accuracy(r.train))}</b>${l.visible?`<b>${phases()[1]} · ${pct(accuracy(r.valid))}</b>`:''}</div></div></section></div>
+ <div class="deep"><div class="tableTitle"><h3>${T().phrases[141]}</h3>
+ ${group('deep',[T().phrases[142],T().phrases[143],'Python'],l.depth)}</div>${exploreDetails(l)}</div>`
+}
+function labView(){
+ const g=mode==='challenge',reset=g&&lab().opened?T().phrases[144]:T().phrases[145];
+ return `<article class="stage lab valLab">
+ <div class="labHeader"><div class="group">${pick('labfree',T().phrases[146],!g)+pick('labchallenge',T().phrases[147],g)}</div>
+ ${!g||!lab().locked||lab().opened?btn('labreset',reset,'plain','reset'):''}</div>
+ ${g?decisionView(lab()):explore()}
+ ${g&&lab().opened?`<p class="replay">${T().phrases[148]}</p>`:''}</article>`
+}
+
+function takeaways(){
+ return `<dl class="three"><dt>${phases()[0]}</dt><dd>${T().phrases[149]}</dd>
+ <dt>${phases()[1]}</dt><dd>${T().phrases[150]}</dd>
+ <dt>${phases()[2]}</dt><dd>${T().phrases[151]}</dd></dl>`
+}
+function sheet(){
+ return `<div class="sheet valSheet">${tag(T().phrases[152])}<h2>${T().title}</h2>
+ ${takeaways()}<h3>${T().phrases[153]}</h3>
+ <p>${T().phrases[154]}</p>
+ <div class="sheetGrid"><section>${curve(0,true,1)}</section><section>
+ <h3>${T().phrases[155]}</h3>
+ <p>${T().phrases[156]}</p>
+ <p>${T().phrases[157]}</p></section></div>
+ <h3>${T().phrases[158]}</h3>
+ <div class="math">${T().phrases[159]}</div>
+ <p>${T().phrases[160]}</p>
+ <h3>${T().phrases[161]}</h3>
+ <p>${T().phrases[162]}</p></div>`
+}
+function printSheets(){
+ $('printOnly').innerHTML=sheet()+`<section class="handout valPrint"><h2>${T().phrases[163]}</h2>
+ <p>${T().phrases[164]} ______________________ &ensp; ${T().phrases[165]} ________ &ensp; Date __________</p>
+ ${T().ex.map((e,i)=>`<h3>${i+1}. ${e.title}</h3><p>${esc(e.q)}</p>${e.fields.map(f=>`<div class="dotted">${f[0]}</div>`).join('')}<div class="dotted">${T().phrases[166]}</div>`).join('')}</section>`
+}
+function morePage(){
+ const {fit,val,badFit,badVal}=parcels(extra.noisy,extra.k);
+ const current=val[extra.idx],letter=y=>y?'B':'A';
+ return `<article class="stage extra parcels">
+ ${lead(T().phrases[167],T().phrases[168],
+ T().phrases[169])}
+ <div class="parcelChoices">${group('noise',[T().phrases[170],T().phrases[171]],+extra.noisy)}${group('k',[T().phrases[172],T().phrases[173]],extra.k===1?0:1)}</div>
+ <h3>${T().phrases[174]}</h3>
+ <div class="parcelRow">${fit.map(r=>{
+  const near=current.near.some(n=>n.x===r.x);
+  return `<div class="parcel ${near?'near':''} ${r.y!==standard(r.x)?'mislabel':''}"><strong>${r.x}</strong><span>${letter(r.y)}${r.y!==standard(r.x)?' *':''}</span></div>`
+ }).join('')}</div>
+ <p class="under">${T().phrases[175]}</p>
+ <h3>${T().phrases[176]}</h3>
+ <div class="probeRow">${val.map((r,i)=>pick('probe-'+i,`${r.x} <span>${r.ok?'✓':'×'}</span>`,extra.idx===i)).join('')}</div>
+ ${msg(current.x+' cm · '+T().phrases[177]+' '+current.near.map(n=>n.x+' cm ('+letter(n.y)+')').join(', ')+' → '+letter(current.vote)+'. '+T().phrases[178]+' · '+letter(current.y),current.ok)}
+ <div class="calcs"><div><h3>${phases()[0]}</h3>${T().phrases[179]} · <b>${badFit} / 9</b></div><div><h3>${phases()[1]}</h3>${T().phrases[180]} · <b>${badVal} / 10</b></div></div>
+ <p>${T().phrases[181]}</p>
+ <details><summary>${T().phrases[182]}</summary>
+ <p>${T().phrases[183]}</p>
+ <p>${T().phrases[184]}</p></details></article>`
+}
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+let lang=startLanguage(),teaching=false,section=0,step=0,mode='free',exIdx=0,modal='',notesWindow=null;
+const routes=['cours','laboratoire','exercices','quiz','resume','approfondir'];
+const emptyQuiz=()=>({i:0,pick:null,given:[]});
+function emptyLesson(){
+ return {task:0,pair:2,guess:null,job:0,role:null,first:null,inspected:1,decision:freshDecision(),reveal:Array(9).fill(false),quiz:emptyQuiz()}
+}
+const blankLab=()=>({run:0,idx:1,visible:false,depth:0,hint:false,...freshDecision()});
+const freshExtra=()=>({noisy:false,k:1,idx:2});
+let extra=freshExtra();
+const blankEx=i=>({ans:T().ex[i].fields.map(()=>''),pass:false,checked:false,hint:false,solution:false});
+const sharedKey='fj-validation-v1';
+let lessons=[emptyLesson(),emptyLesson()],labs={free:blankLab(),challenge:blankLab()},test=emptyQuiz(),practice=[0,1,2].map(blankEx);
+const lab=()=>labs[mode],current=()=>lessons[+teaching],quizState=inside=>inside?current().quiz:test;
+let returnStep=null,demo=null;
+function finishDemo(){
+ if(!demo)return;
+ ({labs,practice,test,mode}=demo);
+ demo=null;
+}
+function remember(){
+ if(demo)return;
+ try{localStorage.setItem(sharedKey,JSON.stringify({practice,labs,test}))}catch{}
+}
+function restore(){
+ try{
+  const o=JSON.parse(localStorage.getItem(sharedKey));
+  if(!o)return;
+  if(o.practice?.length===3&&o.practice.every((v,i)=>v.ans.length===T().ex[i].fields.length&&v.ans.every(a=>typeof a==='string')))practice=o.practice;
+  for(const k of ['free','challenge']){
+   const l=o.labs[k];
+   if(!l||![l.run,l.idx,l.depth].every(i=>[0,1,2].includes(i))||
+     ![l.pick,l.why,l.answer].every(i=>[null,0,1,2].includes(i))||
+     ![l.visible,l.hint,l.checked,l.locked,l.opened].every(v=>typeof v==='boolean')||
+     (l.opened&&!l.locked)||(l.locked&&!validDecision(l)))continue;
+   labs[k]={...blankLab(),...l}
+  }
+  if(Number.isInteger(o.test.i)&&o.test.i>=0&&o.test.i<=5&&Array.isArray(o.test.given)&&o.test.given.length<=5)test=o.test;
+ }catch{}
+}
+function syncHash(){
+ let dest=section===0?'cours-'+(step+1):section===1&&mode==='challenge'?'defi-validation':routes[section];
+ try{history.replaceState(null,'','#'+dest)}catch{}
+}
+let fromQR=false;
+function readRoute(first=false){
+ finishDemo();
+ const fragment=location.hash.slice(1);
+ fromQR=Object.hasOwn(codes,fragment);
+ let n=routes.indexOf(fragment);returnStep=null;teaching=false;
+ if(/^cours-[1-9]$/.test(fragment)){step=+fragment.at(-1)-1;n=0}
+ else if(fragment==='surapprentissage'){n=1;mode='free';labs.free=blankLab()}
+ else if(fragment==='defi-validation'){n=1;mode='challenge';labs.challenge=blankLab()}
+ else if(fragment==='voisins')n=5;
+ else if(fragment==='laboratoire')mode='free';
+ else if(fragment==='quiz'&&first)test=emptyQuiz();
+ else if(n<0||n===0)step=0;
+ section=Math.max(0,n);
+}
+function navTo(n){
+ if(demo&&n!==1&&n!==3&&n!==0){teaching=returnStep?.was||false;finishDemo();returnStep=null}
+ section=n;
+ if(n!==0)teaching=false;
+ if(n!==1&&n!==3)returnStep=null;
+ if(n===0)finishDemo();
+ syncHash();render(true);
+}
+function gotoSlide(idx){
+ step=Math.max(0,Math.min(8,idx));section=0;returnStep=null;finishDemo();
+ syncHash();render(true)
+}
+function advance(delta){
+ const c=current();
+ if(step===2&&delta>0&&!c.reveal[2]){doAction('reveal');return}
+ if(step===7&&delta>0&&c.quiz.i<5){
+   if(c.quiz.given[c.quiz.i]!=null){doAction('qnext');return}
+   if(c.quiz.pick!=null||teaching){doAction('qcheck');return}
+ }
+ if(step===8&&delta>0){if(teaching){teaching=false;gotoSlide(0)}else navTo(4);return}
+ gotoSlide(step+delta)
+}
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[185])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+function nav(){
+ const direct=fromQR&&!teaching&&!demo&&((section===0&&step===0)||section===1||section===3);
+ document.body.classList.toggle('direct',direct);
+ if(!direct)fromQR=false;
+ $('teacher').hidden=!!demo;
+ $('teacher').className=teaching?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teaching));
+ $('teacher').innerHTML=icon('screen')+(teaching?T().phrases[186]:T().phrases[187]);
+ const icons=['book','sliders','edit','quiz','summary','more'];
+ $('nav').setAttribute('aria-label',T().phrases[188]);
+ $('nav').innerHTML=teaching||demo?'':T().nav.map((s,i)=>btn('nav-'+i,s,'tab',icons[i],i===section?'aria-current="page"':'')).join('');
+ const info=[T().tips[step],mode==='challenge'?T().tips[4]:T().phrases[189],T().phrases[190],T().phrases[191],T().phrases[192],T().phrases[193]];
+ $('instruction').innerHTML=icon('light',22)+`<span>${info[section]}</span>`+
+ (direct?btn('fullcourse',T().phrases[194],'plain','book'):section===0?btn('toc',T().phrases[195],'plain','list'):returnStep!=null?btn('tocourse',T().phrases[196],'plain','back'):'');
+}
+function courseBar(){
+ const end=step===8;
+ const q=current().quiz;
+ const qAction=step===7&&q.i<5? (q.given[q.i]!=null?T().phrases[197]:teaching||q.pick!=null?T().phrases[198]:T().phrases[199]):'';
+ return `<div class="courseBar">
+ ${btn('prev',T().phrases[200],'prev','back',step===0?'disabled':'')}
+ <div class="position"><div class="rail">${T().steps.map((s,i)=>btn('step-'+i,'',i===step?'here':i<step?'past':'','',`title="${s}" aria-label="${s}" ${step===i?'aria-current="step"':''}`)).join('')}</div>
+ <strong>${T().steps[step]}</strong></div>
+ ${teaching?btn('notes',T().phrases[201],'plain noteBtn','note'):btn('reading',T().phrases[202],'plain noteBtn','book')}
+ ${btn('next',(qAction||(end?teaching?T().phrases[203]:T().phrases[204]:step===2&&!current().reveal[2]?T().phrases[205]:T().phrases[206]))+icon('next'),'primary next')}
+ </div>`
+}
+function render(top=false){
+ document.body.classList.toggle('teach',teaching);
+ nav();
+ $('main').innerHTML=[course,labView,exercise,()=>quizView(false),summaryPage,morePage][section]();
+ $('bar').innerHTML=section===0?courseBar():`<div class="subBar">${btn('tocourse',T().phrases[207],'plain','back')+(demo?'':btn('resetall',T().phrases[208],'plain','reset'))}</div>`;
+ $('printOnly').replaceChildren();
+ remember();
+ updateNotes();
+ if(top){window.scrollTo({top:0,behavior:'instant'});$('main').focus({preventScroll:true})}
+}
+
+function notesMarkup(){
+ const [aim,task,result]=T().notes[step];
+ return tag(T().steps[step]+' · '+seq[step]+' min')+`<h2>${aim}</h2><p>${task}</p><h3>${T().phrases[209]}</h3><p>${result}</p><hr>
+ <p>${step<8?T().phrases[210]+' · '+T().steps[step+1]:T().phrases[211]}</p>`;
+}
+function updateNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.documentElement.lang=lang;
+  doc.title=T().phrases[212];
+  doc.body.innerHTML=`<style>body{font:20px/1.45 sans-serif;padding:5%;background:#FBFAF6;color:#20241F}h2,h3{color:#155E4C}hr{border:1px solid #D8D5CB}</style>`+notesMarkup();
+ }catch{}
+}
+function popup(k){
+ const dlg=$('popup');modal=k;
+ let title,html;
+ if(k==='toc'){
+  title=T().phrases[213];
+  html=`<div class="toc">${T().steps.map((s,i)=>btn('step-'+i,s+`<small>${teaching?seq[i]+' min':i===step?'●':''}</small>`,step===i?'selected':'')).join('')}</div>
+  <p>${T().phrases[214]}</p>
+  ${btn('restartLesson',T().phrases[215],'plain','reset')}
+  <p class="author">Frédéric Jaccard · <a href="mailto:frederic.jaccard@eduvaud.ch">frederic.jaccard@eduvaud.ch</a></p>`;
+ }else if(Object.hasOwn(codes,k)){
+  title=k==='quiz'?T().phrases[216]:k==='surapprentissage'?T().phrases[217]:T().phrases[218];
+  html=qrView(k,true);
+ }else if(k==='reading'){
+  const [name,...paras]=T().read[step];
+  title=name;
+  html=paras.map(text=>`<p>${text}</p>`).join('');
+ }else if(k==='notes'){
+  title=T().phrases[219];
+  html=`<div class="panelNotes"><p class="notice">${T().phrases[220]}</p>
+  ${btn('window',T().phrases[221],'primary','open')}<details><summary>${T().phrases[222]}</summary>${notesMarkup()}</details></div>`;
+ }
+ else {title=T().phrases[223];html=`<p>${T().phrases[224]}</p>
+ <div class="actions">${btn('close',T().phrases[225])+btn('erase',T().phrases[226],'primary','reset')}</div>`}
+ dlg.innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[227],'close')}</div>`+html;
+ if(!dlg.open)dlg.showModal();
+}
+let noticeTimer;
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[228])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[229]:T().phrases[230])}
+}
+function doAction(raw){
+ const [a,j,z]=raw.split('-'),n=+j,c=current(),l=lab(),e=practice[exIdx],q=quizState(section===0),d=pendingDecision();
+ if($('popup').open)$('popup').close();
+ switch(a){
+ case 'nav':return navTo(n);
+ case 'tocourse':if(returnStep!=null){teaching=returnStep.was;step=returnStep.idx;returnStep=null}return navTo(0);
+ case 'prev':return advance(-1);
+ case 'next':return advance(1);
+ case 'step':return gotoSlide(n);
+ case 'close':return;
+ case 'zoom':return popup(j==='defi'?'defi-validation':j);
+ case 'reading':case 'toc':case 'notes':case 'resetall':return popup(a);
+ case 'restartLesson':if(!teaching)labs.challenge=blankLab();lessons[+teaching]=emptyLesson();return gotoSlide(0);
+ case 'erase':extra=freshExtra();labs={free:blankLab(),challenge:blankLab()};practice=[0,1,2].map(blankEx);lessons=[emptyLesson(),emptyLesson()];test=emptyQuiz();step=0;exIdx=0;notice(T().phrases[231]);break;
+ case 'window':notesWindow=window.open('','fj-validation-notes','width=530,height=660,resizable=yes,scrollbars=yes');if(!notesWindow){notice(T().phrases[232]);return}return updateNotes();
+ case 'fullcourse':fromQR=false;step=0;return navTo(0);
+ case 'reveal':c.reveal[step]=!c.reveal[step];break;
+ case 'pair':c.pair=n;break;
+ case 'task':c.task=n;break;
+ case 'guess':c.guess=n;c.reveal[1]=false;break;
+ case 'job':c.job=n;c.role=null;c.reveal[2]=false;break;
+ case 'role':c.role=n;c.reveal[2]=false;break;
+ case 'first':c.first=n;break;
+ case 'inspected':c.inspected=n;break;
+ case 'selectepoch':case 'selectrow':if(!d.locked){d.pick=n;d.checked=false}break;
+ case 'why':if(!d.locked){d.why=n;d.checked=false}break;
+ case 'confirm':if(d.locked||d.pick===null||d.why===null)return;
+  lockDecision(d);if(d.locked)return render(true);break;
+ case 'unseal':if(!d.locked||!validDecision(d))return;d.opened=true;return render(true);
+ case 'rate':if(d.opened)d.answer=n;break;
+ case 'openqr':
+
+  if(teaching){demo={labs,practice,test,mode};labs={free:blankLab(),challenge:blankLab()};test=emptyQuiz();practice=[0,1,2].map(blankEx)}
+  returnStep={was:teaching,idx:step};
+  if(j==='surapprentissage'){mode='free';return navTo(1)}
+  if(j==='defi'){mode='challenge';return navTo(1)}
+  test=emptyQuiz();return navTo(3);
+ case 'scenario':l.run=n;l.visible=true;break;
+ case 'visible':l.visible=!l.visible;break;
+ case 'inspect':l.idx=n;break;
+ case 'noise':extra.noisy=!!n;break;
+ case 'k':extra.k=n===0?1:3;break;
+ case 'probe':extra.idx=n;break;
+ case 'labfree':case 'labchallenge':mode=a==='labfree'?'free':'challenge';syncHash();break;
+ case 'labreset':labs[mode]=blankLab();break;
+ case 'labhint':l.hint=!l.hint;break;
+ case 'deep':l.depth=n;break;
+ case 'copy':return copyCode();
+ case 'ex':exIdx=n;return render(true);
+ case 'exreset':practice[exIdx]=blankEx(exIdx);break;
+ case 'hint':e.hint=!e.hint;break;
+ case 'solution':e.solution=!e.solution;break;
+ case 'check':e.checked=true;e.pass=T().ex[exIdx].fields.every((f,k)=>asNumber(e.ans[k])===f[1]);break;
+ case 'choice':q.pick=n;break;
+ case 'qcheck':q.given[q.i]=q.pick??-1;break;
+ case 'qnext':q.i=Math.min(T().quiz.length,q.i+1);q.pick=null;return render(true);
+ case 'qreset':if(section===0)c.quiz=emptyQuiz();else test=emptyQuiz();break;
+ case 'print':printSheets();window.print();return;
+ default:return;
+ }
+ render();
+}
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+$('teacher').onclick=()=>{
+ if(!teaching){lessons[1]=emptyLesson();if(section!==0)step=0}
+ teaching=!teaching;returnStep=null;navTo(0)
+};
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ if(ev.target===$('popup')){const r=ev.target.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)ev.target.close();return}
+ const target=ev.target.closest('[data-act], [data-row]');
+ if(!target||target.disabled)return;
+ const act=target.dataset.act||target.dataset.row;
+ doAction(act);
+ if(!document.contains(target)&&!$('popup').open&&!act.startsWith('nav-')&&!act.startsWith('step-')){
+  const b=document.querySelector('button[data-act="'+act+'"]');
+  if(b)b.focus({preventScroll:true});
+ }
+});
+document.addEventListener('input',ev=>{
+ const el=ev.target;
+ if(el.id.startsWith('field-')){
+  const entry=practice[exIdx];entry.ans[+el.id.split('-')[1]]=el.value;entry.checked=entry.pass=false;
+  el.removeAttribute('aria-invalid');$('response').replaceChildren();remember();
+ }
+});
+document.addEventListener('submit',ev=>{ev.preventDefault();doAction('check');$('verify').focus({preventScroll:true})});
+document.addEventListener('keydown',ev=>{
+ if($('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey||ev.target.matches('input,textarea,select'))return;
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback')){toggleFS();return}
+ if(section!==0)return;
+ if(['ArrowRight','PageDown','ArrowLeft','PageUp'].includes(ev.key)){
+  ev.preventDefault();advance(['ArrowRight','PageDown'].includes(ev.key)?1:-1)
+ }
+});
+window.addEventListener('beforeprint',printSheets);
+window.addEventListener('afterprint',()=>$('printOnly').replaceChildren());
+window.addEventListener('hashchange',()=>{readRoute();render(true)});
+restore();readRoute(true);applyLang();
+
+</script>
+</body>
+</html>

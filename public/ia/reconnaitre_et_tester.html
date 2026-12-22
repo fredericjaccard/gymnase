@@ -1,0 +1,1651 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tracez un chiffre pour un réseau de neurones, cherchez ce qui trompe un classificateur et comparez les résultats de deux groupes d’écritures.">
+<title>Reconnaître et mettre à l’épreuve · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+
+.mission{padding:24px 2.3% 22px}
+.mission h2{font-size:clamp(28px,2.5vw,40px)}
+.chapter,.tpHead,.taskTabs,.trace,.tpFooter,.testrow,.truthstrip,.answers,.weight,.selectors,.printActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chapter{color:var(--green);font-weight:700;letter-spacing:.13em;text-transform:uppercase;font-size:13px;margin-bottom:17px}
+.chapter span{color:var(--green);background:var(--mint);letter-spacing:.03em;border-radius:20px;font-size:14px;text-transform:none;padding:3px 11px}
+.chapter:before{content:'';background:var(--accent);height:2px;width:24px}
+.tpHead,.tpFooter,.testrow,.weight,.trace{justify-content:space-between}
+.tpHead{margin-bottom:18px}
+.tpFooter{border-top:var(--hair);padding-top:18px}
+.tpFooter .primary{margin-left:auto}
+.tpHead+.brief{margin:-4px 0 12px;font-weight:700}
+.introTP,.work,.summaryGraph{display:grid;grid-template-columns:1.05fr 1fr;gap:5%;align-items:center}
+.introTP{grid-template-columns:1fr 1fr;gap:4%}
+.introTP .eyebrow,.page5 .chapter{display:none}
+.introTP h2{font-size:clamp(35px,3.2vw,53px);max-width:20ch}
+.introTP p,.mission .brief,.wide{line-height:1.4}
+.wide{max-width:94ch}
+.wide+.work{margin-top:25px}
+.door,.network,.curve{width:100%;display:block;font-size:20px;overflow:visible}
+.device{padding-block:18px}
+.testrow strong,.weight{color:var(--green)}
+.truthstrip{gap:8px}
+.truthstrip div{flex:1;display:flex;justify-content:space-evenly;gap:5px;align-items:center;padding:10px 4px;border:var(--hair);border-radius:9px;letter-spacing:.06em}
+.truthstrip .active{background:var(--mint);border-color:var(--green);color:var(--green)}
+.fine{font-size:.94em;line-height:1.35;margin:12px 0}
+.lower{margin-top:24px;padding-top:19px;border-top:var(--hair)}
+.ask h3{font-size:1.12em}
+.answers{margin-top:13px}
+.answers button{max-width:100%;text-align:left}
+.taskTabs button{min-width:82px}
+.work{align-items:start}
+.work .diagram{max-width:422px;margin:0 auto}
+.work .boundary{max-width:325px}
+.work .boundCap{font-size:15px}
+.work .boundary svg{max-height:280px}
+.work section{min-width:0}
+.work .params{margin-top:8px}
+.work .truth{margin-block:10px}
+.work .tableTitle{min-height:40px}
+.work .group{margin:8px 0}
+.work h2{font-size:clamp(26px,2.25vw,36px)}
+.mission details{margin-top:12px;border-top:var(--hair);padding-block:4px 8px}
+.mission summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:10px;border-radius:8px;font-size:16px}
+.mission summary:after{content:"+";font-size:1.25em;margin-left:auto}
+.mission details[open] summary:after{content:"−"}
+.mission summary::-webkit-details-marker{display:none}
+.info{background:var(--mint);border-radius:12px;padding:15px 18px}
+.lower .ask:not(:first-child){margin-top:18px}
+.selectors{flex-wrap:nowrap;margin-bottom:10px}
+.selectors label{display:flex;align-items:center;gap:8px;flex:1;color:var(--green);font-weight:bold}
+select,textarea{color:var(--ink);font:inherit;background:var(--card);border:var(--hair);border-radius:10px}
+select{width:100%;padding:6px 9px;color:var(--green);min-height:44px;cursor:pointer}
+.network{max-width:530px;margin:auto}
+.trace{margin-top:10px}
+.page3 .work .diagram{max-width:365px}
+.curve{font-size:14px;margin-top:10px}
+.weight{font-size:.95em;background:var(--mint);padding:14px;border-radius:12px;margin-block:12px}
+.history{display:block;margin-block:4px!important}
+.trainButtons{margin-top:4px}
+.reflect{margin-top:26px}
+.reflect label{display:block;margin-block:10px}
+textarea{display:block;width:100%;padding:12px;resize:vertical;line-height:1.45}
+.tpSheet,.page4{max-width:980px;margin:auto}
+.tpSheet>p{max-width:none}
+.printActions{justify-content:flex-end;margin:0 auto 16px;max-width:980px}
+.summaryGraph{grid-template-columns:1.3fr 1fr;margin-block:12px}
+.project .shell{max-width:1500px;padding:14px 3.5vw}
+.project .kicker,.project footer{display:none}
+.project .mission{padding-top:15px}
+.project .instruction button{padding-inline:8px}
+.project .instruction button svg{display:block}
+.project .mission .chapter{margin-bottom:10px}
+.project .mission .chapter span{display:none}
+.project .mission .chapter strong{color:var(--green)}
+.project .mission p{font-size:1.05em}
+.project header{padding-bottom:8px}
+.project nav{margin-bottom:10px}
+.project .tpFooter{padding-top:10px}
+#popup .presenter h2{margin:18px 0}
+#popup .presenter{margin-top:12px}
+@media(max-width:1040px){
+ .mission{padding-inline:1%}
+ .testrow .group{margin-block:14px}
+ .work{gap:3%}
+ .taskTabs button{min-width:56px}
+ .trace .group{gap:4px}.trace .bits button{padding-inline:8px;min-width:43px}
+ .page3 .actions button{padding-inline:11px}
+}
+@media(max-width:900px){
+ .work,.introTP,.summaryGraph{grid-template-columns:1fr;gap:16px}
+ .device{grid-row:1;max-width:475px;width:100%;margin:auto;padding:0}
+ .chapter,.introTP{margin-bottom:12px}
+ .work .diagram{max-width:385px}
+ .work .boundary{max-width:300px}
+ .curve{max-height:225px}
+ .mission{padding-block:16px}
+ .introTP h2{max-width:none;font-size:32px}
+ .summaryGraph .network{max-width:400px}
+ .project .instruction{flex-wrap:wrap}
+}
+@media(max-width:640px){
+ .mission h2,.introTP h2{font-size:26px}
+ .chapter{font-size:11px}.chapter span{font-size:12px}
+ .taskTabs{gap:5px;width:100%;flex-wrap:nowrap}
+ .taskTabs button{flex:1;min-width:0;padding-inline:7px}
+ .page1 .tpHead{gap:2px;margin-bottom:6px}
+ .page1 .tpHead button.plain{margin-left:auto}
+ .lower{padding-top:14px;margin-top:15px}
+ .mission .bits button{min-width:40px;padding:5px 7px;font-size:16px}
+ .testrow .group{gap:4px}.truthstrip{gap:4px}.truthstrip div{font-size:14px}
+ .answers{gap:6px}.answers button{flex:auto;justify-content:center}
+ .selectors{gap:5px}.selectors label{font-size:15px;gap:3px;display:grid;justify-items:center}
+ select{font-size:15px;padding:7px 3px;min-width:0}
+ .tpFooter{gap:6px;padding-top:10px}
+ .tpFooter button{font-size:14px;padding:7px}
+ .tpFooter button.plain{order:3;width:100%}
+ .tpFooter .primary{margin-left:auto}
+ .project .instruction .plain{padding:3px;flex-basis:auto}
+ .project .instruction span{min-width:55%}
+ .work .tableTitle{gap:3px}
+ .trainButtons{gap:5px}.trainButtons button{flex:auto}
+ .work .actions button{padding-inline:8px}
+ .work section .diagram{margin-top:7px}
+ .tpHead{gap:10px}.info{padding:11px}
+}
+@media screen and (min-width:901px) and (max-height:850px){
+ .mission{padding-top:14px}
+ .chapter,.tpHead{margin-bottom:9px}
+ .project .mission .chapter{display:none}
+ .project .mission{padding-top:12px}
+ .project .page2 .network{max-height:clamp(220px,35vh,290px)}
+ .project .page1 .diagram,.project .page3 .diagram{max-width:355px}
+ .project .wide+.work{margin-top:12px}
+ .project .curve{max-height:175px}
+ .project .page3 .wide{max-width:100%}
+ .project .taskTabs{margin-bottom:0}
+ .project .page3 h2{margin-block:6px}
+ .project .work .truth td,.project .work .truth th{height:40px;padding-block:4px}
+ .project .work .fine{margin-block:6px}
+}
+@media print{
+ .tpSheet{break-after:page}
+ .tpSheet h3,.tpReview h3{margin:6mm 0 2mm}
+ .tpSheet p,.tpReview p{max-width:none}
+ .tpSheet .summaryGraph{display:grid;grid-template-columns:1.2fr 1fr;gap:6mm;margin-block:5mm}
+ .tpSheet .truth td,.tpSheet .truth th{height:9mm;padding:1mm}
+ .tpReview h2{margin:0 0 5mm}
+ .writeHere{font-size:10.5pt;line-height:1.25;overflow-wrap:anywhere;min-height:48mm;border-bottom:var(--hair);padding:2mm 0}
+ .writeHere.ruled{padding:0}
+ .writeHere .line{display:block;height:9.5mm;border-bottom:var(--hair)}
+}
+
+.sides,.sheetRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5%}
+.sides h2{font-size:clamp(27px,2.5vw,40px);max-width:23ch}
+.sides h3,.deepNet h3,.lower h3{font-size:1.1em}
+.mission .ask h3{font-size:1.07em;margin-top:16px}
+.sides .eyebrow{margin-bottom:10px}
+.sides p,.mission .feedback{line-height:1.38}
+.mission .caption{font-size:.96em;margin-top:12px;text-align:center}
+.sides .answers,.lower .answers{gap:7px}
+.sides .answers button{padding-inline:12px}
+.mission .info a{color:var(--primary)}
+.mission .actions{display:flex;flex-wrap:wrap;margin-top:14px}
+.taskTabs button span{border-radius:50%;min-width:23px;line-height:23px;background:var(--mint);color:var(--green);font-size:.9em}
+.taskTabs .selected span{background:var(--bg)}
+.postal{padding:38px 9% 25px;border-radius:22px;background:radial-gradient(circle,var(--line) .94px,transparent 1.1px) center / 17px 17px}
+.mail{width:100%;max-width:435px;margin:auto;background:var(--bg);border:2px solid var(--green);box-shadow:6px 7px 0 var(--mint);padding:5.5% 7%;border-radius:10px;transform:rotate(-4deg);position:relative}
+.mailTop,.mailRead,.padTop,.editTools,.twins,.oneRead,.reading,.padTop div,.chain,.selectInk,.deepNet>div:first-child,.testResult,.scoreSeal>div:first-child,.distPlot>div>div:first-child{display:flex;align-items:center;gap:12px}
+.mailTop,.padTop,.deepNet>div:first-child{justify-content:space-between}
+.address{width:30%}.address i,.address2 i{display:block;height:5px;margin-bottom:7px;border-radius:5px;background:var(--line)}
+.address i:nth-child(2){width:74%}.address i:nth-child(3){width:52%}
+.address2{margin:5% 0 4% 32%}.address2 i{background:var(--mint);height:8px}.address2 i:last-child{width:70%}
+.stamp{border:3px dashed var(--bg);outline:1px solid var(--accent);color:var(--bg);background:var(--accent);width:16%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(20px,2vw,33px)}
+.zipline{display:flex;gap:3%;justify-content:end;align-items:center}
+.zipline b{width:14%;aspect-ratio:5/6;border:1.5px solid var(--line);display:grid;place-items:center;border-radius:5px;color:var(--green);font:italic 700 clamp(22px,2.65vw,40px) Georgia,serif}
+.zipline b.source7{background:var(--soft);color:var(--accent);border-color:var(--accent)}
+.zipline svg{display:block;width:100%}
+.postmark{position:absolute;left:8%;bottom:12%;width:17%;aspect-ratio:1;border:3px double var(--green);border-radius:50%;opacity:.75}
+.postmark:after{content:"";position:absolute;width:120%;height:19%;top:39%;left:-10%;border-block:2px solid var(--green);transform:rotate(-21deg)}
+.mailRead{justify-content:center;margin:26px auto 0;width:fit-content;padding:9px 18px;color:var(--green);font-weight:bold;background:var(--bg);border-radius:13px}
+.mailRead .mini{width:65px}.mailRead strong{font-size:34px}
+.drawLayout{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
+.padArea{max-width:445px;margin:auto}
+.padTop{margin:0 auto 10px;color:var(--green);max-width:350px}
+.padTop div,.editTools{gap:5px}.padTop button,.editTools button{padding-inline:11px}
+#ink{width:min(100%,350px,41vh);display:block;aspect-ratio:1;margin:auto;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:14px;box-shadow:0 0 0 2px var(--green);background:linear-gradient(to right,var(--line) 1px,transparent 1px),linear-gradient(to bottom,var(--line) 1px,transparent 1px),var(--bg);background-size:12.5% 12.5%}
+.editTools{margin:12px auto 0;justify-content:center;flex-wrap:wrap}
+.twins>div,.oneRead,.formula,.ruleList,.testResult,.scoreSeal,.deepNet,.distPlot,.numberEntry label input{background:var(--card);border:var(--hair);border-radius:16px}
+.oneRead,.twins{margin:14px 0 10px}
+.mini{display:block;width:100%;height:auto;max-width:220px;margin:auto}
+.oneRead{padding:13px 19px;justify-content:flex-start;gap:28px;width:fit-content}
+.oneRead .mini{margin:0;width:128px}
+.oneRead small{font-weight:700;color:var(--green);display:block;margin-bottom:10px}
+.reading{text-align:left;justify-content:center;font-variant-numeric:tabular-nums}
+.reading span{font-size:15px;line-height:1.14}
+.reading strong{font-size:37px;line-height:1;color:var(--green)}
+.reading b{font-size:1.1em;display:block;margin-top:3px;color:var(--green)}
+.twins{align-items:stretch}.twins>div{flex:1;position:relative;text-align:center;padding:10px}
+.twins>div>b{position:absolute;left:9px;top:6px;color:var(--green);font-size:15px}
+.twins .mini,.emptyGrid{width:min(78%,165px);aspect-ratio:1;margin:0 auto 10px}
+.emptyGrid{display:grid;place-items:center;font-size:45px;color:var(--green)}
+.pixelCount{color:var(--green);font-weight:bold}
+.scoreLayout .twins .mini{max-width:100px}
+.rank{display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.rank>div{display:grid;grid-template-columns:17% 1fr 1fr;gap:10px;text-align:center;align-items:center;font-size:.95em;color:var(--green)}
+.rank>div>span{font-weight:bold}
+.track{position:relative;isolation:isolate;background:var(--card);border-radius:6px;overflow:hidden;font-size:.91em;border:1px solid var(--line);padding:5px 0}
+.track i,.scaleBar i{position:absolute;inset:0 auto 0 0;background:var(--mint);z-index:-1}
+.track.best{border:1.5px solid var(--green)}.track.best i{background:var(--green);opacity:.2}
+.deepNet{margin-top:18px;padding:14px 22px}
+.deepNet>div:first-child{flex-wrap:wrap;gap:8px}
+.deepNet .answers,.selectInk .answers{margin:0}
+.chain{margin:15px 0;justify-content:center;color:var(--green)}
+.chain b{background:var(--mint);text-align:center;padding:12px;width:26%;font-size:24px;line-height:1.03;border-radius:12px}
+.chain small{font-size:16px}.chain svg{flex-shrink:0}
+.inspector{display:grid;grid-template-columns:265px 1fr;gap:5%;align-items:center}
+.inspector .mini{max-width:264px;margin:0}.inspector .fine{margin-bottom:0}
+.selectInk{margin:12px 0}.selectInk label{display:flex;align-items:center;gap:8px}
+.formula{font-weight:bold;color:var(--green);background:var(--mint);border:0;margin-top:12px;padding:13px 16px;font-variant-numeric:tabular-nums}
+#python{max-height:370px;margin-top:16px}
+.scenePair,.testPets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.animal{margin:0;text-align:center;overflow:hidden;border:var(--hair);border-radius:16px;background:var(--card)}
+.animal svg{display:block;width:100%;height:auto}
+.animal figcaption{font-size:.91em;padding:10px 5px;line-height:1.22}
+.animal figcaption strong{display:block;color:var(--green);margin-top:8px;font-size:1em}
+.animal figcaption .miss{color:var(--ink);background:var(--soft);border-radius:6px;padding:4px}
+.animal figcaption .hit{background:var(--mint);padding:4px;border-radius:6px}
+.ruleList,.testResult{padding:14px 17px;margin-top:15px}
+.ruleList b,.testResult b{color:var(--green)}
+.testPets{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}.testResult b{white-space:nowrap}
+.scoreSeal{display:grid;justify-items:center;padding:25px 12px;color:var(--green);background:var(--mint);max-width:435px;margin:auto}
+.scoreSeal svg{width:56px}.scoreSeal>div:first-child{gap:18px}.scoreSeal>strong{font-size:76px;line-height:1.2;letter-spacing:-.065em}
+.hundredRead{display:grid;grid-template-columns:repeat(20,1fr);gap:4px;width:min(92%,350px);margin-top:20px}
+.hundredRead i{border-radius:3px;background:var(--green);aspect-ratio:1}
+.hundredRead .wrong{background:var(--bg);border:1px solid var(--accent);position:relative}
+.hundredRead .wrong:after{content:"";position:absolute;top:45%;left:0;width:100%;height:2px;background:var(--accent);transform:rotate(-45deg)}
+.byStyle svg{width:25px;vertical-align:middle;margin-right:6px}
+.byStyle td:first-child{text-align:left}.byStyle tr:last-child td{font-weight:bold;color:var(--green)}
+.numberEntry{display:grid;gap:12px;grid-template-columns:repeat(3,1fr);margin:19px 0}
+.numberEntry label{display:grid;grid-template-rows:1fr auto;align-items:end;gap:8px;font-size:.92em;color:var(--green);font-weight:bold}
+.numberEntry label input{display:block;font:inherit;color:var(--ink);width:100%;min-width:0;padding:12px;font-size:20px;border-radius:10px}
+.numberEntry input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+.distPlot{padding:21px}
+.distPlot>div+div{margin-top:19px}
+.distPlot strong{margin-left:auto;color:var(--green)}
+.scaleBar{background:var(--mint);border-radius:6px;margin-top:5px;position:relative;height:16px;overflow:hidden}
+.scaleBar i{background:var(--green);z-index:auto}
+.distPlot>div:last-child i{background:var(--accent)}
+.sheetRow{grid-template-columns:minmax(0,40%) 1fr;gap:4%;margin-block:17px}
+.sheetRow .twins .mini{max-width:114px}
+@media(min-width:901px) and (max-height:805px){
+ .project .mission{padding:9px 1%}
+ .project .mission h3{margin-top:10px}
+ .project .mission .tpHead{margin-bottom:8px}
+ .project .mission .sides p{font-size:.96em}
+ .project .mission .lower{padding-top:6px}
+ .project .mission .feedback{padding:8px 12px;margin-top:10px}
+ .project .mission .sides .answers{margin-top:8px}
+ .project .sides .truth td,.project .sides .truth th{height:34px;padding-block:3px}
+ .project .mission details{padding-block:0;margin-block:8px}
+ .project .mission .sides h2{font-size:29px}
+ .project .mission .lower h3{margin-top:3px}
+ .project #ink{width:min(100%,34vh)}
+ .project .padTop{max-width:308px}
+ .project .twins .mini{max-width:116px}
+ .project .scoreLayout .twins .mini{max-width:76px}
+ .project .rank{gap:3px}
+ .project .postal{padding:25px 8% 10px}
+ .project .scoreSeal{padding:15px}
+}
+@media(max-width:900px){
+ .sides,.sheetRow,.inspector{grid-template-columns:1fr;gap:18px}
+ .sides h2{max-width:none}.sides>section{min-width:0}
+ .postal,.scoreSeal{max-width:480px;margin:auto;width:100%}
+ .opening section:last-child,.page2 .sides section:last-child,.page3 .sides section:has(.scoreSeal){grid-row:1}
+ .drawLayout section:first-child{grid-row:2}
+ .twins,.scenePair,.sheetRow .twins,.ruleList{max-width:490px;margin-inline:auto}
+ .testPets{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .inspector .mini,.inspector .fine{margin-inline:auto;text-align:center}
+ .inspector .fine{margin-top:8px}
+ .tpHead .plain{margin-left:auto}
+ .deepNet>div:first-child{display:grid}
+}
+@media(max-width:640px){
+ .mission .taskTabs{flex:1 0 100%;gap:4px}
+ .taskTabs button{white-space:normal;gap:4px;padding:6px 3px;font-size:13px}
+ .taskTabs button span{min-width:17px;line-height:17px;font-size:11px}
+ .mission .tpHead{margin-bottom:7px;gap:3px}
+ .tpHead .taskTabs+.plain{min-height:42px;padding:6px;margin-left:auto}
+ .sides{gap:14px}
+ .sides h2,.mission h2{font-size:26px}
+ .sides .answers,.answers{gap:6px}
+ .sides .answers button,.answers button{padding-inline:7px}
+ .mailRead .mini{width:48px}.mailRead{padding:6px;gap:9px;margin-top:18px}
+ .postal{padding:20px 8% 5px}
+ .mail{border-width:1.6px}.address i,.address2 i{height:4px;margin-bottom:5px}
+ .oneRead{padding:10px 14px;gap:14px}
+ .oneRead .mini{width:106px}
+ .twins,.scenePair,.testPets{gap:8px}
+ .reading{gap:7px}.reading span{font-size:13px}.reading strong{font-size:29px}
+ .twins>div{padding:9px 4px}
+ .twins>div>b{left:3px;top:4px;font-size:12px}
+ .twins .mini,.emptyGrid{max-width:100px}
+ .padTop,.editTools{gap:4px}
+ .padTop button,.editTools button{padding-inline:7px}
+ .padTop{max-width:97%}
+ #ink{width:min(95%,302px)}
+ .rank>div{gap:6px;font-size:.9em}
+ .rank>div:first-child span{font-size:13px}
+ .deepNet{padding:14px 10px}
+ .deepNet button{font-size:14px}
+ .chain{gap:5px}
+ .chain b{font-size:19px;padding:7px 1px}
+ .chain small{font-size:13px}
+ .inspector .selectors{display:grid;grid-template-columns:1.1fr 1fr 1fr}
+ .selectInk{justify-content:space-between}
+ .testResult{display:grid;gap:5px}
+ .animal{border-radius:10px}
+ .animal figcaption{font-size:14px;padding:8px 3px}
+ .scoreSeal{padding:13px 5px}
+ .scoreSeal svg{width:37px}
+ .scoreSeal>strong{font-size:58px}
+ .hundredRead{margin-top:12px;gap:3px}
+ .mission .truth{font-size:.88em}
+ .mission .truth td,.mission .truth th{height:39px;padding:5px 2px}
+ .mission .truth svg{margin-right:1px;width:15px}
+ .numberEntry{gap:6px;margin:12px 0}
+ .numberEntry label{font-size:.85em}
+ .distPlot{padding:14px}.distPlot>div>div:first-child{gap:6px}
+}
+@media print{
+ .tpSheet h3{margin:4mm 0 1.6mm}
+ .tpSheet .sheetRow{grid-template-columns:minmax(0,38%) 1fr;gap:4mm;margin:2mm 0 3mm}
+ .tpSheet .twins,.tpSheet .scenePair{gap:2mm;margin:0}
+ .tpSheet .twins>div{padding:1mm}
+ .tpSheet .twins .mini{width:18mm;margin:1mm auto}
+ .tpSheet .twins>div>b{font-size:9pt;top:1mm;left:1mm}
+ .tpSheet .reading{gap:1.4mm}.tpSheet .reading strong{font-size:15pt}
+ .tpSheet .reading span,.tpSheet .reading b{font-size:8pt}
+ .tpSheet .animal{border-radius:2mm}
+ .tpSheet .animal figcaption{font-size:8pt;padding:1mm}
+ .tpSheet .animal strong{margin:1mm 0 0;padding:0}
+ .tpSheet .truth{font-size:11pt;margin:1.8mm 0}
+ .tpSheet .truth td,.tpSheet .truth th{height:7mm;padding:1mm}
+ .tpSheet .truth svg{width:4mm}
+}
+
+
+@media(max-width:900px){
+ .drawLayout{gap:11px}
+ .drawLayout>section:last-child{display:contents}
+ .drawLayout>section:first-child{grid-row:3}
+ .drawLayout .eyebrow{display:none}
+ .drawLayout h2{grid-row:1}
+ .drawLayout h2+p{grid-row:2;margin:0}
+ .drawLayout .answers,.drawLayout .fine,.drawLayout h3{margin:0}
+ .drawLayout .oneRead,.drawLayout .twins{margin:2px auto}
+ .drawLayout .twins{width:100%}
+ .drawLayout .oneRead .mini{width:86px}
+ .drawLayout .twins .mini{width:42%;margin:0 4px 0 0}
+ .drawLayout .twins>div{display:flex;align-items:center;justify-content:center;padding:9px 2px 9px 15px}
+ .drawLayout .reading span{font-size:13px}
+ .drawLayout .pixelCount{text-align:center}
+ .drawLayout .twins .reading{gap:2px;flex-direction:column;align-items:start}
+ .drawLayout .twins .reading strong{font-size:23px}
+ .drawLayout .twins .reading span b{font-size:13px}
+}
+@media(max-width:640px){
+ .drawLayout .padArea{max-width:365px}
+ .drawLayout #ink{width:min(92%,283px,35svh)}
+ .drawLayout .padTop{margin-bottom:7px}
+ .drawLayout .editTools{margin-top:8px}
+ .drawLayout .editTools button{font-size:14px;padding:5px;gap:4px}
+ .drawLayout .editTools svg{display:none}
+ .drawLayout .twins>div>b{left:4px;top:6px}
+ .drawLayout .twins .reading b{white-space:nowrap}
+}
+@media(min-width:901px) and (max-height:805px){
+ .project .drawLayout h2{max-width:none}
+ .project .drawLayout .twins{margin-block:9px}
+ .project .drawLayout .twins .mini{max-width:103px}
+ .project .drawLayout .twins>div{padding-block:7px}
+ .project .drawLayout .fine{margin-block:6px}
+ .project .testPets{max-width:1060px;margin-inline:auto}
+ .project .animal figcaption{font-size:.85em;padding:6px}
+ .project .ruleList{padding-block:10px}
+}
+.challengeBox{border-top:var(--hair);margin-top:16px;padding:15px 0 0}
+.baseline h3{margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const NET={"w":[[-0.0,-0.111897377,0.4787415418,0.2489902503,0.1265816415,0.4517701986,-0.030331068,-0.6971322115,0.6138559856,-0.2475606706,0.2672665301,0.528694073,0.0402013982,0.2892371019,-0.1441742518,-0.1112796517,-0.0725884421,0.2228400609,0.3991868911,0.2139591892,-0.2886380851,-0.233594833,-0.2414655443,-0.4061534623,-1.059751076,-0.165784426,0.2366760081,0.2851343007,-0.2960969133,-0.0524736663,-0.4072411629,-0.1580797344,0.0,-0.4595689696,-0.3358907343,0.3397734769,-0.2866473749,-0.5115687645,-0.7074878048,-0.0,0.012336853,-0.8345249417,0.5753534843,0.2428514531,-0.4477924875,-0.311939915,-0.3289813203,-0.0389133554,-0.0601407591,-0.5862187705,0.5855141708,-0.2778895723,0.0770983344,0.4952247681,0.3089086692,-0.0915021775,0.0,0.6629654173,0.0758400484,0.5585252487,0.5329339654,0.485032902,0.0439673356,0.10763537],[0.0,-0.0797877221,0.5470415985,-0.9252352207,-0.8475631867,1.0966750839,-0.0672204793,-0.3629898258,-3.867e-06,-0.1843825311,-0.2151799791,-0.208073168,0.6599518877,1.0364554755,-0.156186739,-0.6135203356,0.0,0.4408989534,0.0523843895,0.7348716878,0.2379291955,0.2234630848,0.3549063907,-0.2630590963,-0.0,-0.0371469686,-0.3687421328,-0.3039496624,-0.5146587111,0.5196069509,0.1079994713,-5.5474e-06,0.0,-0.49614857,-1.6368505323,-1.7246931496,0.0815558802,0.779280121,0.5449897913,-0.0,-0.0,-1.0719656617,-1.0423996854,-0.5377331556,0.4702303453,0.9386178118,0.4383875463,0.0814877871,0.0,-0.0991056742,-2.08289783,-0.1608442917,0.2408309966,1.1422413023,0.3372719602,-0.1695315033,-0.0,-0.0381934848,-0.6997833505,-0.3458579251,-0.2356437567,0.4235283288,-0.5081084243,-0.5705316099],[-0.0,0.6422967989,0.3027637061,0.1568475163,0.6679575338,0.2948738021,-0.6251638123,-0.0918736303,0.5594399479,0.552587553,0.4055860659,-0.0915610271,-0.1353817854,0.2389170018,1.1245931428,-0.5799520132,0.3286851885,0.6099812443,0.0336668568,-0.7852924271,0.159444958,0.1717227761,0.7360718147,-0.1313434525,-0.1163696179,-1.1971518192,-0.906895994,0.0959085097,0.2117172005,-0.3217178967,-0.6328086581,-3.549e-07,0.0,-1.2627542237,-0.2054216076,0.746383346,-0.0163928171,-0.3050538407,-0.9743680223,-0.0,5.96823e-05,0.5493066365,-0.2637175033,-0.2507708489,-0.1174310045,0.8796598521,0.9460563498,-0.4435090325,-3.43415e-05,0.1730016887,0.1615630553,-0.545665932,-0.3371261478,0.3046459056,0.7198061273,-0.5524535105,0.0,0.5936631433,0.3279152566,0.5282142532,0.4929474866,-0.4987356963,-0.289243378,-0.4328869774],[0.0,-0.5478754362,-0.3351229825,0.6245501215,0.0568058002,-0.13751615,-0.8647227005,-0.2068805617,0.4688605467,0.1015133067,0.0738485082,-0.1223378901,-0.0211347257,0.2742605885,0.1501356555,-0.3645042155,0.5750253187,0.460759071,0.2623043511,0.5218967427,0.6171295697,0.9675577229,0.535944921,-0.511034407,-0.4396085944,-0.1461106837,0.0083760313,0.5162079735,-0.3874697973,0.1502623055,0.2815570846,-0.0372888766,-0.0,-0.5581584015,0.1588915719,0.1489078703,-0.4426134212,-0.4400956198,-0.9933570974,0.0,-0.0274905812,0.1153147445,0.3325528071,-0.5020435043,-0.1770795235,0.3233958355,-0.4911966014,-0.258138176,-0.2560966521,-0.090028724,0.2600733048,-0.2032672651,0.4041385359,0.1051801915,0.244258838,0.4778394526,-0.0,-0.3091779479,-0.3842072617,0.2973249937,0.6122492391,0.0232399273,-0.0109454508,-0.0147996791],[-0.0,-1.053416029,-0.1902743909,0.1718440869,-0.3972979793,-0.4562311652,-0.2095449224,0.4414600356,0.1462708812,-0.0017500844,-0.2196258401,-0.0110231621,0.4108357666,-0.1617283338,-0.310651534,0.5670130109,0.7501240265,0.2134571345,0.0124160324,0.7203847811,0.4197705671,0.5255650603,0.2418447439,0.6481644058,0.8190898851,0.2868181396,0.4601696934,0.0896052329,0.1622596973,0.7472408741,1.1324172052,0.1109035625,-0.0,0.6257986684,0.6041542173,0.4854095636,0.4344652118,0.6345458239,0.2005590248,-0.0,0.1026898654,0.7585141642,1.1182749215,1.2389362011,0.4235620519,-0.200371379,-0.25727457,0.1210172686,-0.0419810868,0.4749081676,0.1100568969,0.9232519256,-0.0044388405,-0.4291180353,-0.5953499215,0.5771693698,0.0,-0.6971829807,-0.4648980345,-0.125568223,0.0297005354,-0.1870356187,0.2850993219,0.6269911227],[-0.0,-0.9027740445,-0.1016202653,-0.0272498057,-0.1778597242,0.0175647818,-0.0735257629,0.19904122,0.3526977139,0.1211638196,0.0919583754,-0.2384167389,0.2859396718,-0.1378188126,0.0243731328,0.4040010543,0.9254346362,0.4247095021,0.0182353783,0.2114866427,0.6187061631,0.8213388513,0.4919816789,0.0997724168,0.5798793582,0.1914828015,0.3393680799,0.7509097246,0.5441304771,0.575797748,1.1927102965,0.0010410811,0.0,-0.363299971,0.2101364042,0.1997882766,0.5553268382,0.0732826014,-0.6755228725,-0.0,0.0968125328,0.8177740087,-0.2541131709,0.629523115,0.0964455065,-0.5616550709,-0.5588174385,-0.024334438,0.0714150093,0.3753971003,-0.205649921,0.1504799053,-0.3761601551,-0.6522948422,0.0759607082,1.1026186026,0.0,-0.7986949017,-0.276625137,-0.1771515955,0.0097468693,0.031580173,0.4556380333,0.7169675832],[-0.0,0.404076085,0.041969535,0.4315577815,-0.1454790661,0.4213736763,0.3533432398,-0.7975099256,-0.5718265884,-0.3236421049,0.1990835923,0.1996285662,0.0726827586,-0.3131212024,-0.3496695862,-0.1330074431,1.047051505,-0.1046069566,0.167807064,0.3405014105,-0.318540705,-0.5726925567,-0.7325525742,0.0533609374,-0.1313987385,-0.3257410037,-0.1042370741,0.2099498031,0.3838795853,-0.176453118,-0.5513681193,-0.0060700234,0.0,-0.0539016329,0.2736514278,0.0726948838,-0.2686868996,-0.1007832159,-0.486012142,0.0,-0.1086302657,-0.9874434166,0.3655484917,-0.0948470308,-0.5922851874,-0.5955617762,-0.7033130489,0.143351449,-0.0752564327,-0.9344710938,0.1368432898,0.5002177587,0.496785586,0.284997499,0.1454047058,0.7104659961,0.0,0.5794618307,0.1429783124,0.6963525661,0.5846709963,0.4598829265,0.094668256,0.7572544969],[-0.0,0.0954427133,0.6754947464,-0.0917570799,0.2104537039,-0.2585990425,0.3460225866,-0.4685448887,-0.4909612956,0.0082941079,0.3464146367,0.3058718813,0.5567161106,0.1443901745,0.480643036,0.1570543932,-1.1230512094,-0.145653788,0.5509370899,-0.0523980822,-0.398825382,0.0838283043,0.1912525252,-0.0774300641,-0.944588978,-0.4594062266,0.0021263282,-0.8542181321,-0.5979539708,0.2058263452,0.1311568952,-0.0357799452,-0.0,0.0672115287,0.0554952497,-0.2999815564,-0.6456000813,-0.4481463932,-0.0212126994,-0.0,-0.0621932428,-0.4168973292,1.1000138513,0.8921679674,-0.39183325,-0.0548233774,0.151039266,0.138388878,-0.0337473247,-0.6914281852,0.5022327771,0.6594786766,0.2480152907,0.4397339577,0.1598436886,-0.577056242,0.0,0.7760262442,-0.2121141075,0.1200393409,0.1885604311,0.2123386186,0.0995688189,0.1629385936],[-0.0,-1.6980174914,-0.4566733928,-0.154608465,-0.3767795557,-0.2969083486,-0.0878426074,0.2119754923,0.3485281032,-0.3866512512,-0.5170822096,-0.3048869375,-0.9416469726,-0.281307427,0.2538614695,-0.0442765703,0.5157428812,0.5457975315,0.5490890862,0.9379013594,0.1358991401,0.5745673355,0.1516585383,0.1555468233,0.6907463691,1.0950756737,0.5870513272,1.0765580425,0.4328416959,0.2901983981,0.535247971,0.1805274902,-0.0,0.2084881993,0.1250156611,0.3519577095,0.0051691009,0.4211967861,0.2485621959,0.0,0.1138241289,0.445721237,0.0768560319,-0.0282347285,-0.0585244469,-0.0803896843,-0.0055165745,0.2430612957,0.129781142,0.9013160494,-0.317262321,0.0877003814,0.1251008333,0.3947067534,0.1229771782,0.3514728791,-0.0,-1.632296798,-0.08116458,-0.0584925036,0.0713669273,0.6350810156,0.4557656547,-0.2669926732],[-0.0,0.5332151914,0.0297501752,0.2365121443,0.7522227715,0.3242656886,0.1937338348,-0.009947445,0.2505307068,0.7397744705,0.4964602835,0.5805589851,0.4570690525,0.4232287083,0.6507595728,-0.2341477423,-1.2024255821,-0.1036873211,0.0764473255,-0.2892118695,0.0643883636,0.4756570498,0.1135019947,-0.5701407066,-0.8205247352,-0.2613188313,0.0900780162,-0.1882361818,0.0641796106,0.187900288,0.4160162289,-0.1940901776,0.0,-0.3706867695,-0.3335119308,0.2409546807,-0.1772944879,-0.0429700406,-0.0034384674,0.0,0.0295175888,-0.3930183629,-0.4439106957,-1.1007356369,-0.2604330367,0.4694845796,0.049127509,-0.2977057713,-0.0695892122,-0.2785475121,-0.0838740014,-0.6361525393,-0.2323378245,0.0462696982,0.4354796774,-0.3776439025,0.0,0.1351856121,0.3018849409,0.2108042506,0.2782163738,-0.1370873552,0.1035742329,-0.3204218555],[-0.0,0.3663369219,-0.7908134864,-0.0800485984,-0.2620761081,-0.2939006346,-0.1986579516,0.1919334487,-0.6850019663,0.0158847224,-0.3732911035,0.1208148677,0.1071495322,-0.3586738858,0.1974802697,-0.0117839873,0.0952482716,0.2304602423,-0.0709116882,0.3003214302,-0.0529575353,-0.6790621941,0.3550192659,0.8008757542,0.3685071891,-0.059343609,-0.0934172021,0.0005710793,-0.1323172484,-0.3148286758,-0.0585845893,0.0779627774,0.0,0.6697376608,0.3317275607,-0.4036842839,0.3454044293,0.4681383461,0.3106368975,-0.0,-0.0598205035,-0.0837251917,0.4925575581,0.2965508324,0.222698622,0.0779074418,0.3279420017,0.1271121065,-0.0147205566,-0.1899565771,0.5408548084,0.5662288462,0.4738247753,0.6384338787,0.2026557007,-0.4274073718,-0.0,0.1575006644,-0.7306795846,-0.0043146877,0.0747923519,0.6083874211,0.8262468622,0.2201520619],[0.0,0.0537309102,-0.0658019123,-0.2051136038,0.074384937,-0.2061761607,-0.2120959983,0.0504886952,0.0,-0.1184164187,0.1395902835,0.1079235536,0.0304349487,-0.2912389981,-0.1263504712,0.073327059,-0.0,-0.1674711044,-0.1929858614,0.1804810675,0.1140383693,0.0355673389,-0.1875958126,0.0084283706,0.0,0.0356476988,0.0169148558,0.114777461,0.0145845135,-0.2289494406,-0.085812019,1.07e-08,-0.0,0.1239598977,0.0361404063,-0.2313980196,0.0460469892,-0.0064356183,-0.1244693886,0.0,-0.0437074238,-0.1773463,-0.2099643457,-0.0259255729,0.1655495467,0.0136128931,-0.1158207146,0.0,3.1e-09,0.0244337593,-0.1650838043,-0.2207208909,-0.1651421186,-0.1556426971,-0.0544671181,-0.0001892899,-0.0,-0.0123937301,-0.0495299637,-0.2698093824,-0.1969078761,0.1368632749,-0.1738928645,-0.000552942],[-0.0,0.2488295392,-0.023838683,0.3155971835,0.7212257639,0.0182766184,-1.4133150082,-0.0135949888,-1.1753245105,0.8677057536,0.2504776267,0.2062029514,0.5460905595,0.2248952906,0.2642955348,-0.9618124305,-0.786099862,-0.1970015096,-0.0445508871,-0.69157737,0.2835832337,0.1687117587,0.6304657723,-4.79433e-05,1.2168e-06,-0.4912739988,-1.0188520055,-1.1083783973,-0.4721864678,-0.2658444509,0.3623302349,-4.79442e-05,0.0,0.4735021063,-0.7057257695,-0.9366111254,-0.4175399481,-0.4569530478,0.2750691101,0.0,0.0025597218,0.9480788283,-0.3658117124,-0.5130481179,-0.6667919267,-0.0337723237,-0.0822073615,0.4413422901,-0.0280603996,0.4606224912,0.3154270938,0.6937255833,0.8454760341,0.8598109744,0.6809586505,-0.3027315929,-0.0,0.6429619087,0.8181785613,0.3340689511,0.1618585513,0.5769086467,0.7742264271,0.3422526962],[0.0,-0.0262005867,-0.0804874734,-0.0485674003,0.4261593063,-0.102798408,-0.3604175583,0.5972563363,0.0232068819,0.218379967,0.1033979018,0.0510037448,0.330542848,0.1712667438,-0.3179643552,0.2431177806,0.4933042016,-0.0955907681,-0.5646988951,-0.4329772518,0.5559339984,0.1202555014,0.2005215616,0.6107277513,1.0604724383,-0.1754013531,-0.302942528,-0.4539655933,0.1774201949,-0.0099805224,0.6684282371,0.1431920645,0.0,0.5215410958,0.2476921216,0.0193718426,0.9612830509,0.7449403989,0.3878054715,-0.0,0.1361130327,0.6607669283,-0.1293638046,0.8229739689,1.0887205378,0.4585389597,0.3282238452,-0.2426415412,0.150264703,0.4731221221,-0.0632021664,0.3289070339,0.2803573415,-0.6028058423,-0.1669276301,0.2392546947,0.0,0.0088101215,0.1077322914,0.012551646,-0.2173448817,-0.8976714983,-0.2074020731,0.7070973686],[0.0,0.4980934734,0.4167048689,-0.039560523,0.0476852162,0.9069673327,0.9898211078,-0.31316278,-0.0426674426,-0.257822179,-0.1874116354,0.3500952288,0.0587550017,0.0445296992,-0.1858568265,-0.2295300571,1.289751545,0.2716905785,-0.3945771257,0.3993349234,0.2793926102,-0.530345108,-0.5413259138,-0.2246551464,0.6993252103,0.4406044294,0.452945598,0.1170179878,1.0345936497,-0.0937166148,-0.4212205991,-0.0048385856,0.0,-0.3098344684,0.0973022444,-0.0288189677,0.5326532675,0.6117717233,0.7425661692,-0.0,0.0940594757,-0.6786366576,-1.0314641639,-0.7610130374,0.2365614698,0.2092588723,-0.0551400416,-0.3892550795,0.1104777247,0.1395692276,-0.3439499006,-0.1982301722,0.0733778427,-0.3606915888,-0.3847504332,0.6916056416,-0.0,0.2932789142,0.566864032,0.3815101731,0.3562281292,0.1370425578,-0.1644883505,0.1215499045],[-0.0,0.3299210522,-0.2170328738,-0.2141994216,-0.0050798866,0.2340370442,-0.5506005583,-0.2694251326,0.6645582411,-0.6188282046,-0.116546856,0.0049266527,-0.3406051232,0.5441490489,0.218102747,-0.4670763932,0.1669461974,-0.1469292228,0.2480344541,0.2095932337,0.1173833418,-0.5032365262,-0.0713639317,-0.1038110733,-0.9654803547,-0.5545539496,-0.2599096545,0.6966135698,0.2685779382,-0.5575917174,-1.0929523246,0.0052545916,-0.0,-0.072724145,-0.0128700864,0.655957002,0.4806558977,-0.4171468732,-0.8910613924,-0.0,-0.0768938699,-0.2321803266,0.8525251491,0.1583457036,0.2856049152,0.5105035029,0.5163606555,0.1198202093,-0.0597734471,-0.6266600381,0.6199991817,-0.1073463091,0.2278586173,0.6364333901,0.7255205128,-0.250349581,0.0,0.3160137427,-0.6986519509,0.0631651477,0.7603552463,0.3136328731,0.0635692869,-0.0419537064],[0.0,0.4974415172,0.2398196519,0.3418929469,0.6269636237,0.3105891313,0.383943935,-0.1006169253,-0.7456296666,0.5896515314,0.5820693365,0.7588534046,0.5147708996,0.243004537,-0.0227387131,0.1016926112,-1.0168990576,-0.4418181518,0.0135452726,-0.0723814496,-0.267131739,0.4137361105,0.1382344231,-0.3139411497,-0.8365859349,0.1678208422,-0.0791071169,-0.7001108395,-0.0540182318,0.7561621645,0.1353020978,-0.1693437352,-0.0,-0.0180373957,0.1396260848,-0.2527477238,-0.3820004425,0.3801800074,0.700545025,-0.0,-0.0873812311,-0.3916171727,-0.0141884064,-0.8221602458,-0.7745847696,-0.1515000396,0.3998126114,0.2650847452,-0.1200338743,-0.5797451345,0.272492473,0.480734018,-0.3141015414,0.2595690189,-0.0558559843,-0.2820190953,0.0,0.1570399473,0.633905663,0.4508604653,-0.1513893992,0.2521515812,0.1123306504,-0.292707241],[-0.0,-0.0233763075,0.1706614062,0.3899281019,0.7999036773,0.5811286274,0.3414617739,0.0234197561,0.7053299286,0.0037518397,0.1575028654,0.4130086894,0.2627067227,0.1609727011,0.2619153435,-0.0328400555,0.2012693989,-0.3459298055,0.0888963619,0.1145595379,0.2880767355,0.4453655352,-0.1843625027,-0.7117872289,-0.8937984508,-0.1504631255,-0.0440115501,0.6921592365,0.3735268338,0.3999369451,-0.0939119027,-0.1762448071,0.0,-0.3232800642,-0.125439923,0.4290941325,-0.0720435754,0.1335866708,-0.4288984009,-0.0,-0.0016640341,-0.3060150175,-0.0111679774,-1.1684755214,-0.4244573718,0.098524337,-0.1440015005,-0.2100852468,5.96516e-05,0.0953533493,0.1389947252,-0.344095131,-0.4759865066,-0.2125317345,0.4828253317,0.4039317034,-0.0,-0.3495095816,-0.072633813,0.0977113061,0.0728755789,0.0028118181,-0.0652959298,-0.5149273433],[0.0,-0.1301628664,-0.3220720216,0.3181777731,0.4202190764,-0.0947471855,-0.6476006861,-0.0925519529,0.4329702174,0.228567428,-0.1948741083,-0.1109555572,0.1497876378,0.5150400061,-0.1346316815,-0.5665765584,0.8742260003,0.4550470242,0.1932831187,0.3337896026,0.319599076,0.7488058795,0.3406392166,-0.3674579227,0.1020895989,-0.0387907715,0.1532408159,0.8621323076,-0.2062696058,0.2538524076,0.2161539694,-0.0024628293,0.0,-0.563659609,-0.0610872717,-0.3312582892,-0.1188940285,0.3588543407,-0.3389481987,-0.0,0.0003881284,-0.2397238348,-0.4573231305,-0.8598440368,-0.4144447051,0.180713304,-0.2815870575,-0.4616973547,0.0353157589,-0.1657445879,-0.0700426335,-0.4518449568,0.1701451344,0.3679429618,0.0942775346,0.8622781736,-0.0,-0.1194588794,-0.1082437776,0.4818094826,0.4812542305,0.2126485702,-0.2011391565,0.3454292141],[-0.0,1.2167761896,0.4463535792,0.0322080064,0.4267180466,0.3664646752,0.6339344467,-0.4200969136,-0.6897902377,0.1207278028,0.2829951445,0.4640796446,0.2829788765,0.3153187596,0.2857360113,-0.3683888741,-0.4290227107,0.2240456927,-0.2121486716,-0.0840418817,-0.4040797106,-0.5826682687,-0.6214087455,-0.2901693869,-0.0143703928,0.5946534993,0.1963992952,-0.2964601783,0.5338322588,-0.5143942106,-0.8664993782,-0.0195086202,0.0,-0.2047679071,0.0685170718,-0.4698962999,0.0986211426,-0.0053579419,0.8770471328,-0.0,0.0001035198,-1.3002907768,-1.5243117713,-1.4635833406,-0.2250821362,0.4677974924,0.1994820068,-0.1918571146,0.0059340633,-0.180469888,0.0829623394,0.0881974759,0.1357483481,0.1702082666,-0.1204416154,-0.7976834966,-0.0,1.0223868618,1.1685907319,0.715851911,0.2026770044,0.0203064444,-0.4744322544,-0.3666826438],[0.0,0.5890170456,0.1652069372,-0.1647910377,0.2666151813,0.7877176659,1.1049695466,-0.1378974548,-0.1427280004,-0.8018205654,-0.0728869,0.1548775249,-0.4551936044,-0.7307090504,-1.0271409359,0.1346789533,0.0050397972,0.0743229955,0.1462769547,0.4749735524,-1.1692467141,-1.4030536753,-1.5929173024,0.7294797962,0.7549914086,0.7155070157,0.7137402867,-0.2598092245,-0.1822060204,-0.1502577757,-0.3877579321,0.1211395043,-0.0,1.0222264584,0.2909795175,-0.4586109239,-0.4669578445,0.6922070379,1.8259596304,-0.0,-0.0199057146,0.0107955127,0.8765892228,0.2963395047,0.3674596192,0.368588783,0.9841102408,0.3449679488,0.0087758845,-0.3017845155,0.2685370721,0.3316094529,0.2392047063,0.2874909917,-0.4483226685,-0.3709080192,-0.0,0.3731168973,0.1166516792,0.1257868012,0.1652025117,0.4442620094,-0.1622188679,0.4709392647],[-0.0,-0.8706659248,0.2898171011,-0.2777477022,-0.4571842317,0.0288359982,0.2876796758,0.1063883949,0.3830662037,-0.262136677,-0.2266207096,0.1305677836,-0.3216914909,0.1623136589,-0.1636949388,0.4603259554,-0.0508476668,0.2401956253,0.6895905222,1.1349142556,-0.6480555679,1.1114588926,-0.2046051573,0.3302425608,0.6053999667,1.3214634833,1.2428908387,0.2294675326,-0.3329031375,0.4998573847,0.787871509,0.0727559571,-0.0,0.1191391072,0.562053811,-0.6752584421,-0.6849249318,0.5723599574,0.3274275995,-0.0,0.029903594,0.3382804191,0.1430193034,0.2125439562,-0.0330850041,0.2567882633,-0.1286806537,-0.0033387913,0.111176773,0.4878833152,-0.0012349588,0.1395774975,0.0532819042,-0.3322187254,-0.9517739651,0.1817302925,-0.0,-0.8871255833,0.3798415998,0.3408517703,-0.2512743804,0.0669614523,-0.4626706491,-0.3925829213],[0.0,0.3963546941,0.0009256154,0.643225203,0.0394815443,0.5271672568,0.1889973437,0.1455247082,-0.6713752717,0.5085732416,0.0032263183,-0.0437571847,1.1029067585,0.2598515212,-0.1412278145,-0.0824835324,-0.3380203526,-0.3634716024,-0.8703706074,-0.5157387076,0.7833941462,-0.0950784702,0.3016282305,0.073043483,-0.8421095992,-0.9142348475,-0.8260605867,-0.5682073038,0.5283501523,0.0639537573,-0.1085580286,-0.0611891517,0.0,-0.1481454886,0.1796827247,-0.0918551107,0.8252181818,0.5457072023,-0.0619831519,0.0,-0.0180522153,0.1356559415,-0.3339232717,0.2789009389,0.0247025395,-0.3169057135,-0.2693237042,0.0087459483,0.0,-0.4613098135,-0.2271051516,0.5931140822,0.1840869463,-0.1917972681,0.3554574248,1.0222443811,0.0,0.2150269738,0.5304287377,0.0447948611,-0.3377350854,0.4382664606,0.4582067892,0.9794044176],[0.0,0.0,-0.0,-0.0812135628,-0.1945508675,-0.1311676621,0.0,0.0,0.0,0.0,-0.0259262068,-0.1709233296,-0.0305095487,-0.0296679284,0.0,0.0,-0.0,-0.0,-0.0938529571,0.1696462388,-0.0833028319,-0.0472088819,-0.0098228637,-0.0,0.0,0.0556346395,0.1553692699,-0.1138089856,-0.024286431,-0.1320288667,-0.0459734344,-0.0,-0.0,-0.0810197218,0.166496823,-0.1020624566,0.1537823095,-0.1830370317,0.1029875569,0.0,-0.0120637083,0.0416796352,0.019422402,0.1555436717,0.0073602902,-0.140923651,-0.1014195217,-0.0,4.8578e-06,0.0473644509,-0.0880789049,-0.1265356654,0.088031476,0.0176777147,0.0,-0.0,0.0,-0.0,-0.0,-0.129299958,0.1458521813,-0.1240509978,-0.0,0.0],[-0.0,0.2057873784,0.4971102156,-0.1838998796,0.5937875925,-0.0762781359,0.3880171392,0.3158003669,0.8935547605,-0.7580750038,0.4390190906,0.7152924458,-0.081633864,-0.0897378731,0.3835440842,0.3920470458,-1.168310749,-0.3905717293,0.5208862806,-0.2464971095,-0.6368965537,-0.0866359954,-0.4336179088,0.0561088354,-0.6805106712,0.5261882867,0.7871513077,0.0222316058,0.2766256383,0.0079783524,0.4779845741,-0.084368539,0.0,0.3736900313,0.4418272753,0.2961876064,0.1316973524,0.2161431201,0.9352919011,-0.0,0.0263252141,-0.0864059219,0.3842193561,-0.2571528196,0.4581273048,0.3352956718,0.9645206038,0.2848612841,0.0494097758,-0.0076236666,0.2301733797,-0.3951658556,-0.5328538292,-0.1993197229,0.2960936537,-0.900091883,-0.0,-0.1649515726,0.1312196893,-0.0535049656,-0.2125312628,-0.1852637065,-0.8282120313,-0.9257409126],[0.0,0.1809279575,0.3213863368,-0.0955501427,-0.1875796373,0.6829661579,0.450582022,-0.68416359,0.3496975921,-0.4854956381,0.064073994,0.2598962619,0.1610002238,0.0797508176,-0.209986773,-0.1801247926,0.9756522504,0.3381351358,0.1065190265,0.4162714456,0.2307516545,-0.875621284,-1.0071291459,-0.121458215,0.2123995246,-0.0954527818,-0.0299924935,0.2541193111,0.6726909709,-0.4211892209,-0.6810084908,-0.0246671083,-0.0,-0.3847476143,-0.1516955797,0.204480988,0.2665448184,-0.095709592,-0.2045767928,-0.0,-0.0112136341,-0.8981802629,-0.0404549748,0.2804791691,0.0022324128,-0.101098691,-0.0611860191,-0.2068348688,0.0301240982,-0.1958069575,0.1192777018,0.2054052117,0.0223920705,0.2366925274,-0.4160953763,0.8598087217,-0.0,0.5268471237,0.4950888953,0.2543730455,0.1632552921,0.1878881173,-0.1540914055,0.5477918689],[0.0,0.7479823808,0.0484884083,0.2398924031,-0.3017912112,0.80898334,0.6258511662,-0.0237570282,-0.935199395,0.5330946149,0.172249011,0.0347912081,0.69576826,-0.0194268986,-0.391374711,-0.1055948337,1.0445699442,0.2594137407,-0.4725852716,0.0042848059,0.524370099,-0.4279761112,0.3280678632,-0.0311786624,0.5208282012,-1.0461129146,-0.7936256021,-0.6862547886,0.5594588746,0.0902955758,-0.3910540218,-0.0379391152,0.0,-0.1694345667,-0.1670913129,-0.0657371302,0.6726335597,0.1343176881,-0.8574071434,-0.0,-2.73928e-05,0.0870996145,-0.1123617266,0.8233594039,-0.3581584537,-0.7127477304,-0.8332866633,0.0496160102,6.08014e-05,-0.1963815894,-0.1019428973,0.8095338239,0.5054106622,0.0427521339,0.0214391915,1.2715053265,0.0,0.8779694712,0.5188609835,0.3668056736,0.1655252943,0.2127945654,0.743596605,1.363112254],[-0.0,0.0285587532,0.3237799703,0.4485646989,0.2408556224,-0.3663962184,-0.4916048563,-0.0999545351,-0.6996623845,1.0293023496,0.6610287562,-0.1882381659,-0.2194491591,0.1320696945,0.5790492747,0.2690059482,-1.6899981549,-0.0268226192,0.661068518,-0.2401145959,0.8557405675,0.6121350183,0.2425088207,0.1371241927,-1.2252314985,-0.0831776157,0.2262847127,0.3688009627,0.4820651753,0.305998623,0.0752956166,0.0206844138,0.0,-1.4322709176,-0.9314038951,0.2609679067,-0.53215974,-0.6028627714,-0.4924493708,0.0,0.0002420977,-0.7270477921,-0.9042466585,-0.7045855743,-0.455975895,-0.2368733382,-0.5268258591,0.2024564693,-0.0072671015,0.1145147895,0.2380196474,-0.092485606,-0.018886159,-0.0911091864,0.1027799295,-0.3818617293,0.0,-0.1858935679,0.3199547722,0.3050263142,0.062408069,0.2296789727,0.1193304232,-0.5093500117],[-0.0,0.6393587203,-0.4119302112,0.0220590142,0.6095951699,-0.5475655038,-1.2398904366,-0.4394004546,0.3362902607,0.756739595,0.2574280401,0.0137069782,-0.3838629948,0.0831947373,1.0971890689,-0.622207243,-0.7710594115,-0.0852830795,0.1953140235,-0.9084070932,-0.2609077789,-0.2713205767,0.9791034626,0.0789898851,-0.7559477754,-0.3482585408,-0.9567581252,-0.0999610266,0.1454465091,-0.0875926554,-0.1787926475,0.0032915094,0.0,-0.3044121895,-0.5116872962,0.6138106186,0.2190918699,-0.4479977279,-0.9075332588,0.0,-0.039552962,0.1769426001,0.6898018023,0.3566234458,-0.095438277,0.7518406094,0.9963783062,0.231495178,0.021688467,-0.2588137286,0.6140020024,-0.0124535659,-0.4506343916,0.9044923745,1.2192033695,-1.1799448589,0.0,-0.0093230723,-0.1482998206,-0.1814326854,0.4573810426,0.2433584746,0.4786871193,-0.7293165632],[0.0,0.0304183824,0.1768424923,-0.1684068289,-0.273614159,0.0159010638,0.0554469206,0.1220480822,0.0,-0.0174827745,0.1611887952,-0.2137022086,-0.1719321447,-0.1054624664,-0.2593689979,0.0729219686,-0.0,-0.0527052604,-0.0173606572,-0.1727732196,-0.1759261276,-0.2235544378,0.1364773424,0.0048998129,0.0,0.139073082,-0.110013491,-0.1574808998,-0.042189718,0.1130451977,-0.1326781551,1e-10,0.0,-0.2629083882,-0.0581280396,-0.2154948507,-0.1759698209,0.1562638229,0.1056666665,-0.0,-0.0001954867,0.1438554355,-0.1606698837,0.2061170915,0.0970077261,0.1435341371,-0.2019589581,-0.0,0.0096409582,0.0375425079,-0.093626412,-0.0138654768,-0.1194571408,0.1780476909,-0.0320355254,-0.1224872364,-0.0,0.0204171038,-0.1475563762,0.0900007802,0.0980525375,0.0350063825,0.0420020538,0.0475847467],[-0.0,-0.0,-0.0,-0.0,-1.17706e-05,0.0030530017,-1.83201e-05,-0.0,0.0,0.0,-0.0,-0.0,0.005652574,0.0315557265,0.0008377462,0.0,0.0,0.0,-0.0065880645,-0.0122534264,0.0088909497,-0.0241740412,-0.0001607491,-0.0,0.0,0.000158903,0.0194466092,-0.0042385601,-5.2792e-06,-0.0190784434,-4.17637e-05,-0.0,-0.0,0.0,0.0,0.0,-9.00339e-05,-0.0247441083,-6.0226e-06,0.0,0.0,0.0,-0.0,-0.0,-0.0001581725,0.0191489567,-0.0001648634,-0.0,0.0,0.0,-0.0,-0.0,-0.0025050609,0.0213342974,-0.0002298982,0.0,0.0,0.0,-0.0,-0.0,-9.37337e-05,0.0161363475,0.0001656546,0.0],[0.0,-0.3105485599,0.6890216697,-0.6636323092,-0.3127136335,-0.3442534391,-0.3493776513,-0.0279553132,0.4072227148,-0.0558195382,0.3220805956,0.2390336313,-0.5179471808,-0.0620227361,-0.2314367347,0.4326691936,-0.5121676554,0.0198242255,0.4811322158,0.3153824324,-0.4032317248,-0.621766617,-0.0668863001,0.7529527879,0.0179043095,0.6657848546,0.0658269622,0.2684772222,0.1405789926,-0.3015157828,-0.2031882751,0.2295558373,0.0,0.8327434816,0.0332685957,0.3296864224,0.2718503372,-0.3257553113,-0.1164901951,0.0,0.0228855972,0.8578027547,0.7399304939,1.0106361089,0.5667800526,-0.4684724398,-0.2402829077,0.2152450485,-0.0285633822,0.7446807708,0.5553828097,0.5258602739,0.4214234302,0.2189755626,-0.3121874686,-0.2711750949,-0.0,0.5851412215,0.1573069742,0.2637762326,0.442424807,0.1267315144,-0.0859399565,-0.0707597544]],"b":[-0.0801712934,0.2000178192,0.2315942876,-0.1312053458,0.0300346156,0.2115118422,-0.2655302022,0.1366102716,-0.1861397986,0.3557122729,0.0470281,-0.0254587749,0.0559455064,0.4436723468,-0.0244352944,-0.1054348971,-0.0463130654,0.0557354691,0.0842854297,0.1069908563,-0.0232089556,0.290518003,-0.1127433123,-0.2141447888,0.7039784773,0.0994139835,-0.0387549396,-0.0888623882,0.5531753133,0.0308445265,-0.1937902987,0.2481709668],"v":[[0.408577953,-1.8472783273,-0.6761148506,0.8649378093,0.2747709596,-0.9722820369,-0.0769941824,1.2168062594,-0.3564089259,0.0717453949,0.1900064221,0.0091528584,0.9283567141,0.1409529381,-1.1982959459,-0.3662992163,0.5179377298,-0.8506767222,0.7944179415,-0.0218377014,0.28803652,0.8642881924,-0.9645398226,0.0635228474,-0.3181718957,-0.9437179438,-1.6441066402,-1.5883314537,-0.8100032614,-0.1431128063,-0.0,-0.3918700744],[0.1689183629,1.6757023698,-1.4961641003,0.2703514096,0.6257338831,0.6180012265,0.7269783756,-0.532441737,0.3139833459,-1.0490194557,0.1287109503,-0.2135497494,-1.0863616395,-0.0369289365,0.4228747508,0.4961030688,-0.9556289143,-0.1415865401,0.1415414313,-1.1549732136,-0.1911786315,-0.1651635107,0.5354758255,0.0079113748,-1.1843220431,0.6747306297,0.8149216993,-1.694865259,-1.7918934931,0.2329150339,0.0010665189,0.1645453615],[0.373560586,-0.3800916081,-0.394630639,-0.3865907245,0.0067627635,-0.0318914597,0.5573527969,1.1484644689,-0.6869017835,-0.3035527249,0.1770760563,-0.0616624456,1.608846461,-0.3953662592,-1.3732981479,-0.2536340961,0.3320438421,-0.536438277,-0.8275293595,-0.7225284691,-1.2824036136,-0.8004327959,0.7872776258,0.0248713025,-1.5486494494,-0.2796650902,1.3118050289,0.7894605542,0.5064033683,0.2843220051,-0.0,0.3889122541],[-0.5351173,-1.59608904,0.9476292061,-0.1616851743,-1.0586085494,-0.7681980314,-0.0226022155,-0.7939797095,-1.0304014961,0.5523859928,0.2861024489,0.2907118317,0.4513517818,0.5141516608,0.6708456223,0.4739782246,-0.1247019775,0.2372560405,0.3022480109,0.9132036392,-0.1520371402,-1.8611959232,0.6027200857,-0.0324260008,-0.488764635,-0.1140057151,0.1750110924,-0.0849456411,0.6222056791,-0.2439726256,-3.4e-09,-1.0976714533],[-1.3452061283,-1.3588936556,-0.4003052122,-0.5523044757,0.9335154966,0.5159075992,-1.3570587334,-0.7798337196,0.8510086443,-0.7878608456,0.3993640759,-0.1139787785,-0.0713536634,1.0646787666,-0.043541326,-0.4726697427,-1.2858311783,-1.2367838674,-0.5289322711,-1.1275185689,0.878111913,0.6954411989,-0.8918193152,-0.0872550682,0.0525310259,-0.7006794606,-0.9764091338,1.1203213479,-0.2587911739,-0.0568519856,0.0,0.7737065807],[0.4990007219,-0.1198210204,-0.6242956543,-1.0045213158,-0.7846828368,-1.0164137625,0.4308561054,0.0203973268,-0.447802622,0.2147385003,-0.9600409893,0.1939603131,-0.8385619534,-0.5892497812,1.0104593048,-0.1929036832,0.4076368867,0.1199729369,-0.5625017968,1.3069218368,1.3774312925,0.2775846985,-0.6974123582,0.0070409592,0.614465096,0.7342593937,-0.3620788885,-0.1285707169,-1.2806151065,-0.2903637957,0.0,0.4391023139],[-0.0169545742,-0.7436185821,-1.4028058335,-0.3736956929,0.3069489947,-0.7490493485,0.3131471217,0.1499939016,0.6927449115,-0.7864800725,0.8821909787,-0.2334734147,-1.1988509131,-0.8274018024,-0.7151023132,0.991413078,-0.1346311456,-0.3637446154,-0.7822542503,-0.6611716361,0.8956343324,-0.195613928,-0.5595677595,-0.004310624,0.5910853547,-0.3869684803,-0.9336001256,-0.9415032701,0.718960132,0.2219870447,-0.0,0.3341230409],[-0.5889299926,0.1833522709,-0.8134074365,-0.8830350196,0.9455810874,0.5530590567,-0.7765052912,0.3226072411,-1.7830390617,0.3590126788,-0.7256804811,-0.2254795052,-0.9608866777,0.8840600335,-0.1476302827,-1.2977226279,0.8621724911,0.4950693064,-1.0095061173,-0.8841276954,0.0348881061,-0.265710766,0.9338354529,-0.0155602107,0.7888571127,-0.4953244795,0.3166873959,-0.9248400124,-1.2535277446,-0.2572616833,-0.0,-0.6386208588],[0.7636370652,0.2591733847,0.6966094195,0.7243572849,0.0105524819,0.1513552891,-0.1800286069,0.0827595049,-0.2439607325,0.2243640151,-0.4334092752,-0.3050301992,-2.6176170252,-0.2014283161,-0.7167248715,0.9623608672,-0.6244149509,0.4987591043,0.1715127572,-1.4889261677,-1.5818828606,-0.488106023,-0.8847353262,-0.005827463,0.2105291012,-0.0106834281,-0.6856521767,-0.2847152634,0.8790606711,0.1691167038,-0.0,0.4925145479],[-0.2135565998,-1.5251789549,-0.2401958614,0.477700894,-0.1669050855,0.5348900782,-0.0226774862,-1.0231735297,0.7802952474,0.6834684054,-0.874270909,-0.2616200876,-0.1146216631,-0.8943570223,0.3195077385,-0.6131703263,0.5194218049,0.9277409565,0.6141042133,-0.2211465976,-1.3471505987,0.300418831,-0.5177274035,-0.039515582,-0.1527422241,-0.5787834488,-0.7473101786,1.2879582511,-0.3291602404,-0.0811969417,0.0,-0.9313073596]],"c":[0.2784124796,-0.3973647148,-0.1726045647,0.204508373,0.5443418717,-0.3058446548,-0.0172717815,-0.1364648434,0.5787500082,0.046452782]};
+const I18N = {"fr":{"title":"Reconnaître et mettre à l’épreuve","description":"Tracez un chiffre pour un réseau de neurones, cherchez ce qui trompe un classificateur et comparez les résultats de deux groupes d’écritures.","nav":["Rappel","Le chiffre","Le décor","Les écarts","Bilan","Résumé"],"tips":["Une machine lit un code postal. Distinguez ce qu’elle reçoit, ce qu’elle a appris et ce qui reste à vérifier.","Gardez le premier tracé. Modifiez sa copie, puis comparez les pixels, les scores et la réponse.","Comparez le même animal dans deux décors. Recommencez avec un autre animal avant de conclure.","Faites un pronostic avant de voir les groupes. Calculez ensuite les taux en utilisant les bons effectifs.","Appuyez chaque explication sur une observation. Ouvrez la réponse proposée après avoir rédigé la vôtre.","Relisez les trois expériences ou imprimez le résumé avec votre bilan ou une fiche vierge."],"stages":[["Tracer","Comparer","Calculer"],["Prévoir","Enquêter","Tester"],["Estimer","Calculer","Décider"]],"notes":[["Que lit le centre de tri ?","Accorder 2 min pour identifier l’entrée du modèle et 3 min pour rappeler le test final du cours 5. Faire préciser ce qui change si on réécrit un chiffre. Lancer le TP sur un appareil par élève ou par binôme.","Les 64 entrées sont calculées à partir du dessin. Les poids et les biais restent fixes. Pour évaluer la version choisie, il faut des exemples qui n’ont guidé ni les corrections ni le choix du modèle."],["Même chiffre, même réponse ?","5 min pour tracer ou reprendre le 7. Faire annoncer séparément le chiffre attendu et l’évolution de son score. 10 min pour dupliquer, ajouter ou retirer la barre, comparer puis essayer son propre tracé. 10 min pour suivre un pixel jusqu’au neurone 5 et examiner les dix scores. L’extrait Python est facultatif.","Avec le 7 proposé et la barre automatique, quatre valeurs changent. Le 7 reste premier. Son score passe d’environ 94,26 % à plus de 99,99 %. Ce score ne mesure pas la fréquence des réussites. Si le chiffre change sur un autre tracé, chercher à retrouver la réponse initiale. Le modèle reste fixe."],["Une expérience contrôlée","4 min pour proposer deux règles compatibles avec les cartes connues. 8 min pour faire varier le décor du chien, puis celui du chat, sans modifier l’animal. 8 min pour ajouter les deux contre-exemples, choisir une règle puis ouvrir le lot réservé.","Le programme reçoit deux caractéristiques déjà codées. L’égalité initiale est tranchée en faveur du décor. Les cartes croisées favorisent les oreilles. Le nouveau test porte sur quatre scènes représentant deux nouveaux animaux. Les oreilles ne sont pas un critère universel."],["Que cache la moyenne ?","5 min pour voter sans les sous-groupes. 10 min pour calculer et vérifier les taux. 10 min pour explorer une réussite supplémentaire puis des effectifs égaux. 5 min pour discuter de la décision à prendre si un courrier risque d’être mal dirigé.","Données fictives indépendantes du lecteur. 81 sur 90 et 6 sur 10 donnent 90 % et 60 %, soit 30 points d’écart. Une réussite de plus dans le petit groupe ajoute 10 points à ce groupe et 1 point au total. À effectifs égaux et taux constants, le total devient 75 %. L’écart seul n’en explique pas la cause. Défi à deux, on peut prendre 78 succès sur 90 et 9 sur 10, soit environ 86,7 % et 90 %."],["Bilan des deux groupes","Prévoir 6 min de rédaction et 4 min de discussion en binôme. Demander un cas inédit et une raison précise de vérifier une lecture. Garder une réponse anonymisée de chaque demi-classe pour le début du cours 7.","Une barre peut modifier les scores sans changer le gagnant. Isoler une caractéristique demande de conserver les autres. Un écart observé invite à vérifier les données et les conséquences d’une erreur."],["Garder une trace","La fiche vierge laisse de la place pour les réponses. L’autre impression reprend le bilan personnel. Les réponses sont locales. Le mode enseignant utilise une démonstration séparée.","Même TP pour les deux groupes. Le cours 6 peut se dérouler avant le passage du groupe B. Reprendre l’enquête commune au cours 7."]],"review":[["Un tracé, deux entrées","Indiquez une modification du dessin, le nombre de cases modifiées et son effet sur un score et sur le chiffre gagnant. Que deviennent les poids ?","Pour le 7 proposé, la barre automatique modifie quatre cases. Le score du 7 augmente et le 7 reste premier. Les poids restent fixes. Un autre tracé peut donner un résultat différent."],["Un cas inédit","Proposez une nouvelle paire de scènes pour vérifier l’effet du décor. Précisez ce qui doit rester identique.","Je garde exactement le même chien aux oreilles pointues et sa position. Je remplace le jardin par le canapé. Je compare les deux prédictions et je répète avec d’autres chiens. Les oreilles peuvent aussi tromper la règle."],["Un contrôle humain","Le centre de tri annonce 87 % de réussite. Citez les deux taux, donnez une limite de cette comparaison et indiquez quand faire relire un code postal.","Dans l’exemple fictif, 90 % contre 60 % donnent 30 points d’écart. Dix dessins barrés ne suffisent pas pour en connaître la cause. Si deux lectures du code se contredisent, je fais vérifier l’original avant l’envoi pour éviter une erreur de destination."]],"kicker":"Intelligence artificielle · Travaux pratiques","fs":"Plein écran","fsExit":"Quitter","backList":"← Retour au parcours IA","phrases":["Affichage agrandi. Le plein écran natif est indisponible.","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Un indice","Recommencer","Un chiffre","Vous ajoutez une barre au 7. Que modifiez-vous directement ?","Les poids","L’entrée","Le biais","Le réseau reçoit un dessin différent. Ses paramètres restent fixes pendant la lecture.","Reprenez le cours 5. Lisez-vous une nouvelle carte ou entraînez-vous le réseau ?","Centre de tri","Cette lettre arrivera-t-elle à destination ?","Un lecteur automatique doit déchiffrer le code postal. Un seul chiffre mal lu peut envoyer la lettre au mauvais endroit.","Quel lot permet d’évaluer le lecteur une fois le modèle choisi ?","Test réservé","Entraînement","Validation","Ce lot n’a servi ni à régler ni à choisir la version. Testez maintenant vos propres chiffres.","Quel lot n’a encore joué aucun rôle dans le choix ?","Les trois missions du TP","Vous allez modifier un chiffre, démasquer une règle qui se fie à un mauvais indice, puis comparer deux groupes d’écritures. Vos tracés et vos réponses restent dans ce navigateur. Sur un appareil partagé, effacez votre progression à la fin.","Encre par case sur 16, ligne par ligne","Copie B","Original A","Crayon","Gomme","Flèches pour déplacer le crayon, espace pour tracer","Ajouter la barre","Exemple 7","Annuler","Recopier A","Effacer","Score","Réseau préentraîné","Comment la machine lit-elle votre 7 ?","Gardez le 7 proposé ou effacez-le pour tracer le vôtre sans barre. Utilisez le doigt ou la souris.","Prédiction pour A","Si vous ajoutez la barre, quel sera le résultat ?","Même chiffre","Autre chiffre","Je ne sais pas","Prévoyez aussi l’effet sur le score. Passez à Comparer pour modifier la copie B.","La zone est vide. Tracez un chiffre ou sélectionnez Exemple 7.","Utiliser le clavier","Placez le focus sur le dessin. Les flèches déplacent le curseur. Appuyez sur Espace pour marquer un point ou maintenez Espace en déplaçant le curseur. Tab permet de quitter le dessin.","La copie est vide. Reprenez A ou tracez une autre version.","Cases modifiées dans B","Le chiffre reste le même. Comparez son score dans A et B.","La réponse change. Essayez de retrouver le premier chiffre en ajustant le tracé.","Les deux tracés donnent ici les mêmes 64 entrées.","Entrées du réseau · 8 × 8","La barre fait-elle la différence ?","Ajoutez la barre à la copie ou tracez-la vous-même. Les coins orange repèrent les cases qui changent après préparation.","Du tracé aux 64 nombres","Le programme découpe le rectangle du tracé sur une grille de 32 × 32 points. Il le redimensionne en conservant au mieux ses proportions dans 24 × 32 points, puis le centre. Une case du réseau regroupe 4 × 4 points. Si 12 sont encrés, l’entrée vaut 12 ÷ 16 = 0,75. Une barre qui dépasse le dessin peut déplacer plusieurs cases après centrage.","Chiffre","Chaque case indique le nombre de points encrés sur 16.","Neurone","Ligne","Colonne","Entrée","Contribution","Cette ligne laisse de côté les 63 autres produits. Additionnez les 64 produits et le biais pour obtenir la somme complète.","Les calculs utilisent les valeurs complètes. L’affichage est arrondi.","entrées","neurones cachés","scores","Chaque neurone caché multiplie les 64 entrées par ses poids et ajoute son biais. La fonction ReLU remplace une somme négative par zéro. Chaque sortie combine ensuite les 32 résultats avec ses propres poids et son biais. La fonction softmax transforme les dix valeurs en scores dont la somme vaut 100 % avant arrondi.","Neurone","Ce code recalcule la somme et la sortie d’un seul neurone caché. Il ne calcule pas les dix scores.","Copier pour Thonny","Comment ça marche ?","Schéma","Calcul","Modèle fixe","Dix scores pour un seul chiffre","La coche indique le score le plus élevé de chaque colonne. Un score élevé peut accompagner une erreur. Il ne donne pas le taux de réussite sur d’autres lettres.","Qu’est-ce qui reste fixe entre les essais ?","Les entrées","Les scores","Les poids et les biais","Les paramètres ont été appris avant le TP. Vous venez de faire de l’inférence.","Modifier une entrée peut modifier les scores. Avez-vous demandé une correction des paramètres ?","Défi à deux · chercher une erreur","Notez les deux résultats. À tour de rôle, tracez ensuite un autre chiffre lisible par votre camarade. Essayez de tromper le lecteur en modifiant un seul trait. Comparez les prédictions au chiffre visé. Revenez à Tracer pour chaque nouvel original.","D’où vient ce modèle ?","Réseau entraîné pour ce TP avec scikit-learn sur 1 437 dessins de la collection Digits. Sur les 360 dessins mis de côté, 353 sont bien classés. La répartition se fait par dessin. Ces résultats ne garantissent pas la même réussite avec d’autres personnes ou votre tracé à l’écran.","Chien","Chat","Jardin","Canapé","Oreilles","Décor","Prédit","Deux exemples d’entraînement","A-t-il reconnu l’animal ?","Ce programme reçoit deux indices déjà codés, la forme des oreilles et le décor. Il choisit la règle qui réussit le plus de cartes. Sur les deux cartes connues, il a tout juste.","Quel indice a-t-il utilisé ?","Impossible à savoir ici","Les deux règles réussissent. Gardez le même animal et changez le décor dans l’enquête.","Votre règle fonctionne. Vérifiez aussi l’autre. Les deux cartes suffisent-elles pour les départager ?","Tombantes → chien. Pointues → chat.","Jardin → chien. Canapé → chat.","En cas d’égalité, le programme a une consigne de départage. Proposez une carte sur laquelle les deux règles donneraient des réponses différentes.","Paires de contrôle","Que change le décor ?","Prévoyez les deux réponses. Révélez-les, puis recommencez avec le second animal. Dans chaque paire, seul le décor change.","Revoir l’autre paire","Passer à l’autre animal","Révéler les deux réponses","Quelle règle reproduit les quatre prédictions ?","Aucune","À oreilles identiques, le décor fait basculer la prédiction dans les deux paires. Ici, le programme privilégie le décor en cas d’égalité.","Relevez le mot prédit pour les deux scènes au jardin. Recommencez pour le canapé.","Paires observées","Une seule erreur peut avoir plusieurs explications. Comparez le même animal dans deux décors et répétez avec un autre animal.","Règle","Entraînement","Quatre scènes réservées","La règle tient-elle sur deux nouveaux animaux ?","Le choix a été fixé avant l’ouverture. Ces quatre scènes montrent chacun des deux nouveaux animaux dans les deux décors.","Ces quatre réussites ne prouvent pas qu’on peut reconnaître tous les chiens à leurs oreilles. Cherchez un contre-exemple.","Une piste","Un chien aux oreilles pointues mettrait cette règle en difficulté. Après avoir modifié la règle, il faudrait d’autres images pour l’évaluer.","Nouvel entraînement","Comment départager les règles ?","Ajoutez au lot d’entraînement les deux animaux de départ dans l’autre décor. Le test attend avec deux animaux encore jamais vus.","Quelle règle le programme retiendra-t-il ?","Les oreilles donnent davantage de réponses justes sur ce nouveau lot. Le choix est fixé.","Comparez les nombres de réponses correctes sur les quatre cartes d’entraînement.","Ajouter les deux cartes","Ouvrir le test final","Deux cartes ajoutées aux deux premières","Deux cartes de départ","Quel calcul fait le programme ?","Cette simulation fournit directement deux caractéristiques au programme. Les dessins servent à voir ce qui change. Pour chaque règle, le programme compte les prédictions conformes aux étiquettes d’entraînement et retient le plus grand total. Les paires d’enquête et les scènes du test sont distinctes de l’entraînement.","Données fictives","Sans barre","Avec barre","Ensemble","Sans barre (%)","Avec barre (%)","Écart en points","Écriture du 7","Dessins","Succès","Réussite","Peut-on se fier à une moyenne ?","Un autre lecteur a reçu 100 dessins du chiffre 7. Certains portent une barre, d’autres non. Cette enquête fictive est indépendante du réseau de la première mission.","Les deux écritures sont-elles aussi bien reconnues ?","Oui","Non","Données insuffisantes","Le total ne donne pas la répartition des erreurs. Passez à Calculer pour ouvrir les deux groupes.","Plusieurs répartitions peuvent donner le même total. Ouvrez les deux groupes dans Calculer.","87 chiffres bien lus sur 100","Divisez les 81 succès par les 90 dessins de la première ligne.","La deuxième ligne contient dix dessins. Quelle fraction est bien lue ?","Soustrayez le plus petit taux du plus grand pour obtenir l’écart en points de pourcentage.","Où sont les erreurs ?","Comptez les erreurs de chaque ligne. Calculez ensuite la proportion de bons résultats dans chaque groupe.","Calculez les deux taux et leur écart.","Vérifier","Les taux diffèrent de 30 points. Le groupe sans barre a plus d’erreurs en nombre, mais un meilleur taux de réussite.","Taux de réussite en % = (succès du groupe ÷ effectif du groupe) × 100. L’écart demandé est positif.","Un 7 barré mal lu devient correct. Sur les 100 dessins, quel sera le taux global ?","Prenez 50 dessins de chaque style. Gardez les taux de 90 % et 60 %. Quel sera le nouveau taux global ?","Comparer au calcul","Votre prévision","Le calcul la confirme.","Le petit groupe gagne 10 points. Pour l’ensemble, un dessin de plus sur 100 donne un seul point.","Comptez les succès sur 50 dessins de chaque style avant de les additionner.","Sur 100 dessins, 90 sont sans barre. Le taux global est donc plus proche du taux de ce groupe. Que donnerait une bonne lecture en plus dans le petit groupe ?","Une réussite de plus sur les dix 7 barrés ajoute 10 points à leur taux et un seul point au taux global.","On revient aux taux de départ avec 50 dessins de chaque style. Chaque groupe pèse autant. Le total devient la moyenne des deux taux.","Quel groupe pèse le plus ?","Prévoyez l’effet de chaque changement, puis testez les deux hypothèses. Chacune repart des données de départ.","Départ","+1 succès avec barre","50 de chaque","Avant la modification","Écart","Total","Que peut-on conclure du premier tableau ?","La barre cause les erreurs.","Un écart est observé. Il faut enquêter.","Il manque forcément des 7 barrés à l’entraînement.","On ignore la cause. Vérifiez les étiquettes et testez davantage de dessins comparables. Pour isoler la barre, reprenez des paires comme en mission 2.","Le tableau ne décrit ni l’entraînement ni les autres différences entre les dessins. Peut-on déjà expliquer l’écart ?","Deux lectures du code postal se contredisent. Que faites-vous avant l’envoi ?","Faire relire l’original par une personne","Toujours garder la première lecture","Supprimer les barres","Un doute sur un chiffre peut modifier la destination. Le contrôle humain s’appuie sur l’original et le reste de l’adresse.","Quel choix apporte une information supplémentaire sur la destination ?","Défi à deux · inventez une autre répartition","Gardez 90 dessins sans barre, 10 avec barre et 87 réussites au total. Trouvez une répartition où les 7 barrés sont mieux reconnus. Échangez vos effectifs et vérifiez les calculs de votre camarade.","Deux sens du mot « biais »","Le biais d’un neurone est un paramètre numérique. Un biais dans les données peut favoriser systématiquement certains cas. Un écart de résultats sur un petit échantillon appelle une vérification avant de lui attribuer une cause.","Résumé du TP","Un dessin change les entrées","Le lecteur centre et redimensionne le tracé. Chaque case d’une grille de 8 × 8 reçoit la fraction de points encrés dans un bloc de 4 × 4.","Le réseau a déjà appris ses poids et ses biais. Ses 32 neurones cachés alimentent dix sorties. Le score maximal indique la prédiction. Il peut être élevé même en cas d’erreur.","Pour le 7 proposé, la barre modifie quatre cases et le score du 7 augmente. Le chiffre gagnant reste le même. Une autre écriture peut donner un autre résultat.","Isoler un indice trompeur","La simulation reçoit deux indices, les oreilles et le décor. Les deux règles réussissent sur les premières cartes. En cas d’égalité, le programme choisit le décor.","Changez uniquement le décor, puis répétez avec un autre animal. Ajoutez des contre-exemples à l’entraînement et gardez de nouvelles scènes pour le test.","Comparer des écritures","Le groupe le plus nombreux pèse davantage. Le taux global vaut (81 + 6) ÷ 100 = 87 %. L’écart entre groupes vaut 90 % − 60 % = 30 points. Une réussite de plus sur dix fait gagner dix points au petit groupe.","Ces chiffres fictifs ne mesurent pas le réseau du TP. Un écart seul n’explique pas sa cause. Vérifiez les données, testez davantage de cas et faites relire un code postal incertain.","Expliquez votre démarche","Imprimer mon bilan","Prenez six minutes pour écrire, puis quatre pour comparer avec un camarade. Vos réponses restent sur cet appareil. La comparaison avec le corrigé est personnelle.","Comparer avec une réponse possible","Mon bilan","Prénom et nom","Résumé et mon bilan","Résumé et fiche vierge","Effacer la progression de ce TP ?","Cette action efface vos réglages et vos réponses sur cet appareil. Imprimez votre bilan si vous voulez le conserver.","Annuler","Effacer","Le QR ouvre cette partie en ligne. Hors ligne, ouvrez le fichier puis le même onglet.","Notes de projection","Sur un écran dupliqué, les notes seront visibles par la classe. Utilisez un bureau étendu ou ouvrez-les avant la séance.","Fenêtre séparée","Lire ici","Fermer","Notes du TP","Quitter la projection","Enseignant","Notes","Rappel","Bilan individuel","Fiche de révision","Début","Retour","Réinitialiser la démo","Effacer ma progression","Stockage indisponible. Imprimez votre bilan avant de quitter.","Autorisez les fenêtres séparées."],"portal":"Portail du gymnase"},"en":{"title":"Recognise and put to the test","description":"Draw a digit for a neural network, investigate what misleads a classifier and compare results for two handwriting styles.","nav":["Warm-up","The digit","Backgrounds","Group results","Review","Summary"],"tips":["A machine reads a postcode. Identify what it receives, what it learnt and what still needs checking.","Keep your original drawing. Edit the copy and compare the pixels, the scores and the prediction.","Compare the same animal in two settings. Repeat with another animal before drawing a conclusion.","Make a prediction before seeing the groups. Then calculate the rates using the correct group sizes.","Support each explanation with evidence. Open the suggested answer after writing your own.","Review the three experiments or print the summary with your answers or a blank worksheet."],"stages":[["Draw","Compare","Calculate"],["Predict","Explore","Test"],["Estimate","Calculate","Decide"]],"notes":[["What can the sorting office read?","Allow 2 minutes to identify the input and 3 to recall the final test from lesson 5. Ask what changes when a digit is rewritten. Use one device per student or pair.","The 64 input values come from the drawing. The weights and biases remain fixed. Evaluate the chosen model using examples that influenced neither the updates nor the model choice."],["Same digit, same answer?","Allow 5 minutes to draw or try the sample 7. Ask separately about the winning digit and its score. Allow 10 minutes to copy it, add or remove the bar, compare and try another drawing. Spend 10 minutes following a pixel into neuron 5 and inspecting the ten scores. The Python code is optional.","With the sample 7 and automatic bar, four values change. The 7 still wins. Its score rises from about 94.26% to over 99.99%. A score is different from an observed accuracy rate. If another drawing changes the prediction, try restoring it. The model stays fixed."],["A controlled comparison","Spend 4 minutes finding two rules that fit the known examples, 8 changing the background of the dog and then the cat while keeping the animal fixed, and 8 adding counterexamples, choosing a rule and opening the held-out set.","Two features are already encoded. The initial tie favours the background. The crossed examples favour ear shape. Four test scenes show two new animals. Ear shape is not a universal criterion."],["What does the average hide?","Allow 5 minutes for a vote without the groups, 10 to check the rates, 10 to explore one extra correct reading and equal group sizes and 5 to discuss a possible postal error.","The data are fictional and independent of the reader. 81 of 90 and 6 of 10 give 90% and 60%, a 30-point gap. One extra correct reading in the smaller group adds 10 points there and 1 overall. With equal sizes and the original group rates, the overall result is 75%. The gap alone does not reveal its cause. For the pair challenge, 78 successes out of 90 and 9 out of 10 give about 86.7% and 90%."],["Both groups","Allow 6 minutes for writing and 4 for pair discussion. Ask for an unseen case and a specific reason to check a reading. Keep an anonymous answer from each half-class for lesson 7.","A bar can change scores without changing the winner. To isolate one feature, keep others fixed. An observed gap calls for closer inspection of the data and consequences of mistakes."],["Keep a record","The blank sheet provides writing space. The other print option includes personal answers. Responses are local. Teacher mode uses a separate demonstration.","Both groups do the same lab. Lesson 6 can take place before group B does the lab. Discuss both groups’ observations in lesson 7."]],"review":[["One drawing, two inputs","Describe a change, how many pixels it affected and what happened to one score and the winning digit. What happens to the weights?","In the sample 7, the automatic bar changes four pixels. The score for 7 increases and 7 still wins. Weights stay fixed. Another drawing may yield a different result."],["An unseen case","Suggest a new pair of scenes to test the effect of the background. What must stay the same?","Keep the same pointed-eared dog in the same position. Swap the garden for the sofa. Compare predictions and repeat with other dogs. Ears can mislead the rule too."],["Human review","A sorting office reports 87% accuracy. Give both group rates, one limitation of the comparison and a reason to have a person check a postcode.","In this fictional example, 90% versus 60% gives a gap of 30 percentage points. Ten crossed sevens cannot establish its cause. If two readings disagree, I would ask someone to check the original before sending the letter to avoid misdelivery."]],"kicker":"Artificial intelligence · Practical work","fs":"Fullscreen","fsExit":"Exit","backList":"← Back to the AI course","phrases":["Expanded view. Native fullscreen is unavailable.","Code copied","Code copied","Code selected. Use the Copy command.","Hint","Restart","One digit","You add a bar to the 7. What do you change directly?","Weights","The input","The bias","The network gets a different drawing. Its parameters stay fixed during recognition.","Think back to lesson 5. Are you reading a new card or training the network?","Sorting office","Will this letter reach its destination?","A machine must read the postcode. Misreading a single digit could send the letter to the wrong place.","Which set can evaluate the reader once you have chosen the model?","Held-out test","Training","Validation","This set played no part in fitting or selecting the model. Now try your own digits.","Which set has had no influence on the choice so far?","The three missions","You will edit a digit, expose a rule that uses a misleading cue and compare two handwriting styles. Your drawings and answers stay in this browser. Clear your progress when you finish on a shared device.","Ink per cell out of 16, row by row","Copy B","Original A","Pen","Eraser","Arrow keys move the pen, space draws","Add bar","Sample 7","Undo","Copy A","Clear","Score","Pretrained network","How does the machine read your 7?","Keep the sample 7 or clear it to draw your own without a bar. Use your finger or mouse.","Prediction for A","What do you expect after adding the bar?","Same digit","Different digit","Unsure","Also predict how the score might change. Go to Compare to edit copy B.","The pad is empty. Draw a digit or select Sample 7.","Keyboard controls","Focus the drawing. Move the cursor with the arrow keys. Use Space to make a mark or hold Space while moving the cursor. Press Tab to leave the drawing.","The copy is empty. Copy A or draw another version.","Changed cells in B","The digit stays the same. Compare its score in A and B.","The prediction changes. Try restoring the first digit by editing the drawing.","These drawings yield the same 64 input values.","Network inputs · 8 × 8","Does the bar make a difference?","Add the bar to the copy or draw it yourself. Orange corners mark cells that change after preprocessing.","From strokes to 64 numbers","The program crops the drawing on a 32 × 32 grid. It scales the crop to fit 24 × 32 dots, preserving its proportions as closely as possible, then centres it. Each network cell covers 4 × 4 dots. If 12 contain ink, the input is 12 ÷ 16 = 0.75. A bar extending beyond the drawing may shift several cells after centring.","Digit","Each cell gives the number of inked dots out of 16.","Neuron","Row","Column","Input","Contribution","This line omits the other 63 products. Add all 64 products and the bias for the full sum.","The calculation uses full values. Displayed numbers are rounded.","inputs","hidden neurons","scores","Each hidden neuron multiplies the 64 inputs by its weights and adds its bias. ReLU replaces negative sums with zero. Each output combines all 32 results using its own weights and bias. Softmax converts the ten values into scores that sum to 100% before rounding.","Neuron","This code recomputes the sum and output of one hidden neuron. It omits the ten final scores.","Copy for Thonny","How does it work?","Diagram","Calculation","Fixed model","Ten scores for one digit","The tick marks the highest score in each column. A high score can accompany a mistake. It does not give the accuracy on other letters.","What stays fixed between trials?","Inputs","Scores","Weights and biases","The parameters were learnt before the lab. You just ran inference.","Changing an input can change the scores. Did you request any parameter updates?","Pair challenge · find a mistake","Record both results. Take turns drawing a different digit that your partner can read. Try to fool the reader by changing just one stroke. Compare both predictions with the intended digit. Return to Draw for each new original.","Where did this model come from?","This network was trained for this lab with scikit-learn using 1,437 drawings from the Digits collection. It classified 353 of 360 held-out drawings correctly. The split is by drawing. This does not guarantee similar accuracy for other writers or your on-screen drawing.","Dog","Cat","Garden","Sofa","Ears","Setting","Predicted","Two training examples","Did it recognise the animal?","This program receives two pre-coded clues, ear shape and background. It picks the rule that gets the most cards right. It gets both familiar cards right.","Which clue did it use?","Cannot tell yet","Both rules work. Keep the animal fixed and change the setting in the investigation.","Your rule works. Check the other one too. Can these two cards distinguish the rules?","Floppy → dog. Pointed → cat.","Garden → dog. Sofa → cat.","A tie is broken by a preset instruction. Suggest a card for which the two rules would give different answers.","Controlled pairs","What changes with the background?","Predict both answers. Reveal them, then repeat with the second animal. Only the background changes within each pair.","View other pair","Try the other animal","Reveal both answers","Which rule reproduces all four predictions?","Neither","With the ears unchanged, switching the setting flips both predictions. Here the program favours the background in a tie.","Check the prediction for both garden scenes. Repeat for the sofa.","Pairs observed","A single mistake can have several explanations. Compare the same animal in two settings and repeat with another animal.","Rule","Training","Four held-out scenes","Does the rule hold up on two new animals?","The rule was fixed before opening the test. These four scenes show each new animal in both settings.","Four correct predictions do not prove that ear shape identifies every dog. Find a counterexample.","One idea","A dog with pointed ears would challenge this rule. After a rule change, fresh images would be needed for evaluation.","New training run","How can we separate the rules?","Add the two original animals in the other setting to the training set. The test uses two animals we have never seen.","Which rule will the program select?","Ears give more correct answers on this expanded set. The rule is now fixed.","Compare the correct counts on all four training cards.","Add both cards","Open final test","Two cards added to the original two","Two original cards","What does this program compute?","This simulation gives the program two features directly. The drawings illustrate what changes. For each rule it counts predictions matching the training labels and chooses the larger total. The investigation pairs and the final test scenes are separate from the training cards.","Fictional data","Without bar","With bar","Overall","Without bar (%)","With bar (%)","Gap in points","Style of 7","Drawings","Correct","Accuracy","Can we rely on an average?","A different reader processed 100 drawings of the digit 7. Some have a bar and others do not. This fictional case is independent of the network in the first mission.","Does the reader do equally well on both styles?","Yes","No","Insufficient data","The total does not show where the mistakes occurred. Go to Calculate to open both groups.","Many distributions can yield the same total. Open the groups in Calculate.","87 correct readings out of 100","Divide the 81 correct readings by the 90 drawings in the first row.","There are ten drawings in the second row. What fraction was read correctly?","Subtract the lower rate from the higher one to get the difference in percentage points.","Where are the mistakes?","Count the errors in each row. Then calculate the proportion of correct predictions within each group.","Calculate the two rates and the gap.","Check","The gap is 30 points. The group without a bar has more errors in absolute numbers but a higher accuracy rate.","Accuracy in % = (correct predictions in the group ÷ group size) × 100. Report a positive gap.","One misread crossed seven is now correct. What will the overall rate be for all 100 drawings?","Take 50 drawings of each style. Keep the 90% and 60% group rates. What will the new overall rate be?","Compare with the result","Your prediction","The calculation confirms it.","The smaller group gains 10 points. Overall, one more correct reading out of 100 gives just one point.","Count correct predictions out of 50 in each group before adding them.","Of 100 drawings, 90 have no bar. The overall rate is therefore closer to that group’s rate. What if the smaller group had one more correct reading?","One more correct reading among the ten crossed sevens adds 10 points to their group rate and just one point overall.","Return to the original rates with 50 drawings of each style. Both groups now carry equal weight. Overall accuracy becomes the average of the two rates.","Which group carries more weight?","Predict the effect of each change and then try both scenarios. Each starts from the original data.","Original","+1 correct with bar","50 of each","Before the change","Gap","Overall","What follows from the original table?","The bar causes mistakes.","There is a gap. Investigate further.","Training must lack crossed sevens.","The cause is unknown. Check labels and test more comparable drawings. To isolate the bar, use pairs as in mission 2.","The table describes neither the training set nor other differences between drawings. Can we already explain the gap?","Two readings of the postcode disagree. What do you do before dispatch?","Ask a person to check the original","Always take the first reading","Remove all bars","One uncertain digit can change the destination. A human can check the original and the rest of the address.","Which choice gives you additional evidence about the destination?","Pair challenge · invent a different split","Keep 90 plain sevens, 10 crossed sevens and 87 correct readings in total. Find a split where crossed sevens do better. Swap counts with a partner and check each other’s calculations.","Two meanings of bias","A neuron’s bias is a numerical parameter. A dataset bias can systematically favour some cases. A gap in a small sample needs investigation before we attribute a cause.","Lab summary","Drawing changes the inputs","The reader centres and scales the drawing. Each of the 8 × 8 cells receives the fraction of inked dots in a 4 × 4 block.","The network has already learnt its weights and biases. Its 32 hidden neurons feed ten outputs. The highest score indicates the prediction. It can be high even for an incorrect answer.","In the sample 7, the bar changes four cells and the score for 7 rises. The winning digit stays the same. Another handwriting style may yield a different result.","Isolating a misleading cue","The simulation receives two clues, ears and setting. Both rules succeed on the first cards. The program breaks the tie in favour of the setting.","Change only the background and repeat with another animal. Add counterexamples to training and reserve fresh scenes for the test.","Comparing handwriting styles","The larger group carries more weight. Overall accuracy is (81 + 6) ÷ 100 = 87%. The gap is 90% − 60% = 30 points. One more correct result out of ten adds ten points to the smaller group.","These fictional figures do not measure the lab network. A gap alone cannot explain its cause. Check the data, test more cases and request human review of an uncertain postcode.","Explain your approach","Print my review","Write for six minutes, then compare with a partner for four. Your answers stay on this device. Use the suggested answers to assess your own work.","Compare with a possible answer","My review","Name","Summary and my review","Summary and blank worksheet","Clear this lab’s progress?","This clears settings and answers on this device. Print your review first if you want to keep it.","Cancel","Clear","This QR opens this section online. Offline, open the file and select this tab.","Presenter notes","On mirrored displays, notes are visible to the class. Use an extended desktop or open them before the lab.","Separate window","Read here","Close","Lab notes","End projection","Teacher","Notes","Warm-up","Individual review","Revision sheet","Start","Back","Reset demo","Clear my progress","Storage unavailable. Print your review before leaving.","Allow pop-ups to open notes."],"portal":"School portal"}};
+const codes = {"rappel":{"url":"https://gymnase.fredericjaccard.com/ia/reconnaitre_et_tester.html#rappel","size":45,"path":"M4 4H11v1H4ZM12 4H14v1H12ZM15 4H18v1H15ZM20 4H21v1H20ZM23 4H25v1H23ZM26 4H27v1H26ZM30 4H31v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H16v1H14ZM17 5H18v1H17ZM21 5H23v1H21ZM24 5H26v1H24ZM29 5H31v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H18v1H12ZM19 6H20v1H19ZM21 6H22v1H21ZM23 6H27v1H23ZM28 6H32v1H28ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM14 7H15v1H14ZM16 7H20v1H16ZM21 7H23v1H21ZM25 7H27v1H25ZM29 7H31v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM14 8H15v1H14ZM16 8H18v1H16ZM19 8H20v1H19ZM22 8H23v1H22ZM25 8H27v1H25ZM29 8H31v1H29ZM32 8H33v1H32ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM15 9H16v1H15ZM18 9H20v1H18ZM21 9H23v1H21ZM24 9H25v1H24ZM28 9H29v1H28ZM30 9H31v1H30ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM13 11H14v1H13ZM16 11H17v1H16ZM18 11H20v1H18ZM21 11H22v1H21ZM23 11H24v1H23ZM26 11H28v1H26ZM30 11H31v1H30ZM32 11H33v1H32ZM4 12H5v1H4ZM6 12H7v1H6ZM10 12H12v1H10ZM16 12H20v1H16ZM21 12H22v1H21ZM23 12H25v1H23ZM27 12H28v1H27ZM31 12H32v1H31ZM35 12H36v1H35ZM38 12H39v1H38ZM40 12H41v1H40ZM6 13H8v1H6ZM9 13H10v1H9ZM13 13H18v1H13ZM21 13H22v1H21ZM24 13H25v1H24ZM26 13H29v1H26ZM30 13H33v1H30ZM34 13H36v1H34ZM37 13H41v1H37ZM5 14H15v1H5ZM16 14H18v1H16ZM19 14H20v1H19ZM21 14H22v1H21ZM24 14H28v1H24ZM31 14H32v1H31ZM34 14H35v1H34ZM37 14H38v1H37ZM40 14H41v1H40ZM4 15H6v1H4ZM7 15H8v1H7ZM9 15H10v1H9ZM13 15H14v1H13ZM15 15H16v1H15ZM18 15H19v1H18ZM22 15H25v1H22ZM26 15H28v1H26ZM31 15H32v1H31ZM33 15H38v1H33ZM4 16H5v1H4ZM6 16H8v1H6ZM9 16H11v1H9ZM12 16H13v1H12ZM14 16H17v1H14ZM18 16H21v1H18ZM22 16H23v1H22ZM24 16H25v1H24ZM27 16H29v1H27ZM31 16H33v1H31ZM34 16H36v1H34ZM37 16H38v1H37ZM40 16H41v1H40ZM4 17H5v1H4ZM8 17H9v1H8ZM11 17H12v1H11ZM13 17H14v1H13ZM16 17H18v1H16ZM19 17H21v1H19ZM23 17H25v1H23ZM27 17H29v1H27ZM30 17H36v1H30ZM37 17H38v1H37ZM40 17H41v1H40ZM4 18H5v1H4ZM6 18H13v1H6ZM14 18H16v1H14ZM19 18H20v1H19ZM21 18H28v1H21ZM30 18H32v1H30ZM34 18H35v1H34ZM37 18H39v1H37ZM40 18H41v1H40ZM6 19H8v1H6ZM9 19H10v1H9ZM13 19H14v1H13ZM16 19H17v1H16ZM20 19H21v1H20ZM22 19H25v1H22ZM31 19H32v1H31ZM33 19H34v1H33ZM35 19H38v1H35ZM40 19H41v1H40ZM4 20H6v1H4ZM8 20H11v1H8ZM12 20H15v1H12ZM19 20H23v1H19ZM28 20H29v1H28ZM30 20H32v1H30ZM34 20H35v1H34ZM36 20H37v1H36ZM4 21H5v1H4ZM9 21H10v1H9ZM11 21H13v1H11ZM14 21H15v1H14ZM18 21H19v1H18ZM20 21H23v1H20ZM26 21H28v1H26ZM31 21H36v1H31ZM39 21H41v1H39ZM6 22H7v1H6ZM8 22H12v1H8ZM14 22H19v1H14ZM20 22H21v1H20ZM23 22H24v1H23ZM26 22H29v1H26ZM30 22H32v1H30ZM33 22H34v1H33ZM36 22H37v1H36ZM38 22H39v1H38ZM40 22H41v1H40ZM4 23H5v1H4ZM9 23H10v1H9ZM11 23H12v1H11ZM13 23H14v1H13ZM15 23H17v1H15ZM18 23H21v1H18ZM22 23H23v1H22ZM26 23H27v1H26ZM28 23H29v1H28ZM32 23H34v1H32ZM35 23H36v1H35ZM37 23H38v1H37ZM7 24H12v1H7ZM14 24H19v1H14ZM20 24H21v1H20ZM23 24H25v1H23ZM28 24H29v1H28ZM31 24H32v1H31ZM34 24H36v1H34ZM37 24H38v1H37ZM39 24H40v1H39ZM4 25H10v1H4ZM12 25H13v1H12ZM16 25H17v1H16ZM19 25H22v1H19ZM23 25H24v1H23ZM27 25H30v1H27ZM31 25H33v1H31ZM34 25H35v1H34ZM40 25H41v1H40ZM10 26H11v1H10ZM13 26H15v1H13ZM17 26H21v1H17ZM23 26H29v1H23ZM31 26H32v1H31ZM34 26H35v1H34ZM37 26H39v1H37ZM40 26H41v1H40ZM5 27H6v1H5ZM7 27H9v1H7ZM12 27H14v1H12ZM19 27H20v1H19ZM21 27H22v1H21ZM24 27H25v1H24ZM27 27H28v1H27ZM35 27H38v1H35ZM39 27H41v1H39ZM5 28H6v1H5ZM7 28H8v1H7ZM10 28H11v1H10ZM12 28H15v1H12ZM17 28H18v1H17ZM19 28H20v1H19ZM21 28H22v1H21ZM23 28H25v1H23ZM27 28H29v1H27ZM31 28H33v1H31ZM34 28H36v1H34ZM5 29H6v1H5ZM8 29H9v1H8ZM12 29H14v1H12ZM17 29H18v1H17ZM21 29H22v1H21ZM24 29H25v1H24ZM27 29H29v1H27ZM31 29H34v1H31ZM35 29H36v1H35ZM38 29H39v1H38ZM40 29H41v1H40ZM4 30H6v1H4ZM7 30H8v1H7ZM10 30H13v1H10ZM14 30H15v1H14ZM17 30H20v1H17ZM21 30H23v1H21ZM24 30H25v1H24ZM26 30H28v1H26ZM29 30H30v1H29ZM31 30H33v1H31ZM35 30H36v1H35ZM38 30H39v1H38ZM40 30H41v1H40ZM7 31H8v1H7ZM9 31H10v1H9ZM11 31H13v1H11ZM14 31H19v1H14ZM22 31H25v1H22ZM26 31H27v1H26ZM28 31H29v1H28ZM30 31H31v1H30ZM32 31H34v1H32ZM37 31H38v1H37ZM4 32H6v1H4ZM7 32H8v1H7ZM9 32H13v1H9ZM15 32H16v1H15ZM19 32H20v1H19ZM24 32H25v1H24ZM31 32H37v1H31ZM39 32H40v1H39ZM12 33H15v1H12ZM17 33H21v1H17ZM23 33H25v1H23ZM27 33H30v1H27ZM32 33H33v1H32ZM36 33H37v1H36ZM40 33H41v1H40ZM4 34H11v1H4ZM12 34H13v1H12ZM14 34H15v1H14ZM17 34H18v1H17ZM19 34H20v1H19ZM21 34H26v1H21ZM27 34H28v1H27ZM29 34H31v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM16 35H21v1H16ZM22 35H24v1H22ZM26 35H27v1H26ZM28 35H29v1H28ZM31 35H33v1H31ZM36 35H37v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM14 36H16v1H14ZM20 36H25v1H20ZM27 36H29v1H27ZM31 36H37v1H31ZM39 36H41v1H39ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM13 37H15v1H13ZM16 37H18v1H16ZM20 37H21v1H20ZM22 37H23v1H22ZM27 37H29v1H27ZM30 37H31v1H30ZM32 37H34v1H32ZM36 37H38v1H36ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM14 38H15v1H14ZM16 38H17v1H16ZM20 38H30v1H20ZM33 38H34v1H33ZM35 38H39v1H35ZM40 38H41v1H40ZM4 39H5v1H4ZM10 39H11v1H10ZM16 39H21v1H16ZM22 39H23v1H22ZM24 39H25v1H24ZM26 39H27v1H26ZM28 39H29v1H28ZM31 39H35v1H31ZM36 39H38v1H36ZM4 40H11v1H4ZM12 40H13v1H12ZM15 40H16v1H15ZM18 40H19v1H18ZM20 40H21v1H20ZM22 40H23v1H22ZM27 40H29v1H27ZM32 40H33v1H32ZM35 40H36v1H35ZM40 40H41v1H40Z"},"chiffre":{"url":"https://gymnase.fredericjaccard.com/ia/reconnaitre_et_tester.html#chiffre","size":45,"path":"M4 4H11v1H4ZM14 4H15v1H14ZM17 4H18v1H17ZM21 4H23v1H21ZM24 4H25v1H24ZM27 4H28v1H27ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM13 5H14v1H13ZM15 5H17v1H15ZM20 5H22v1H20ZM23 5H24v1H23ZM29 5H32v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H15v1H12ZM18 6H19v1H18ZM20 6H21v1H20ZM23 6H26v1H23ZM27 6H29v1H27ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM14 7H16v1H14ZM18 7H19v1H18ZM21 7H22v1H21ZM23 7H24v1H23ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM15 8H18v1H15ZM19 8H20v1H19ZM22 8H25v1H22ZM27 8H28v1H27ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H16v1H12ZM17 9H19v1H17ZM20 9H21v1H20ZM22 9H23v1H22ZM24 9H26v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H15v1H12ZM17 11H20v1H17ZM23 11H24v1H23ZM25 11H26v1H25ZM27 11H29v1H27ZM30 11H33v1H30ZM4 12H5v1H4ZM6 12H11v1H6ZM14 12H17v1H14ZM18 12H19v1H18ZM22 12H23v1H22ZM24 12H25v1H24ZM26 12H27v1H26ZM28 12H33v1H28ZM34 12H39v1H34ZM4 13H6v1H4ZM12 13H14v1H12ZM15 13H16v1H15ZM18 13H22v1H18ZM25 13H26v1H25ZM27 13H28v1H27ZM30 13H31v1H30ZM32 13H33v1H32ZM35 13H36v1H35ZM38 13H40v1H38ZM5 14H6v1H5ZM7 14H8v1H7ZM10 14H12v1H10ZM14 14H17v1H14ZM18 14H19v1H18ZM24 14H26v1H24ZM29 14H41v1H29ZM5 15H6v1H5ZM8 15H10v1H8ZM11 15H13v1H11ZM14 15H17v1H14ZM20 15H21v1H20ZM25 15H29v1H25ZM33 15H34v1H33ZM35 15H37v1H35ZM40 15H41v1H40ZM5 16H8v1H5ZM9 16H15v1H9ZM17 16H19v1H17ZM21 16H23v1H21ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H41v1H36ZM4 17H5v1H4ZM6 17H7v1H6ZM8 17H9v1H8ZM12 17H13v1H12ZM17 17H19v1H17ZM20 17H25v1H20ZM27 17H28v1H27ZM30 17H31v1H30ZM32 17H34v1H32ZM35 17H36v1H35ZM5 18H7v1H5ZM8 18H9v1H8ZM10 18H13v1H10ZM18 18H22v1H18ZM25 18H26v1H25ZM29 18H30v1H29ZM31 18H38v1H31ZM39 18H41v1H39ZM4 19H8v1H4ZM15 19H16v1H15ZM17 19H18v1H17ZM19 19H27v1H19ZM28 19H29v1H28ZM33 19H37v1H33ZM4 20H5v1H4ZM8 20H12v1H8ZM16 20H17v1H16ZM18 20H21v1H18ZM23 20H24v1H23ZM26 20H30v1H26ZM31 20H36v1H31ZM38 20H40v1H38ZM5 21H6v1H5ZM7 21H9v1H7ZM11 21H13v1H11ZM17 21H18v1H17ZM19 21H20v1H19ZM21 21H23v1H21ZM24 21H26v1H24ZM27 21H29v1H27ZM32 21H34v1H32ZM35 21H36v1H35ZM37 21H38v1H37ZM39 21H40v1H39ZM4 22H6v1H4ZM9 22H11v1H9ZM15 22H18v1H15ZM19 22H22v1H19ZM23 22H24v1H23ZM28 22H30v1H28ZM31 22H33v1H31ZM35 22H36v1H35ZM39 22H41v1H39ZM4 23H6v1H4ZM9 23H10v1H9ZM11 23H12v1H11ZM14 23H16v1H14ZM19 23H20v1H19ZM23 23H27v1H23ZM31 23H36v1H31ZM40 23H41v1H40ZM5 24H6v1H5ZM7 24H12v1H7ZM13 24H15v1H13ZM17 24H20v1H17ZM21 24H22v1H21ZM23 24H24v1H23ZM26 24H35v1H26ZM36 24H39v1H36ZM4 25H5v1H4ZM7 25H9v1H7ZM12 25H13v1H12ZM14 25H19v1H14ZM20 25H21v1H20ZM22 25H24v1H22ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM4 26H7v1H4ZM8 26H9v1H8ZM10 26H14v1H10ZM15 26H17v1H15ZM19 26H20v1H19ZM22 26H23v1H22ZM26 26H27v1H26ZM28 26H38v1H28ZM39 26H41v1H39ZM7 27H8v1H7ZM9 27H10v1H9ZM11 27H12v1H11ZM13 27H15v1H13ZM18 27H19v1H18ZM24 27H26v1H24ZM27 27H29v1H27ZM31 27H32v1H31ZM34 27H37v1H34ZM39 27H40v1H39ZM5 28H7v1H5ZM8 28H9v1H8ZM10 28H13v1H10ZM14 28H15v1H14ZM16 28H17v1H16ZM19 28H20v1H19ZM22 28H23v1H22ZM26 28H27v1H26ZM28 28H32v1H28ZM33 28H35v1H33ZM36 28H37v1H36ZM38 28H40v1H38ZM4 29H6v1H4ZM8 29H9v1H8ZM13 29H15v1H13ZM16 29H22v1H16ZM25 29H26v1H25ZM27 29H28v1H27ZM32 29H36v1H32ZM37 29H39v1H37ZM4 30H5v1H4ZM6 30H7v1H6ZM8 30H11v1H8ZM13 30H15v1H13ZM16 30H17v1H16ZM18 30H19v1H18ZM22 30H23v1H22ZM24 30H25v1H24ZM30 30H32v1H30ZM33 30H34v1H33ZM36 30H37v1H36ZM39 30H41v1H39ZM4 31H5v1H4ZM6 31H7v1H6ZM11 31H14v1H11ZM15 31H16v1H15ZM17 31H19v1H17ZM20 31H21v1H20ZM24 31H27v1H24ZM30 31H35v1H30ZM39 31H41v1H39ZM4 32H5v1H4ZM6 32H7v1H6ZM9 32H14v1H9ZM15 32H16v1H15ZM20 32H22v1H20ZM26 32H28v1H26ZM29 32H37v1H29ZM38 32H39v1H38ZM12 33H13v1H12ZM14 33H17v1H14ZM20 33H26v1H20ZM27 33H28v1H27ZM29 33H30v1H29ZM31 33H33v1H31ZM36 33H38v1H36ZM4 34H11v1H4ZM13 34H15v1H13ZM19 34H22v1H19ZM26 34H27v1H26ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H14v1H12ZM15 35H16v1H15ZM18 35H19v1H18ZM20 35H24v1H20ZM25 35H26v1H25ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H40v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H17v1H14ZM20 36H21v1H20ZM26 36H27v1H26ZM28 36H37v1H28ZM38 36H39v1H38ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H16v1H12ZM17 37H20v1H17ZM22 37H28v1H22ZM30 37H35v1H30ZM36 37H37v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H14v1H12ZM17 38H21v1H17ZM22 38H23v1H22ZM25 38H26v1H25ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H38v1H37ZM39 38H41v1H39ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H15v1H13ZM19 39H20v1H19ZM23 39H24v1H23ZM25 39H27v1H25ZM32 39H34v1H32ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H15v1H12ZM16 40H17v1H16ZM19 40H20v1H19ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H27v1H26ZM28 40H31v1H28ZM33 40H34v1H33ZM36 40H37v1H36ZM38 40H41v1H38Z"},"raccourcis":{"url":"https://gymnase.fredericjaccard.com/ia/reconnaitre_et_tester.html#raccourcis","size":45,"path":"M4 4H11v1H4ZM13 4H15v1H13ZM16 4H19v1H16ZM21 4H23v1H21ZM27 4H28v1H27ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM15 5H16v1H15ZM19 5H22v1H19ZM24 5H25v1H24ZM28 5H32v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM15 6H16v1H15ZM19 6H21v1H19ZM23 6H24v1H23ZM25 6H26v1H25ZM27 6H29v1H27ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM19 7H20v1H19ZM21 7H22v1H21ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H19v1H14ZM20 8H26v1H20ZM27 8H28v1H27ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H17v1H12ZM19 9H20v1H19ZM21 9H22v1H21ZM24 9H26v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM16 11H24v1H16ZM25 11H29v1H25ZM30 11H33v1H30ZM4 12H5v1H4ZM6 12H11v1H6ZM15 12H19v1H15ZM20 12H21v1H20ZM24 12H25v1H24ZM26 12H27v1H26ZM29 12H33v1H29ZM34 12H39v1H34ZM4 13H7v1H4ZM11 13H12v1H11ZM13 13H15v1H13ZM16 13H20v1H16ZM21 13H26v1H21ZM27 13H28v1H27ZM30 13H31v1H30ZM32 13H33v1H32ZM35 13H36v1H35ZM38 13H40v1H38ZM8 14H9v1H8ZM10 14H13v1H10ZM14 14H16v1H14ZM17 14H18v1H17ZM19 14H21v1H19ZM24 14H26v1H24ZM29 14H41v1H29ZM6 15H9v1H6ZM11 15H12v1H11ZM13 15H15v1H13ZM17 15H20v1H17ZM25 15H29v1H25ZM33 15H34v1H33ZM35 15H37v1H35ZM40 15H41v1H40ZM4 16H5v1H4ZM8 16H9v1H8ZM10 16H12v1H10ZM13 16H15v1H13ZM16 16H17v1H16ZM18 16H20v1H18ZM21 16H24v1H21ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H41v1H36ZM4 17H7v1H4ZM8 17H9v1H8ZM11 17H13v1H11ZM14 17H18v1H14ZM20 17H21v1H20ZM22 17H26v1H22ZM27 17H28v1H27ZM30 17H31v1H30ZM32 17H34v1H32ZM35 17H36v1H35ZM4 18H5v1H4ZM6 18H7v1H6ZM10 18H13v1H10ZM14 18H21v1H14ZM22 18H23v1H22ZM29 18H30v1H29ZM31 18H38v1H31ZM39 18H41v1H39ZM6 19H9v1H6ZM11 19H16v1H11ZM17 19H18v1H17ZM19 19H21v1H19ZM23 19H27v1H23ZM28 19H29v1H28ZM33 19H37v1H33ZM5 20H12v1H5ZM16 20H17v1H16ZM18 20H20v1H18ZM22 20H24v1H22ZM26 20H30v1H26ZM31 20H36v1H31ZM38 20H40v1H38ZM4 21H5v1H4ZM7 21H8v1H7ZM9 21H10v1H9ZM13 21H14v1H13ZM15 21H22v1H15ZM23 21H26v1H23ZM27 21H29v1H27ZM32 21H34v1H32ZM35 21H36v1H35ZM37 21H38v1H37ZM39 21H40v1H39ZM4 22H5v1H4ZM7 22H9v1H7ZM10 22H11v1H10ZM13 22H15v1H13ZM17 22H19v1H17ZM21 22H22v1H21ZM24 22H25v1H24ZM28 22H30v1H28ZM31 22H33v1H31ZM35 22H36v1H35ZM39 22H41v1H39ZM8 23H9v1H8ZM11 23H13v1H11ZM15 23H17v1H15ZM18 23H19v1H18ZM20 23H21v1H20ZM23 23H24v1H23ZM25 23H27v1H25ZM31 23H36v1H31ZM40 23H41v1H40ZM6 24H7v1H6ZM8 24H9v1H8ZM10 24H11v1H10ZM13 24H15v1H13ZM17 24H19v1H17ZM21 24H22v1H21ZM26 24H35v1H26ZM36 24H39v1H36ZM4 25H8v1H4ZM12 25H14v1H12ZM15 25H16v1H15ZM20 25H24v1H20ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM6 26H7v1H6ZM9 26H11v1H9ZM13 26H14v1H13ZM16 26H17v1H16ZM18 26H20v1H18ZM21 26H22v1H21ZM28 26H38v1H28ZM39 26H41v1H39ZM8 27H10v1H8ZM12 27H13v1H12ZM14 27H16v1H14ZM18 27H19v1H18ZM21 27H23v1H21ZM24 27H29v1H24ZM31 27H32v1H31ZM34 27H37v1H34ZM39 27H40v1H39ZM4 28H5v1H4ZM6 28H7v1H6ZM8 28H11v1H8ZM12 28H13v1H12ZM14 28H16v1H14ZM19 28H21v1H19ZM26 28H27v1H26ZM28 28H32v1H28ZM33 28H35v1H33ZM36 28H37v1H36ZM38 28H40v1H38ZM4 29H5v1H4ZM6 29H7v1H6ZM8 29H9v1H8ZM13 29H14v1H13ZM17 29H18v1H17ZM19 29H20v1H19ZM21 29H26v1H21ZM27 29H28v1H27ZM32 29H36v1H32ZM37 29H39v1H37ZM4 30H5v1H4ZM7 30H9v1H7ZM10 30H11v1H10ZM12 30H15v1H12ZM16 30H17v1H16ZM19 30H21v1H19ZM22 30H23v1H22ZM30 30H32v1H30ZM33 30H34v1H33ZM36 30H37v1H36ZM39 30H41v1H39ZM4 31H5v1H4ZM8 31H9v1H8ZM11 31H12v1H11ZM17 31H20v1H17ZM23 31H24v1H23ZM25 31H27v1H25ZM30 31H35v1H30ZM40 31H41v1H40ZM4 32H5v1H4ZM7 32H12v1H7ZM13 32H14v1H13ZM15 32H16v1H15ZM17 32H22v1H17ZM26 32H28v1H26ZM29 32H37v1H29ZM38 32H40v1H38ZM12 33H13v1H12ZM15 33H17v1H15ZM20 33H21v1H20ZM22 33H25v1H22ZM27 33H28v1H27ZM29 33H30v1H29ZM31 33H33v1H31ZM36 33H38v1H36ZM4 34H11v1H4ZM13 34H21v1H13ZM22 34H23v1H22ZM26 34H27v1H26ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H15v1H12ZM20 35H21v1H20ZM23 35H24v1H23ZM25 35H27v1H25ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H40v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H16v1H14ZM17 36H18v1H17ZM22 36H23v1H22ZM24 36H25v1H24ZM26 36H27v1H26ZM28 36H37v1H28ZM38 36H39v1H38ZM40 36H41v1H40ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM16 37H21v1H16ZM23 37H28v1H23ZM30 37H35v1H30ZM36 37H37v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H16v1H12ZM22 38H23v1H22ZM24 38H26v1H24ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H38v1H37ZM39 38H41v1H39ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H15v1H13ZM18 39H19v1H18ZM20 39H21v1H20ZM24 39H27v1H24ZM32 39H34v1H32ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H14v1H12ZM17 40H19v1H17ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H27v1H26ZM28 40H31v1H28ZM33 40H34v1H33ZM36 40H37v1H36ZM38 40H41v1H38Z"},"biais":{"url":"https://gymnase.fredericjaccard.com/ia/reconnaitre_et_tester.html#biais","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM15 4H16v1H15ZM18 4H19v1H18ZM20 4H23v1H20ZM24 4H25v1H24ZM27 4H28v1H27ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM12 5H13v1H12ZM16 5H17v1H16ZM18 5H19v1H18ZM22 5H26v1H22ZM27 5H28v1H27ZM29 5H30v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM13 6H14v1H13ZM20 6H21v1H20ZM22 6H23v1H22ZM24 6H25v1H24ZM26 6H28v1H26ZM29 6H30v1H29ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM14 7H15v1H14ZM21 7H22v1H21ZM23 7H24v1H23ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM13 8H14v1H13ZM18 8H22v1H18ZM23 8H24v1H23ZM25 8H26v1H25ZM28 8H29v1H28ZM30 8H32v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM15 9H18v1H15ZM19 9H21v1H19ZM23 9H25v1H23ZM26 9H27v1H26ZM28 9H31v1H28ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H15v1H12ZM17 11H18v1H17ZM20 11H25v1H20ZM26 11H27v1H26ZM32 11H33v1H32ZM4 12H5v1H4ZM6 12H8v1H6ZM9 12H12v1H9ZM17 12H18v1H17ZM19 12H21v1H19ZM23 12H26v1H23ZM30 12H31v1H30ZM34 12H35v1H34ZM37 12H38v1H37ZM39 12H41v1H39ZM5 13H7v1H5ZM11 13H12v1H11ZM14 13H16v1H14ZM17 13H18v1H17ZM19 13H22v1H19ZM25 13H26v1H25ZM27 13H28v1H27ZM30 13H31v1H30ZM32 13H33v1H32ZM35 13H36v1H35ZM38 13H40v1H38ZM5 14H7v1H5ZM10 14H12v1H10ZM15 14H16v1H15ZM19 14H20v1H19ZM21 14H23v1H21ZM27 14H30v1H27ZM32 14H33v1H32ZM35 14H36v1H35ZM38 14H39v1H38ZM5 15H6v1H5ZM12 15H13v1H12ZM17 15H18v1H17ZM19 15H20v1H19ZM22 15H24v1H22ZM27 15H28v1H27ZM29 15H30v1H29ZM31 15H35v1H31ZM36 15H39v1H36ZM4 16H6v1H4ZM7 16H8v1H7ZM10 16H14v1H10ZM15 16H16v1H15ZM17 16H18v1H17ZM21 16H23v1H21ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H41v1H36ZM5 17H6v1H5ZM7 17H8v1H7ZM9 17H10v1H9ZM11 17H12v1H11ZM13 17H21v1H13ZM23 17H24v1H23ZM28 17H29v1H28ZM31 17H33v1H31ZM34 17H38v1H34ZM39 17H41v1H39ZM5 18H12v1H5ZM16 18H19v1H16ZM21 18H24v1H21ZM26 18H27v1H26ZM28 18H29v1H28ZM33 18H34v1H33ZM36 18H37v1H36ZM38 18H40v1H38ZM4 19H7v1H4ZM9 19H10v1H9ZM11 19H12v1H11ZM14 19H16v1H14ZM17 19H18v1H17ZM19 19H27v1H19ZM28 19H29v1H28ZM33 19H37v1H33ZM6 20H7v1H6ZM8 20H11v1H8ZM12 20H13v1H12ZM14 20H15v1H14ZM18 20H19v1H18ZM20 20H27v1H20ZM29 20H31v1H29ZM32 20H33v1H32ZM35 20H39v1H35ZM40 20H41v1H40ZM4 21H6v1H4ZM7 21H9v1H7ZM15 21H16v1H15ZM18 21H19v1H18ZM20 21H22v1H20ZM23 21H25v1H23ZM26 21H28v1H26ZM29 21H30v1H29ZM31 21H32v1H31ZM33 21H35v1H33ZM38 21H41v1H38ZM4 22H5v1H4ZM10 22H12v1H10ZM15 22H22v1H15ZM23 22H24v1H23ZM28 22H30v1H28ZM31 22H33v1H31ZM35 22H36v1H35ZM39 22H41v1H39ZM5 23H6v1H5ZM8 23H10v1H8ZM12 23H13v1H12ZM15 23H17v1H15ZM18 23H19v1H18ZM21 23H24v1H21ZM26 23H29v1H26ZM30 23H31v1H30ZM32 23H33v1H32ZM35 23H38v1H35ZM39 23H40v1H39ZM6 24H9v1H6ZM10 24H12v1H10ZM15 24H17v1H15ZM20 24H23v1H20ZM25 24H26v1H25ZM27 24H28v1H27ZM30 24H31v1H30ZM33 24H34v1H33ZM35 24H37v1H35ZM40 24H41v1H40ZM5 25H8v1H5ZM17 25H19v1H17ZM20 25H21v1H20ZM22 25H24v1H22ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM7 26H8v1H7ZM10 26H13v1H10ZM15 26H19v1H15ZM21 26H22v1H21ZM24 26H25v1H24ZM27 26H28v1H27ZM29 26H30v1H29ZM32 26H33v1H32ZM35 26H36v1H35ZM4 27H5v1H4ZM8 27H10v1H8ZM11 27H13v1H11ZM14 27H17v1H14ZM19 27H21v1H19ZM22 27H25v1H22ZM27 27H28v1H27ZM29 27H30v1H29ZM32 27H33v1H32ZM36 27H41v1H36ZM5 28H6v1H5ZM7 28H14v1H7ZM16 28H20v1H16ZM22 28H23v1H22ZM24 28H25v1H24ZM26 28H27v1H26ZM28 28H32v1H28ZM33 28H35v1H33ZM36 28H37v1H36ZM38 28H40v1H38ZM7 29H8v1H7ZM9 29H10v1H9ZM12 29H14v1H12ZM20 29H21v1H20ZM22 29H23v1H22ZM24 29H25v1H24ZM26 29H27v1H26ZM28 29H29v1H28ZM30 29H33v1H30ZM35 29H37v1H35ZM38 29H41v1H38ZM5 30H6v1H5ZM10 30H11v1H10ZM13 30H15v1H13ZM16 30H21v1H16ZM23 30H27v1H23ZM28 30H31v1H28ZM32 30H40v1H32ZM4 31H5v1H4ZM8 31H9v1H8ZM11 31H13v1H11ZM15 31H17v1H15ZM18 31H19v1H18ZM20 31H21v1H20ZM25 31H27v1H25ZM30 31H35v1H30ZM39 31H40v1H39ZM6 32H9v1H6ZM10 32H12v1H10ZM14 32H15v1H14ZM16 32H17v1H16ZM19 32H21v1H19ZM22 32H23v1H22ZM24 32H27v1H24ZM28 32H30v1H28ZM32 32H39v1H32ZM12 33H15v1H12ZM18 33H20v1H18ZM21 33H22v1H21ZM24 33H25v1H24ZM26 33H29v1H26ZM32 33H33v1H32ZM36 33H37v1H36ZM38 33H39v1H38ZM40 33H41v1H40ZM4 34H11v1H4ZM12 34H14v1H12ZM19 34H22v1H19ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H13v1H12ZM15 35H16v1H15ZM17 35H21v1H17ZM23 35H25v1H23ZM26 35H29v1H26ZM30 35H33v1H30ZM36 35H37v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM13 36H15v1H13ZM17 36H18v1H17ZM19 36H20v1H19ZM22 36H24v1H22ZM26 36H27v1H26ZM30 36H31v1H30ZM32 36H38v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H14v1H12ZM15 37H16v1H15ZM19 37H20v1H19ZM22 37H23v1H22ZM24 37H26v1H24ZM27 37H28v1H27ZM30 37H35v1H30ZM36 37H37v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H15v1H12ZM17 38H18v1H17ZM20 38H22v1H20ZM23 38H25v1H23ZM27 38H28v1H27ZM31 38H35v1H31ZM36 38H37v1H36ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H18v1H13ZM20 39H21v1H20ZM22 39H23v1H22ZM24 39H25v1H24ZM28 39H30v1H28ZM31 39H32v1H31ZM33 39H39v1H33ZM4 40H11v1H4ZM12 40H14v1H12ZM16 40H18v1H16ZM19 40H20v1H19ZM21 40H25v1H21ZM26 40H27v1H26ZM28 40H31v1H28ZM33 40H34v1H33ZM36 40H37v1H36ZM38 40H41v1H38Z"},"bilan":{"url":"https://gymnase.fredericjaccard.com/ia/reconnaitre_et_tester.html#bilan","size":45,"path":"M4 4H11v1H4ZM12 4H13v1H12ZM19 4H20v1H19ZM21 4H23v1H21ZM24 4H25v1H24ZM27 4H28v1H27ZM29 4H30v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM12 5H13v1H12ZM15 5H16v1H15ZM18 5H19v1H18ZM22 5H26v1H22ZM27 5H28v1H27ZM29 5H30v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM13 6H14v1H13ZM15 6H17v1H15ZM19 6H20v1H19ZM22 6H23v1H22ZM24 6H25v1H24ZM26 6H28v1H26ZM29 6H30v1H29ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM14 7H16v1H14ZM21 7H22v1H21ZM23 7H24v1H23ZM26 7H27v1H26ZM28 7H32v1H28ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM13 8H14v1H13ZM17 8H22v1H17ZM23 8H24v1H23ZM25 8H26v1H25ZM28 8H29v1H28ZM30 8H32v1H30ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM15 9H17v1H15ZM19 9H21v1H19ZM23 9H25v1H23ZM26 9H27v1H26ZM28 9H31v1H28ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM14 11H15v1H14ZM20 11H25v1H20ZM26 11H27v1H26ZM32 11H33v1H32ZM4 12H5v1H4ZM6 12H8v1H6ZM9 12H12v1H9ZM13 12H15v1H13ZM17 12H18v1H17ZM19 12H21v1H19ZM23 12H26v1H23ZM30 12H31v1H30ZM34 12H35v1H34ZM37 12H38v1H37ZM39 12H41v1H39ZM6 13H7v1H6ZM9 13H10v1H9ZM11 13H12v1H11ZM14 13H22v1H14ZM25 13H26v1H25ZM27 13H28v1H27ZM30 13H31v1H30ZM32 13H33v1H32ZM35 13H36v1H35ZM38 13H40v1H38ZM5 14H6v1H5ZM10 14H11v1H10ZM19 14H20v1H19ZM21 14H23v1H21ZM27 14H30v1H27ZM32 14H33v1H32ZM35 14H36v1H35ZM38 14H39v1H38ZM5 15H7v1H5ZM11 15H13v1H11ZM16 15H18v1H16ZM19 15H20v1H19ZM22 15H24v1H22ZM27 15H28v1H27ZM29 15H30v1H29ZM31 15H35v1H31ZM36 15H39v1H36ZM4 16H8v1H4ZM10 16H11v1H10ZM12 16H14v1H12ZM15 16H16v1H15ZM17 16H18v1H17ZM21 16H23v1H21ZM26 16H27v1H26ZM28 16H32v1H28ZM33 16H35v1H33ZM36 16H41v1H36ZM4 17H6v1H4ZM7 17H10v1H7ZM11 17H12v1H11ZM13 17H17v1H13ZM18 17H21v1H18ZM23 17H24v1H23ZM25 17H26v1H25ZM28 17H29v1H28ZM31 17H33v1H31ZM34 17H38v1H34ZM39 17H41v1H39ZM4 18H5v1H4ZM6 18H9v1H6ZM10 18H12v1H10ZM13 18H14v1H13ZM16 18H17v1H16ZM18 18H19v1H18ZM21 18H24v1H21ZM28 18H29v1H28ZM33 18H34v1H33ZM36 18H37v1H36ZM38 18H40v1H38ZM4 19H5v1H4ZM6 19H7v1H6ZM8 19H10v1H8ZM11 19H12v1H11ZM13 19H14v1H13ZM15 19H16v1H15ZM17 19H18v1H17ZM19 19H26v1H19ZM28 19H29v1H28ZM33 19H37v1H33ZM4 20H5v1H4ZM6 20H11v1H6ZM12 20H13v1H12ZM16 20H18v1H16ZM20 20H27v1H20ZM29 20H31v1H29ZM32 20H33v1H32ZM35 20H39v1H35ZM40 20H41v1H40ZM4 21H5v1H4ZM8 21H9v1H8ZM11 21H12v1H11ZM16 21H17v1H16ZM18 21H19v1H18ZM20 21H22v1H20ZM23 21H25v1H23ZM26 21H28v1H26ZM29 21H30v1H29ZM31 21H32v1H31ZM33 21H35v1H33ZM38 21H41v1H38ZM4 22H5v1H4ZM6 22H8v1H6ZM10 22H12v1H10ZM17 22H22v1H17ZM23 22H24v1H23ZM28 22H30v1H28ZM31 22H33v1H31ZM35 22H36v1H35ZM39 22H41v1H39ZM5 23H6v1H5ZM8 23H10v1H8ZM11 23H13v1H11ZM18 23H19v1H18ZM21 23H24v1H21ZM26 23H29v1H26ZM30 23H31v1H30ZM32 23H33v1H32ZM35 23H38v1H35ZM39 23H40v1H39ZM6 24H9v1H6ZM10 24H12v1H10ZM15 24H17v1H15ZM20 24H23v1H20ZM25 24H26v1H25ZM27 24H28v1H27ZM30 24H31v1H30ZM33 24H34v1H33ZM35 24H37v1H35ZM40 24H41v1H40ZM4 25H9v1H4ZM13 25H14v1H13ZM18 25H19v1H18ZM20 25H21v1H20ZM22 25H24v1H22ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM5 26H6v1H5ZM7 26H13v1H7ZM15 26H17v1H15ZM21 26H22v1H21ZM24 26H25v1H24ZM27 26H28v1H27ZM29 26H30v1H29ZM32 26H33v1H32ZM35 26H36v1H35ZM5 27H6v1H5ZM9 27H10v1H9ZM11 27H13v1H11ZM14 27H17v1H14ZM18 27H21v1H18ZM22 27H25v1H22ZM27 27H28v1H27ZM29 27H30v1H29ZM32 27H33v1H32ZM36 27H41v1H36ZM4 28H5v1H4ZM7 28H8v1H7ZM9 28H12v1H9ZM13 28H15v1H13ZM16 28H18v1H16ZM19 28H20v1H19ZM22 28H23v1H22ZM24 28H25v1H24ZM26 28H27v1H26ZM28 28H32v1H28ZM33 28H35v1H33ZM36 28H37v1H36ZM38 28H40v1H38ZM5 29H7v1H5ZM9 29H10v1H9ZM11 29H15v1H11ZM20 29H21v1H20ZM22 29H23v1H22ZM24 29H25v1H24ZM28 29H29v1H28ZM30 29H33v1H30ZM35 29H37v1H35ZM38 29H41v1H38ZM5 30H8v1H5ZM10 30H11v1H10ZM12 30H21v1H12ZM23 30H27v1H23ZM28 30H31v1H28ZM32 30H40v1H32ZM4 31H5v1H4ZM7 31H9v1H7ZM16 31H17v1H16ZM18 31H19v1H18ZM20 31H21v1H20ZM25 31H27v1H25ZM30 31H35v1H30ZM39 31H40v1H39ZM6 32H9v1H6ZM10 32H12v1H10ZM14 32H15v1H14ZM16 32H17v1H16ZM19 32H21v1H19ZM22 32H23v1H22ZM24 32H27v1H24ZM28 32H30v1H28ZM32 32H39v1H32ZM12 33H13v1H12ZM14 33H15v1H14ZM17 33H20v1H17ZM21 33H22v1H21ZM24 33H29v1H24ZM32 33H33v1H32ZM36 33H37v1H36ZM38 33H39v1H38ZM40 33H41v1H40ZM4 34H11v1H4ZM12 34H13v1H12ZM14 34H15v1H14ZM17 34H18v1H17ZM19 34H22v1H19ZM26 34H27v1H26ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H14v1H12ZM15 35H16v1H15ZM18 35H21v1H18ZM23 35H25v1H23ZM27 35H29v1H27ZM30 35H33v1H30ZM36 35H37v1H36ZM40 35H41v1H40ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM13 36H15v1H13ZM16 36H20v1H16ZM22 36H24v1H22ZM26 36H27v1H26ZM30 36H31v1H30ZM32 36H38v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H15v1H12ZM18 37H20v1H18ZM22 37H23v1H22ZM24 37H26v1H24ZM27 37H28v1H27ZM30 37H35v1H30ZM36 37H37v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H15v1H12ZM16 38H18v1H16ZM20 38H22v1H20ZM23 38H25v1H23ZM27 38H28v1H27ZM31 38H35v1H31ZM36 38H37v1H36ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H18v1H13ZM20 39H21v1H20ZM22 39H23v1H22ZM24 39H25v1H24ZM28 39H30v1H28ZM31 39H32v1H31ZM33 39H39v1H33ZM4 40H11v1H4ZM12 40H14v1H12ZM16 40H18v1H16ZM19 40H20v1H19ZM21 40H25v1H21ZM26 40H27v1H26ZM28 40H31v1H28ZM33 40H34v1H33ZM36 40H37v1H36ZM38 40H41v1H38Z"},"resume":{"url":"https://gymnase.fredericjaccard.com/ia/reconnaitre_et_tester.html#resume","size":45,"path":"M4 4H11v1H4ZM12 4H15v1H12ZM17 4H20v1H17ZM23 4H25v1H23ZM26 4H27v1H26ZM30 4H31v1H30ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H16v1H14ZM17 5H18v1H17ZM19 5H20v1H19ZM21 5H23v1H21ZM24 5H26v1H24ZM29 5H31v1H29ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H15v1H12ZM16 6H18v1H16ZM19 6H22v1H19ZM23 6H27v1H23ZM28 6H32v1H28ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM14 7H15v1H14ZM16 7H19v1H16ZM21 7H23v1H21ZM25 7H27v1H25ZM29 7H31v1H29ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM13 8H15v1H13ZM16 8H18v1H16ZM19 8H20v1H19ZM22 8H23v1H22ZM25 8H27v1H25ZM29 8H31v1H29ZM32 8H33v1H32ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H14v1H12ZM15 9H16v1H15ZM18 9H20v1H18ZM21 9H23v1H21ZM24 9H25v1H24ZM26 9H27v1H26ZM28 9H29v1H28ZM30 9H31v1H30ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM13 11H14v1H13ZM16 11H17v1H16ZM19 11H20v1H19ZM21 11H22v1H21ZM23 11H24v1H23ZM26 11H28v1H26ZM30 11H31v1H30ZM32 11H33v1H32ZM4 12H5v1H4ZM6 12H7v1H6ZM10 12H12v1H10ZM18 12H20v1H18ZM21 12H22v1H21ZM23 12H25v1H23ZM27 12H28v1H27ZM31 12H32v1H31ZM35 12H36v1H35ZM38 12H39v1H38ZM40 12H41v1H40ZM5 13H8v1H5ZM9 13H10v1H9ZM11 13H14v1H11ZM16 13H19v1H16ZM21 13H22v1H21ZM24 13H25v1H24ZM26 13H29v1H26ZM30 13H33v1H30ZM34 13H36v1H34ZM37 13H41v1H37ZM5 14H6v1H5ZM8 14H11v1H8ZM13 14H18v1H13ZM19 14H20v1H19ZM21 14H22v1H21ZM24 14H28v1H24ZM31 14H32v1H31ZM34 14H35v1H34ZM37 14H38v1H37ZM40 14H41v1H40ZM4 15H8v1H4ZM9 15H10v1H9ZM12 15H14v1H12ZM15 15H16v1H15ZM18 15H19v1H18ZM22 15H25v1H22ZM26 15H28v1H26ZM31 15H32v1H31ZM33 15H38v1H33ZM4 16H5v1H4ZM6 16H8v1H6ZM9 16H11v1H9ZM12 16H13v1H12ZM14 16H15v1H14ZM16 16H17v1H16ZM18 16H21v1H18ZM22 16H23v1H22ZM24 16H25v1H24ZM27 16H29v1H27ZM31 16H33v1H31ZM34 16H36v1H34ZM37 16H38v1H37ZM40 16H41v1H40ZM11 17H12v1H11ZM16 17H17v1H16ZM19 17H21v1H19ZM23 17H25v1H23ZM27 17H29v1H27ZM30 17H36v1H30ZM37 17H38v1H37ZM40 17H41v1H40ZM4 18H5v1H4ZM6 18H13v1H6ZM14 18H16v1H14ZM19 18H20v1H19ZM21 18H25v1H21ZM26 18H28v1H26ZM30 18H32v1H30ZM34 18H35v1H34ZM37 18H39v1H37ZM40 18H41v1H40ZM5 19H10v1H5ZM14 19H15v1H14ZM16 19H17v1H16ZM18 19H19v1H18ZM20 19H21v1H20ZM22 19H25v1H22ZM26 19H27v1H26ZM31 19H32v1H31ZM33 19H34v1H33ZM35 19H38v1H35ZM40 19H41v1H40ZM5 20H6v1H5ZM7 20H8v1H7ZM9 20H11v1H9ZM12 20H14v1H12ZM18 20H23v1H18ZM28 20H29v1H28ZM30 20H32v1H30ZM34 20H35v1H34ZM36 20H37v1H36ZM4 21H5v1H4ZM11 21H12v1H11ZM15 21H16v1H15ZM20 21H23v1H20ZM26 21H28v1H26ZM31 21H36v1H31ZM39 21H41v1H39ZM6 22H11v1H6ZM12 22H13v1H12ZM14 22H19v1H14ZM20 22H21v1H20ZM23 22H24v1H23ZM26 22H29v1H26ZM30 22H32v1H30ZM33 22H34v1H33ZM36 22H37v1H36ZM38 22H39v1H38ZM40 22H41v1H40ZM4 23H5v1H4ZM6 23H7v1H6ZM9 23H10v1H9ZM11 23H14v1H11ZM18 23H21v1H18ZM22 23H23v1H22ZM26 23H27v1H26ZM28 23H29v1H28ZM32 23H34v1H32ZM35 23H36v1H35ZM37 23H38v1H37ZM7 24H12v1H7ZM14 24H15v1H14ZM16 24H19v1H16ZM20 24H21v1H20ZM23 24H25v1H23ZM28 24H29v1H28ZM31 24H32v1H31ZM34 24H36v1H34ZM37 24H38v1H37ZM39 24H40v1H39ZM5 25H8v1H5ZM9 25H10v1H9ZM12 25H14v1H12ZM16 25H17v1H16ZM19 25H22v1H19ZM23 25H24v1H23ZM27 25H30v1H27ZM31 25H33v1H31ZM34 25H35v1H34ZM40 25H41v1H40ZM4 26H6v1H4ZM8 26H11v1H8ZM14 26H15v1H14ZM17 26H18v1H17ZM19 26H21v1H19ZM23 26H26v1H23ZM27 26H29v1H27ZM31 26H32v1H31ZM34 26H35v1H34ZM37 26H39v1H37ZM40 26H41v1H40ZM5 27H6v1H5ZM7 27H10v1H7ZM12 27H13v1H12ZM17 27H20v1H17ZM21 27H22v1H21ZM24 27H25v1H24ZM26 27H28v1H26ZM35 27H38v1H35ZM39 27H41v1H39ZM5 28H6v1H5ZM7 28H8v1H7ZM10 28H11v1H10ZM13 28H14v1H13ZM18 28H20v1H18ZM21 28H22v1H21ZM23 28H25v1H23ZM27 28H29v1H27ZM31 28H33v1H31ZM34 28H36v1H34ZM7 29H10v1H7ZM13 29H14v1H13ZM16 29H18v1H16ZM21 29H22v1H21ZM24 29H25v1H24ZM27 29H29v1H27ZM31 29H34v1H31ZM35 29H36v1H35ZM38 29H39v1H38ZM40 29H41v1H40ZM4 30H6v1H4ZM7 30H8v1H7ZM10 30H11v1H10ZM12 30H13v1H12ZM14 30H16v1H14ZM17 30H20v1H17ZM21 30H23v1H21ZM24 30H25v1H24ZM26 30H28v1H26ZM29 30H30v1H29ZM31 30H33v1H31ZM35 30H36v1H35ZM38 30H39v1H38ZM40 30H41v1H40ZM7 31H8v1H7ZM9 31H10v1H9ZM11 31H13v1H11ZM14 31H15v1H14ZM17 31H19v1H17ZM22 31H25v1H22ZM26 31H27v1H26ZM28 31H29v1H28ZM30 31H31v1H30ZM32 31H34v1H32ZM37 31H38v1H37ZM4 32H6v1H4ZM7 32H8v1H7ZM9 32H11v1H9ZM12 32H13v1H12ZM15 32H16v1H15ZM19 32H20v1H19ZM24 32H25v1H24ZM31 32H37v1H31ZM39 32H40v1H39ZM12 33H13v1H12ZM14 33H15v1H14ZM17 33H21v1H17ZM23 33H26v1H23ZM27 33H30v1H27ZM32 33H33v1H32ZM36 33H37v1H36ZM40 33H41v1H40ZM4 34H11v1H4ZM12 34H14v1H12ZM17 34H18v1H17ZM19 34H20v1H19ZM21 34H26v1H21ZM27 34H28v1H27ZM29 34H31v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM40 34H41v1H40ZM4 35H5v1H4ZM10 35H11v1H10ZM13 35H15v1H13ZM16 35H17v1H16ZM18 35H21v1H18ZM22 35H24v1H22ZM26 35H27v1H26ZM28 35H29v1H28ZM31 35H33v1H31ZM36 35H37v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM13 36H14v1H13ZM15 36H17v1H15ZM20 36H25v1H20ZM27 36H29v1H27ZM31 36H37v1H31ZM39 36H41v1H39ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM13 37H14v1H13ZM16 37H19v1H16ZM20 37H21v1H20ZM22 37H23v1H22ZM27 37H29v1H27ZM30 37H31v1H30ZM32 37H34v1H32ZM36 37H38v1H36ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM14 38H17v1H14ZM20 38H24v1H20ZM25 38H30v1H25ZM33 38H34v1H33ZM35 38H39v1H35ZM40 38H41v1H40ZM4 39H5v1H4ZM10 39H11v1H10ZM15 39H16v1H15ZM17 39H21v1H17ZM22 39H23v1H22ZM24 39H25v1H24ZM26 39H27v1H26ZM28 39H29v1H28ZM31 39H35v1H31ZM36 39H38v1H36ZM4 40H11v1H4ZM12 40H13v1H12ZM18 40H19v1H18ZM20 40H21v1H20ZM22 40H24v1H22ZM27 40H29v1H27ZM32 40H33v1H32ZM35 40H36v1H35ZM40 40H41v1H40Z"}};
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[0])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[1])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[2]:T().phrases[3])}
+}
+
+const head=(label,title,desc='')=>tag(label)+`<h2>${title}</h2>${desc?`<p>${desc}</p>`:''}`;
+const help=(key,name,value)=>`<details data-help="${key}" ${s.open[key]?'open':''}><summary>${icon('light')}${name}</summary><div class="info">${value}</div></details>`;
+const hint=(k,v)=>help(k,T().phrases[4],v);
+function ask(num,question,options,answer,ok,why){
+ const val=s.answers[num];
+ return `<div class="ask"><h3>${question}</h3><div class="answers">${options.map((opt,j)=>pick('answer-'+num+'-'+j,opt,val===j)).join('')}</div>
+ ${val==null?'':msg(val===answer?ok:why,val===answer)}</div>`;
+}
+
+// Raw ink is a binary 32 × 32 bitmap. The network sees 64 fractions, in row order.
+const emptyPad=()=>Array(1024).fill(0);
+function stroke(ink,x0,y0,x1,y1,r=2.55,bit=1){
+ const dx=x1-x0,dy=y1-y0,sq=dx*dx+dy*dy;
+ for(let y=Math.max(0,Math.floor(Math.min(y0,y1)-r));y<=Math.min(31,Math.ceil(Math.max(y0,y1)+r));y++)
+  for(let x=Math.max(0,Math.floor(Math.min(x0,x1)-r));x<=Math.min(31,Math.ceil(Math.max(x0,x1)+r));x++){
+   const a=sq?Math.max(0,Math.min(1,((x-x0)*dx+(y-y0)*dy)/sq)):0;
+   if((x-x0-a*dx)**2+(y-y0-a*dy)**2<=r*r)ink[32*y+x]=bit;
+  }
+ return ink;
+}
+function seven(){
+ const ink=emptyPad();
+ stroke(ink,6,3,25,3,2.8);
+ return stroke(ink,25,3,11,28,2.8);
+}
+function extent(ink){
+ let x0=32,x1=-1,y0=32,y1=-1;
+ ink.forEach((bit,i)=>{if(bit){const x=i%32,y=i>>5;x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}});
+ return x1<0?null:{x0,y0,w:x1-x0+1,h:y1-y0+1}
+}
+function addBar(ink){
+ const box=extent(ink),out=ink.slice();
+ if(box){
+  const {x0,y0,w,h}=box,cy=y0+Math.round(h*.56);
+  stroke(out,x0+Math.round(w*.16),cy,x0+Math.round(w*.75),cy,1.65);
+ }
+ return out;
+}
+function prepare(ink){
+ const box=extent(ink);
+ if(!box)return null;
+ const {x0,y0,w,h}=box,scale=Math.min(24/w,32/h);
+ const width=Math.max(1,Math.round(scale*w)),height=Math.max(1,Math.round(scale*h));
+ const left=Math.floor((32-width)/2),top=Math.floor((32-height)/2);
+ const counts=Array(64).fill(0);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+  const sy=y0+Math.floor((y+.5)*h/height),sx=x0+Math.floor((x+.5)*w/width);
+  counts[((top+y)>>2)*8+((left+x)>>2)]+=ink[sy*32+sx];
+ }
+ return {counts,input:counts.map(a=>a/16),width,height}
+}
+const dot=(u,v)=>u.reduce((sum,x,i)=>sum+x*v[i],0);
+function infer(input){
+ const {w,b,v,c}=NET;
+ const pre=w.map((row,j)=>dot(input,row)+b[j]);
+ const hidden=pre.map(x=>Math.max(0,x));
+ const logits=v.map((row,j)=>dot(hidden,row)+c[j]);
+ const max=Math.max(...logits),e=logits.map(x=>Math.exp(x-max)),sum=e.reduce((x,y)=>x+y,0);
+ return {pre,hidden,logits,scores:e.map(a=>a/sum),winner:logits.indexOf(max)}
+}
+function readInk(ink){
+ const prep=prepare(ink);
+ return prep&&{...prep,...infer(prep.input)}
+}
+function changed(a,b){return a&&b?a.counts.map((n,i)=>n!==b.counts[i]?i:-1).filter(i=>i>=0):[]}
+function hiddenCode(input,unit,en){
+ const name='pixels',coeff=en?'weights':'poids',offset=en?'bias':'biais',z=en?'total':'somme';
+ const data=arr=>'[\n'+Array.from({length:8},(_,k)=>'    '+arr.slice(k*8,k*8+8).join(', ')).join(',\n')+'\n]';
+ return `# ${en?'One hidden neuron':'Un neurone caché'} · ${unit+1}
+${name} = ${data(input)}
+${coeff} = ${data(NET.w[unit])}
+${offset} = ${NET.b[unit]}
+
+${z} = 0
+for i in range(64):
+    ${z} += ${name}[i] * ${coeff}[i]
+${z} += ${offset}
+print(${z})
+print(max(0, ${z}))`
+}
+// Two binary features are supplied. No image recognition is performed here.
+// 0 = drooping ears / garden / dog. 1 = pointed ears / sofa / cat.
+const examplesPets=aug=>aug?[[0,0,0],[1,1,1],[0,1,0],[1,0,1]]:[[0,0,0],[1,1,1]];
+function fitRule(aug){
+ const rows=examplesPets(aug),hits=[0,1].map(j=>rows.filter(row=>row[j]===row[2]).length);
+ return {hits,feature:hits[0]>hits[1]?0:1}
+}
+function classify(ears,bg,aug){return [ears,bg][fitRule(aug).feature]}
+const testPets=[[0,0],[0,1],[1,0],[1,1]];
+function testCount(aug){return testPets.filter(([ear,bg])=>ear===classify(ear,bg,aug)).length}
+function rates(kind=0){
+ const a=kind===2?50:90,b=100-a,rightA=a*.9,rightB=kind===1?7:b*.6;
+ const first=Math.round(100*rightA/a),second=Math.round(100*rightB/b);
+ return {a,b,rightA,rightB,first,second,total:rightA+rightB,gap:first-second}
+}
+
+function scene(animal, background, variant) {
+ const ink='#20241F', grey='#6E726B', paper='#FBFAF6', sand='#FDEBD8',
+       green='#155E4C', mint='#E3F0EA', orange='#D96A08', red='#C84B31';
+ const path=(d,fill='none',stroke='none',width=3)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+ const dot=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
+ const mirror=s=>`<g transform="translate(300 0) scale(-1 1)">${s}</g>`;
+ const both=s=>s+mirror(s);
+
+ // Le décor ne dépend ni de l’espèce ni de l’individu.
+ const decor=background===0?`
+  <rect width="300" height="200" fill="${mint}"/>
+  ${path('M-7 56Q-1 37 16 43C19 20 54 16 60 39Q78 35 80 47Q94 45 97 56Z',paper)}
+  <g transform="translate(253 38)">
+   ${dot(0,0,20,orange)}
+   ${path('M0 -27v-6M0 27v6M27 0h6M-27 0h-6M19 19l5 5M-19 -19l-5 -5M19 -19l5 -5M-19 19l-5 5','none',orange,3.5)}
+  </g>
+  <g fill="${green}">
+   <path opacity=".23" d="M0 90Q21 62 42 86Q70 63 95 88Q166 50 211 98Q237 70 259 92Q279 65 300 77V150H0Z"/>
+   <path d="M0 110H300V200H0Z"/>
+   <path fill="${mint}" opacity=".59" d="M0 110H300V200H0Z"/>
+  </g>
+  <g fill="${paper}" stroke="#D8D5CB" stroke-width="1.7">
+   <path d="M-3 99H303V110H-3ZM-3 121H303V132H-3Z"/>
+   ${Array.from({length:10},(_,i)=>`<path transform="translate(${30*i} 0)" d="M5 143V90l10 -10 10 10v53Z"/>`).join('')}
+  </g>
+  <path d="M0 120Q62 152 148 137T300 125V200H0Z" fill="${mint}"/>
+  <g fill="${green}">
+   <path opacity=".38" d="M0 120Q62 152 148 137T300 125V200H0Z"/>
+   <path d="M0 155V88Q20 98 20 127Q28 104 43 102Q45 121 30 138Q47 124 67 132Q53 155 0 155ZM300 159Q260 158 252 141Q266 136 281 145Q263 129 265 112Q282 116 288 137Q286 116 300 103Z"/>
+  </g>
+  ${path('M43 186l-6 -7m6 7 3 -10m-3 10 9 -6M259 172l-5 -6m5 6 6 -8M78 158l-4 -6m4 6 6 -5M219 192l4 -5','none',green,3)}
+  ${[[19,161],[71,187],[283,180]].map(([x,y])=>`<path d="M${x-5} ${y}h10m-5 -5v10" stroke="${paper}" stroke-width="8"/>`+dot(x,y,3.5,orange)).join('')}`:`
+  <rect width="300" height="200" fill="${sand}"/>
+  <rect y="182" width="300" height="18" fill="#D8D5CB"/>
+  <rect x="25" y="12" width="57" height="42" rx="2" fill="${paper}" stroke="${grey}" stroke-width="3"/>
+  ${dot(63,26,6,orange)}
+  ${path('M31 44Q42 23 58 39Q67 31 76 37V48H31Z',green)}
+  ${path('M248 0V24','none',grey,3)}
+  ${dot(248,46,8,paper)}
+  ${path('M225 44Q227 22 248 22T271 44Z',green)}
+  ${path('M22 175H278L272 197H262L260 185H40L38 197H28Z',ink)}
+  <g stroke="${red}" stroke-width="3" fill="${orange}">
+   <rect x="13" y="70" width="274" height="114" rx="17"/>
+   <path d="M18 162H282V189H18Z" fill="${red}"/>
+   <rect x="11" y="140" width="278" height="37" rx="14" fill="${sand}" fill-opacity=".39"/>
+   ${both(`<g transform="rotate(-13 60 113)">
+    <path d="M32 83Q59 89 87 83Q82 112 87 141Q59 135 32 141Q38 111 32 83Z" fill="${mint}" stroke="${green}"/>
+    <path d="M45 88q4 24 0 48M52 89q4 24 0 46" fill="none" stroke="${green}" stroke-width="3"/>
+   </g>
+   <rect x="-2" y="116" width="38" height="73" rx="14"/>
+   <path d="M4 132Q4 122 17 122H21" fill="none" stroke="${sand}"/>`)}
+  </g>`;
+
+ const cat=animal===1, i=variant;
+ const coat=[orange,paper,grey,sand][i], ear=[red,grey,ink,orange][i];
+ const collar=[green,orange,red,green][i];
+ const tail=cat?'M185 170C253 181 249 130 234 115Q222 101 235 92':
+                'M181 166Q218 173 231 134';
+ const tailTip=cat?'M230 109Q224 99 235 92':'M222 151Q228 144 231 134';
+ const tailShape=path(tail,'none',ink,21)+path(tail,'none',coat,15)+path(tailTip,'none',ear,15);
+ const body=`
+  ${i%2?mirror(tailShape):tailShape}
+  <g transform="translate(150 0) scale(${cat ? .89 : 1.04} 1) translate(-150 0)">
+   ${path('M126 90Q114 110 112 136C91 145 94 174 107 177Q150 182 193 177C206 174 209 145 188 136Q186 110 174 90Z',coat,ink)}
+   ${path('M126 108Q150 115 174 108Q173 136 150 153Q127 136 126 108Z',i===1?sand:paper)}
+   ${both(path('M119 127L121 162C109 165 111 181 119 182H137Q146 182 144 171L141 141',coat,ink)+
+          path('M117 165Q124 160 138 164Q144 166 143 177Q143 181 137 181H119Q111 178 117 165',paper)+
+          path('M121 181v-6m8 6v-6M112 136q8 2 9 12','none',ink,2.4))}
+  </g>
+  ${path('M121 97V111Q150 122 179 111V97Z',collar,ink)}
+  <circle cx="150" cy="119" r="6.5" fill="${sand}" stroke="${ink}" stroke-width="2.5"/>`;
+
+ const head=cat?'M102 61L103 16Q104 10 109 14L132 34Q150 29 168 34L191 14Q196 10 197 16L198 61C214 93 185 107 150 107S86 93 102 61Z':
+                'M101 70C101 41 119 24 150 24S199 41 199 70C203 94 182 108 150 108S97 94 101 70Z';
+ const marks=[
+  path(cat?'M149 33Q148 53 135 79H165Q152 53 151 33Z':'M144 25Q151 49 132 74H168Q149 49 156 25Z',cat?paper:sand),
+  path('M109 55C111 37 136 35 141 53S137 84 124 83Q103 79 109 55',grey),
+  both(path('M134 36Q139 36 140 49Q132 44 131 39ZM107 73l13 4 -15 4ZM109 85l14 1 -10 5Z',ink))+
+    path('M145 34Q150 32 155 34L150 52Z',ink),
+  path('M157 46C159 32 181 34 188 55Q195 80 176 82C155 84 161 67 157 46Z',orange)+dot(123,49,10,ink)
+ ];
+ const ears=cat?both(path('M109 24L126 39L108 52Z',ear)):
+   both(path('M120 38C113 22 89 33 83 52S70 94 89 96C108 99 101 62 115 53',ear,ink));
+ const eyes=both((i===2||i===1?dot(129,65,8.2,paper):'')+dot(129,65,6.3,ink))+dot(127,63,2,paper)+dot(169,63,2,paper);
+ const muzzle=cat?
+   path('M128 87C128 73 143 71 150 77C157 71 172 73 172 87Q171 99 150 99T128 87Z',i===1?sand:paper)+
+   path('M150 82v4q-8 9 -15 1m15 -1q8 9 15 1','none',ink,3)+
+   path('M143 78Q150 76 157 78Q155 85 150 85T143 78Z',ink)+
+   both(path('M121 83L78 76M120 89L77 94M124 94L92 106','none',ink,2.7)):
+   path('M123 89C123 73 135 71 150 71S177 73 177 89Q176 106 150 106T123 89Z',paper)+
+   path('M141 93C140 117 160 117 159 93L150 89Z',red,ink,2.5)+
+   path('M150 84v5q-10 10 -17 1m17 -1q10 10 17 1','none',ink,3)+
+   path('M138 79C137 71 163 71 162 79Q161 85 150 88Q139 85 138 79Z',ink);
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">
+  <g>${decor}</g>
+  <g>
+   <ellipse cx="150" cy="179" rx="79" ry="10" fill="${ink}" opacity=".17"/>
+   ${body}
+   <g transform="rotate(${[-4,4,0,-7][i]} 150 90)">
+    ${path(head,coat,ink)}${marks[i]}${ears}${eyes}${muzzle}
+   </g>
+  </g>
+ </svg>`;
+}
+
+const stages=()=>T().stages[section-1];
+function limit(){
+ if(section===1)return !prepare(s.a)||s.guess==null?0:!prepare(s.b)||s.a.every((v,i)=>v===s.b[i])?1:2;
+ if(section===2)return s.answers[3]!==2?0:s.seen.every(Boolean)&&s.answers[4]===1?2:1;
+ if(section===3)return s.answers[6]==null?0:solved()?2:1;
+ return 0
+}
+function heading(){
+ const i=s.stage[section];
+ return `<div class="tpHead"><div class="taskTabs">${stages().map((v,j)=>btn('stage-'+j,`<span>${j+1}</span>${v}`,i===j?'selected':'','','aria-pressed="'+(i===j)+'" '+(j>limit()?'disabled':''))).join('')}</div>
+ ${btn('reset',T().phrases[5],'plain','reset')}</div>`
+}
+const choose=(a,labels,value)=>`<div class="answers">${labels.map((v,i)=>pick(a+'-'+i,v,i===value)).join('')}</div>`;
+const panel=(left,right,style='')=>`<div class="sides ${style}"><section>${left}</section><section>${right}</section></div>`;
+const pc=x=>fmt(x)+(lang==='fr'?' %':'%');
+const num=(x,p=4)=>fmt(+x.toFixed(p));
+const score=x=>x<.0001?'&lt; '+pc(.01):x>.9999?'&gt; '+pc(99.99):pc(+(100*x).toFixed(2));
+const below=txt=>`<div class="lower">${txt}</div>`;
+function warmup(){
+ const postal=`<div class="postal">
+ <div class="mail"><div class="mailTop"><div class="address"><i></i><i></i><i></i></div><span class="stamp" aria-hidden="true"><b>✚</b></span></div>
+ <div class="address2"><i></i><i></i></div>
+ <div class="zipline" role="img" aria-label="1 0 7 3"><b>1</b><b>0</b><b class="source7">${rawSeven(false)}</b><b>3</b></div>
+ <div class="postmark" aria-hidden="true"></div></div>
+ <div class="mailRead"><span>${T().phrases[6]}</span>${icon('next',23)}${mini(readInk(seven()))}${icon('next',23)}<strong>?</strong></div></div>`;
+ const q=ask(0,T().phrases[7],
+ [T().phrases[8],T().phrases[9],T().phrases[10]],1,
+ T().phrases[11],
+ T().phrases[12]);
+ return panel(head(T().phrases[13],T().phrases[14],
+ T().phrases[15])+
+ q+(s.answers[0]===1?ask(1,T().phrases[16],
+ [T().phrases[17],T().phrases[18],T().phrases[19]],0,
+ T().phrases[20],
+ T().phrases[21]):''),postal,'opening')+
+ help('warm',T().phrases[22],T().phrases[23])
+}
+function rawSeven(bar){
+ return `<svg viewBox="0 0 50 60" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10L41 8Q26 28 17 51${bar?'M12 30L36 29':''}"/></svg>`
+}
+
+function mini(r,diff=[],focus=null){
+ if(!r)return '<div class="emptyGrid">?</div>';
+ const label=T().phrases[24];
+ return `<svg viewBox="0 0 240 240" role="img" class="mini" aria-label="${label} · ${r.counts.join(', ')}">
+ <rect width="240" height="240" rx="10" fill="var(--card)"/>
+ ${r.input.map((v,i)=>`<g transform="translate(${30*(i%8)} ${30*(i>>3)})"><rect x="1" y="1" width="28" height="28" rx="3" fill="var(--primary)" fill-opacity="${.04+.96*v}"/>
+ ${focus!==null?`<text x="15" y="20" style="fill:var(--${v>.55?'bg':'ink'});font-size:14px">${r.counts[i]}</text>`:''}
+ ${diff.includes(i)||i===focus?' <rect x="2" y="2" width="26" height="26" rx="2" fill="none" stroke="var(--accent)" stroke-width="3"/><path d="M2 2h9l-9 9z" fill="var(--accent)"/>':''}</g>`).join('')}</svg>`;
+}
+function pad(copy){
+ const label=copy?T().phrases[25]:T().phrases[26];
+ const ink=copy?s.b:s.a;
+ return `<div class="padArea"><div class="padTop"><strong>${label}</strong><div>${pick('brush-1',T().phrases[27],s.brush===1)}${pick('brush-0',T().phrases[28],s.brush===0)}</div></div>
+ <canvas id="ink" width="384" height="384" tabindex="0" aria-label="${label} · ${T().phrases[29]}"></canvas>
+ <div class="editTools">${copy?btn('bar',T().phrases[30],'primary','plus',addBar(ink).some((v,i)=>v!==ink[i])?'':'disabled'):btn('preset',T().phrases[31],'outline','reset')}
+ ${btn('undo',T().phrases[32],'plain','back',s.previous[+copy]?'':'disabled')}
+ ${copy?btn('clone',T().phrases[33],'plain','reset'):btn('empty',T().phrases[34],'plain','')}</div></div>`
+}
+function decision(r){
+ return r?`<div class="reading"><strong>${r.winner}</strong><span>${T().phrases[35]}<b>${score(r.scores[r.winner])}</b></span></div>`:'';
+}
+function evidence(a,b){
+ const diff=changed(a,b);
+ return `<div class="twins"><div><b>A</b>${mini(a)}${decision(a)}</div>
+ <div><b>B</b>${mini(b,diff)}${decision(b)}</div></div>`
+}
+function drawStep(){
+ const a=readInk(s.a);
+ return panel(pad(false),head(T().phrases[36],T().phrases[37],
+ T().phrases[38])+
+ (a?`<div class="oneRead">${mini(a)}<div><small>${T().phrases[39]}</small>${decision(a)}</div></div>
+ <h3>${T().phrases[40]}</h3>
+ ${choose('guess',[T().phrases[41],T().phrases[42],T().phrases[43]],s.guess)}
+ ${s.guess===null?'':`<p class="fine">${T().phrases[44]}</p>`}`:
+ msg(T().phrases[45],false)),'drawLayout')+
+ help('m1keys',T().phrases[46],T().phrases[47])
+}
+function compareStep(){
+ const a=readInk(s.a),b=readInk(s.b),diff=changed(a,b),same=b&&a.winner===b.winner;
+ const edited=s.a.some((n,i)=>s.b[i]!==n);
+ const report=!b?msg(T().phrases[48],false):!edited?'':
+ `<p class="pixelCount">${T().phrases[49]} · <b>${diff.length} / 64</b></p>
+ <p class="fine">${diff.length?(same?T().phrases[50]:T().phrases[51]):T().phrases[52]}</p>`;
+ return panel(pad(true),head(T().phrases[53],T().phrases[54],
+ T().phrases[55])+
+ evidence(a,b)+report,'drawLayout')+
+ help('m1prep',T().phrases[56],
+ T().phrases[57])
+}
+function ranking(a,b){
+ return `<div class="rank"><div class="rankHead"><span>${T().phrases[58]}</span><b>A</b><b>B</b></div>
+ ${a.scores.map((v,i)=>`<div><span>${i}</span>${[a,b].map(r=>`<div class="track ${i===r.winner?'best':''}"><i style="width:${100*r.scores[i]}%"></i><b>${i===r.winner?'✓ ':''}${score(r.scores[i])}</b></div>`).join('')}</div>`).join('')}</div>`
+}
+function selectIdx(id,label,n,sel){
+ return `<label>${label}<select id="${id}">${Array.from({length:n},(_,i)=>`<option value="${i}" ${i===sel?'selected':''}>${i+1}</option>`).join('')}</select></label>`;
+}
+function inspectUnit(a,b){
+ const r=s.source?b:a,u=s.unit,i=s.pixel,w=NET.w[u][i];
+ return `<div class="inspector"><div>${mini(r,[],i)}
+ <p class="fine">${T().phrases[59]}</p></div><div>
+ <div class="selectors">${selectIdx('neuron',T().phrases[60],32,u)}${selectIdx('row',T().phrases[61],8,i>>3)}${selectIdx('column',T().phrases[62],8,i%8)}</div>
+ <p><b>${T().phrases[63]} ${i+1}</b> · ${r.counts[i]} ÷ 16 = ${fmt(r.input[i])}</p>
+ <p>${T().phrases[64]} · ${fmt(r.input[i])} × (${num(w)}) ≈ <b>${num(r.input[i]*w)}</b></p>
+ <p>${T().phrases[65]}</p>
+ <div class="formula">${num(r.pre[u]-NET.b[u])} + (${num(NET.b[u])}) ≈ <b>${num(r.pre[u])}</b><br>ReLU · max(0, ${num(r.pre[u])}) ≈ <b>${num(r.hidden[u])}</b></div>
+ <p class="fine">${T().phrases[66]}</p></div></div>`
+}
+function explainNetwork(a,b){
+ const r=s.source?b:a;
+ const view=s.depth===0?`<div class="chain"><b>64<br><small>${T().phrases[67]}</small></b>${icon('next')}<b>32<br><small>${T().phrases[68]}</small></b>${icon('next')}<b>10<br><small>${T().phrases[69]}</small></b></div>
+ <p>${T().phrases[70]}</p>`:
+ `<div class="selectInk">${choose('source',['A','B'],s.source)}${s.depth===2?selectIdx('neuron',T().phrases[71],32,s.unit):''}</div>`+
+ (s.depth===1?inspectUnit(a,b):`<p>${T().phrases[72]}</p>
+ <div class="actions">${btn('copy',T().phrases[73],'outline','copy')}</div><pre id="python">${esc(hiddenCode(r.input,s.unit,lang==='en'))}</pre>`);
+ return `<div class="deepNet"><div><h3>${T().phrases[74]}</h3>${choose('depth',[T().phrases[75],T().phrases[76],'Python'],s.depth)}</div>${view}</div>`
+}
+function calculationStep(){
+ const a=readInk(s.a),b=readInk(s.b);
+ return panel(head(T().phrases[77],T().phrases[78],
+ T().phrases[79])+
+ evidence(a,b)+ask(2,T().phrases[80],
+ [T().phrases[81],T().phrases[82],T().phrases[83]],2,
+ T().phrases[84],
+ T().phrases[85]),
+ ranking(a,b),'scoreLayout')+explainNetwork(a,b)
+}
+function digitLab(){
+ return heading()+[drawStep,compareStep,calculationStep][s.stage[1]]()+
+ (s.stage[1]===2?help('m1investigate',T().phrases[86],T().phrases[87]):'')+
+ help('m1origin',T().phrases[88],
+ `<p>${T().phrases[89]}</p>
+ <p>E. Alpaydin &amp; C. Kaynak (1998) · <a href="https://doi.org/10.24432/C50P49">Optical Recognition of Handwritten Digits</a> · UCI · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>`)
+}
+
+const animals=()=>[T().phrases[90],T().phrases[91]];
+const settings=()=>[T().phrases[92],T().phrases[93]];
+const rules=()=>[T().phrases[94],T().phrases[95]];
+function card(ear,bg,variant,show=false,aug=false){
+ const p=classify(ear,bg,aug);
+ return `<figure class="animal">${scene(ear,bg,variant)}
+ <figcaption>${animals()[ear]} · ${settings()[bg]}
+ ${show?`<strong class="${ear===p?'hit':'miss'}">${T().phrases[96]} · ${animals()[p]} ${ear===p?'✓':'×'}</strong>`:''}</figcaption></figure>`
+}
+const scenePair=(ear,variant,show)=>`<div class="scenePair">${card(ear,0,variant,show)+card(ear,1,variant,show)}</div>`;
+function unknownRule(){
+ return panel(head(T().phrases[97],T().phrases[98],
+ T().phrases[99])+
+ ask(3,T().phrases[100],
+ [...rules(),T().phrases[101]],2,
+ T().phrases[102],
+ T().phrases[103]),
+ `<div class="scenePair">${card(0,0,0,true)+card(1,1,0,true)}</div>
+ <div class="ruleList"><p><b>${rules()[0]}</b> · ${T().phrases[104]}</p><p><b>${rules()[1]}</b> · ${T().phrases[105]}</p></div>`)+
+ hint('m2start',T().phrases[106])
+}
+function paired(){
+ const a=s.pet,both=s.seen.every(Boolean);
+ return panel(head(T().phrases[107],T().phrases[108],
+ T().phrases[109])+
+ choose('pet',animals().map((v,i)=>v+(s.seen[i]?' ✓':'')),a)+
+ `<div class="actions">${s.seen[a]?btn('pet-'+(1-a),both?T().phrases[110]:T().phrases[111],'outline','swap'):btn('observe',T().phrases[112],'primary','show')}</div>`+
+ (both?ask(4,T().phrases[113],
+ [...rules(),T().phrases[114]],1,
+ T().phrases[115],
+ T().phrases[116]):''),
+ scenePair(a,a+1,s.seen[a])+`<p class="caption">${T().phrases[117]} · ${s.seen.filter(Boolean).length} / 2</p>`)+
+ hint('m2pair',T().phrases[118])
+}
+function newTest(){
+ const f=fitRule(s.added),n=examplesPets(s.added).length;
+ const table=`<table class="truth"><thead><tr><th>${T().phrases[119]}</th><th>${T().phrases[120]}</th></tr></thead><tbody>
+ ${rules().map((v,i)=>`<tr><td>${v}</td><td>${f.hits[i]} / ${n}</td></tr>`).join('')}</tbody></table>`;
+ if(s.testOpen)return head(T().phrases[121],T().phrases[122],
+ T().phrases[123])+
+ `<div class="testPets">${testPets.map(([e,b])=>card(e,b,3,true,true)).join('')}</div>
+ <div class="testResult"><b>${rules()[f.feature]} · ${testCount(true)} / 4</b><span>${T().phrases[124]}</span></div>`+
+ help('m2last',T().phrases[125],T().phrases[126]);
+ return panel(head(T().phrases[127],T().phrases[128],
+ T().phrases[129])+
+ (s.added?ask(5,T().phrases[130],rules(),0,
+ T().phrases[131],
+ T().phrases[132]):
+ `<div class="actions">${btn('addPets',T().phrases[133],'primary','plus')}</div>`)+
+ (s.added&&s.answers[5]===0?`<div class="actions">${btn('testPets',T().phrases[134],'primary','show')}</div>`:''),
+ `<div class="scenePair">${card(0,+s.added,0)+card(1,+!s.added,0)}</div><p class="caption">${s.added?T().phrases[135]:T().phrases[136]}</p>`+table)
+}
+function petLab(){return heading()+[unknownRule,paired,newTest][s.stage[2]]()+
+ help('m2how',T().phrases[137],T().phrases[138])}
+
+
+const fiction=()=>T().phrases[139];
+const styles7=()=>[T().phrases[140],T().phrases[141],T().phrases[142]];
+const fields7=()=>[T().phrases[143],T().phrases[144],T().phrases[145]];
+function dataRows(k){
+ const r=rates(k);
+ return [[r.a,r.rightA,r.first],[r.b,r.rightB,r.second],[100,r.total,r.total]]
+}
+function breakdown(k,shown=true){
+ return `<table class="truth byStyle"><thead><tr><th>${T().phrases[146]}</th><th>${T().phrases[147]}</th><th>${T().phrases[148]}</th><th>${T().phrases[149]}</th></tr></thead><tbody>
+ ${dataRows(k).map(([n,ok,rate],i)=>`<tr><td>${i<2?rawSeven(i):''}${styles7()[i]}</td><td>${n}</td><td>${ok}</td><td>${i<2&&!shown?'?':pc(rate)}</td></tr>`).join('')}</tbody></table>`
+}
+function overall(){
+ const r=rates();
+ return panel(head(fiction(),T().phrases[150],
+ T().phrases[151])+
+ ask(6,T().phrases[152],
+ [T().phrases[153],T().phrases[154],T().phrases[155]],2,
+ T().phrases[156],
+ T().phrases[157]),
+ `<div class="scoreSeal"><div>${rawSeven(false)}${rawSeven(true)}</div><strong>${pc(r.total)}</strong>
+ <p>${T().phrases[158]}</p><div class="hundredRead" aria-hidden="true">${Array.from({length:100},(_,i)=>`<i class="${i>=r.total?'wrong':''}"></i>`).join('')}</div></div>`)
+}
+function validFields(){
+ const r=rates();
+ return [r.first,r.second,r.gap].map((val,i)=>{
+  const str=s.values[i].trim().replace(',','.');
+  return /^\d+(?:\.\d+)?$/.test(str)&&+str===val
+ })
+}
+const solved=()=>s.verified&&validFields().every(Boolean);
+function rateCheck(){
+ const hintList=[T().phrases[159],T().phrases[160],T().phrases[161]];
+ const flags=validFields();
+ return panel(head(fiction(),T().phrases[162],
+ T().phrases[163])+
+ breakdown(0,solved()),`<form id="rates" novalidate><h3>${T().phrases[164]}</h3>
+ <div class="numberEntry">${fields7().map((v,i)=>`<label>${v}<input type="text" inputmode="decimal" maxlength="8" data-field="${i}" aria-invalid="${s.verified&&!flags[i]}" value="${esc(s.values[i])}" autocomplete="off"></label>`).join('')}</div>
+ <button type="submit" id="verify" class="primary">${icon('check')}${T().phrases[165]}</button>
+ <div id="result">${!s.verified?'':solved()?msg(T().phrases[166]):msg(hintList[flags.indexOf(false)],false)}</div></form>`)+
+ hint('m3rate',T().phrases[167])
+}
+function distPlot(k){
+ return `<div class="distPlot">${dataRows(k).map(([n,correct,rate],i)=>`<div><div><b>${styles7()[i]}</b><span>${correct} / ${n}</span><strong>${pc(rate)}</strong></div><div class="scaleBar"><i style="width:${rate}%"></i></div></div>`).join('')}</div>`
+}
+function hypothesise(k,shown){
+ if(k===0)return '';
+ const guesses=k===1?[87,88,97]:[75,80,87],choice=s.forecast[k],actual=rates(k).total;
+ const prompt=k===1?T().phrases[168]:T().phrases[169];
+ if(!shown)return `<div class="challengeBox"><h3>${prompt}</h3>${choose('forecast',guesses.map(pc),choice)}
+ <div class="actions">${btn('revealRate',T().phrases[170],'primary','show',choice===null?'disabled':'')}</div></div>`;
+ const label=T().phrases[171]+' · '+pc(guesses[choice])+' · ';
+ return msg(label+(guesses[choice]===actual?T().phrases[172]:k===1?T().phrases[173]:T().phrases[174]),guesses[choice]===actual)
+}
+function decide(){
+ const r=rates(s.scenario),shown=s.compared[s.scenario];
+ const info=[T().phrases[175],
+ T().phrases[176],
+ T().phrases[177]];
+ return panel(head(fiction(),T().phrases[178],
+ T().phrases[179])+
+ choose('scenario',[T().phrases[180],T().phrases[181],T().phrases[182]].map((v,i)=>v+(i&&s.compared[i]?' ✓':'')),s.scenario)+
+ (shown?`<p class="fine">${info[s.scenario]}</p>`:'')+hypothesise(s.scenario,shown),
+ !shown?`<div class="baseline"><h3>${T().phrases[183]}</h3>${distPlot(0)}</div>`:distPlot(s.scenario)+
+ `<div class="formula">${T().phrases[184]} · ${pc(r.first)} − ${pc(r.second)} = ${r.gap} points<br>${T().phrases[185]} · (${r.rightA} + ${r.rightB}) / 100 = ${pc(r.total)}</div>`)+
+ (s.compared[1]&&s.compared[2]?below(
+ ask(7,T().phrases[186],
+ [T().phrases[187],T().phrases[188],T().phrases[189]],1,
+ T().phrases[190],
+ T().phrases[191])+
+ (s.answers[7]===1?ask(8,T().phrases[192],
+ [T().phrases[193],T().phrases[194],T().phrases[195]],0,
+ T().phrases[196],
+ T().phrases[197]):'')): '')+
+ (s.compared[1]&&s.compared[2]?help('m3bonus',T().phrases[198],T().phrases[199]):'')+
+ help('m3bias',T().phrases[200],T().phrases[201])
+}
+function biasLab(){return heading()+[overall,rateCheck,decide][s.stage[3]]()}
+
+
+const questions=()=>T().review;
+function summary(){
+ const a=readInk(seven()),b=readInk(addBar(seven()));
+ return `<section class="tpSheet">
+ ${head(T().phrases[202],T().title)}
+ <h3>1. ${T().phrases[203]}</h3>
+ <div class="sheetRow">${evidence(a,b)}<div><p>${T().phrases[204]}</p>
+ <p>${T().phrases[205]}</p></div></div>
+ <p>${T().phrases[206]}</p>
+ <h3>2. ${T().phrases[207]}</h3>
+ <div class="sheetRow">${scenePair(0,1,true)}<div><p>${T().phrases[208]}</p>
+ <p>${T().phrases[209]}</p></div></div>
+ <h3>3. ${T().phrases[210]} · ${fiction()}</h3>
+ ${breakdown(0)}
+ <p>${T().phrases[211]}</p>
+ <p>${T().phrases[212]}</p></section>`
+}
+function review(){
+ return `<div class="tpHead"><h2>${T().phrases[213]}</h2>${btn('print',T().phrases[214],'outline','print')}</div>
+ <p class="wide">${T().phrases[215]}</p>
+ ${questions().map(([name,q,key],i)=>`<section class="reflect"><h3>${i+1}. ${name}</h3><label for="reflection${i}">${q}</label>
+ <textarea id="reflection${i}" data-text="${i}" rows="3" maxlength="480">${esc(s.notes[i])}</textarea>
+ ${help('review'+i,T().phrases[216],esc(key))}</section>`).join('')}`;
+}
+function printPages(blank=false){
+ $('printOnly').innerHTML=summary()+`<div class="tpReview"><h2>${T().phrases[217]}</h2><p>${T().phrases[218]} ________________________ &nbsp; Date ______________</p>
+ ${questions().map(([name,q],i)=>`<h3>${i+1}. ${name}</h3><p>${q}</p><div class="writeHere${blank||!s.notes[i].trim()?' ruled':''}">${blank||!s.notes[i].trim()?'<span class="line"></span>'.repeat(4):esc(s.notes[i].trim().replace(/\s+/g,' '))}</div>`).join('')}</div>`;
+}
+function summaryPage(){
+ return `<div class="actions printActions">${btn('print',T().phrases[219],'primary','print')+btn('blank',T().phrases[220],'outline','print')}</div>`+summary();
+}
+function dialogContent(k){
+ let title,inner;
+ if(k==='erase'){
+  title=T().phrases[221];
+  inner=`<p>${T().phrases[222]}</p><div class="actions">${btn('close',T().phrases[223])+btn('clear',T().phrases[224],'primary')}</div>`
+ }else if(k==='qr'){
+  title=T().nav[section];
+  const {url,size,path}=codes[routes[section]];
+  inner=`<div class="qrBox"><svg shape-rendering="crispEdges" viewBox="0 0 ${size} ${size}" role="img" aria-label="${url}"><rect width="${size}" height="${size}" fill="white"/><path d="${path}" fill="black"/></svg><p class="qrAddress">${url}</p>
+  ${location.href.split('#')[0]===url.split('#')[0]?'':`<small>${T().phrases[225]}</small>`}</div>`;
+ }else{
+  title=T().phrases[226];
+  inner=`<p>${T().phrases[227]}</p>
+  <div class="actions">${btn('window',T().phrases[228],'primary','open')}</div>
+  <details><summary>${T().phrases[229]}</summary>${presenter()}</details>`;
+ }
+ $('popup').innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[230],'close')}</div>`+inner;
+ $('popup').showModal()
+}
+function presenter(){
+ const [title,task,key]=T().notes[section];
+ return `<div class="presenter"><strong>${T().nav[section]} ${times[section]?'· '+times[section]+' min':''}</strong><h2>${title}</h2><p>${task}</p><hr><p>${key}</p></div>`;
+}
+
+
+let lang=startLanguage(),section=0,teacher=false,notesWindow=null,noticeTimer,blank=false;
+const routes=['rappel','chiffre','raccourcis','biais','bilan','resume'],times=[5,25,20,30,10,0];
+const key='fj-tp-reconnaissance-v1';
+const missionState=()=>[{},
+ {a:seven(),b:seven(),previous:[null,null],brush:1,guess:null,unit:4,pixel:34,source:1,depth:0},
+ {pet:0,seen:[false,false],added:false,testOpen:false},
+ {scenario:0,forecast:[null,null,null],compared:[true,false,false],values:['','',''],verified:false}];
+function fresh(){
+ return Object.assign({section:0,answers:Array(9).fill(null),open:{},notes:['','',''],stage:[0,0,0,0]},...missionState());
+}
+let s=fresh(),saved=null,canSave=true;
+function restore(){
+ try{
+  const d=JSON.parse(localStorage.getItem(key));if(!d)return;
+  const int=(x,m)=>Number.isInteger(x)&&x>=0&&x<=m;
+  const valid=(l,n,fn)=>Array.isArray(l)&&l.length===n&&l.every(fn);
+  const image=a=>valid(a,1024,x=>int(x,1));
+  if(!int(d.section,5)||!valid(d.notes,3,v=>typeof v==='string'&&v.length<=480)||
+   !valid(d.answers,9,x=>x===null||int(x,2))||!valid(d.stage,4,x=>int(x,2))||
+   !image(d.a)||!image(d.b)||!valid(d.previous,2,v=>v===null||image(v))||
+   ![d.brush,d.source,d.pet].every(x=>int(x,1))||!int(d.unit,31)||!int(d.pixel,63)||
+   !int(d.depth,2)||!(d.guess===null||int(d.guess,2))||!int(d.scenario,2)||
+   !valid(d.forecast,3,v=>v===null||int(v,2))||!valid(d.seen,2,x=>typeof x==='boolean')||!valid(d.compared,3,x=>typeof x==='boolean')||
+   ![d.added,d.testOpen,d.verified].every(x=>typeof x==='boolean')||
+   !valid(d.values,3,x=>typeof x==='string'&&x.length<=8)||!d.open||typeof d.open!=='object')return;
+  Object.assign(s,d);
+  for(let i=1;i<=3;i++){section=i;s.stage[i]=Math.min(limit(),s.stage[i])}
+  section=0;
+ }catch{canSave=false}
+}
+function save(){
+ if(teacher)return;
+ s.section=section;
+ try{localStorage.setItem(key,JSON.stringify(s))}catch{canSave=false}
+}
+function showNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.title=T().phrases[231];doc.documentElement.lang=lang;
+  doc.body.innerHTML='<style>body{background:#FBFAF6;color:#20241F;font:20px/1.45 sans-serif;padding:4%}strong,h2{color:#155E4C}</style>'+presenter();
+ }catch{}
+}
+function completed(){
+ const v=s.answers;
+ return [v[0]===1&&v[1]===0,
+  v[2]===2&&s.guess!==null&&!!prepare(s.b)&&s.b.some((x,i)=>x!==s.a[i]),
+  v[3]===2&&v[4]===1&&s.testOpen,
+  solved()&&v[7]===1&&v[8]===0&&s.answers[6]!==null,
+  s.notes.every(x=>x.trim())]
+}
+function parts(){
+ const complete=completed();
+ $('nav').innerHTML=T().nav.map((v,i)=>btn('go-'+i,v+(complete[i]&&!teacher?' ✓':''),'tab',['light','edit','swap','sliders','note','summary'][i],i===section?'aria-current="page"':'')).join('');
+}
+function render(top=false){
+ save();
+ document.body.classList.toggle('project',teacher);
+ $('teacher').className=teacher?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teacher));
+ $('teacher').innerHTML=icon('screen')+(teacher?T().phrases[232]:T().phrases[233]);
+ parts();
+ $('instruction').innerHTML=icon('light',21)+`<span>${T().tips[section]}</span>`+
+ (teacher?btn('qr','QR','plain','qr')+btn('notes',T().phrases[234],'plain','note'):'');
+ const title=[T().phrases[235],'Mission 1','Mission 2','Mission 3',T().phrases[236],T().phrases[237]][section];
+ $('main').innerHTML=`<article class="mission page${section}"><div class="chapter"><strong>${title}</strong> ${times[section]?`<span>${times[section]} min</span>`:''}</div>${[warmup,digitLab,petLab,biasLab,review,summaryPage][section]()}</article>`;
+ if($('ink'))setupPad();
+ const mission=section>0&&section<4,pos=s.stage[section];
+ const next=mission&&pos<2?btn('stage-'+(pos+1),stages()[pos+1]+icon('next'),'primary','',pos<limit()?'':'disabled'):
+  section<5?btn('go-'+(section+1),T().nav[section+1]+icon('next'),'primary'):btn('go-0',T().phrases[238],'primary','reset');
+ $('bar').innerHTML=`<div class="tpFooter">${section?btn(mission&&pos?'stage-'+(pos-1):'go-'+(section-1),T().phrases[239],'outline','back'):''}
+ ${teacher?btn('resetDemo',T().phrases[240],'plain','reset'):btn('erase',T().phrases[241],'plain','reset')}${next}</div>
+ ${!canSave?`<p>${T().phrases[242]}</p>`:''}`;
+ showNotes();
+ if(top){window.scrollTo(0,0);$('main').focus({preventScroll:true})}
+}
+function navigate(i){
+ section=i;
+ if(!teacher)try{history.replaceState(null,'','#'+routes[section])}catch{}
+ render(true);
+}
+function switchTeacher(){
+ if(!teacher){save();saved=s;s=fresh();teacher=true}
+ else{s=saved;section=s.section;teacher=false}
+ render(true);
+}
+function changeInk(side,ink,undo=false){
+ const prev=side==='a'?0:1;
+ if(!ink||ink.every((v,i)=>s[side][i]===v))return;
+ s.previous[prev]=undo?null:s[side];
+ s[side]=ink.slice();
+ s.answers[2]=null;
+ if(side==='a'){s.b=s.a.slice();s.previous[1]=null;s.guess=null}
+}
+function action(a){
+ const [k,j,z]=a.split('-'),i=+j,side=s.stage[1]?'b':'a';
+ if($('popup').open)$('popup').close();
+ switch(k){
+ case 'go':return navigate(i);
+ case 'qr':case 'notes':case 'erase':return dialogContent(k);
+ case 'close':return;
+ case 'window':notesWindow=window.open('','tp-recognition-notes','width=540,height=650,scrollbars=yes,resizable=yes');if(!notesWindow)notice(T().phrases[243]);return showNotes();
+ case 'clear':case 'resetDemo':s=fresh();return navigate(0);
+ case 'stage':if(i>limit())return;s.stage[section]=i;render(true);
+  if(matchMedia('(max-width: 900px)').matches)document.querySelector('.tpHead').scrollIntoView({block:'start'});
+  return;
+ case 'reset':{
+  Object.assign(s,missionState()[section]);s.stage[section]=0;
+  for(const n of [[],[2],[3,4,5],[6,7,8]][section])s.answers[n]=null;
+  for(const k of Object.keys(s.open))if(k.startsWith('m'+section))delete s.open[k];
+  return render(true)
+ }
+ case 'answer':if(i===5&&s.testOpen)return;s.answers[i]=+z;break;
+ case 'guess':s.guess=i;break;
+ case 'brush':s.brush=i;break;
+ case 'bar':changeInk('b',addBar(s.b));break;
+ case 'clone':changeInk('b',s.a);s.brush=1;break;
+ case 'undo':changeInk(side,s.previous[+(side==='b')],true);break;
+ case 'empty':changeInk('a',emptyPad());s.brush=1;break;
+ case 'preset':changeInk('a',seven());s.brush=1;break;
+ case 'depth':s.depth=i;break;
+ case 'source':s.source=i;break;
+ case 'pet':s.pet=i;break;
+ case 'observe':s.seen[s.pet]=true;break;
+ case 'addPets':if(!s.testOpen)s.added=true;break;
+ case 'testPets':if(s.added&&s.answers[5]===0){s.testOpen=true;return render(true)}return;
+ case 'scenario':s.scenario=i;break;
+ case 'forecast':if(s.scenario>0&&!s.compared[s.scenario])s.forecast[s.scenario]=i;break;
+ case 'revealRate':if(s.forecast[s.scenario]!==null)s.compared[s.scenario]=true;break;
+ case 'copy':return copyCode();
+ case 'print':case 'blank':blank=k==='blank';printPages(blank);window.print();return;
+ default:return;
+ }
+ render();
+}
+$('teacher').onclick=switchTeacher;
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ const item=ev.target.closest('[data-act],[data-row]');
+ if(!item||item.disabled)return;
+ const a=item.dataset.act||item.dataset.row;
+ action(a);
+ if(!item.isConnected&&!$('popup').open&&!a.startsWith('go-'))document.querySelector('[data-act="'+a+'"]')?.focus({preventScroll:true})
+});
+document.addEventListener('toggle',ev=>{
+ const key=ev.target.dataset?.help;
+ if(key&&ev.target.isConnected){s.open[key]=ev.target.open;save()}
+},true);
+document.addEventListener('input',ev=>{
+ const x=ev.target;
+ if(x.dataset.text!=null){s.notes[+x.dataset.text]=x.value;parts();save()}
+ if(x.dataset.field!=null){
+  s.values[+x.dataset.field]=x.value;s.verified=false;
+  $('result').replaceChildren();
+  document.querySelectorAll('[data-field]').forEach(el=>el.setAttribute('aria-invalid','false'));
+  document.querySelectorAll('.byStyle tbody tr').forEach((tr,i)=>{if(i<2)tr.lastElementChild.textContent='?'});
+  document.querySelectorAll('button[data-act="stage-2"]').forEach(el=>el.disabled=true);
+  parts();save();
+ }
+});
+document.addEventListener('submit',ev=>{
+ if(ev.target.id!=='rates')return;
+ ev.preventDefault();s.verified=true;render();$('verify').focus({preventScroll:true})
+});
+document.addEventListener('change',ev=>{
+ const {id,value}=ev.target;
+ if(id==='neuron')s.unit=+value;
+ else if(id==='row')s.pixel=(+value)*8+s.pixel%8;
+ else if(id==='column')s.pixel=8*(s.pixel>>3)+(+value);
+ else return;
+ render();$(id).focus({preventScroll:true});
+});
+let cursor=[15,15];
+function setupPad(){
+ const canvas=$('ink'),ctx=canvas.getContext('2d'),side=s.stage[1]?'b':'a',draft=s[side].slice();
+ let prev=null,space=false,active=null;
+ function paint(kbd=false){
+  ctx.clearRect(0,0,384,384);ctx.fillStyle='#155E4C';
+  draft.forEach((v,i)=>{if(v)ctx.fillRect((i%32)*12,(i>>5)*12,12,12)});
+  if(kbd){
+   ctx.strokeStyle='#D96A08';ctx.lineWidth=4;ctx.beginPath();
+   ctx.arc(cursor[0]*12+6,cursor[1]*12+6,30,0,Math.PI*2);ctx.stroke();
+  }
+ }
+ function point([x,y],kbd){
+  stroke(draft,...(prev||[x,y]),x,y,2.55,s.brush);prev=[x,y];paint(kbd)
+ }
+ function commit(kbd=false){
+  if(!prev||!canvas.isConnected)return;
+  prev=null;space=false;changeInk(side,draft);render();
+  if(kbd)$('ink').focus({preventScroll:true})
+ }
+ function pos(ev){
+  const r=canvas.getBoundingClientRect();
+  return [(ev.clientX-r.left)/r.width,(ev.clientY-r.top)/r.height].map(f=>Math.min(31,Math.max(0,32*f-.5)))
+ }
+ canvas.onpointerdown=ev=>{
+  if(active!==null||ev.button!==0)return;
+  ev.preventDefault();active=ev.pointerId;canvas.setPointerCapture(active);point(pos(ev),false)
+ };
+ canvas.onpointermove=ev=>{if(active===ev.pointerId)point(pos(ev),false)};
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=ev=>{
+  if(active!==ev.pointerId)return;
+  if(ev.type==='pointerup')point(pos(ev),false);
+  active=null;commit()
+ };
+ canvas.onfocus=()=>paint(true);
+ canvas.onblur=()=>{paint();if(space)commit()};
+ canvas.onkeydown=ev=>{
+  const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[ev.key];
+  if(!dir&&ev.code!=='Space')return;
+  ev.preventDefault();ev.stopPropagation();
+  if(dir)cursor=cursor.map((v,i)=>Math.max(0,Math.min(31,v+dir[i])));
+  if(ev.code==='Space')space=true;
+  if(space)point(cursor,true);else paint(true);
+ };
+ canvas.onkeyup=ev=>{if(ev.code==='Space'){ev.preventDefault();commit(true)}};
+ paint()
+}
+document.addEventListener('keydown',ev=>{
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback'))toggleFS();
+ if(ev.target.matches('input,select,textarea,summary')||$('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+ if(['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(ev.key)){
+  ev.preventDefault();
+  const back=['ArrowLeft','PageUp'].includes(ev.key);
+  if(section>=1&&section<=3&&((back&&s.stage[section]>0)||(!back&&s.stage[section]<2))){
+   action('stage-'+(s.stage[section]+(back?-1:1)));return
+  }
+  navigate(Math.max(0,Math.min(5,section+(back?-1:1))))
+ }
+});
+window.addEventListener('beforeprint',()=>printPages(blank));
+window.addEventListener('afterprint',()=>{blank=false;$('printOnly').replaceChildren()});
+window.addEventListener('hashchange',()=>navigate(Math.max(0,routes.indexOf(location.hash.slice(1)))));
+restore();
+section=location.hash?Math.max(0,routes.indexOf(location.hash.slice(1))):s.section;
+applyLang();
+
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Découpez une phrase en jetons et reconstituez-la à partir de nombres. Essayez vos propres textes avec un vocabulaire simplifié.">
+<title>Comment représenter des mots ? · Gymnase — Frédéric Jaccard</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2320241F'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='28' font-weight='bold' fill='%23FFFFFF' text-anchor='middle'%3EFJ%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Quattrocento+Sans:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>:root{
+ --bg:#FBFAF6;--card:#F7F6F2;--primary:#155E4C;--primaryLight:#E3F0EA;
+ --accent:#D96A08;--accentLight:#FDEBD8;--line:#D8D5CB;--ink:#20241F;--muted:#6E726B;--error:#C84B31;
+ --hair:1px solid var(--line);--green:var(--primary);--mint:var(--primaryLight);--soft:var(--accentLight);
+}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:18px/1.42 "Quattrocento Sans","Trebuchet MS",Arial,sans-serif}
+button,input{font:inherit}button,summary,a,input{touch-action:manipulation}
+button{border:1.5px solid var(--green);color:var(--green);font-size:16px;font-weight:700;background:var(--card);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:11px;line-height:1.2;transition:background .13s,border-color .13s}
+button svg,.instruction svg,.feedback svg{flex-shrink:0}
+button:disabled{cursor:default}button:disabled:not(.quizOpts *){opacity:.43}
+button:hover:not(:disabled),summary:hover{background:var(--mint)}
+button.primary,button.selected,button.primary:hover:not(:disabled),button.selected:hover:not(:disabled){background:var(--green);color:var(--bg)}
+button.primary:hover:not(:disabled){box-shadow:inset 0 0 0 2px var(--mint)}
+button.plain,.tool{border-color:transparent;background:transparent;padding:7px 10px}
+button.plain:hover:not(:disabled){background:var(--mint);text-decoration:underline;text-underline-offset:4px}
+.tool{padding:0;width:44px}.tool:hover{border-color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3,dt{color:var(--green);line-height:1.12}
+h1{font-size:clamp(26px,2.35vw,39px);letter-spacing:-.033em}
+h2{font-size:clamp(30px,2.85vw,49px);letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:1.19em}p{max-width:65ch}section{min-width:0}
+p+p,h2+p,h3+p,.math+p,.truth+p{margin-top:.65em}
+h3:not(:first-child){margin-top:1em}.actions+p{margin-top:10px}
+p+button,p+div.actions{margin-top:18px}
+.shell{max-width:1350px;margin:0 auto;padding:clamp(16px,2.5vh,32px) clamp(20px,4.2vw,68px) 16px}
+header,.hdrBtns,nav,.instruction,.courseBar,.actions,.tableTitle,.labHeader,.group,.subBar,.dialogHead{display:flex;align-items:center}
+header,.courseBar,.tableTitle,.labHeader,.subBar,.dialogHead{justify-content:space-between;gap:16px}
+header{padding:2px 0 18px}
+.kicker,.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--accent);line-height:1.25}
+.kicker{margin-bottom:5px}
+.eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;letter-spacing:.135em}
+.eyebrow:before{content:'';width:27px;height:2px;background:var(--accent)}
+.hdrBtns{gap:9px;flex-shrink:0}
+.hdrBtns button{font-size:15px;padding:8px 13px}
+#langBtn,#fsBtn{border-color:var(--line)}
+nav{gap:clamp(6px,1.4vw,24px);border-bottom:var(--hair);margin-bottom:18px}
+.tab{background:none;border:none;border-radius:8px 8px 0 0;position:relative;min-height:48px;padding:10px 13px;color:var(--ink);font-weight:400;font-size:17px}
+.tab[aria-current]{color:var(--green);font-weight:700}
+.tab[aria-current]:after{content:'';height:3px;position:absolute;bottom:-1px;left:0;right:0;background:var(--accent);border-radius:3px}
+.instruction{gap:12px;background:var(--mint);color:var(--green);font-size:17px;border-radius:13px;padding:7px 16px;min-height:58px}
+.instruction>span{flex:1}
+.instruction .plain{flex-shrink:0;padding-right:0;font-size:.9em}
+.stage{padding:clamp(20px,2.6vw,41px) 2.3%;min-height:clamp(410px,55vh,660px);align-content:center}
+.split{display:grid;align-items:center;grid-template-columns:1.02fr 1fr;gap:5%}
+.hero{grid-template-columns:1fr 1.04fr;gap:3.5%}
+.hero h2{font-size:clamp(39px,3.65vw,65px);line-height:1.04;max-width:19ch}
+.hero p{max-width:44ch}
+.heroArt,.diagram{position:relative}
+.heroArt{background:radial-gradient(circle,var(--line) .95px,transparent 1.15px) center / 19px 19px;isolation:isolate;border-radius:26px;padding:clamp(20px,4.4vw,70px) 8px}
+.heroArt:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,transparent 42%,var(--bg) 80%)}
+.heroArt .diagram{scale:1.015}
+.circuit,.boundary svg{display:block;width:100%;overflow:visible}
+svg text{font-family:"Quattrocento Sans",Arial,sans-serif;fill:var(--green);text-anchor:middle;font-weight:700}
+svg text.inv{fill:var(--bg)}
+.wire{fill:none;stroke-width:4;stroke:var(--line);stroke-linecap:round}
+.wire.live{stroke:var(--accent)}
+.pulse{stroke:var(--soft);stroke-width:4;stroke-linecap:round;stroke-dasharray:6 38;fill:none;animation:signal 1.8s linear infinite}
+@keyframes signal{to{stroke-dashoffset:-88}}
+.over{position:absolute;left:1.6%;width:18%;height:22%;min-width:48px;background:none!important;border:2px solid transparent;border-radius:80px;padding:0;transform:translateY(-50%)}
+.over:hover{border-color:var(--accent)}
+.sw0{top:27.8%}.sw1{top:75.1%}
+.trials,.trial,.options,.target,.gate,.gate>div+div,.fixed,.boundCap,.position{display:flex;align-items:center}
+.trials{gap:4%;margin:20px 0 25px}
+.trial{gap:7px;border:var(--hair);border-radius:13px;background:var(--card);padding:7px 12px}
+.trial b,.trial strong,.target b{display:grid;place-items:center;min-width:28px;height:31px;color:var(--green);border-radius:7px}
+.trial b{background:var(--mint)}
+.trial strong{color:var(--ink);min-width:12px}
+.miniLight{width:40px;height:40px;flex-shrink:0}
+.options,.actions,.group{gap:10px;flex-wrap:wrap}
+.options{margin-top:13px}.options button{border-color:var(--line);min-height:47px;padding-inline:18px}
+.options .selected{border-color:var(--green)}
+.actions{margin-top:17px}
+.group{margin:20px 0}
+.group button{padding:9px 16px;min-width:54px}
+.bits button,.truth,.param,.equation,.math,.boundCap,.fields input{font-variant-numeric:tabular-nums}
+.group.bits button{letter-spacing:.12em;font-size:20px}
+.feedback,.worked,.notice{padding:13px 16px;border-radius:12px;line-height:1.4;background:var(--mint);color:var(--green);margin-top:14px}
+.feedback{border-left:3px solid var(--green);display:flex;gap:10px;align-items:flex-start;font-size:.97em}.feedback svg{margin-top:2px}
+.feedback.warn{color:var(--ink);background:var(--soft);border-color:var(--error)}
+.notice{background:var(--soft);color:var(--ink);margin-bottom:14px}
+.courseBar,.subBar{border-top:var(--hair);padding:16px 0 0}
+.courseBar>button{min-width:133px;min-height:48px}
+.position{flex:1;justify-content:center;flex-direction:column;line-height:1.15;font-size:15px;color:var(--green)}
+.rail{display:flex;justify-content:center;width:min(390px,100%);margin:-12px 0 -5px}
+.rail button{border:0;background:transparent;flex:1;min-height:42px;padding:1px 3px}
+.rail button:before{content:'';display:block;height:5px;width:100%;border-radius:6px;background:var(--line)}
+.rail button.here:before{background:var(--accent)}
+.rail button.past:before{background:var(--green)}
+footer{margin-top:20px;text-align:center;font-size:13px;color:var(--muted)}
+footer a{white-space:nowrap;color:var(--muted);font-weight:400;text-decoration:none}
+footer a:hover{text-decoration:underline}
+.gate{justify-content:space-between;border-bottom:var(--hair);padding:20px 10px;gap:16px}
+.gate>div+div{font-size:1.4em;gap:12px}.gate strong{font-size:1.45em;color:var(--green)}
+.gate .miniLight{width:66px;height:66px}
+.math,.equation{font-weight:700;background:var(--mint);border-radius:12px;padding:15px 18px;color:var(--green);font-size:1.32em;line-height:1.3;letter-spacing:.01em}
+.math{margin:20px 0}.math b,.equation b{white-space:nowrap}
+.simulation h2,.xorPage h2{font-size:clamp(29px,2.45vw,41px)}
+.simulation .diagram,.lab .diagram{max-width:495px;margin:0 auto}
+.simulation .math{margin:0;text-align:center}
+.truth{width:100%;border-spacing:0;border-collapse:collapse;margin:12px 0;text-align:center;color:var(--ink);font-size:1.08em}
+.truth th{color:var(--green);padding:8px 4px;font-size:.88em}
+.truth td,.truth th{border-bottom:var(--hair);height:45px}
+.truth tr.current{background:var(--mint);box-shadow:inset 4px 0 var(--accent)}
+.truth td:last-child{font-weight:700;color:var(--green)}
+.taprow{cursor:pointer}.taprow:hover{background:var(--soft)}
+.truth .cell{padding:0;width:100%;min-width:44px;color:var(--ink);background:none!important;font:inherit;border:none}
+.tableTitle{color:var(--green)}.tableTitle strong{padding:4px 11px;background:var(--soft);border-radius:8px}
+.truth+p{font-size:.96em}
+.qrBox{text-align:center;max-width:95%;margin:auto}
+.qrBox>svg{display:block;width:min(100%,335px);margin:auto;border:var(--hair);border-radius:16px}
+.qrBox small{display:block;font-size:14px;max-width:365px;margin:10px auto 0;color:var(--muted)}
+.qrBox .plain,.teach .stage .qrBox .plain{font-size:15px}.qrAddress{overflow-wrap:anywhere;font-size:15px;color:var(--green);margin-top:12px}#popup .qrBox>svg{width:min(100%,59vh)}
+.target{gap:10px;margin-top:20px}
+.target>div{display:grid;justify-items:center;gap:4px;background:var(--card);min-width:65px;border-radius:12px;padding:9px;flex:1;border:var(--hair)}
+.target strong{letter-spacing:.12em}
+.target+p{margin-top:18px}
+.xorPage{grid-template-columns:1.23fr 1fr;gap:3%}
+.boundary{max-width:450px;margin:auto}
+.boundary svg{font-size:20px}
+.boundCap{justify-content:center;gap:8px;color:var(--green);font-size:.96em}
+.param{display:grid;grid-template-columns:110px 1fr 62px;gap:8px;align-items:center;min-width:0;margin:8px 0}
+.param label{font-weight:700;font-size:17px}
+.param label span{color:var(--muted);font-size:.93em}
+.param output{grid-column:3;grid-row:1;font-weight:700;text-align:center;font-size:1.12em;border-radius:8px;background:var(--mint);padding:5px;color:var(--green)}
+.adjust{grid-column:2;grid-row:1;display:flex;align-items:center;gap:4px;min-width:0}
+.adjust .tool{border:var(--hair);flex-shrink:0}
+input[type=range]{min-width:0;flex:1;height:44px;width:100%;margin:0;accent-color:var(--green);cursor:pointer}
+.params{margin:18px 0 0}.fixed{gap:10px;justify-content:center;font-weight:700}
+.lab,.exercise,.summary,.extra{padding-top:22px}
+.labHeader{border-bottom:var(--hair);padding-bottom:17px;flex-wrap:wrap}
+.labHeader .group,.deep .group{margin:0}
+.labGrid,.sheetGrid,.coding{display:grid;grid-template-columns:1.12fr 1fr;gap:6%;align-items:start}
+.labGrid{padding:16px 0 22px}
+.labGrid>section:last-child{padding-top:10px}
+.equation{font-size:1.08em;margin-top:14px}
+.equation span{white-space:nowrap}
+.deep{border-top:var(--hair);padding-top:18px}
+.deep p{max-width:none}.deep .tableTitle{margin-bottom:18px}
+.breakdown{display:flex;gap:6%;flex-wrap:wrap}.breakdown>div{flex:auto}.breakdown b{display:block;margin-top:8px;color:var(--green);font-size:1.2em}
+pre{min-width:0;margin:0;overflow-x:auto;background:var(--green);color:var(--bg);padding:19px 22px;border-radius:14px;line-height:1.5;font-size:16px}
+pre,code{font-family:ui-monospace,Consolas,monospace}
+.exercise{display:grid;grid-template-columns:minmax(235px,30%) 1fr;gap:6%;align-content:start;padding-top:36px}
+aside{display:flex;flex-direction:column;gap:10px}
+aside button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 15px}
+aside b,.quizOpts b{display:grid;place-items:center;flex-shrink:0;min-width:32px;height:32px;border-radius:50%;background:var(--mint);color:var(--green)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:22px 0}
+.fields label{font-weight:700;font-size:16px;color:var(--green)}
+.fields input{display:block;width:100%;padding:10px 14px;border-radius:9px;border:var(--hair);background:var(--card);font-size:20px;margin-top:6px}
+input[aria-invalid=true]{border:2px solid var(--error);background:var(--soft)}
+input[aria-invalid=false]{border:2px solid var(--green)}
+.quizSolo .question,.finish,.extra,.summary{max-width:995px;margin:auto}
+.quizOpts{display:grid;gap:10px;margin-top:22px}
+.quizOpts button{justify-content:flex-start;text-align:left;padding:11px 15px;font-size:1.03em;gap:14px;border-color:var(--line)}
+.quizOpts .ok{background:var(--mint);border-color:var(--green)}
+.quizOpts .ok:after{content:'✓';margin-left:auto}
+.quizOpts .bad{background:var(--soft);border-color:var(--error)}.quizOpts .bad:after{content:'×';margin-left:auto}
+.quizSlide{grid-template-columns:1.5fr 1fr}
+.quizSlide h2,.quizSolo h2{font-size:clamp(26px,2.24vw,36px)}
+.summary .printBtn{float:right;margin-left:12px}
+.sheetGrid{clear:both;margin:24px 0 16px}.sheet .diagram{max-width:330px;margin:auto}
+.three{display:grid;grid-template-columns:auto 1fr;gap:0;margin-top:16px}
+.three>*{border-bottom:var(--hair);padding:12px 0}
+.three dt{font-weight:700;padding-right:18px;line-height:1.45}
+.closingBox{border-radius:18px;background:var(--mint);padding:18px 28px 32px}
+.closingBox .math{background:var(--bg)}
+.proof{grid-template-columns:1.35fr 1fr;margin-top:18px}
+.extra pre{margin-top:20px}.extra details,.finish details,.recap details{border-bottom:var(--hair);margin:10px 0;padding:6px 0 14px}
+summary{cursor:pointer;color:var(--green);font-weight:700;padding:9px 0}
+details p{margin:8px 0}
+dialog{border:var(--hair);border-radius:22px;background:var(--bg);color:var(--ink);padding:26px 32px;width:min(645px,93%);max-height:90dvh;}
+dialog::backdrop{background:color-mix(in srgb,var(--ink) 44%,transparent)}
+.dialogHead{margin-bottom:18px}
+.dialogHead h2,dialog h2{font-size:30px}
+.toc button{display:flex;justify-content:space-between;width:100%;text-align:left;margin:5px 0;border:none}
+.toc+p,.author{margin-top:14px;font-size:14px;color:var(--muted)}
+.author a{color:var(--green)}
+.panelNotes .eyebrow{margin-top:24px}
+.shapes{display:flex;justify-content:space-evenly;text-align:center;padding:20px 0}
+.shapes i{display:block;width:52px;height:52px;background:var(--accent);margin:9px}
+.shapes i.disc{border-radius:100%;background:var(--green)}
+.shapes i.orange{background:var(--accent)}
+#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--green);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:16px;z-index:3;width:max-content;max-width:95%}
+#printOnly{display:none}
+.teach nav,.teach footer,.teach .kicker{display:none}
+.teach .shell,.fallback .shell{max-width:1680px}
+.teach .shell{padding:2vh 3.2vw 12px}
+.teach header{padding-bottom:1.8vh}
+.teach h1{font-size:clamp(22px,2vw,35px)}
+.teach{font-size:clamp(20px,min(1.78vw,3vh),32px)}
+.teach .instruction{font-size:1em}
+.teach .stage{min-height:calc(100dvh - 236px);padding:2vh 1.5vw}
+.teach .stage button:not(.over,.cell){font-size:.93em}
+.teach .eyebrow{font-size:.72em}
+.teach .hero h2{font-size:clamp(40px,min(4.3vw,7.5vh),78px)}
+.teach .qrBox>svg{width:min(100%,47vh)}
+.teach .simulation .diagram{max-width:min(590px,63vh)}
+.teach .quizSlide h2{font-size:1.42em}
+.teach .truth td{height:2.14em}.teach .boundary{max-width:53vh}
+@media(min-width:901px) and (max-height:800px){
+ .shell{padding-top:14px}.tab{min-height:44px}nav{margin-bottom:10px}header{padding-bottom:10px}
+ .stage{padding-block:22px;min-height:380px}
+ .hero h2{font-size:3.45vw}.hero p{font-size:17px}
+ .teach .hero h2{font-size:min(4.3vw,6.7vh)}
+ .trials{margin-block:13px}.courseBar{padding-top:10px}
+ .teach .stage{min-height:calc(100dvh - 200px)}
+ .teach .stage .actions{margin-top:12px}
+ .teach .params{margin-top:9px}.teach .param{margin:3px 0}
+ .teach .quizOpts{margin-top:12px;gap:7px}.teach .quizOpts button{padding:6px 10px}
+ .teach .quizSlide h2{font-size:1.27em}
+ .teach .quizSlide .feedback{font-size:.85em}
+ .teach .heroArt{padding:2vh 0}
+ .teach .qrBox>svg{width:min(100%,44vh)}
+ .teach .feedback{padding:9px 13px;font-size:.93em}
+}
+@media(max-width:1120px){
+ .shell{padding-inline:2.7vw}.tab{padding-inline:8px;font-size:16px}nav{gap:8px}
+ .options,.actions{gap:6px}.options button{padding-inline:11px}
+ .hero{gap:2%;grid-template-columns:1.1fr 1fr}
+ .hdrBtns button{font-size:14px;padding-inline:10px}
+ .labGrid{gap:3%}.stage{padding-inline:1%}
+ .param{grid-template-columns:91px 1fr 54px}
+}
+@media(max-width:900px){
+ header{align-items:flex-start;flex-wrap:wrap;gap:10px;padding-bottom:6px}
+ .hdrBtns{margin-left:auto}.tab{font-size:15px;padding:7px 4px;gap:4px}
+ .tab svg{display:none}nav{justify-content:space-between;margin-bottom:12px}
+ .instruction{font-size:16px}
+ .split,.labGrid,.sheetGrid,.coding,.exercise{grid-template-columns:1fr;gap:24px}
+ .hero,.simulation,.lab,.summary,.exercise,.extra,.step4,.step7{padding-top:20px}
+ .diagram,.heroArt{max-width:525px;margin:auto}.heroArt{padding:2px 0}
+ .hero h2{max-width:none;font-size:37px}
+ .stage,.teach .stage{min-height:auto}.hero p{max-width:65ch}
+ .hero>section:last-child{grid-row:1}
+ .heroArt{max-width:420px}
+ .stage:not(.lab,.exercise){padding-inline:1.5%}
+ .exercise aside{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+ .exercise aside button{padding:8px;font-size:14px;gap:7px}
+ .exercise aside .plain,.exercise aside .eyebrow{display:none}
+ .group,.actions{gap:6px}.labHeader{gap:10px}
+ .position .rail{min-width:135px}
+ .tableTitle{flex-wrap:wrap;gap:8px}
+ .summary .printBtn{float:none;margin:0 0 20px}
+ .qrBox>svg,.teach .qrBox>svg{width:min(100%,280px)}
+ .courseBar>button{min-width:auto}
+ .sheet .diagram{margin:0 auto}
+ .teach .split{max-width:740px;margin:auto}
+}
+@media(max-width:640px){
+ body,.teach{font-size:16px}
+ .shell,.teach .shell{padding:13px 14px}
+ h1,.teach h1{font-size:clamp(20px,5.7vw,27px);letter-spacing:-.035em}
+ .kicker{font-size:10px}.hdrBtns{margin:0;width:100%;justify-content:space-between;gap:5px}
+ .hdrBtns button,.teach .hdrBtns button{flex:1;white-space:nowrap;font-size:13px;padding:7px;gap:5px}
+ .hdrBtns svg{width:15px}.teach #teacher svg{display:none}.teach #teacher{white-space:normal}
+ nav{display:grid;grid-template-columns:repeat(3,1fr);gap:1px 3px;margin:4px 0 10px;padding-bottom:4px}
+ .tab{font-size:14px;line-height:1.1;border-radius:8px;min-height:44px;padding:3px}
+ .tab[aria-current]{background:var(--mint)}.tab[aria-current]:after{height:2px;left:20%;right:20%}
+ .instruction,.teach .instruction{font-size:14px;padding:9px 11px;gap:7px;line-height:1.28}
+ .instruction>svg{display:none}.instruction .plain{font-size:12px;flex:0 0 57px;flex-direction:column;gap:3px;padding:0}
+ .stage,.teach .stage{padding:20px 0}
+ h2,.teach h2{font-size:28px}h3{font-size:1.15em}
+ .hero h2,.teach .hero h2{font-size:29px;max-width:none}
+ .eyebrow{font-size:11px;margin-bottom:9px}
+ .hero,.teach .hero{gap:10px}.stage.hero{padding-top:8px}
+ .heroArt,.teach .heroArt{padding:0;max-width:342px;margin:auto}
+ .trial{gap:4px;padding:4px 8px;flex:1;justify-content:center}
+ .trial b{min-width:24px;height:29px}
+ .trial svg:not(.miniLight){width:15px}
+ .trials{gap:7px;margin:14px 0 18px}
+ .miniLight{width:34px;height:35px}
+ .hero .actions,.options{display:flex;flex-wrap:wrap}
+ button,.teach .stage button:not(.over,.cell){font-size:14px;padding:8px 12px}
+ .options button{padding:6px 7px;flex:1 1 22%;border-radius:9px}
+ .options button:last-child{flex:1.4}
+ .hero .actions>button{flex:auto}
+ .feedback{font-size:15px;padding:11px 10px}
+ .rail{display:none}.position{font-size:13px;min-width:56px;text-align:center}
+ .courseBar{gap:8px;padding-top:12px}
+ .courseBar>button{font-size:14px;gap:5px;padding:6px 10px}
+ .teach .courseBar .position{display:none}
+ .courseBar>button.noteBtn{padding:5px}
+ .courseBar .prev{max-width:112px}
+ .split{gap:18px}
+ .step2 .split section:last-child{grid-row:1}
+ .group{margin:15px 0;gap:5px}
+ .group button{padding:8px 10px;min-width:43px}
+ .labHeader{gap:5px;padding-bottom:10px}
+ .labHeader>.group:first-child{width:100%}
+ .labHeader>.group:first-child button{flex:1}
+ .labHeader>.plain{padding-inline:2px}
+ .lab .params{margin-top:4px}
+ .param{grid-template-columns:1fr auto;gap:1px 6px;margin:9px 0}
+ .param output{grid-column:2;padding:3px 12px}
+ .param .adjust{grid-column:1/-1;grid-row:2;gap:10px}
+ .param label{font-size:15px}.adjust .tool{padding:0}
+ .labGrid{padding:6px 0 18px;gap:8px}
+ .truth{margin:8px 0}
+ .three{grid-template-columns:1fr}
+ .three dt{padding:10px 0 0;border:0}.three dd{padding-top:4px}
+ .math{font-size:1.15em}
+ .exercise aside button{flex-direction:column;justify-content:center;text-align:center;font-size:13px;gap:4px;padding:7px 5px}
+ .exercise aside b{min-width:23px;height:23px}
+ .fields{gap:10px}.fields label{font-size:14px}
+ .target>div{min-width:55px}
+ .qrBox .plain{font-size:14px}
+ .breakdown{gap:12px}.breakdown>div{flex:1 0 42%}
+ .quizOpts button{font-size:16px}
+ .quizSlide h2,.quizSolo h2,.teach .quizSlide h2{font-size:23px}
+ .subBar{gap:0}.subBar button{padding:5px 3px;font-size:13px}
+ dialog{padding:20px 16px}.dialogHead h2,dialog h2{font-size:24px}
+ pre{font-size:14px;padding:14px}
+ .closingBox{padding:4px 16px 22px}
+ footer{margin-top:12px;font-size:12px}
+}
+@media(max-width:380px){.hdrBtns #langBtn svg{display:none}.hero .actions button{padding-inline:5px;font-size:13px}.hdrBtns button{padding-inline:5px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.pulse{display:none}}
+@page{size:A4;margin:15mm 17mm}
+@media print{
+ body,body.teach{font:11.5pt/1.32 Arial,sans-serif;background:white;color:var(--ink)}
+ .shell,dialog,#toast{display:none!important}#printOnly{display:block}
+ .sheet{break-after:page}.sheetGrid{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:6mm 0 4mm}
+ h2,.teach h2{font-size:21pt}.eyebrow{font-size:10pt;margin-bottom:2mm}
+ h3,.sheet h3{font-size:13pt;margin:4mm 0 1.6mm}
+ .sheet .math{padding:1.8mm;margin:2mm 0;font-size:12pt}
+ .sheet .diagram{width:64mm}
+ .sheet .truth{font-size:11.5pt}.sheet .truth td,.sheet .truth th,.teach .truth td{height:9mm;padding:1mm}
+ .three{display:grid;grid-template-columns:auto 1fr;margin:1mm 0 3mm}.three dt,.three dd{border-bottom:var(--hair);padding:2mm 3mm 2mm 0}
+ p,.sheet p,.handout p{max-width:none;margin:1.3mm 0}
+ .handout h3{margin-top:7mm}.handout h2{margin-bottom:6mm}
+ .dotted{height:12mm;border-bottom:1px dotted var(--muted);display:flex;align-items:flex-end;font-size:10.5pt;color:var(--green)}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+[hidden],nav:empty{display:none!important}
+.math small{display:block;font-size:.74em;font-weight:400;margin-bottom:6px}
+.teach .heroArt:has(+.feedback){padding:0;margin:0 auto;max-width:540px}
+.teach .heroArt+.feedback{font-size:.9em}
+#popup .panelNotes details{margin-top:1em}
+.rail button:hover{background:var(--mint)}
+@media screen and (min-width:901px){
+ .teach .shell{display:flex;flex-direction:column;min-height:100dvh}
+ .teach main{flex:auto;display:grid;align-items:center}
+ .teach .stage{min-height:auto;padding-block:1.75vh}
+ .teach .courseBar{padding-top:12px}
+ .teach .stage:has(.finish){padding-block:0}
+ .teach .finish details{padding:2px 0 6px;margin:4px 0}
+ .teach .finish summary{font-size:.9em}
+}
+@media screen and (min-width:901px) and (max-height:800px){
+ .teach .heroArt:has(+.feedback){max-width:min(100%,57vh)}
+ .teach .instruction{font-size:.91em;min-height:48px;padding-block:3px}
+ .teach .hero h2{font-size:6.2vh}
+ .teach .stage .group{margin-block:14px}
+ .teach .courseBar{padding-top:8px}
+ .teach .stage.step7 .question .eyebrow{margin-bottom:6px}
+ .teach .stage.step7 .feedback{margin-top:7px}
+ .teach .stage.step7 .actions{margin-top:6px}
+}
+@media(max-width:740px){
+ .courseBar .position{display:none}
+ .courseBar .noteBtn{padding-inline:4px}
+}
+@media(max-width:460px){
+ .courseBar .prev{font-size:0;width:44px;padding:0;gap:0}
+ .courseBar .prev svg{width:21px;height:21px}
+ .courseBar .next{max-width:140px}
+ .hero h2,.teach .hero h2{font-size:27px}
+}
+@media print{
+ .sheet .diagram{width:77mm}
+ .sheetGrid{margin-block:8mm 6mm}
+ .sheet h3{margin-top:6mm}
+ .sheet p{font-size:12pt;line-height:1.38}
+ .three dt,.three dd{padding-block:2.6mm}
+ .sheet .math{font-size:13pt;padding:2.5mm}
+}
+
+.tokens .rSplit{grid-template-columns:minmax(0,.92fr) minmax(0,1.15fr);gap:5%}
+.rink{position:relative;isolation:isolate;max-width:720px;margin:auto;container-type:inline-size}
+.rink svg{display:block;width:100%}
+.rink strong{position:absolute;left:6%;right:6%;top:50%;transform:translateY(-50%);text-align:center;background:var(--green);border-radius:12px;color:var(--bg);padding:.42em .1em;font-size:7.9cqw;line-height:1.15;letter-spacing:-.035em;box-shadow:0 0 0 4px var(--bg)}
+.predictions button{font-size:1.07em}
+.keyNote{margin-top:14px;font-size:.94em;color:#4c564f}
+.mono button{gap:0}
+.blank{color:currentColor;display:inline-block;height:.37em;width:.53em;vertical-align:baseline;overflow:hidden;text-indent:-200px;border:.085em solid currentColor;border-top:0;margin-inline:.05em;flex-shrink:0}
+.lookup .blank,.readout .blank,.mono button>.blank{align-self:center;transform:translateY(.18em)}
+.ribbons,.idLine,.lexicon,.hits,.roundTrip,.walkControls,.whichRule{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.ribbons{padding:5px 0;row-gap:12px}
+.ribbons .piece{--tint:#daede3;--fg:#124f40;display:inline-flex;flex-direction:column;gap:0;padding:0;background:var(--tint);border:1.5px solid var(--tint);border-radius:10px;min-width:2.35em;justify-content:center;align-items:stretch;text-align:center;color:var(--fg);line-height:1.15;position:relative}
+.ribbons .shade1{--tint:#fbe2c6;--fg:#783506}
+.ribbons .shade2{--tint:#dfe9f7;--fg:#274970}
+.ribbons .shade3{--tint:#ebe5f1;--fg:#594574}
+.ribbons .piece bdi,.lexicon bdi,.mono button,.cursorText,.focusText,.attempt,.letters,.lookup,.hits b,.readout,.exerciseText,.recovered bdi{font-family:ui-monospace,Consolas,"DejaVu Sans Mono",monospace;font-weight:700;letter-spacing:-.03em}
+.ribbons .piece bdi{padding:.51em .45em;display:block}
+.piece small{font-weight:700;font-size:.88em;padding:.29em .5em;border-radius:0 0 8px 8px;color:var(--fg);background:var(--bg)}
+.ribbons button.piece{min-width:44px;min-height:46px;font-size:1.08em}
+.ribbons button.piece:hover:not(:disabled){background:var(--tint);border-color:var(--fg)}
+.ribbons .piece.active{outline:2px solid var(--ink);outline-offset:2px}
+.ribbons .piece.active:before{content:"";position:absolute;top:-12px;left:calc(50% - 4px);border:5px solid transparent;border-top-color:var(--ink)}
+.ribbons button.piece:focus-visible{outline:3px dashed var(--accent);outline-offset:3px}
+.tokens .ribbons,.compare .ribbons{font-size:clamp(18px,1.62vw,30px);margin:12px 0}
+.tokens .cut,.tracePanel,.decodeBox,.compare{min-width:0}
+.letters{display:flex;margin:18px 0 27px;gap:2px;justify-content:center}
+.letters span:not(.blank){display:grid;align-content:center;justify-content:center;flex:1;min-width:0;height:2em;border-radius:4px;border:var(--hair);font-size:clamp(16px,1.55vw,26px)}
+.letters .lit{color:white;background:var(--green);border-color:var(--green)}
+.cut h3,.compare h3{font-size:1.09em}
+.cut .ribbons{margin-top:20px}
+.readout,.decoded,.cursorText,.focusText,.exerciseText{font-size:1.32em;overflow-wrap:anywhere;color:var(--green)}
+.readout{margin:18px 0 10px;display:flex;align-items:center;font-size:1.15em}
+.readout span:not(.blank){margin:0 12px;color:var(--accent)}
+.cursorText{padding:12px 0 18px;line-height:1.8;word-break:break-all}
+.cursorText>span:not(.blank){font-weight:400;color:var(--muted)}
+.cursorText i{display:inline-block;width:3px;height:1.34em;vertical-align:-.25em;background:var(--accent);margin:0 .14em;position:relative}
+.cursorText i:before{content:"";position:absolute;top:-6px;left:-5px;border:6.5px solid transparent;border-top-color:var(--accent)}
+.trace{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:19px 0 8px}
+.trace>b{color:var(--green);font-size:.9em;white-space:nowrap}
+.hits b{padding:7px 10px;border:var(--hair);border-radius:7px}
+.hits .chosen{background:var(--green);color:white}
+.traceNote{font-size:.95em}
+.idLine{justify-content:center}
+.idLine span{background:var(--green);border-radius:10px;min-width:2.12em;padding:.35em .44em;font-weight:700;font-size:1.32em;text-align:center;color:white;font-variant-numeric:tabular-nums}
+.lookup{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:22px auto}
+.lookup>span{display:flex;align-items:center;border-bottom:var(--hair);padding:9px 12px}
+.lookup b{width:2.6em;color:var(--green)}
+.lookup .hot{background:var(--soft);border-radius:7px;border-bottom-color:var(--accent)}
+.decoded,.bigChar{background:var(--mint);border-radius:12px;font-weight:700;padding:.52em;font-size:1.45em;margin:18px 0;text-align:center}
+.compare h3 b{padding:3px 7px;background:var(--soft);color:var(--ink);border-radius:5px}
+.compare h3:not(:first-child){margin-top:1.32em}
+.symbolBox{text-align:center;max-width:510px;margin:auto}
+.bigChar{color:var(--green);font-size:clamp(72px,8vw,140px);line-height:1.3;margin:0 0 .16em;padding:.13em}
+.bigChar svg{display:block;margin:auto;width:1.3em;height:1.3em}
+.urow{display:flex;align-items:center;justify-content:center;gap:.5em;border-bottom:var(--hair);padding:9px 0}
+.urow b{color:var(--green)}
+.symbolBox p{margin-top:15px}
+.closingBox .piece{border-color:var(--bg)}
+.closingBox .ribbons{font-size:1em}
+.direct nav{display:none}
+.tokenLab .tableTitle,.whichRule{gap:12px;flex-wrap:wrap}
+.entry{margin:20px 0 10px}
+.entry .group,.whichRule .group{margin:0;gap:6px}
+.compact button,.whichRule button{padding:7px 12px}
+.entry label,.whichRule strong{color:var(--green);font-weight:700;font-size:1.13em}
+#phrase{display:block;border:1.5px solid #97aa9e;background:white;border-radius:10px;padding:13px 16px;color:var(--ink);font-size:1.35em;width:100%;margin:10px 0 6px}
+.entry small{display:block;color:#525e56;font-size:.84em}
+.whichRule{margin-top:18px}
+.counts{display:flex;flex-wrap:wrap;gap:8px 22px;border-block:var(--hair);padding:14px 0;margin-top:18px}
+.counts span{display:flex;gap:10px;align-items:center}
+.counts b{padding:3px 9px;background:var(--mint);border-radius:6px;color:var(--green)}
+.counts span:last-child b{background:var(--soft);color:#793806}
+.inspect,.noText{padding:1.15em 0;text-align:center}
+.inspect .ribbons,.roundTrip,.walkControls{justify-content:center}
+.inspect .ribbons{margin:20px auto 16px}
+.focusText{word-break:break-all;direction:ltr;unicode-bidi:isolate}
+.focusText mark{background:var(--soft);color:var(--ink);padding:2px 0;border-bottom:3px solid var(--accent)}
+.walkControls{gap:17px;color:var(--green)}
+.walkControls .tool{border:var(--hair)}
+#tokenDetail{min-width:0}
+#tokenDetail pre{margin-top:12px}
+#tokenDetail p+p{margin-top:8px}
+#tokenDetail details{margin-top:10px}
+.roundTrip{margin-bottom:.8em;font-size:1.16em}
+.roundTrip strong{min-width:3em;background:var(--green);padding:8px 11px;text-align:center;color:white;border-radius:9px}
+.recovered{margin-top:14px}
+.recovered strong{color:var(--green)}
+.recovered bdi{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+.challengeBox{max-width:865px;margin:25px auto 0}
+.challengeBox p{max-width:70ch}
+.assignment h2{margin-bottom:.4em}
+.bank{margin:.9em 0}
+.bank .ribbons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.assembly{display:flex;flex-direction:column;justify-content:center;min-height:110px;background:var(--card);border:1.5px dashed #929d96;border-radius:14px;padding:12px 18px}
+.assembly>span{color:var(--muted)}
+.attempt{white-space:pre-wrap;word-break:break-word;margin-top:6px}
+.lexicon{margin-top:16px;gap:7px 14px}
+.lexicon>span{border:var(--hair);border-radius:7px;display:flex;align-items:stretch;background:var(--card);font-size:.96em}
+.lexicon b,.lexicon bdi{padding:6px 9px}
+.lexicon b{background:var(--mint);color:var(--green);border-radius:6px 0 0 6px}
+.lexicon bdi{display:block}
+.exerciseText{margin:18px 0 12px;font-size:1.17em}
+.exercise .idLine{justify-content:flex-start;margin-block:19px}
+.tokenSheet .exampleLine{display:flex;align-items:center;gap:14px 28px;flex-wrap:wrap;margin:18px 0}
+.vectors table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.vectors th,.vectors td{border-bottom:var(--hair);padding:10px 5px;text-align:center}
+.vectors th{color:var(--green)}
+.vectors th:first-child{text-align:left}
+.vectors .group{gap:7px}
+.vectors svg{display:block;width:min(100%,380px);margin:auto}
+.vectors .feedback svg{width:20px;margin:0}
+@media(min-width:901px){
+ .teach .step8 h2{font-size:1.64em}
+ .teach .step8 .three,.teach .closingBox{font-size:.95em}
+ .teach .step2 .tracePanel .feedback{font-size:.85em}
+ .teach .tokens .ribbons{gap:8px}
+ .teach .tokens .group{gap:8px}
+}
+@media(max-width:900px){
+ .tokens .rSplit{grid-template-columns:1fr;gap:25px}
+ .tokens .split>section,.symbolBox{width:100%}
+ .tokens .ribbons{font-size:18px}
+ .tokenLab .group{gap:7px}
+ .tokenLab .entry .group,.whichRule .group{margin:0}
+ .entry .tableTitle{gap:6px}
+ .vectors .labGrid{gap:6px}
+ .vectors .labGrid>section{min-width:0}
+ .tokens .rink{max-width:510px}
+ .bank .ribbons{display:flex;justify-content:center}
+ .bank .ribbons button{flex:auto}
+}
+@media(max-width:600px){
+ .tokens .rink{max-width:370px}
+ .tokenLab{padding-top:8px}
+ .tokenLab .labHeader{gap:4px;padding-bottom:7px}
+ .tokenLab .labHeader .plain{margin-left:auto}
+ .tokenLab .labHeader .group{margin:0}
+ .tokenLab .tableTitle,.tokenLab .deep .tableTitle{gap:8px}
+ .tokenLab .group button,.predictions button,.tokens .group button{font-size:14px;padding:7px 10px;min-width:40px}
+ .tokenLab .entry button,.whichRule .group button{flex:auto}
+ .whichRule .group{width:100%}
+ .entry{margin-top:14px}
+ .entry .compact,.tokenLab .deep .group{width:100%;display:grid;grid-template-columns:1fr 1fr}
+ .tokenLab .deep .group{grid-template-columns:1fr 1fr 1fr}
+ .entry small{font-size:13px}
+ #phrase{font-size:18px}
+ .counts{gap:7px;font-size:15px;padding-block:10px}
+ .counts>span{gap:4px;flex:auto;font-size:14px}
+ .focusText,.cursorText,.exerciseText{font-size:clamp(14px,4.4vw,19px)}
+ .letters{gap:1px}
+ .letters span:not(.blank){font-size:clamp(13px,4.2vw,17px)}
+ .ribbons .piece bdi{padding:.55em .39em}
+ .tokens .ribbons,.compare .ribbons,.inspect .ribbons,.ribbons{font-size:16px;gap:6px}
+ .ribbons button.piece{font-size:15px;min-width:40px}
+ .readout{font-size:1em}
+ .idLine span{font-size:1.15em}
+ .lookup{gap:4px 9px}
+ .lookup>span{font-size:16px;padding:9px 4px}
+ .lookup b{width:2em}
+ .assignment h2{font-size:25px}
+ .direct .labHeader .group{flex:1}
+ .direct .tokenLab .labHeader .group button{padding:7px 9px}
+ .direct .tokenLab .labHeader .plain{font-size:13px;padding-inline:5px}
+ .bank .ribbons{gap:6px}
+ .bank .ribbons .piece{min-width:47px}
+ .bank .ribbons .piece bdi{padding:.36em .3em}
+ .challengeBox{margin-top:12px}
+ .challengeBox .eyebrow{margin-bottom:8px}
+ .assembly{padding:9px;min-height:80px}
+ .challengeBox .actions{gap:5px}
+ .challengeBox .actions button{font-size:14px;padding-inline:9px}
+ .urow{font-size:15px}
+ .lexicon{gap:4px}
+ .lexicon>span{font-size:14px}
+ .lexicon b,.lexicon bdi{padding:5px 7px}
+ .vectors table{font-size:14px}
+ .vectors th,.vectors td{padding:9px 2px}
+ .vectors .group button{min-width:42px}
+ .direct .kicker{display:none}
+}
+@media print{
+ .tokenSheet .exampleLine{margin:4mm 0}
+ .tokenSheet .exampleLine h3{margin:0}
+ .tokenPrint .exerciseLegend{display:none}
+ .tokenPrint .dotted{height:9mm}
+ .tokenPrint .lexicon{gap:2mm;margin-top:2mm}
+ .tokenPrint .lexicon>span{font-size:10pt}
+ .tokenPrint .lexicon b,.tokenPrint .lexicon bdi{padding:1mm 1.5mm}
+ .tokenPrint .exerciseText{margin:2mm 0 1mm}
+ .tokenPrint .idLine{margin:2mm 0;justify-content:flex-start}
+ .tokenPrint .idLine span{font-size:10pt}
+ .tokenPrint h3{margin-top:5mm}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div id="kicker" class="kicker"></div><h1 id="title"></h1></div>
+ <div class="hdrBtns"><button id="teacher"></button><button id="langBtn"></button><button id="fsBtn"></button></div>
+</header>
+<nav id="nav"></nav>
+<div id="instruction" class="instruction"></div>
+<main id="main" tabindex="-1"></main>
+<div id="bar"></div>
+<footer><a href="index.html" id="backLink"></a> · <a id="portalLink" href="../"></a> · <a href="https://fredericjaccard.com">Frédéric Jaccard</a></footer>
+</div>
+<div id="printOnly"></div>
+<dialog id="popup" aria-labelledby="dialogTitle"></dialog>
+<div aria-live="polite" id="toast" role="status"></div>
+<script>
+'use strict';
+const I18N = {"fr":{"title":"Comment représenter des mots ?","description":"Découpez une phrase en jetons et reconstituez-la à partir de nombres. Essayez vos propres textes avec un vocabulaire simplifié.","steps":["Le pronostic","Les découpages","La règle","Les identifiants","Défi des jetons","Le vocabulaire","Unicode","Quiz","Synthèse"],"tips":["Lisez le message de la patinoire. Votez et justifiez votre choix.","Comparez les deux découpages. Sélectionnez un jeton pour retrouver ses caractères.","Suivez le trait orange. Quelle est la plus longue entrée qui commence à cet endroit ?","Décodez les cinq nombres avec la table. Changez ensuite un seul identifiant.","Reconstituez le message, puis cherchez comment gagner un jeton.","Prédisez quel ajout changera le nombre de jetons. Vérifiez votre idée.","Comparez les deux écritures du é. Un seul symbole visible peut-il cacher plusieurs nombres ?","Choisissez une réponse et justifiez-la avant de vérifier.","Expliquez pourquoi compter les mots ne suffit pas pour compter les jetons."],"notes":[["Distinguer les unités","Faire lire le message et compter les mots. Demander qui a compté les espaces et la ponctuation. Laisser voter avant de révéler.","Trois mots et 18 caractères, dont trois espaces. Il faut connaître la méthode pour compter les jetons. Le groupe B n’a pas encore fait le TP 2. Garder son bilan pour le cours 5."],["Conserver le texte","Choisir les jetons qui portent les lettres de « reprend ». Faire trouver ce que contient le dernier jeton. Le QR ouvre le laboratoire si le temps le permet.","On retrouve exactement la même phrase avec 18 ou 5 jetons. Le signe ␣ représente un espace ordinaire. Ici le point d’exclamation partage son jeton avec un espace."],["Appliquer une règle locale","Faire choisir entre ␣, re et ␣re. Révéler la réponse. Utiliser Au début puis Avancer pour rejouer les cinq choix.","À la position donnée, les entrées ␣ et ␣re correspondent. La seconde est plus longue. « re » commence un caractère trop loin. Le programme ne revient jamais en arrière."],["Lire dans les deux sens","Demander de remplacer chaque nombre par son morceau sans ajouter de séparateurs. Lire la phrase, puis remplacer 8 par 27.","En remplaçant 8 par 27, « Le match reprend ! » devient « Le cours reprend ! ». La proximité de deux identifiants ne garantit aucune proximité de sens."],["Conduire le défi","Prévoir une minute pour lancer, quatre pour manipuler et trois pour comparer par deux. Hors ligne, indiquer Laboratoire puis Défi des jetons. Sans appareil, donner au tableau les morceaux Le, ␣cours, ␣re, prend, ␣!, re et ␣.","Première étape, 21, 27, 34, 5, 13. Pour la seconde, proposer « reprend », « ␣reprend » et « Le␣ ». Seule la deuxième entrée donne quatre jetons, 21, 27, 63, 13."],["Comparer à texte constant","Essayer les trois ajouts séparément. Avant chaque essai, demander à quel caractère le programme cherchera une nouvelle entrée.","Chaque fois, on repart de la base. Avec « Le␣ », le jeton suivant devient « cours » sans espace. Avec « reprend », le morceau « ␣re » a déjà consommé le début du mot."],["Distinguer signe et code","Montrer é composé puis décomposé. Faire annoncer le nombre de points de code. Terminer par le pictogramme de hockey.","Le é composé vaut 233. Le e suivi de l’accent combinatoire vaut 101 puis 769. Le symbole de hockey vaut 127954. Le décalage de 100 est une convention inventée pour la classe."],["Faire justifier","Lancer le quiz individuel ou utiliser la révélation collective. Demander ce que l’identifiant nous apprend sur la fréquence du jeton.","La numérotation est arbitraire dans notre vocabulaire. Pour la troisième question, vérifier le caractère situé juste après « match »."],["Relier aux modèles de langue","Faire redire les trois étapes. Demander ce que l’on saurait faire avec la table seule, puis ce qu’il faudrait encore pour proposer une suite plausible.","Le découpage et la recherche dans une table suffisent à décoder. Un modèle de langue apprend à prédire le prochain jeton. Le complément sur les vecteurs est facultatif."]],"read":[["Quelle unité compter ?","Un mot peut être découpé en plusieurs jetons. Un espace ou un signe de ponctuation peuvent être inclus dans un jeton. Le nombre dépend de la règle et du vocabulaire.","Dans une image, on a choisi une grille avant de compter les pixels. Ici aussi, le choix de la représentation détermine les unités."],["Changer de découpage","Dans la première ligne, on prend un point de code Unicode à la fois. Dans cette phrase, chacun correspond à un caractère. Dans la seconde, on regroupe des suites qui figurent dans une table.","Le signe ␣ rend un espace visible. Il ne s’ajoute pas au texte. Concaténer les jetons signifie les mettre bout à bout sans rien insérer."],["La recherche du plus long préfixe","À chaque étape, on cherche les entrées qui coïncident avec le début exact du texte restant. Une entrée plus longue située un peu plus loin ne convient pas.","C’est une règle gloutonne. Elle choisit localement le morceau le plus long. Elle ne garantit pas le nombre minimal de jetons pour toute la phrase. D’autres méthodes de découpage existent."],["Une table dans deux sens","Le numéro associé à un morceau sert à le retrouver dans le même vocabulaire. Un même morceau reçoit toujours le même identifiant dans notre table.","Si deux programmes utilisent des tables différentes, le même numéro peut désigner des morceaux différents. Les identifiants de cette activité sont fictifs."],["Réussir le défi","Le message attendu comprend exactement les espaces indiqués. Comparez le début du texte qu’il reste à lire aux morceaux disponibles.","Une fois la phrase reconstruite, cherchez deux jetons voisins que vous pourriez remplacer par une seule entrée. Vérifiez que cette entrée commence à la bonne position."],["Le rôle du vocabulaire","Ajouter une entrée peut réduire le nombre de jetons ou seulement déplacer une séparation. Reprenez les décisions depuis la gauche après chaque changement.","Un dictionnaire plus grand demande aussi de stocker plus d’entrées. Une phrase plus courte en jetons ne suffit pas à mesurer la place occupée par tout le système.","Pour construire un vocabulaire, on peut regrouper des suites fréquentes repérées dans de nombreux textes. Le laboratoire permet de modifier la table à la main pour en observer les effets."],["Un caractère à l’écran","Unicode attribue des numéros à des lettres, des accents et de nombreux symboles. Plusieurs points de code peuvent se combiner en un seul signe visible.","Ici on conserve le texte tel quel. Un autre programme pourrait normaliser les deux écritures de é avant de les découper."],["Pour vérifier votre réponse","Écrivez chaque jeton dans une case. Inscrivez son identifiant dessous. Relisez ensuite les morceaux, sans oublier ni ajouter d’espace.","Pour savoir si une nouvelle entrée intervient, commencez la lecture à gauche avec le vocabulaire modifié."],["Après le découpage","Le modèle peut associer à chaque jeton une liste de nombres, appelée vecteur. Les calculs utilisent ces représentations et le contexte.","Le laboratoire est un simulateur de découpage. Il ne reproduit pas le vocabulaire d’un produit donné. Essayez Pour aller plus loin pour manipuler des vecteurs fictifs."]],"ex":[{"title":"Coder un message","q":"Codez la phrase avec la table de base. Comptez les mots sans la ponctuation.","fields":[["Nombre de mots",3],["Nombre de jetons",4],["Identifiant du troisième jeton",45]],"hint":"Cherchez le morceau qui contient le verbe et l’espace qui le précède.","solution":"Trois mots. Les quatre jetons sont Le, ␣match, ␣commence et ␣!. La suite des identifiants est 21, 8, 45, 13."},{"title":"Deux espaces","q":"Deux espaces se suivent après « match ». Comptez les jetons à chaque essai, en repartant de la base.","fields":[["Base seule",6],["Base avec 64 seulement",6],["Base avec 63 seulement",5]],"hint":"Le premier espace reste seul. Au second, comparez ␣re et la nouvelle entrée.","solution":"La base donne 21, 8, 2, 34, 5, 13. L’entrée 64 commence trop tard. Avec 63, on obtient 21, 8, 2, 63, 13."},{"title":"Décoder","q":"Le jeton 2 est un espace. Pour A et B, absents de la table, ajoutez 100 à leurs valeurs Unicode 65 et 66. Décodez la suite.","fields":[["Nombre de lettres A",2],["Nombre d’espaces",1],["Valeur Unicode de la 3ᵉ unité",66]],"hint":"Pour les nombres à partir de 100, soustrayez 100. Gardez la position de l’espace.","solution":"165 représente A, 2 l’espace et 166 B. Le texte est « A BA ». La troisième unité est B et sa valeur Unicode est 66."}],"quiz":[{"q":"Un texte contient trois mots. Combien de jetons contient-il ?","options":["Trois exactement.","Il faut connaître le découpage.","Au moins quatre."],"answer":1,"why":"Un mot peut occuper plusieurs jetons. La méthode et le vocabulaire comptent."},{"q":"Quelle phrase reconstituent Le, ␣match et ␣commence ?","options":["Le match commence","Lematchcommence","Le match commence !"],"answer":0,"why":"Les espaces sont présents dans les morceaux. Aucun jeton ne fournit le point d’exclamation."},{"q":"Après « Le match », quel est le plus long début de « ␣reprend » dans la base ?","options":["re","␣","␣re"],"answer":2,"why":"Le premier caractère à lire est un espace. L’entrée ␣re en couvre trois."},{"q":"Un jeton porte le numéro 45. Que peut-on en déduire ?","options":["Il est plus fréquent que le 8.","Il désigne une entrée de notre table.","Il contient 45 caractères."],"answer":1,"why":"Un identifiant sert à retrouver un morceau dans le vocabulaire."},{"q":"Le même texte tient en quatre jetons au lieu de cinq. Qu’a-t-on gagné ?","options":["Un sens plus précis.","Une meilleure prédiction.","Une suite plus courte d’un identifiant."],"answer":2,"why":"Le nombre d’unités a changé. Il ne mesure pas la qualité des prédictions."}],"nav":["Cours","Laboratoire","Exercices","Quiz","Résumé","Pour aller plus loin"],"backList":"← Retour au parcours IA","kicker":"Intelligence artificielle","fs":"Plein écran","fsExit":"Quitter","phrases":["Masquer","Révéler","Entraînement individuel","Imprimer la fiche","Vérifier","Masquer l’indice","Indice","Effacer","Toutes vos réponses sont correctes.","Corrigé détaillé","Exercice suivant","Passer au quiz","Correction collective","Votre bilan","Refaire le quiz","Synthèse","Question","Exact. ","À revoir. ","Voir mon bilan","Question suivante","Révéler la réponse","Valider ma réponse","Recommencer","Imprimer résumé et exercices","Le QR ouvre la version en ligne. Hors ligne, ouvrez le fichier sur chaque appareil.","Agrandir le QR","Ouvrir sur cet appareil","espace","jeton","jetons","Identifiant","représente un espace.","Base","Caractères","Plusieurs entrées conviennent. On prend la plus longue.","Une seule entrée convient ici.","Aucune entrée ne convient. On prend un point de code Unicode.","Base","Avec","À la patinoire","Combien de jetons dans cette phrase ?","Un jeton est un morceau de texte qu’un programme traite comme une unité. Faites votre pronostic.","Ça dépend","Comparer les réponses","Trois mots, {n} caractères. Le nombre de jetons dépend du découpage. Nous allons en essayer deux.","Même phrase, deux découpages","Où couper le texte ?","On peut prendre un caractère à la fois ou regrouper des caractères connus. Choisissez un jeton de la deuxième ligne.","Essayer une phrase","Par caractère","Par morceaux connus","caractère","caractères","Le dernier mot se partage entre deux jetons. Un espace peut faire partie du jeton suivant.","La règle du plus long morceau","Que prendre ensuite ?","Lisez de gauche à droite. À la position actuelle, prenez la plus longue entrée du vocabulaire qui correspond exactement.","Au début","Avancer","Voir le choix","Vocabulaire simplifié","Le trait orange marque le début du texte restant. L’espace qui suit « match » est encore à lire.","« re » ne convient pas car le prochain caractère est un espace. L’entrée « ␣re » couvre trois caractères d’un coup.","Le code du message","Que disent ces nombres ?","Chaque jeton a un identifiant dans ce vocabulaire. Retrouvez chaque morceau dans la table et assemblez-les dans l’ordre.","2ᵉ nombre · 8","2ᵉ nombre · 27","Lire la phrase","Changer le deuxième identifiant suffit à remplacer un mot. Le numéro sert à retrouver une entrée.","Défi en deux temps","Un message en quatre jetons","Reconstituez la phrase avec le vocabulaire de base. Ajoutez ensuite une seule entrée pour tenir en quatre jetons, sans changer le texte.","Ouvrir le défi","Sur papier, tracez les séparations et entourez les morceaux à réunir.","Le programme a déjà pris « ␣re ». Quand il arrive à « prend », l’entrée ajoutée arrive trop tard.","L’espace fait partie de la nouvelle entrée. Elle remplace « ␣re » et « prend » en un seul choix.","L’espace change de jeton. Le nombre de jetons reste identique.","Retour sur le défi","Une entrée de plus, un jeton de moins ?","Ajoutez une entrée à la base. Vérifiez à quelle position elle peut être choisie.","Un symbole absent","Comment coder l’inconnu ?","Si aucune entrée ne correspond, notre modèle prend un point de code Unicode. Son identifiant vaut 100 plus la valeur de ce point.","é composé","é décomposé","Hockey","Voir les nombres","Le symbole de hockey est ici un seul point de code.","Le même « é » à l’écran peut être écrit avec un point de code ou avec un e suivi d’un accent.","Un seul symbole visible. Combien de points de code ?","Synthèse","Du texte aux nombres","Un modèle de langue peut utiliser ces identifiants pour retrouver des vecteurs, puis estimer les probabilités du prochain jeton à partir du contexte.","Le découpage seul permet déjà de reconstituer le texte. Que faudrait-il pour prédire la suite ?","Le programme affiche les identifiants, puis reconstitue le texte à partir de ces nombres.","Copier pour Thonny","Points de code déjà lus","Vocabulaire utilisé","Si aucune entrée ne convient, on prend le prochain point de code Unicode et on ajoute 100 à sa valeur pour obtenir son identifiant.","On retrouve les morceaux en lisant les identifiants dans l’ordre. Les espaces font déjà partie du message.","Texte reconstitué","Points de code","Jetons de base","Votre découpage","Jeton précédent","Jeton suivant","Tapez un texte ou choisissez un exemple.","Comment ça marche ?","Schéma","Calcul","Votre texte","Match","Double espace","Cours","Hockey","64 points de code au maximum. Votre saisie reste dans cet onglet et disparaît au rechargement.","Découpage","Modèle pédagogique simplifié. Chaque bouton + ajoute une seule entrée à la base.","Le début est juste. Il manque encore une partie du message.","Le texte est exact. Reprenez le plus long morceau à la première différence.","La phrase est complète. Retirez les morceaux en trop.","Le morceau attendu commence par un espace.","Repartez du premier caractère qui reste à lire. Vérifiez la longueur et les espaces.","Jeton","Défi · 2 sur 2","Défi · 1 sur 2","Choisissez une seule entrée à ajouter au vocabulaire de base pour coder cette phrase en quatre jetons.","Défi réussi. L’espace fait partie de la nouvelle entrée. Expliquez pourquoi la version sans espace échoue.","Le découpage a déjà consommé le début du mot. Cherchez une entrée qui commence plus tôt.","Seul l’espace change de jeton. Essayez de réunir deux morceaux.","Revoir le message","Explorer d’autres phrases","Touchez les jetons pour reconstruire la phrase. Choisissez toujours le plus long morceau possible.","Votre phrase apparaîtra ici.","Vérifier","Retirer","Indice","Chaque espace doit apparaître une seule fois. Comparez le jeton espace seul avec les jetons plus longs qui commencent par un espace.","Explorer","Défi des jetons","Recommencer","Découper","Un jeton peut contenir un espace, une partie de mot, un mot ou un signe.","Coder","Le vocabulaire associe un identifiant à chaque morceau. Un nombre plus grand ne signifie pas un mot plus important.","Décoder","Avec la même table, on retrouve chaque morceau et on les assemble dans l’ordre, espaces compris.","Fiche de révision","Le modèle simplifié du cours","On part de la gauche. À chaque position, on choisit la plus longue entrée qui correspond exactement. On avance de sa longueur, puis on recommence. Une majuscule ou un espace peuvent modifier le résultat.","Le dernier mot se répartit entre deux jetons. En ajoutant « ␣reprend » au vocabulaire, on obtient quatre jetons au lieu de cinq. Le texte reste le même.","Quand une entrée manque","On lit un seul point de code Unicode et on ajoute 100 à sa valeur. Par exemple, A vaut 65 et reçoit l’identifiant 165. Les identifiants du dictionnaire sont inférieurs à 100. On peut donc distinguer les deux cas au décodage.","Du jeton au modèle de langue","Le découpage dépend du vocabulaire et de la méthode. Notre règle et nos numéros sont inventés pour ce cours. Le laboratoire ne mesure pas les jetons d’un service en ligne.","Un modèle de langue peut associer à chaque identifiant un vecteur de nombres appris. Pour estimer les probabilités du prochain jeton, il utilise aussi le contexte.","Exercices · Les jetons","Nom et prénom","Classe","À chaque position, prenez l’entrée la plus longue. Utilisez les identifiants 63 et 64 seulement quand la consigne le demande.","Justification","Projection sur les axes x et y. Les coordonnées figurent dans le tableau.","Exploration facultative · Les vecteurs","Peut-on se fier à cette carte ?","Un vecteur est une liste ordonnée de nombres. Ici, chaque jeton reçoit trois coordonnées fictives. La carte montre x et y. Les étiquettes omettent l’espace initial. Cherchez le voisin le plus proche de « match ».","Troisième coordonnée de « cours »","Jeton","Plus proche sur la carte","Plus proche en 3D"," et ","Les colonnes d² indiquent le carré de la distance au point « match ». Plus le nombre est petit, plus le point est proche. Changez z pour trouver une égalité en 3D.","Vérifier les distances","Entre « match » et « cours », additionnez les carrés des écarts sur chaque axe visible. En 3D, ajoutez la contribution de z.","Quel lien avec les modèles de langue ?","Dans un modèle de langue, les vecteurs peuvent être appris pendant l’entraînement et avoir bien plus de trois coordonnées. La proximité dépend de la représentation et de la mesure choisie. Notre projection oublie la troisième coordonnée.","Affichage agrandi. Le plein écran natif est indisponible.","Quitter la projection","Enseignant","Sections de la séance","Modifiez le texte, puis touchez un jeton pour suivre son codage.","Calculez d’abord sur papier. Saisissez vos résultats, puis vérifiez-les ou demandez un indice.","Cinq questions pour vous tester. Une explication suit chaque réponse.","Relisez les idées clés. La version imprimable inclut une feuille d’exercices sans réponses.","Changez la troisième coordonnée. Le voisin le plus proche est-il le même sur le dessin et dans l’espace ?","Cours complet","Plan du cours","Retour au cours","Continuer","Révéler","Synthèse","Précédent","Notes","En détail","Terminer","Résumé","Révéler","Suivant","Retour au cours","Effacer ma progression","Repère de correction","Ensuite","Fin du cours","Notes de projection","Plan du cours","Utilisez les flèches ← et → pour naviguer.","Recommencer le cours","Quiz individuel","Laboratoire","Défi des jetons","Notes de projection","Si vous dupliquez l’écran, la classe voit aussi ces notes. Sur un bureau étendu, déplacez la fenêtre séparée sur votre écran privé.","Ouvrir une fenêtre séparée","Afficher les notes sur cet écran","Effacer ma progression ?","Les réglages du laboratoire et les réponses aux exercices et au quiz seront effacés sur cet appareil.","Annuler","Effacer","Fermer","Code copié","Code copié","Code sélectionné. Utilisez la commande Copier.","Progression effacée","Autorisez les fenêtres séparées pour les notes.","Retirez un jeton avant de continuer."],"portal":"Portail du gymnase"},"en":{"title":"How can we represent words?","description":"Split text into tokens and rebuild it from numbers. Test your own sentences with a simplified vocabulary.","steps":["Prediction","Two ways to split","The rule","Token IDs","Token challenge","Vocabulary","Unicode","Quiz","Summary"],"tips":["Read the rink announcement. Vote and explain your choice.","Compare the two ways of splitting the text. Select a token to see its characters.","Follow the orange line. Which is the longest entry starting at that position?","Decode the five numbers using the table. Then change just one ID.","Rebuild the message, then find a way to save one token.","Predict which addition will change the number of tokens. Test your idea.","Compare two ways of writing é. Can one visible symbol hide several numbers?","Choose an answer and explain it before checking.","Explain why counting words is not enough to count tokens."],"notes":[["Distinguish the units","Read the message and count words. Ask who counted spaces and punctuation. Let students vote before revealing.","Three words and 17 characters including two spaces. The method determines the number of tokens. Group B has not done Lab 2 yet. Save that discussion for lesson 5."],["Keep the same text","Select both pieces of “resumes”. Ask which characters the final token contains. The QR opens the lab if time permits.","Both 17 and 5 tokens can express the same sentence. The symbol ␣ represents an ordinary space. Here the exclamation mark is a token of its own."],["Apply a local rule","Ask students to choose between ␣, re and ␣re. Reveal, then use Start over and Step forward to replay all five choices.","Both ␣ and ␣re fit. The second is longer. “re” starts one character too late. The program never goes back."],["Read both ways","Replace each number with its piece, without inserting separators. Read the sentence, then change 8 to 27.","Replacing 8 with 27 changes “The game resumes!” to “The class resumes!”. Nearby IDs do not guarantee related meanings."],["Run the challenge","Allow one minute to start, four to experiment and three to compare in pairs. Offline, choose Lab then Token challenge. On paper, supply The, ␣class, ␣re, sumes, !, re and ␣.","First, 21, 27, 34, 5, 13. Then offer “resumes”, “␣resumes” and “The␣”. Only the second gives four tokens, 21, 27, 63, 13."],["Keep the sentence fixed","Test each of the three additions separately. Before each test, ask where the program will look for a new entry.","Each test begins with the base. With “The␣”, the next token becomes “class” without a space. With “resumes”, “␣re” has already used the start of the word."],["Distinguish symbols and codes","Show composed and decomposed é. Predict how many code points each has. Finish with the hockey symbol.","Composed é has value 233. A separate e and combining accent have values 101 and 769. The hockey symbol is 127954. The offset of 100 is a convention invented for this class."],["Ask for reasons","Launch the individual quiz or reveal the answers together. Ask what an ID tells us about frequency.","IDs are arbitrary in our vocabulary. For the third question, check the character just after “game”."],["Connect to language models","Have students state the three steps. Ask what the table alone can do and what else we would need to suggest a plausible continuation.","Splitting and table lookup suffice for decoding. A language model learns to predict the next token. Vectors are an optional extension."]],"read":[["Which unit should we count?","A word can span several tokens. Spaces and punctuation can be part of a token. The count depends on the rule and the vocabulary.","In an image we chose a grid before counting pixels. Here too, the choice of representation determines the units."],["Changing the split","The first row takes one Unicode code point at a time. In this sentence each one is a single character. The second groups sequences found in a table.","The symbol ␣ makes a space visible without adding anything to the text. Concatenating means joining pieces without any extra characters."],["Longest prefix match","At each step we look for entries matching the very beginning of the remaining text. A longer piece further along does not qualify.","This greedy rule makes a local choice. It does not guarantee the fewest tokens for the whole sentence. Other splitting methods exist."],["Looking up both ways","Each ID retrieves a piece from the same vocabulary. A given piece always has the same ID in our table.","Different programs may use the same number for different pieces. All IDs in this activity are invented."],["Solving the challenge","The message must include precisely the spaces shown. Compare the start of the remaining text with the available pieces.","Once the sentence is complete, find two neighbouring tokens to replace with one entry. Check that it starts in the right place."],["What the vocabulary changes","Adding an entry may reduce the number of tokens or simply move a boundary. Replay from the left after each change.","A larger dictionary has more entries to store. A shorter token sequence alone does not measure the storage used by the entire system.","One way to build a vocabulary is to group frequent sequences found in many texts. The lab lets you change the table by hand to observe the effects."],["One visible character","Unicode assigns numbers to letters, accents and many symbols. Several code points can combine into a single visible sign.","Here we preserve the input exactly. Another program might normalise the two ways of writing é before splitting."],["Checking your answer","Put each token in a box. Write the corresponding number under it. Read the pieces back without missing or adding spaces.","To see whether a new entry is used, start scanning from the left with the modified vocabulary."],["After tokenisation","A model can associate a list of numbers, called a vector, with each token. Calculations use these representations and context.","The lab simulates tokenisation with an invented vocabulary. Try the optional extension to explore fictional vectors."]],"ex":[{"title":"Encode a message","q":"Encode this sentence with the base table. Count the words without punctuation.","fields":[["Number of words",3],["Number of tokens",4],["ID of the third token",45]],"hint":"Look for the piece containing the verb and the preceding space.","solution":"Three words. The four tokens are The, ␣game, ␣starts and !. Their IDs are 21, 8, 45, 13."},{"title":"Two spaces","q":"There are two spaces after “game”. Count tokens in each trial, starting again from the base.","fields":[["Base only",6],["Base with 64 only",6],["Base with 63 only",5]],"hint":"The first space stays separate. At the second, compare ␣re with the new entry.","solution":"The base gives 21, 8, 2, 34, 5, 13. Entry 64 starts too late. With 63, the list is 21, 8, 2, 63, 13."},{"title":"Decode","q":"Token 2 is a space. A and B are absent from the table, so add 100 to their Unicode values 65 and 66. Decode the sequence.","fields":[["Number of letters A",2],["Number of spaces",1],["Unicode value of the 3rd unit",66]],"hint":"For numbers of 100 and above, subtract 100. Keep the space in position.","solution":"165 represents A, 2 the space and 166 B. The text is “A BA”. Its third unit is B with Unicode value 66."}],"quiz":[{"q":"A text has three words. How many tokens does it contain?","options":["Exactly three.","We need to know the split.","At least four."],"answer":1,"why":"A word can span multiple tokens. The method and vocabulary matter."},{"q":"Which sentence do The, ␣game and ␣starts reconstruct?","options":["The game starts","Thegamestarts","The game starts!"],"answer":0,"why":"The spaces are in the pieces. There is no token for the exclamation mark in this sequence."},{"q":"After “The game”, which is the longest prefix of “␣resumes” in the base?","options":["re","␣","␣re"],"answer":2,"why":"The first character is a space. The entry ␣re covers three characters."},{"q":"A token has ID 45. What can we conclude?","options":["It is more frequent than 8.","It refers to an entry in our table.","It contains 45 characters."],"answer":1,"why":"An ID lets us retrieve a piece from the vocabulary."},{"q":"What is guaranteed when the same text uses four tokens instead of five?","options":["More precise meaning.","A better prediction.","An ID sequence shorter by one."],"answer":2,"why":"The number of units changed. It does not measure prediction quality."}],"nav":["Lesson","Lab","Exercises","Quiz","Summary","Go further"],"backList":"← Back to the AI course","kicker":"Artificial intelligence","fs":"Fullscreen","fsExit":"Exit","phrases":["Hide","Reveal","Individual practice","Print worksheet","Check","Hide hint","Hint","Clear","All your answers are correct.","Worked solution","Next exercise","Take the quiz","Class review","Your results","Try again","Summary","Question","Correct. ","Review this. ","See results","Next question","Reveal answer","Check answer","Restart","Print summary and exercises","The QR opens the online version. Offline, open the file on each device.","Enlarge QR","Open on this device","space","token","tokens","ID","stands for a space.","Base","Characters","Several entries match. Take the longest.","Only one entry matches here.","No entry matches. Take one Unicode code point.","Base","With","At the rink","How many tokens in this sentence?","A token is a piece of text a program treats as a unit. Make a prediction.","It depends","Compare answers","Three words, {n} characters. The token count depends on how we split the text. Let’s try two ways.","One sentence, two ways to split it","Where should we split?","Take one character at a time or group familiar strings. Pick a token in the second row.","Try a sentence","By character","By known pieces","character","characters","The final word spans two tokens. A space can be part of the next token.","Longest match","What comes next?","Read left to right. At the current position, take the longest vocabulary entry that matches exactly.","Start over","Step forward","Reveal choice","Simplified vocabulary","The orange line marks where the unread text begins. The space after “game” still needs to be read.","“re” does not match because the next character is a space. The entry “␣re” covers three characters in one step.","The message code","What do these numbers say?","Each token has an ID in this vocabulary. Look up each piece and join the pieces in order.","2nd number · 8","2nd number · 27","Read sentence","Changing the second ID replaces one word. A number is a lookup key.","Two-part challenge","A message in four tokens","Build the sentence with the base vocabulary. Then add one entry to fit it into four tokens, keeping the text exactly the same.","Open challenge","On paper, mark the boundaries and circle the pieces to combine.","The program already took “␣re”. By the time it reaches “sumes”, the new entry can no longer match.","The space belongs to the new entry. It replaces “␣re” and “sumes” in one step.","The space changes tokens. The token count stays the same.","Challenge review","One more entry, one fewer token?","Add one entry to the base. Check where it can be selected.","An unfamiliar symbol","How can we encode an unfamiliar symbol?","If no entry matches, our model takes one Unicode code point. Its ID equals 100 plus the value of that code point.","Composed é","Decomposed é","Hockey","Show numbers","The hockey symbol is a single code point here.","The same visible “é” can be encoded with one code point or an e followed by a separate accent.","One visible symbol. How many code points?","Summary","From text to numbers","A language model can use these IDs to look up vectors, then estimate next-token probabilities from context.","Splitting and looking up the pieces lets us recover the text. What else would we need to predict what comes next?","The program prints the IDs, then reconstructs the text from those numbers.","Copy for Thonny","Code points read","Current vocabulary","If no entry matches, take the next Unicode code point and add 100 to its value to get its ID.","Read the IDs in order to recover the pieces. Spaces are already included in the message.","Reconstructed text","Code points","Base tokens","Your split","Previous token","Next token","Type some text or choose an example.","How does it work?","Diagram","Calculation","Your text","Game","Double space","Class","Hockey","Up to 64 code points. Your text stays in this tab and is cleared on reload.","Split","Simplified teaching model. Each + button adds one entry to the base vocabulary.","The beginning is right. Part of the message is still missing.","The text is right. Use the longest match at the first difference.","The sentence is complete. Remove the extra pieces.","The expected piece starts with a space.","Start from the first unread character. Check the length and spaces.","Token","Challenge · 2 of 2","Challenge · 1 of 2","Add just one entry to the base vocabulary to encode this sentence in four tokens.","Challenge complete. The new entry includes a space. Explain why the version without it fails.","The start of the word was already taken. Try an entry that starts earlier.","Only the space moves. Try to combine two pieces.","Review message","Explore more sentences","Tap tokens to rebuild the sentence. Always choose the longest possible match.","Your sentence will appear here.","Check","Undo","Hint","Each space must occur exactly once. Compare the space token with longer tokens starting with a space.","Explore","Token challenge","Reset","Split","A token can contain a space, a word fragment, a word or punctuation.","Encode","The vocabulary gives each piece an ID. A larger number does not make a word more important.","Decode","Use the same table to look up each piece and join them in order, including spaces.","Revision sheet","Our simplified classroom model","Start on the left. At each position, choose the longest entry that fits exactly. Move forward by its length and repeat. A capital letter or a space can change the result.","The last word spans two tokens. Adding “␣resumes” to the vocabulary produces four tokens instead of five. The text stays the same.","When an entry is missing","Read a single Unicode code point and add 100 to its value. For example, A has value 65 and gets ID 165. Dictionary IDs are below 100, so the two cases are easy to distinguish when decoding.","From a token to a language model","The result depends on the vocabulary and the method. We chose our rule and IDs for this lesson. The lab does not measure token usage for an online service.","A language model can map each ID to a learned vector of numbers. It also uses context to estimate next-token probabilities.","Exercises · Tokens","Name","Class","Choose the longest match at every position. Only use IDs 63 and 64 when asked.","Reasoning","Projection on x and y. Coordinates are given in the table.","Optional exploration · Vectors","Can you trust this map?","A vector is an ordered list of numbers. Here each token has three invented coordinates. The map shows x and y. The labels omit the leading space. Find the nearest neighbour of “game”.","Third coordinate of “class”","Token","Nearest on the map","Nearest in 3D"," and ","The d² columns show squared distances from “game”. Smaller values mean closer points. Change z to find a tie in 3D.","Check the distances","Between “game” and “class”, sum the squared gaps on the visible axes. In 3D add the contribution from z.","How does this relate to language models?","A language model can learn vectors with many more than three coordinates during training. Nearest neighbours depend on the representation and the distance measure. Our projection drops the third coordinate.","Expanded view. Native fullscreen is unavailable.","End projection","Teacher","Lesson sections","Edit the text, then select a token to trace its encoding.","Work on paper first. Enter your results, then check them or ask for a hint.","Test yourself with five questions. Each answer comes with an explanation.","Review the key ideas. The print version includes a worksheet without answers.","Change the third coordinate. Is the nearest neighbour the same on the chart and in space?","Full lesson","Lesson plan","Back to lesson","Continue","Reveal","Summary","Previous","Notes","Read more","Finish","Summary","Reveal","Next","Back to lesson","Clear my progress","Teaching point","Up next","End of lesson","Presenter notes","Lesson plan","Use the ← and → keys to navigate.","Restart lesson","Individual quiz","Lab","Token challenge","Presenter notes","If you mirror your display the class sees these notes. On an extended desktop move the separate window to your private screen.","Open separate window","Show notes on this screen","Clear my progress?","This clears lab settings, exercise answers and quiz results on this device.","Cancel","Clear","Close","Code copied","Code copied","Code selected. Use the Copy command.","Progress cleared","Allow pop-ups for notes.","Remove a token before continuing."],"portal":"School portal"}};
+const codes = {"jetons":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_jetons.html#jetons","size":45,"path":"M4 4H11v1H4ZM14 4H15v1H14ZM17 4H19v1H17ZM21 4H22v1H21ZM26 4H28v1H26ZM29 4H31v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM17 5H18v1H17ZM20 5H22v1H20ZM24 5H25v1H24ZM28 5H32v1H28ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM14 6H17v1H14ZM18 6H21v1H18ZM25 6H26v1H25ZM27 6H28v1H27ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H13v1H12ZM14 7H15v1H14ZM16 7H18v1H16ZM19 7H20v1H19ZM21 7H22v1H21ZM26 7H31v1H26ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H13v1H12ZM14 8H16v1H14ZM18 8H20v1H18ZM21 8H26v1H21ZM27 8H28v1H27ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H14v1H12ZM16 9H18v1H16ZM20 9H22v1H20ZM24 9H25v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H14v1H12ZM15 11H17v1H15ZM19 11H24v1H19ZM25 11H29v1H25ZM31 11H33v1H31ZM4 12H5v1H4ZM6 12H11v1H6ZM14 12H16v1H14ZM18 12H19v1H18ZM20 12H21v1H20ZM25 12H26v1H25ZM28 12H32v1H28ZM34 12H39v1H34ZM5 13H6v1H5ZM7 13H9v1H7ZM12 13H13v1H12ZM15 13H17v1H15ZM19 13H20v1H19ZM21 13H23v1H21ZM24 13H26v1H24ZM27 13H28v1H27ZM32 13H33v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM4 14H5v1H4ZM7 14H9v1H7ZM10 14H12v1H10ZM13 14H14v1H13ZM15 14H16v1H15ZM17 14H18v1H17ZM19 14H21v1H19ZM23 14H24v1H23ZM25 14H26v1H25ZM29 14H32v1H29ZM33 14H35v1H33ZM36 14H37v1H36ZM39 14H41v1H39ZM6 15H7v1H6ZM8 15H10v1H8ZM11 15H13v1H11ZM14 15H17v1H14ZM19 15H20v1H19ZM23 15H28v1H23ZM32 15H34v1H32ZM36 15H37v1H36ZM40 15H41v1H40ZM5 16H6v1H5ZM9 16H12v1H9ZM13 16H15v1H13ZM16 16H17v1H16ZM18 16H20v1H18ZM21 16H24v1H21ZM26 16H31v1H26ZM33 16H35v1H33ZM36 16H41v1H36ZM4 17H5v1H4ZM6 17H7v1H6ZM8 17H10v1H8ZM11 17H12v1H11ZM14 17H16v1H14ZM20 17H21v1H20ZM22 17H25v1H22ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM6 18H13v1H6ZM14 18H17v1H14ZM19 18H21v1H19ZM22 18H23v1H22ZM26 18H27v1H26ZM30 18H38v1H30ZM39 18H41v1H39ZM4 19H5v1H4ZM6 19H7v1H6ZM9 19H10v1H9ZM11 19H15v1H11ZM17 19H19v1H17ZM20 19H21v1H20ZM23 19H25v1H23ZM28 19H29v1H28ZM30 19H31v1H30ZM33 19H37v1H33ZM5 20H9v1H5ZM10 20H11v1H10ZM12 20H14v1H12ZM16 20H17v1H16ZM18 20H19v1H18ZM22 20H32v1H22ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H39v1H38ZM40 20H41v1H40ZM4 21H5v1H4ZM7 21H10v1H7ZM14 21H15v1H14ZM16 21H18v1H16ZM19 21H22v1H19ZM25 21H26v1H25ZM27 21H28v1H27ZM33 21H34v1H33ZM35 21H36v1H35ZM38 21H40v1H38ZM5 22H6v1H5ZM7 22H8v1H7ZM10 22H12v1H10ZM14 22H15v1H14ZM17 22H18v1H17ZM21 22H22v1H21ZM24 22H25v1H24ZM28 22H30v1H28ZM31 22H33v1H31ZM35 22H41v1H35ZM4 23H6v1H4ZM7 23H8v1H7ZM9 23H10v1H9ZM15 23H17v1H15ZM20 23H21v1H20ZM25 23H27v1H25ZM33 23H37v1H33ZM40 23H41v1H40ZM5 24H7v1H5ZM8 24H11v1H8ZM12 24H15v1H12ZM21 24H22v1H21ZM26 24H27v1H26ZM28 24H35v1H28ZM36 24H39v1H36ZM6 25H7v1H6ZM8 25H10v1H8ZM13 25H14v1H13ZM15 25H16v1H15ZM17 25H19v1H17ZM20 25H24v1H20ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM39 25H40v1H39ZM4 26H6v1H4ZM8 26H9v1H8ZM10 26H11v1H10ZM12 26H16v1H12ZM19 26H22v1H19ZM25 26H26v1H25ZM28 26H29v1H28ZM30 26H38v1H30ZM39 26H41v1H39ZM4 27H5v1H4ZM8 27H9v1H8ZM11 27H14v1H11ZM15 27H18v1H15ZM21 27H23v1H21ZM24 27H29v1H24ZM31 27H32v1H31ZM34 27H37v1H34ZM40 27H41v1H40ZM9 28H11v1H9ZM13 28H14v1H13ZM15 28H16v1H15ZM17 28H21v1H17ZM25 28H26v1H25ZM29 28H30v1H29ZM31 28H36v1H31ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H5v1H4ZM9 29H10v1H9ZM11 29H12v1H11ZM13 29H15v1H13ZM19 29H20v1H19ZM21 29H23v1H21ZM24 29H28v1H24ZM32 29H33v1H32ZM35 29H36v1H35ZM4 30H5v1H4ZM10 30H11v1H10ZM14 30H21v1H14ZM22 30H24v1H22ZM30 30H32v1H30ZM33 30H34v1H33ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM9 31H10v1H9ZM12 31H17v1H12ZM19 31H20v1H19ZM23 31H27v1H23ZM30 31H31v1H30ZM32 31H36v1H32ZM40 31H41v1H40ZM4 32H5v1H4ZM6 32H9v1H6ZM10 32H11v1H10ZM14 32H15v1H14ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H27v1H26ZM29 32H31v1H29ZM32 32H37v1H32ZM38 32H41v1H38ZM12 33H14v1H12ZM18 33H19v1H18ZM20 33H21v1H20ZM22 33H25v1H22ZM27 33H28v1H27ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM14 34H17v1H14ZM18 34H21v1H18ZM22 34H23v1H22ZM26 34H27v1H26ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H17v1H12ZM18 35H19v1H18ZM20 35H21v1H20ZM23 35H24v1H23ZM30 35H31v1H30ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H13v1H12ZM14 36H15v1H14ZM17 36H19v1H17ZM22 36H23v1H22ZM24 36H27v1H24ZM28 36H37v1H28ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H13v1H12ZM15 37H17v1H15ZM18 37H21v1H18ZM25 37H26v1H25ZM27 37H28v1H27ZM31 37H35v1H31ZM36 37H38v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM16 38H18v1H16ZM22 38H23v1H22ZM24 38H26v1H24ZM28 38H29v1H28ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM14 39H15v1H14ZM20 39H21v1H20ZM25 39H29v1H25ZM31 39H34v1H31ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H13v1H12ZM14 40H15v1H14ZM16 40H17v1H16ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H31v1H26ZM33 40H34v1H33ZM36 40H41v1H36Z"},"defi-jetons":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_jetons.html#defi-jetons","size":45,"path":"M4 4H11v1H4ZM12 4H15v1H12ZM16 4H17v1H16ZM18 4H20v1H18ZM21 4H24v1H21ZM25 4H26v1H25ZM27 4H28v1H27ZM31 4H33v1H31ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H18v1H14ZM19 5H22v1H19ZM24 5H26v1H24ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM18 6H19v1H18ZM21 6H29v1H21ZM31 6H33v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H14v1H12ZM17 7H20v1H17ZM22 7H24v1H22ZM29 7H31v1H29ZM32 7H33v1H32ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H14v1H12ZM15 8H16v1H15ZM17 8H18v1H17ZM19 8H21v1H19ZM22 8H23v1H22ZM25 8H26v1H25ZM27 8H28v1H27ZM29 8H32v1H29ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H14v1H12ZM19 9H20v1H19ZM22 9H24v1H22ZM25 9H26v1H25ZM29 9H30v1H29ZM32 9H33v1H32ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H13v1H12ZM16 11H17v1H16ZM19 11H20v1H19ZM21 11H24v1H21ZM25 11H27v1H25ZM31 11H32v1H31ZM4 12H5v1H4ZM8 12H9v1H8ZM10 12H13v1H10ZM16 12H17v1H16ZM18 12H19v1H18ZM22 12H24v1H22ZM25 12H27v1H25ZM28 12H29v1H28ZM33 12H38v1H33ZM40 12H41v1H40ZM8 13H9v1H8ZM12 13H13v1H12ZM14 13H16v1H14ZM17 13H19v1H17ZM20 13H22v1H20ZM23 13H25v1H23ZM27 13H33v1H27ZM36 13H38v1H36ZM39 13H40v1H39ZM4 14H6v1H4ZM7 14H8v1H7ZM10 14H12v1H10ZM20 14H23v1H20ZM24 14H33v1H24ZM36 14H37v1H36ZM38 14H39v1H38ZM5 15H6v1H5ZM7 15H8v1H7ZM11 15H12v1H11ZM13 15H14v1H13ZM16 15H17v1H16ZM21 15H23v1H21ZM25 15H26v1H25ZM27 15H28v1H27ZM34 15H35v1H34ZM36 15H37v1H36ZM38 15H40v1H38ZM5 16H7v1H5ZM8 16H9v1H8ZM10 16H12v1H10ZM13 16H15v1H13ZM16 16H17v1H16ZM18 16H20v1H18ZM21 16H29v1H21ZM31 16H32v1H31ZM33 16H36v1H33ZM38 16H41v1H38ZM4 17H5v1H4ZM6 17H7v1H6ZM8 17H10v1H8ZM11 17H15v1H11ZM16 17H17v1H16ZM19 17H23v1H19ZM27 17H28v1H27ZM31 17H34v1H31ZM36 17H38v1H36ZM9 18H11v1H9ZM14 18H17v1H14ZM19 18H20v1H19ZM22 18H23v1H22ZM25 18H26v1H25ZM27 18H29v1H27ZM30 18H32v1H30ZM35 18H39v1H35ZM4 19H5v1H4ZM9 19H10v1H9ZM11 19H13v1H11ZM14 19H15v1H14ZM17 19H19v1H17ZM23 19H26v1H23ZM27 19H28v1H27ZM30 19H31v1H30ZM32 19H33v1H32ZM35 19H37v1H35ZM38 19H41v1H38ZM4 20H6v1H4ZM9 20H11v1H9ZM12 20H13v1H12ZM14 20H15v1H14ZM16 20H18v1H16ZM19 20H21v1H19ZM24 20H29v1H24ZM33 20H36v1H33ZM37 20H39v1H37ZM40 20H41v1H40ZM4 21H7v1H4ZM9 21H10v1H9ZM12 21H15v1H12ZM16 21H19v1H16ZM21 21H24v1H21ZM26 21H28v1H26ZM29 21H32v1H29ZM33 21H34v1H33ZM36 21H40v1H36ZM4 22H6v1H4ZM8 22H14v1H8ZM17 22H18v1H17ZM19 22H20v1H19ZM22 22H24v1H22ZM26 22H28v1H26ZM29 22H30v1H29ZM31 22H32v1H31ZM33 22H38v1H33ZM4 23H7v1H4ZM11 23H12v1H11ZM13 23H14v1H13ZM16 23H17v1H16ZM19 23H26v1H19ZM28 23H29v1H28ZM32 23H33v1H32ZM35 23H37v1H35ZM38 23H40v1H38ZM6 24H7v1H6ZM9 24H13v1H9ZM17 24H19v1H17ZM21 24H22v1H21ZM24 24H27v1H24ZM28 24H29v1H28ZM32 24H36v1H32ZM38 24H39v1H38ZM4 25H6v1H4ZM7 25H10v1H7ZM14 25H15v1H14ZM17 25H18v1H17ZM19 25H21v1H19ZM22 25H23v1H22ZM24 25H25v1H24ZM27 25H28v1H27ZM30 25H33v1H30ZM35 25H37v1H35ZM39 25H40v1H39ZM4 26H7v1H4ZM8 26H11v1H8ZM14 26H16v1H14ZM18 26H20v1H18ZM21 26H22v1H21ZM25 26H26v1H25ZM27 26H28v1H27ZM30 26H32v1H30ZM35 26H39v1H35ZM4 27H5v1H4ZM7 27H8v1H7ZM9 27H10v1H9ZM11 27H12v1H11ZM13 27H14v1H13ZM16 27H17v1H16ZM18 27H19v1H18ZM20 27H23v1H20ZM24 27H27v1H24ZM31 27H34v1H31ZM35 27H37v1H35ZM38 27H40v1H38ZM5 28H7v1H5ZM8 28H11v1H8ZM13 28H16v1H13ZM18 28H19v1H18ZM22 28H27v1H22ZM28 28H29v1H28ZM30 28H31v1H30ZM32 28H35v1H32ZM36 28H39v1H36ZM40 28H41v1H40ZM4 29H5v1H4ZM8 29H10v1H8ZM12 29H19v1H12ZM20 29H22v1H20ZM23 29H25v1H23ZM27 29H28v1H27ZM29 29H33v1H29ZM36 29H38v1H36ZM6 30H8v1H6ZM10 30H11v1H10ZM12 30H16v1H12ZM17 30H18v1H17ZM20 30H22v1H20ZM24 30H25v1H24ZM26 30H29v1H26ZM30 30H33v1H30ZM34 30H36v1H34ZM37 30H39v1H37ZM6 31H7v1H6ZM8 31H10v1H8ZM12 31H13v1H12ZM16 31H17v1H16ZM21 31H24v1H21ZM25 31H26v1H25ZM27 31H29v1H27ZM30 31H31v1H30ZM35 31H36v1H35ZM38 31H39v1H38ZM4 32H8v1H4ZM10 32H13v1H10ZM14 32H18v1H14ZM19 32H20v1H19ZM21 32H22v1H21ZM23 32H27v1H23ZM31 32H39v1H31ZM12 33H14v1H12ZM17 33H18v1H17ZM19 33H23v1H19ZM25 33H26v1H25ZM27 33H28v1H27ZM29 33H31v1H29ZM32 33H33v1H32ZM36 33H37v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM12 34H13v1H12ZM17 34H18v1H17ZM19 34H20v1H19ZM22 34H23v1H22ZM27 34H30v1H27ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM4 35H5v1H4ZM10 35H11v1H10ZM14 35H15v1H14ZM17 35H18v1H17ZM23 35H24v1H23ZM25 35H26v1H25ZM27 35H29v1H27ZM30 35H31v1H30ZM32 35H33v1H32ZM36 35H39v1H36ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H14v1H12ZM16 36H17v1H16ZM19 36H21v1H19ZM23 36H24v1H23ZM25 36H27v1H25ZM28 36H29v1H28ZM32 36H40v1H32ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM14 37H16v1H14ZM22 37H23v1H22ZM27 37H28v1H27ZM29 37H31v1H29ZM32 37H36v1H32ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM13 38H16v1H13ZM19 38H20v1H19ZM21 38H22v1H21ZM25 38H28v1H25ZM30 38H31v1H30ZM33 38H35v1H33ZM37 38H38v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM14 39H18v1H14ZM19 39H26v1H19ZM27 39H29v1H27ZM31 39H32v1H31ZM34 39H35v1H34ZM36 39H37v1H36ZM38 39H40v1H38ZM4 40H11v1H4ZM12 40H14v1H12ZM15 40H16v1H15ZM21 40H23v1H21ZM25 40H27v1H25ZM28 40H29v1H28ZM31 40H32v1H31ZM33 40H34v1H33ZM35 40H36v1H35ZM38 40H41v1H38Z"},"quiz":{"url":"https://gymnase.fredericjaccard.com/ia/comprendre_jetons.html#quiz","size":45,"path":"M4 4H11v1H4ZM13 4H14v1H13ZM16 4H17v1H16ZM20 4H22v1H20ZM29 4H31v1H29ZM32 4H33v1H32ZM34 4H41v1H34ZM4 5H5v1H4ZM10 5H11v1H10ZM14 5H15v1H14ZM16 5H17v1H16ZM18 5H19v1H18ZM20 5H22v1H20ZM24 5H25v1H24ZM27 5H32v1H27ZM34 5H35v1H34ZM40 5H41v1H40ZM4 6H5v1H4ZM6 6H9v1H6ZM10 6H11v1H10ZM12 6H13v1H12ZM17 6H20v1H17ZM25 6H26v1H25ZM27 6H28v1H27ZM31 6H32v1H31ZM34 6H35v1H34ZM36 6H39v1H36ZM40 6H41v1H40ZM4 7H5v1H4ZM6 7H9v1H6ZM10 7H11v1H10ZM12 7H14v1H12ZM16 7H19v1H16ZM20 7H22v1H20ZM26 7H31v1H26ZM34 7H35v1H34ZM36 7H39v1H36ZM40 7H41v1H40ZM4 8H5v1H4ZM6 8H9v1H6ZM10 8H11v1H10ZM12 8H16v1H12ZM17 8H18v1H17ZM20 8H26v1H20ZM27 8H28v1H27ZM34 8H35v1H34ZM36 8H39v1H36ZM40 8H41v1H40ZM4 9H5v1H4ZM10 9H11v1H10ZM12 9H13v1H12ZM14 9H15v1H14ZM16 9H18v1H16ZM19 9H20v1H19ZM21 9H22v1H21ZM24 9H26v1H24ZM30 9H33v1H30ZM34 9H35v1H34ZM40 9H41v1H40ZM4 10H11v1H4ZM12 10H13v1H12ZM14 10H15v1H14ZM16 10H17v1H16ZM18 10H19v1H18ZM20 10H21v1H20ZM22 10H23v1H22ZM24 10H25v1H24ZM26 10H27v1H26ZM28 10H29v1H28ZM30 10H31v1H30ZM32 10H33v1H32ZM34 10H41v1H34ZM12 11H15v1H12ZM17 11H24v1H17ZM25 11H29v1H25ZM31 11H33v1H31ZM4 12H5v1H4ZM6 12H11v1H6ZM13 12H16v1H13ZM19 12H21v1H19ZM25 12H26v1H25ZM28 12H32v1H28ZM34 12H39v1H34ZM4 13H7v1H4ZM8 13H10v1H8ZM11 13H12v1H11ZM18 13H20v1H18ZM21 13H23v1H21ZM24 13H27v1H24ZM28 13H29v1H28ZM32 13H33v1H32ZM35 13H36v1H35ZM39 13H40v1H39ZM4 14H5v1H4ZM10 14H11v1H10ZM13 14H14v1H13ZM15 14H16v1H15ZM17 14H21v1H17ZM23 14H24v1H23ZM25 14H26v1H25ZM28 14H32v1H28ZM33 14H35v1H33ZM36 14H37v1H36ZM39 14H41v1H39ZM5 15H6v1H5ZM8 15H10v1H8ZM12 15H15v1H12ZM17 15H20v1H17ZM23 15H29v1H23ZM32 15H34v1H32ZM36 15H37v1H36ZM40 15H41v1H40ZM5 16H6v1H5ZM10 16H12v1H10ZM18 16H20v1H18ZM21 16H24v1H21ZM26 16H31v1H26ZM33 16H35v1H33ZM36 16H41v1H36ZM5 17H6v1H5ZM7 17H10v1H7ZM14 17H16v1H14ZM17 17H19v1H17ZM20 17H21v1H20ZM22 17H25v1H22ZM27 17H28v1H27ZM29 17H31v1H29ZM32 17H34v1H32ZM35 17H36v1H35ZM9 18H13v1H9ZM14 18H18v1H14ZM19 18H21v1H19ZM22 18H23v1H22ZM26 18H27v1H26ZM30 18H38v1H30ZM39 18H41v1H39ZM4 19H5v1H4ZM7 19H8v1H7ZM9 19H10v1H9ZM11 19H12v1H11ZM13 19H17v1H13ZM20 19H21v1H20ZM23 19H25v1H23ZM28 19H29v1H28ZM30 19H31v1H30ZM33 19H37v1H33ZM4 20H5v1H4ZM9 20H11v1H9ZM15 20H19v1H15ZM22 20H28v1H22ZM29 20H32v1H29ZM33 20H35v1H33ZM36 20H37v1H36ZM38 20H39v1H38ZM40 20H41v1H40ZM11 21H13v1H11ZM15 21H17v1H15ZM19 21H22v1H19ZM25 21H26v1H25ZM27 21H28v1H27ZM33 21H34v1H33ZM35 21H36v1H35ZM38 21H40v1H38ZM5 22H9v1H5ZM10 22H11v1H10ZM17 22H18v1H17ZM21 22H22v1H21ZM24 22H25v1H24ZM29 22H30v1H29ZM31 22H33v1H31ZM35 22H41v1H35ZM4 23H5v1H4ZM6 23H7v1H6ZM8 23H10v1H8ZM11 23H13v1H11ZM14 23H15v1H14ZM16 23H17v1H16ZM18 23H19v1H18ZM20 23H21v1H20ZM25 23H27v1H25ZM28 23H29v1H28ZM33 23H37v1H33ZM40 23H41v1H40ZM4 24H5v1H4ZM6 24H11v1H6ZM13 24H14v1H13ZM18 24H19v1H18ZM21 24H22v1H21ZM26 24H35v1H26ZM36 24H39v1H36ZM6 25H7v1H6ZM8 25H10v1H8ZM11 25H12v1H11ZM14 25H16v1H14ZM17 25H18v1H17ZM20 25H24v1H20ZM25 25H26v1H25ZM27 25H28v1H27ZM29 25H30v1H29ZM32 25H33v1H32ZM37 25H38v1H37ZM39 25H40v1H39ZM6 26H7v1H6ZM8 26H12v1H8ZM19 26H22v1H19ZM25 26H26v1H25ZM28 26H29v1H28ZM30 26H38v1H30ZM39 26H41v1H39ZM4 27H5v1H4ZM11 27H12v1H11ZM13 27H16v1H13ZM18 27H19v1H18ZM21 27H23v1H21ZM24 27H29v1H24ZM31 27H32v1H31ZM34 27H37v1H34ZM40 27H41v1H40ZM5 28H7v1H5ZM10 28H11v1H10ZM12 28H13v1H12ZM16 28H21v1H16ZM25 28H26v1H25ZM28 28H30v1H28ZM31 28H36v1H31ZM38 28H39v1H38ZM40 28H41v1H40ZM4 29H8v1H4ZM9 29H10v1H9ZM11 29H14v1H11ZM15 29H16v1H15ZM17 29H18v1H17ZM19 29H20v1H19ZM21 29H23v1H21ZM24 29H28v1H24ZM32 29H33v1H32ZM35 29H36v1H35ZM4 30H5v1H4ZM6 30H7v1H6ZM8 30H12v1H8ZM14 30H16v1H14ZM17 30H21v1H17ZM22 30H24v1H22ZM30 30H32v1H30ZM33 30H34v1H33ZM35 30H36v1H35ZM37 30H38v1H37ZM39 30H41v1H39ZM4 31H5v1H4ZM6 31H7v1H6ZM12 31H13v1H12ZM14 31H18v1H14ZM19 31H20v1H19ZM23 31H27v1H23ZM30 31H31v1H30ZM32 31H36v1H32ZM4 32H5v1H4ZM6 32H8v1H6ZM10 32H14v1H10ZM16 32H20v1H16ZM21 32H22v1H21ZM23 32H24v1H23ZM26 32H27v1H26ZM29 32H31v1H29ZM32 32H37v1H32ZM38 32H39v1H38ZM40 32H41v1H40ZM12 33H13v1H12ZM15 33H16v1H15ZM17 33H18v1H17ZM20 33H21v1H20ZM22 33H25v1H22ZM27 33H28v1H27ZM31 33H33v1H31ZM36 33H38v1H36ZM39 33H40v1H39ZM4 34H11v1H4ZM13 34H14v1H13ZM17 34H18v1H17ZM19 34H21v1H19ZM22 34H23v1H22ZM26 34H27v1H26ZM29 34H30v1H29ZM32 34H33v1H32ZM34 34H35v1H34ZM36 34H37v1H36ZM38 34H41v1H38ZM4 35H5v1H4ZM10 35H11v1H10ZM12 35H14v1H12ZM15 35H16v1H15ZM20 35H21v1H20ZM23 35H24v1H23ZM30 35H31v1H30ZM32 35H33v1H32ZM36 35H38v1H36ZM39 35H41v1H39ZM4 36H5v1H4ZM6 36H9v1H6ZM10 36H11v1H10ZM12 36H17v1H12ZM22 36H23v1H22ZM24 36H27v1H24ZM29 36H37v1H29ZM38 36H40v1H38ZM4 37H5v1H4ZM6 37H9v1H6ZM10 37H11v1H10ZM12 37H15v1H12ZM16 37H17v1H16ZM18 37H21v1H18ZM25 37H26v1H25ZM27 37H28v1H27ZM30 37H35v1H30ZM36 37H38v1H36ZM40 37H41v1H40ZM4 38H5v1H4ZM6 38H9v1H6ZM10 38H11v1H10ZM12 38H13v1H12ZM17 38H19v1H17ZM22 38H23v1H22ZM24 38H26v1H24ZM30 38H31v1H30ZM32 38H33v1H32ZM37 38H41v1H37ZM4 39H5v1H4ZM10 39H11v1H10ZM13 39H19v1H13ZM20 39H21v1H20ZM25 39H27v1H25ZM28 39H29v1H28ZM31 39H34v1H31ZM36 39H37v1H36ZM40 39H41v1H40ZM4 40H11v1H4ZM12 40H13v1H12ZM15 40H18v1H15ZM21 40H23v1H21ZM24 40H25v1H24ZM26 40H27v1H26ZM28 40H31v1H28ZM33 40H34v1H33ZM36 40H41v1H36Z"}};
+const glyph = {
+ play:'M7 4l13 8-13 8Z', next:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',
+ screen:'M3 4h18v13H3zM12 17v4m-5 0h10M7 12l3-3 3 2 4-4',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',
+ exit:'M9 3v6H3m18 0h-6V3m0 18v-6h6M3 15h6v6',
+ book:'M12 6q-4-3-10-1v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14',
+ sliders:'M4 6h3m4 0h9M4 12h10m4 0h2M4 18h5m4 0h7M7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m7 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0m-5 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+ edit:'M4 16 17 3l4 4L8 20l-5 1Zm10-10 4 4M13 20h8',
+ quiz:'M7 4H4v17h16V4h-3M8 3h8v4H8zM8 14l3 3 5-6',
+ summary:'M5 3h14v18l-7-4-7 4ZM9 8h6m-6 4h4',
+ more:'M8 7l-5 5 5 5m8-10 5 5-5 5m-2-14-4 18',
+ note:'M5 3h10l4 4v14H5zM9 8h3m-3 4h6m-6 4h6',
+ list:'M4 6h1m0 6H4m0 6h1M9 6h11M9 12h11M9 18h11',
+ light:'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7a7 7 0 0 1 14 0c0 4-4 4-4 7Z',
+ show:'M2 12Q12-3 22 12 12 27 2 12ZM9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
+ reset:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',
+ check:'M4 12l5 5L20 6',close:'M5 5l14 14M5 19 19 5',print:'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+ qr:'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h3v3h4m0-3v1m-7 4v2h3m4 0h-1',
+ swap:'M4 8h16l-4-4m4 12H4l4 4',
+ copy:'M9 9h12v12H9zM6 15H3V3h12v3',
+ open:'M13 3h8v8m0-8L10 14M9 5H4v15h15v-5',
+ globe:'M2 12h20m-10 10c-6-5-6-15 0-20 6 5 6 15 0 20M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0',
+ help:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0 -20 0M9 9a3 3 0 1 1 4 3c-1 .4-1 1-1 2m0 3v.1',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14'
+};
+const icon=(id,n=18)=>id?`<svg aria-hidden="true" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${glyph[id]}"/></svg>`:'';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function btn(action,label,cl='',ico='',other=''){
+ return `<button type="button" data-act="${action}" class="${cl}" ${other}>${icon(ico)}${label}</button>`;
+}
+function pick(action,label,on,cl=''){return btn(action,label,cl+(on?' selected':''),'',`aria-pressed="${on}"`)}
+function tool(action,label,ico,cl=''){return btn(action,'','tool '+cl,ico,`aria-label="${label}" title="${label}"`)}
+const tag=s=>`<div class="eyebrow">${s}</div>`;
+const msg=(s,ok=true)=>`<div class="feedback ${ok?'':'warn'}" role="status">${icon(ok?'check':'light',21)}<div>${s}</div></div>`;
+
+const $=id=>document.getElementById(id);
+const T=()=>I18N[lang];
+const fmt=n=>String(n).replace('-', '−').replace('.',lang==='fr'?',':'.');
+
+function split(left,right,c=''){
+ return `<div class="split ${c}"><section>${left}</section><section>${right}</section></div>`;
+}
+function lead(eye,title,copy=''){
+ return tag(eye)+`<h2>${title}</h2>${copy?`<p>${copy}</p>`:''}`;
+}
+function reveal(action,open,label){
+ return btn(action,open?T().phrases[0]:(label||T().phrases[1]),open?'outline':'primary','show');
+}
+
+function asNumber(x){return /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim().replace('−','-').replace(',','.'))?Number(x.trim().replace('−','-').replace(',','.')):null}
+function exercise(){
+ const e=T().ex[exIdx],s=practice[exIdx],matches=e.fields.map((f,i)=>asNumber(s.ans[i])===f[1]);
+ const done=matches.every(Boolean);
+ return `<article class="stage exercise">
+ <aside>${tag(T().phrases[2])}
+ ${T().ex.map((v,i)=>pick('ex-'+i,`<b>${i+1}</b> ${v.title}${practice[i].pass?' ✓':''}`,i===exIdx)).join('')}
+ ${btn('print',T().phrases[3],'plain','print')}</aside>
+ <section><h2>${e.title}</h2>${tokenPrompt(e,exIdx)}
+ <form id="answers" autocomplete="off"><div class="fields">
+ ${e.fields.map(([label,v],i)=>`<label>${label}<input id="field-${i}" aria-label="${label}" type="text" maxlength="14" spellcheck="false" autocomplete="off" inputmode="${exIdx===1?'numeric':'text'}" value="${esc(s.ans[i])}" ${s.checked?`aria-invalid="${!matches[i]}"`:''}></label>`).join('')}</div>
+ <div class="actions"><button type="submit" class="primary" id="verify">${icon('check')}${T().phrases[4]}</button>${btn('hint',s.hint?T().phrases[5]:T().phrases[6],'outline','light')+btn('exreset',T().phrases[7],'plain','reset')}</div></form>
+ <div id="response">${s.checked?msg(done?T().phrases[8]:matches.filter(Boolean).length+' / '+matches.length+' · '+e.hint,done):''}</div>
+ ${s.hint?msg(e.hint,false):''}
+ <div class="actions">${reveal('solution',s.solution,T().phrases[9])}${s.pass?btn(exIdx<2?'ex-'+(exIdx+1):'nav-3',exIdx<2?T().phrases[10]:T().phrases[11],'primary','next'):''}</div>
+ ${s.solution?`<div class="worked">${esc(e.solution)}</div>`:''}
+ </section></article>`
+}
+function quizView(inside=false){
+ const q=quizState(inside),n=T().quiz.length,i=q.i,item=T().quiz[i],graded=q.given[i]!==undefined&&q.given[i]!==null,correct=graded&&q.given[i]===item?.answer;
+ const scores=T().quiz.map((it,k)=>q.given[k]===it.answer);
+ if(i===n){
+  return `<article class="finish"><h2>${q.given.includes(-1)?T().phrases[12]:T().phrases[13]+" · "+scores.filter(Boolean).length+" / "+n}</h2>
+  ${T().quiz.map((it,k)=>`<details><summary>${q.given[k]===-1?'•':scores[k]?'✓':'×'} &nbsp; ${esc(it.q)}</summary><p><b>${esc(it.options[it.answer])}</b> · ${esc(it.why)}</p></details>`).join('')}
+  <div class="actions">${btn('qreset',T().phrases[14],'outline','reset')+btn(inside?'next':'nav-4',T().phrases[15],'primary','summary')}</div></article>`
+ }
+ const body=`<div class="question">${tag(T().phrases[16]+' '+(i+1)+' / '+n)}
+ <h2>${esc(item.q)}</h2><div class="quizOpts">
+ ${item.options.map((opt,k)=>btn('choice-'+k,`<b>${String.fromCharCode(k+65)}</b><span>${esc(opt)}</span>`,
+ (graded?(k===item.answer?'ok':q.given[i]===k?'bad':''):q.pick===k?'selected':''),'',graded?'disabled':`aria-pressed="${q.pick===k}"`)).join('')}</div>
+ ${graded&&q.given[i]===-1?msg(esc(item.why)):graded?msg((correct?T().phrases[17]:T().phrases[18])+esc(item.why),correct):''}
+ <div class="actions">${graded?btn('qnext',i===n-1?T().phrases[19]:T().phrases[20],'primary','next'):btn('qcheck',inside?T().phrases[21]:T().phrases[22],'primary','check',q.pick==null&&!inside?'disabled':'')}
+ ${btn('qreset',T().phrases[23],'plain','reset')}</div></div>`;
+ return inside?split(body,qrView('quiz'),'quizSlide'):`<article class="stage quizSolo">${body}</article>`;
+}
+
+function summaryPage(){
+ return `<article class="stage summary"><div class="printBtn">${btn('print',T().phrases[24],'primary','print')}</div>${sheet()}</article>`;
+}
+
+function qrView(key,zoom=false){
+ const {size,path,url}=codes[key],live=location.href.split('#')[0]===url.split('#')[0];
+ return `<div class="qrBox"><svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-label="QR · ${url}" role="img"><rect width="${size}" height="${size}" fill="white"/><path fill="black" d="${path}"/></svg>
+ ${live?'':`<small>${T().phrases[25]}</small>`}
+ ${zoom?`<p class="qrAddress">${url}</p>`:btn('zoom-'+key,T().phrases[26],'plain','qr')}
+ ${(zoom||key==='quiz')&&key!=='vote'?btn('openqr-'+key,T().phrases[27],'plain','open'):''}</div>`;
+}
+const group=(action,opts,idx,cl='')=>`<div class="group ${cl}">${opts.map((v,i)=>pick(action+'-'+i,v,i===idx)).join('')}</div>`;
+
+// Modèle didactique réversible. On conserve la casse et chaque point de code.
+const seq=[4,5,6,5,8,6,4,4,3];
+const tables={
+ fr:{2:' ',5:'prend',8:' match',9:'re',12:'match',13:' !',14:'cours',21:'Le',27:' cours',31:' jeu',34:' re',45:' commence',49:' sport',63:' reprend',64:'reprend',65:'Le '},
+ en:{2:' ',5:'sumes',8:' game',9:'re',12:'game',13:'!',14:'class',21:'The',27:' class',31:' play',34:' re',45:' starts',49:' sport',63:' resumes',64:'resumes',65:'The '}
+};
+const extraIds=[0,64,63,0,65];
+const challengeOptions=[8,21,34,13,9,45,27,5,2,14];
+const promptIds=[21,8,34,5,13],goalIds=[21,27,34,5,13];
+const presets=[promptIds,[21,8,2,34,5,13],[21,27,45,13],[21,8,34,5,13,2,127954+100]];
+const piece=(id,loc)=>id>=100?String.fromCodePoint(id-100):tables[loc][id];
+const unpack=(ids,loc)=>ids.map(id=>piece(id,loc)).join('');
+function vocab(loc,rule=0){
+ return Object.entries(tables[loc]).filter(([k,s])=>rule===3?[...s].length===1:+k<60||+k===extraIds[rule])
+ .map(([id,s])=>({id:+id,s})).sort((a,b)=>[...b.s].length-[...a.s].length||a.id-b.id);
+}
+function tokenize(text,loc,rule=0){
+ const book=vocab(loc,rule),parts=[];
+ for(let offset=0;offset<text.length;){
+  const hits=book.filter(x=>text.startsWith(x.s,offset));
+  const cp=text.codePointAt(offset);
+  const {s,id}=hits[0]||{s:String.fromCodePoint(cp),id:100+cp};
+  parts.push({s,id,offset,hits:hits.map(x=>x.id)});
+  offset+=s.length;
+ }
+ return parts
+}
+function plan(loc,rule=0,ids=promptIds){return tokenize(unpack(ids,loc),loc,rule)}
+function codeFor(text,loc,rule){
+ const en=loc==='en',v=en?'vocabulary':'vocabulaire',x=en?'text':'texte',s=en?'piece':'morceau',r=en?'rest':'reste',w=en?'candidate':'candidat',a=en?'lookup':'table';
+ const quote=value=>JSON.stringify(value).replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'));
+ const dict=vocab(loc,rule).map(item=>'    '+quote(item.s)+': '+item.id).join(',\n');
+ return `${x} = ${quote(text)}
+${v} = {
+${dict}
+}
+
+ids = []
+${r} = ${x}
+while ${r}:
+    ${s} = ""
+    for ${w} in ${v}:
+        if ${r}.startswith(${w}) and len(${w}) > len(${s}):
+            ${s} = ${w}
+    if ${s}:
+        ids.append(${v}[${s}])
+    else:
+        ${s} = ${r}[0]
+        ids.append(100 + ord(${s}))
+    ${r} = ${r}[len(${s}):]
+
+${a} = {n: ${s} for ${s}, n in ${v}.items()}
+print(ids)
+print("".join(${a}[n] if n < 100 else chr(n - 100) for n in ids))`
+}
+function neighbours(z){
+ const points=[[8,1,1,1],[27,2,1,z],[31,3,2,1],[49,2,4,2]];
+ return points.map(([id,x,y,h])=>{
+  const flat=(x-1)**2+(y-1)**2;
+  return {id,x,y,h,flat,full:flat+(h-1)**2}
+ })
+}
+
+const gapSign=()=>`<span class="blank" aria-label="${T().phrases[28]}">␣</span>`;
+function marked(s){
+ return esc(s).replace(/[␣\u00A0\u200B-\u200F\u202A-\u202E\u202F\u2066-\u2069\uFEFF]/gu,c=>'⟨U+'+c.codePointAt(0).toString(16).toUpperCase()+'⟩').replaceAll(' ',gapSign())
+}
+const textOf=ids=>unpack(ids,lang);
+const baseText=()=>textOf(promptIds);
+const amount=n=>n+' '+(n===1?T().phrases[29]:T().phrases[30]);
+const labelId=()=>T().phrases[31];
+const word=id=>marked(piece(id,lang));
+const idLine=ids=>`<div class="idLine">${ids.map(n=>`<span>${n}</span>`).join('')}</div>`;
+const idInfo=()=>gapSign()+' '+T().phrases[32];
+const spaceKey=()=>`<p class="keyNote">${idInfo()}</p>`;
+const options=(rules=[0,1,2])=>rules.map(r=>r===0?T().phrases[33]:r===3?T().phrases[34]:'<span>+ '+word(extraIds[r])+'</span>');
+function ribbons(parts,{showID=true,action='',active=-1,cl=''}={}){
+ return `<div class="ribbons ${cl}">${parts.map(({s,id},i)=>{
+  const body=`<bdi>${marked(s)}</bdi>${showID?`<small>${id}</small>`:''}`;
+  const cls='piece shade'+i%4+(i===active?' active':'');
+  return action?btn(action+'-'+i,body,cls,'',`aria-pressed="${i===active}" aria-label="${i+1} · ${esc(s.replaceAll(' ','␣'))} ${showID?' · '+id:''}"`):`<span class="${cls}">${body}</span>`
+ }).join('')}</div>`
+}
+const ribbon=(ids,opts)=>ribbons(ids.map(id=>({s:piece(id,lang),id})),opts);
+function focused(parts,i){
+ return `<div class="focusText" dir="ltr">${parts.map((p,k)=>k===i?`<mark>${marked(p.s)}</mark>`:marked(p.s)).join('')}</div>`
+}
+function trace(parts,i){
+ const m=parts[i];
+ if(!m)return '';
+ const choices=m.hits.map(id=>piece(id,lang)).map((s,k)=>`<b class="${k===0?'chosen':''}">${marked(s)}</b>`).join('');
+ const caption=m.hits.length>1?T().phrases[35]:m.hits.length?T().phrases[36]:T().phrases[37];
+ return `<div class="trace"><b>${i+1} / ${parts.length}</b><div class="hits">${choices||'100 + '+m.s.codePointAt(0)}<span>→</span> ${labelId()} ${m.id}</div></div><p class="traceNote">${caption}</p>`
+}
+function comparison(ids,rule){
+ const a=plan(lang,0,ids),b=plan(lang,rule,ids);
+ return `<div class="compare"><h3>${T().phrases[38]} · ${amount(a.length)}</h3>${ribbons(a)}
+ <h3>${T().phrases[39]} <b>${word(extraIds[rule])}</b> · ${amount(b.length)}</h3>${ribbons(b)}</div>`
+}
+function rink(){
+ return `<div class="rink">
+ <svg viewBox="0 0 560 310" aria-hidden="true">
+ <rect fill="var(--mint)" width="550" height="300" x="5" y="5" rx="94" stroke="var(--green)" stroke-width="4"/>
+ <g fill="none" stroke="var(--green)" stroke-width="2" opacity=".42">
+ <path d="M174 7v296M386 7v296" stroke-width="5"/><circle cx="280" cy="155" r="65"/>
+ <path d="M280 7v296" stroke="var(--accent)" stroke-width="6"/>
+ ${[103,457].map(x=>[67,243].map(y=>`<g transform="translate(${x} ${y})"><circle r="36"/><circle r="5" fill="var(--green)"/><path d="M-17 -9h8v-7M17 -9H9v-7M-17 9h8v7M17 9H9v7"/></g>`).join('')).join('')}
+ <path d="M37 29v252M523 29v252M37 132a23 23 0 0 1 0 46M523 132a23 23 0 0 0 0 46"/></g>
+ <g transform="translate(330 78) rotate(-15)"><path d="M-2 -8H-66M-8 2H-95M-2 12H-48" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+ <rect x="0" y="-6" width="39" height="20" rx="8" fill="var(--ink)"/><ellipse cx="19.5" cy="-5" rx="19.5" ry="9" fill="var(--green)" stroke="var(--bg)" stroke-width="1.5"/></g>
+ <path d="M221 265q54 -40 119 -31l-12 8m12 -8-9 -11" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+ </svg><strong>${baseText()}</strong></div>`
+}
+
+function startVote(){
+ const c=current(),seen=c.reveal[0];
+ const left=lead(T().phrases[40],T().phrases[41],
+ T().phrases[42])+
+ group('guess',['3','5',String([...baseText()].length),T().phrases[43]],c.guess,'predictions')+
+ reveal('reveal',seen,T().phrases[44]);
+ const art=rink()+(seen?msg(T().phrases[45].replace("{n}",[...baseText()].length),c.guess===null||c.guess===3):'');
+ return split(left,art,'hero')
+}
+function cutting(){
+ const c=current(),chunks=plan(lang),chars=plan(lang,3);
+ const part=chunks[c.focus];
+ return split(lead(T().phrases[46],T().phrases[47],
+ T().phrases[48])+
+ spaceKey()+`<div class="actions">${btn('openqr-jetons',T().phrases[49],'outline','edit')+btn('zoom-jetons','QR','plain','qr')}</div>`,
+ `<div class="cut"><h3>${T().phrases[50]} · ${amount(chars.length)}</h3>
+ <div class="letters">${chars.map((p,i)=>`<span class="${i>=part.offset&&i<part.offset+part.s.length?'lit':''}">${marked(p.s)}</span>`).join('')}</div>
+ <h3>${T().phrases[51]} · ${amount(chunks.length)}</h3>
+ ${ribbons(chunks,{showID:false,action:'focus',active:c.focus})}
+ <div class="readout">${marked(part.s)} <span>→</span> ${part.s.length} ${part.s.length===1?T().phrases[52]:T().phrases[53]}</div>
+ <p>${T().phrases[54]}</p></div>`,'rSplit')
+}
+function walk(){
+ const c=current(),open=c.reveal[2],row=plan(lang),i=open?c.pos:2;
+ const left=lead(T().phrases[55],T().phrases[56],
+ T().phrases[57])+
+ (open?`<div class="actions">${btn('rewind',T().phrases[58],'plain','reset')+btn('forward',T().phrases[59],'outline','next',i===4?'disabled':'')}</div>`:group('which',[2,9,34].map(word),c.which,'mono'))+
+ reveal('reveal',open,T().phrases[60]);
+ const right=`<div class="tracePanel">${tag(T().phrases[61])}
+ <div class="cursorText"><span>${marked(baseText().slice(0,row[i].offset))}</span><i></i>${marked(baseText().slice(row[i].offset))}</div>
+ ${open?ribbons(row,{showID:false,action:'pos',active:i})+trace(row,i):
+ `<p>${T().phrases[62]}</p>${spaceKey()}`}
+ ${open&&i===2?msg(T().phrases[63],c.which===null||c.which===2):''}</div>`;
+ return split(left,right,'rSplit')
+}
+function decoding(){
+ const c=current(),show=c.reveal[3],ids=c.sub?goalIds:promptIds;
+ const map=[21,8,27,34,5,13].map(id=>`<span class="${id===ids[1]?'hot':''}"><b>${id}</b> ${word(id)}</span>`).join('');
+ return split(lead(T().phrases[64],T().phrases[65],
+ T().phrases[66])+
+ group('sub',[T().phrases[67],T().phrases[68]],c.sub)+reveal('reveal',show,T().phrases[69]),
+ `<div class="decodeBox">${idLine(ids)}<div class="lookup">${map}</div>
+ ${show?`<div class="decoded">${textOf(ids)}</div><p>${T().phrases[70]}</p>`:spaceKey()}</div>`,'rSplit')
+}
+function mission(){
+ return split(lead(T().phrases[71],T().phrases[72],
+ T().phrases[73])+
+ `<div class="decoded">${textOf(goalIds)}</div><div class="actions">${btn('openqr-defi-jetons',T().phrases[74],'primary','sliders')}</div><p class="keyNote">${T().phrases[75]}</p>`,
+ qrView('defi-jetons'),'quizSlide')
+}
+function newWord(){
+ const c=current(),r=c.variant;
+ const why=[null,
+ T().phrases[76],
+ T().phrases[77],
+ null,T().phrases[78]][r];
+ return split(lead(T().phrases[79],T().phrases[80],T().phrases[81])+
+ group('variant',options([1,2,4]),[1,2,4].indexOf(r),'mono')+msg(why,r===2),comparison(goalIds,r)+spaceKey(),'rSplit')
+}
+const unknown=['é','e\u0301','🏒'];
+function fallback(){
+ const c=current(),s=unknown[c.symbol],parts=tokenize(s,lang),open=c.reveal[6];
+ return split(lead(T().phrases[82],T().phrases[83],
+ T().phrases[84])+
+ group('symbol',[T().phrases[85],T().phrases[86],T().phrases[87]],c.symbol)+reveal('reveal',open,T().phrases[88]),
+ `<div class="symbolBox"><div class="bigChar">${c.symbol===2?hockeyIcon():s}</div>
+ ${open?`<h3>${amount(parts.length)}</h3>${parts.map(p=>`<div class="urow"><code>U+${p.s.codePointAt(0).toString(16).padStart(4,'0').toUpperCase()}</code> 100 + ${p.s.codePointAt(0)} = <b>${p.id}</b></div>`).join('')}
+ <p>${c.symbol===2?T().phrases[89]:T().phrases[90]}</p>`:`<p>${T().phrases[91]}</p>`}</div>`)
+}
+function hockeyIcon(){
+ return `<svg viewBox="0 0 120 108" role="img" aria-label="U+1F3D2"><path d="M98 6L56 87Q52 94 42 94H12Q5 94 6 87L7 80H44L85 2Z" fill="var(--green)"/><path d="M25 80v14M19 80v14M75 24l13 5M79 16l13 5" stroke="var(--bg)" stroke-width="3"/><rect x="72" y="78" width="40" height="16" rx="5" fill="var(--ink)"/><ellipse cx="92" cy="79" rx="20" ry="6" fill="var(--accent)"/></svg>`
+}
+function closeLesson(){
+ return split(lead(T().phrases[92],T().phrases[93])+takeaways(),
+ `<div class="closingBox"><h3>${baseText()}</h3>${ribbon(promptIds)}
+ <p>${T().phrases[94]}</p>
+ <p>${T().phrases[95]}</p></div>`)
+}
+function course(){
+ const fn=[startVote,cutting,walk,decoding,mission,newWord,fallback,()=>quizView(true),closeLesson][step];
+ return `<article class="stage tokens step${step}">${fn()}</article>`
+}
+
+const currentText=l=>l[draft]===null?textOf(presets[l.preset]):l[draft];
+function detailsFor(l,parts,text,i){
+ const m=parts[i];
+ if(l.depth===2)return `<p>${T().phrases[96]}</p>
+ <pre id="python">${esc(codeFor(text,lang,l.rule))}</pre><div class="actions">${btn('copy',T().phrases[97],'outline','copy')}</div>`;
+ if(!m)return '';
+ if(l.depth===1){
+  const n=[...text.slice(0,m.offset)].length;
+  return `<div class="cursorText"><span>${marked(text.slice(0,m.offset))}</span><i></i>${marked(text.slice(m.offset))}</div>
+  ${trace(parts,i)}
+  <p>${T().phrases[98]} · ${n} + ${[...m.s].length} = <b>${n+[...m.s].length}</b> / ${[...text].length}</p>
+  <details><summary>${T().phrases[99]}</summary>${glossary(vocab(lang,l.rule).map(x=>x.id))}
+  <p>${T().phrases[100]}</p></details>`
+ }
+ return `<div class="roundTrip">${ribbons([m],{showID:false})}<span>→</span><strong>${m.id}</strong><span>→</span>${ribbons([m],{showID:false})}</div>
+ <p>${T().phrases[101]}</p>
+ <div class="recovered"><strong>${T().phrases[102]}</strong><bdi>${esc(textOf(parts.map(p=>p.id)))}</bdi></div>`
+}
+function labResult(){
+ const l=lab(),text=currentText(l),parts=tokenize(text,lang,l.rule),i=Math.min(l.index,parts.length-1);
+ const chars=[...text].length;
+ return `<div class="counts" role="status">
+ <span>${T().phrases[103]} <b>${chars}</b></span>
+ <span>${T().phrases[104]} <b>${tokenize(text,lang).length}</b></span>
+ <span>${T().phrases[105]} <b>${amount(parts.length)}</b></span></div>
+ ${parts.length?`<div class="inspect">${focused(parts,i)}
+ ${ribbons(parts,{action:'inspect',active:i})}
+ <div class="walkControls">${tool('retreat',T().phrases[106],'back')}<b>${i+1} / ${parts.length}</b>${tool('proceed',T().phrases[107],'next')}</div></div>`:`<p class="noText">${T().phrases[108]}</p>`}
+ <div class="deep"><div class="tableTitle"><h3>${T().phrases[109]}</h3>${group('deep',[T().phrases[110],T().phrases[111],'Python'],l.depth)}</div>
+ <div id="tokenDetail">${detailsFor(l,parts,text,i)}</div></div>`
+}
+function explore(){
+ const l=lab();
+ return `<div class="entry"><div class="tableTitle"><label for="phrase">${T().phrases[112]}</label>
+ ${group('preset',[T().phrases[113],T().phrases[114],T().phrases[115],T().phrases[116]],l[draft]===null?l.preset:-1,'compact')}</div>
+ <input type="text" dir="auto" id="phrase" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="inputHelp" value="${esc(currentText(l))}">
+ <small id="inputHelp">${T().phrases[117]}</small></div>
+ <div class="whichRule"><strong>${T().phrases[118]}</strong>${group('rule',options([0,1,2,3]),l.rule,'mono')}</div>
+ <p class="keyNote">${idInfo()} ${T().phrases[119]}</p>
+ <section id="labResult">${labResult()}</section>`
+}
+function messageFeedback(l){
+ if(!l.checked)return '';
+ const at=l.ids.findIndex((id,i)=>id!==goalIds[i]);
+ if(at===-1)return msg(T().phrases[120],false);
+ const s=textOf(l.ids);
+ const note=s===textOf(goalIds)?T().phrases[121]:
+ at>=goalIds.length?T().phrases[122]:
+ piece(goalIds[at],lang).startsWith(' ')&&!piece(l.ids[at],lang).startsWith(' ')?T().phrases[123]:
+ T().phrases[124];
+ return msg(T().phrases[125]+' '+(at+1)+' · '+note,false)
+}
+function challengeView(){
+ const l=lab(),r=l.variant,ok=r!==0&&plan(lang,r,goalIds).length===4;
+ const top=`<div class="assignment">${tag(l.phase?T().phrases[126]:T().phrases[127])}
+ <h2>${textOf(goalIds)}</h2></div>`;
+ if(l.phase===1)return `<div class="challengeBox">${top}
+ <p>${T().phrases[128]}</p>
+ ${group('add',options([1,2,4]),[1,2,4].indexOf(r),'mono')}
+ ${r?comparison(goalIds,r)+msg(ok?T().phrases[129]:r===1?T().phrases[130]:T().phrases[131],ok):
+ ribbon(goalIds)+spaceKey()}
+ <div class="actions">${btn('phase-0',T().phrases[132],'plain','back')+(ok?btn('labfree',T().phrases[133],'primary','next'):'')}</div></div>`;
+ return `<div class="challengeBox">${top}<p>${T().phrases[134]} ${idInfo()}</p>
+ <div class="bank">${ribbon(challengeOptions,{action:'take'})}</div>
+ <div class="assembly">${l.ids.length?ribbon(l.ids,{showID:false})+`<div class="attempt"><bdi>${esc(textOf(l.ids))}</bdi></div>`:`<span>${T().phrases[135]}</span>`}</div>
+ <div class="actions">${btn('verifyMsg',T().phrases[136],'primary','check',l.ids.length?'':'disabled')+btn('undo',T().phrases[137],'outline','back',l.ids.length?'':'disabled')+btn('labhint',T().phrases[138],'plain','light')}</div>
+ ${messageFeedback(l)}
+ ${l.hint?msg(T().phrases[139],false):''}</div>`
+}
+function labView(){
+ return `<article class="stage lab tokenLab"><div class="labHeader">
+ <div class="group">${pick('labfree',T().phrases[140],mode==='free')+pick('labchallenge',T().phrases[141],mode==='challenge')}</div>
+ ${btn('labreset',T().phrases[142],'plain','reset')}</div>
+ ${mode==='challenge'?challengeView():explore()}</article>`
+}
+
+function takeaways(){
+ return `<dl class="three">
+ <dt>${T().phrases[143]}</dt><dd>${T().phrases[144]}</dd>
+ <dt>${T().phrases[145]}</dt><dd>${T().phrases[146]}</dd>
+ <dt>${T().phrases[147]}</dt><dd>${T().phrases[148]}</dd></dl>`
+}
+function glossary(ids){
+ return `<div class="lexicon">${ids.map(id=>`<span><b>${id}</b><bdi>${word(id)}</bdi></span>`).join('')}</div>`
+}
+function sheet(){
+ return `<div class="sheet tokenSheet">${tag(T().phrases[149])}<h2>${T().title}</h2>
+ ${takeaways()}
+ <h3>${T().phrases[150]}</h3>
+ <p>${T().phrases[151]} ${idInfo()}</p>
+ <div class="exampleLine"><h3>${baseText()}</h3>${ribbon(promptIds)}</div>
+ <p>${T().phrases[152]}</p>
+ <h3>${T().phrases[153]}</h3>
+ <p>${T().phrases[154]}</p>
+ <h3>${T().phrases[155]}</h3>
+ <p>${T().phrases[156]}</p>
+ <p>${T().phrases[157]}</p></div>`
+}
+const studyWords=[2,5,8,13,21,27,34,45];
+function tokenPrompt(e,i){
+ const ref=i===0?glossary(studyWords):i===1?glossary(studyWords.concat([64,63])):'';
+ return `<p>${esc(e.q)}</p>${i<2?`<div class="exerciseText">${marked(textOf(i===0?[21,8,45,13]:presets[1]))}</div><div class="exerciseLegend">${ref}${spaceKey()}</div>`:idLine([165,2,166,165])}`
+}
+function printSheets(){
+ $('printOnly').innerHTML=sheet()+`<section class="handout tokenPrint"><h2>${T().phrases[158]}</h2>
+ <p>${T().phrases[159]} ________________________ &ensp; ${T().phrases[160]} ________ &ensp; Date __________</p>
+ <p>${T().phrases[161]} ${idInfo()}</p>
+ ${glossary(studyWords.concat([64,63]))}
+ ${T().ex.map((e,i)=>`<h3>${i+1}. ${e.title}</h3>${tokenPrompt(e,i)}${e.fields.map(f=>`<div class="dotted">${f[0]}</div>`).join('')}<div class="dotted">${T().phrases[162]}</div>`).join('')}</section>`
+}
+function morePage(){
+ const pts=neighbours(altitude),min=Math.min(...pts.slice(1).map(p=>p.full));
+ const closest=pts.filter(p=>p.full===min).map(p=>piece(p.id,lang).trim());
+ const chart=`<svg viewBox="0 0 305 284" role="img" aria-label="${T().phrases[163]}">
+ ${[1,2,3,4].map(i=>`<path stroke="var(--line)" d="M${32+i*50} 21v227 M32 ${248-i*50}h244"/><text x="${32+i*50}" y="269">${i}</text><text x="16" y="${254-i*50}">${i}</text>`).join('')}
+ <path fill="none" stroke="var(--green)" stroke-width="2" d="M32 13V248H285"/><text x="295" y="252">x</text><text x="17" y="20">y</text>
+ <path d="M82 198h50" stroke="var(--accent)" stroke-dasharray="5 4" stroke-width="3"/>
+ ${pts.map((p,i)=>`<g transform="translate(${32+p.x*50} ${248-p.y*50})"><circle r="7" fill="${i===0?'var(--green)':'var(--accent)'}"/><text font-size="17" x="${i===1?33:0}" y="${i===1?24:-14}">${piece(p.id,lang).trim()}</text></g>`).join('')}</svg>`;
+ return `<article class="stage extra vectors">
+ ${lead(T().phrases[164],T().phrases[165],
+ T().phrases[166] )}
+ <div class="labGrid"><section>${chart}</section>
+ <section><h3>${T().phrases[167]}</h3>
+ ${group('height',['1','2','3','4','5'],altitude-1)}
+ <table><thead><tr><th>${T().phrases[168]}</th><th>(x, y, z)</th><th>2D · d²</th><th>3D · d²</th></tr></thead>
+ <tbody>${pts.map(p=>`<tr><th>${word(p.id)}</th><td>(${p.x}, ${p.y}, ${p.h})</td><td>${p.flat}</td><td>${p.full}</td></tr>`).join('')}</tbody></table>
+ ${msg(T().phrases[169]+' · '+piece(27,lang).trim()+'<br>'+T().phrases[170]+' · '+closest.join(T().phrases[171]))}</section></div>
+ <p>${T().phrases[172]}</p>
+ <details><summary>${T().phrases[173]}</summary>
+ <p>${T().phrases[174]}</p>
+ <div class="math">2D · (2 − 1)² + (1 − 1)² = 1<br>3D · 1 + (${altitude} − 1)² = ${pts[1].full}</div></details>
+ <details><summary>${T().phrases[175]}</summary>
+ <p>${T().phrases[176]}</p></details></article>`
+}
+
+function startLanguage(){
+ try{const c=document.cookie.match(/(?:^|;\s*)fj-lang=(en|fr)(?:;|$)/);if(c)return c[1]}catch{}
+ try{if(localStorage.getItem('fj-lang')==='en')return 'en'}catch{}
+ return 'fr';
+}
+let lang=startLanguage(),teaching=false,section=0,step=0,mode='free',exIdx=0,modal='',notesWindow=null;
+const routes=['cours','laboratoire','exercices','quiz','resume','approfondir'];
+const emptyQuiz=()=>({i:0,pick:null,given:[]});
+function emptyLesson(){
+ return {guess:null,focus:2,which:null,pos:2,sub:0,variant:1,symbol:0,reveal:Array(9).fill(false),quiz:emptyQuiz()}
+}
+// Symbol keys are omitted by JSON.stringify. Never persist the learner’s text.
+const draft=Symbol('input');
+const blankLab=()=>({[draft]:null,preset:0,rule:0,index:0,depth:0,ids:[],hint:false,checked:false,phase:0,variant:0});
+let altitude=5;
+const blankEx=i=>({ans:T().ex[i].fields.map(()=>''),pass:false,checked:false,hint:false,solution:false});
+const sharedKey='fj-tokens-v1';
+let lessons=[emptyLesson(),emptyLesson()],labs={free:blankLab(),challenge:blankLab()},test=emptyQuiz(),practice=[0,1,2].map(blankEx);
+const lab=()=>labs[mode],current=()=>lessons[+teaching],quizState=inside=>inside?current().quiz:test;
+let returnStep=null,demo=null;
+function finishDemo(){
+ if(!demo)return;
+ ({labs,practice,test,mode}=demo);
+ demo=null;
+}
+function remember(){
+ if(demo)return;
+ try{localStorage.setItem(sharedKey,JSON.stringify({practice,labs,test}))}catch{}
+}
+function restore(){
+ try{
+  const o=JSON.parse(localStorage.getItem(sharedKey));
+  if(!o)return;
+  if(o.practice?.length===3&&o.practice.every((v,i)=>v.ans.length===T().ex[i].fields.length&&v.ans.every(a=>typeof a==='string')))practice=o.practice;
+  for(const k of ['free','challenge']){
+   const l=o.labs[k];
+   if(!l||![0,1,2,3].includes(l.preset)||![0,1,2,3].includes(l.rule)||![0,1,2].includes(l.depth)||
+     !Number.isInteger(l.index)||l.index<0||l.index>64||![0,1].includes(l.phase)||![0,1,2,4].includes(l.variant)||
+     !Array.isArray(l.ids)||l.ids.length>10||!l.ids.every(k=>challengeOptions.includes(k)))continue;
+   labs[k]={...blankLab(),...l,[draft]:null}
+  }
+  if(Number.isInteger(o.test.i)&&o.test.i>=0&&o.test.i<=5&&Array.isArray(o.test.given)&&o.test.given.length<=5)test=o.test;
+ }catch{}
+}
+function syncHash(){
+ let dest=section===0?'cours-'+(step+1):section===1&&mode==='challenge'?'defi-jetons':routes[section];
+ try{history.replaceState(null,'','#'+dest)}catch{}
+}
+let fromQR=false;
+function readRoute(first=false){
+ finishDemo();
+ const fragment=location.hash.slice(1);
+ fromQR=Object.hasOwn(codes,fragment);
+ let n=routes.indexOf(fragment);returnStep=null;teaching=false;
+ if(/^cours-[1-9]$/.test(fragment)){step=+fragment.at(-1)-1;n=0}
+ else if(fragment==='jetons'){n=1;mode='free';labs.free=blankLab()}
+ else if(fragment==='defi-jetons'){n=1;mode='challenge';labs.challenge=blankLab()}
+ else if(fragment==='vecteurs')n=5;
+ else if(fragment==='laboratoire')mode='free';
+ else if(fragment==='quiz'&&first)test=emptyQuiz();
+ else if(n<0||n===0)step=0;
+ section=Math.max(0,n);
+}
+function navTo(n){
+ if(demo&&n!==1&&n!==3&&n!==0){teaching=returnStep?.was||false;finishDemo();returnStep=null}
+ section=n;
+ if(n!==0)teaching=false;
+ if(n!==1&&n!==3)returnStep=null;
+ if(n===0)finishDemo();
+ syncHash();render(true);
+}
+function gotoSlide(idx){
+ step=Math.max(0,Math.min(8,idx));section=0;returnStep=null;finishDemo();
+ syncHash();render(true)
+}
+function advance(delta){
+ const c=current();
+ if(step===2&&delta>0&&!c.reveal[2]){doAction('reveal');return}
+ if(step===7&&delta>0&&c.quiz.i<5){
+   if(c.quiz.given[c.quiz.i]!=null){doAction('qnext');return}
+   if(c.quiz.pick!=null||teaching){doAction('qcheck');return}
+ }
+ if(step===8&&delta>0){if(teaching){teaching=false;gotoSlide(0)}else navTo(4);return}
+ gotoSlide(step+delta)
+}
+function isFs(){return !!(document.fullscreenElement||document.webkitFullscreenElement||document.body.classList.contains('fallback'))}
+function syncFsLabel(){ $('fsBtn').innerHTML=icon(isFs()?'exit':'full')+`<span id="fsLabel">${isFs()?T().fsExit:T().fs}</span>` }
+async function toggleFS(){
+ const el=document.documentElement;
+ if(document.body.classList.contains('fallback'))document.body.classList.remove('fallback');
+ else if(isFs()){try{await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch{}}
+ else{try{await(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}catch{document.body.classList.add('fallback');notice(T().phrases[177])}}
+ syncFsLabel();
+}
+function applyLang(){
+ document.documentElement.lang=lang;
+ document.title=T().title+' · Gymnase — Frédéric Jaccard';
+ $('title').textContent=T().title;
+ $('kicker').textContent=T().kicker;
+ $('langBtn').innerHTML=icon('globe')+(lang==='fr'?'English':'Français');
+ $('backLink').textContent=T().backList;
+ const portal=$('portalLink')||$('backLink');
+ if($('portalLink'))portal.textContent=T().portal;
+ if(location.protocol==='file:')portal.href='https://gymnase.fredericjaccard.com/';
+ syncFsLabel();
+ render();
+}
+function nav(){
+ const direct=fromQR&&!teaching&&!demo&&((section===0&&step===0)||section===1||section===3);
+ document.body.classList.toggle('direct',direct);
+ if(!direct)fromQR=false;
+ $('teacher').hidden=!!demo;
+ $('teacher').className=teaching?'primary':'';
+ $('teacher').setAttribute('aria-pressed',String(teaching));
+ $('teacher').innerHTML=icon('screen')+(teaching?T().phrases[178]:T().phrases[179]);
+ const icons=['book','sliders','edit','quiz','summary','more'];
+ $('nav').setAttribute('aria-label',T().phrases[180]);
+ $('nav').innerHTML=teaching||demo?'':T().nav.map((s,i)=>btn('nav-'+i,s,'tab',icons[i],i===section?'aria-current="page"':'')).join('');
+ const info=[T().tips[step],mode==='challenge'?T().tips[4]:T().phrases[181],T().phrases[182],T().phrases[183],T().phrases[184],T().phrases[185]];
+ $('instruction').innerHTML=icon('light',22)+`<span>${info[section]}</span>`+
+ (direct?btn('fullcourse',T().phrases[186],'plain','book'):section===0?btn('toc',T().phrases[187],'plain','list'):returnStep!=null?btn('tocourse',T().phrases[188],'plain','back'):'');
+}
+function courseBar(){
+ const end=step===8;
+ const q=current().quiz;
+ const qAction=step===7&&q.i<5? (q.given[q.i]!=null?T().phrases[189]:teaching||q.pick!=null?T().phrases[190]:T().phrases[191]):'';
+ return `<div class="courseBar">
+ ${btn('prev',T().phrases[192],'prev','back',step===0?'disabled':'')}
+ <div class="position"><div class="rail">${T().steps.map((s,i)=>btn('step-'+i,'',i===step?'here':i<step?'past':'','',`title="${s}" aria-label="${s}" ${step===i?'aria-current="step"':''}`)).join('')}</div>
+ <strong>${T().steps[step]}</strong></div>
+ ${teaching?btn('notes',T().phrases[193],'plain noteBtn','note'):btn('reading',T().phrases[194],'plain noteBtn','book')}
+ ${btn('next',(qAction||(end?teaching?T().phrases[195]:T().phrases[196]:step===2&&!current().reveal[2]?T().phrases[197]:T().phrases[198]))+icon('next'),'primary next')}
+ </div>`
+}
+function render(top=false){
+ document.body.classList.toggle('teach',teaching);
+ nav();
+ $('main').innerHTML=[course,labView,exercise,()=>quizView(false),summaryPage,morePage][section]();
+ $('bar').innerHTML=section===0?courseBar():`<div class="subBar">${btn('tocourse',T().phrases[199],'plain','back')+(demo?'':btn('resetall',T().phrases[200],'plain','reset'))}</div>`;
+ $('printOnly').replaceChildren();
+ remember();
+ updateNotes();
+ if(top){window.scrollTo({top:0,behavior:'instant'});$('main').focus({preventScroll:true})}
+}
+
+function notesMarkup(){
+ const [aim,task,result]=T().notes[step];
+ return tag(T().steps[step]+' · '+seq[step]+' min')+`<h2>${aim}</h2><p>${task}</p><h3>${T().phrases[201]}</h3><p>${result}</p><hr>
+ <p>${step<8?T().phrases[202]+' · '+T().steps[step+1]:T().phrases[203]}</p>`;
+}
+function updateNotes(){
+ if(!notesWindow||notesWindow.closed)return;
+ try{
+  const doc=notesWindow.document;
+  doc.documentElement.lang=lang;
+  doc.title=T().phrases[204];
+  doc.body.innerHTML=`<style>body{font:20px/1.45 sans-serif;padding:5%;background:#FBFAF6;color:#20241F}h2,h3{color:#155E4C}hr{border:1px solid #D8D5CB}</style>`+notesMarkup();
+ }catch{}
+}
+function popup(k){
+ const dlg=$('popup');modal=k;
+ let title,html;
+ if(k==='toc'){
+  title=T().phrases[205];
+  html=`<div class="toc">${T().steps.map((s,i)=>btn('step-'+i,s+`<small>${teaching?seq[i]+' min':i===step?'●':''}</small>`,step===i?'selected':'')).join('')}</div>
+  <p>${T().phrases[206]}</p>
+  ${btn('restartLesson',T().phrases[207],'plain','reset')}
+  <p class="author">Frédéric Jaccard · <a href="mailto:frederic.jaccard@eduvaud.ch">frederic.jaccard@eduvaud.ch</a></p>`;
+ }else if(Object.hasOwn(codes,k)){
+  title=k==='quiz'?T().phrases[208]:k==='jetons'?T().phrases[209]:T().phrases[210];
+  html=qrView(k,true);
+ }else if(k==='reading'){
+  const [name,...paras]=T().read[step];
+  title=name;
+  html=paras.map(text=>`<p>${text}</p>`).join('');
+ }else if(k==='notes'){
+  title=T().phrases[211];
+  html=`<div class="panelNotes"><p class="notice">${T().phrases[212]}</p>
+  ${btn('window',T().phrases[213],'primary','open')}<details><summary>${T().phrases[214]}</summary>${notesMarkup()}</details></div>`;
+ }
+ else {title=T().phrases[215];html=`<p>${T().phrases[216]}</p>
+ <div class="actions">${btn('close',T().phrases[217])+btn('erase',T().phrases[218],'primary','reset')}</div>`}
+ dlg.innerHTML=`<div class="dialogHead"><h2 id="dialogTitle">${title}</h2>${tool('close',T().phrases[219],'close')}</div>`+html;
+ if(!dlg.open)dlg.showModal();
+}
+let noticeTimer;
+function notice(s){clearTimeout(noticeTimer);$('toast').textContent=s;noticeTimer=setTimeout(()=>$('toast').textContent='',3300)}
+async function copyCode(){
+ const pre=$('python');
+ try{await navigator.clipboard.writeText(pre.textContent);notice(T().phrases[220])}
+ catch{const r=document.createRange();r.selectNodeContents(pre);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch{}notice(ok?T().phrases[221]:T().phrases[222])}
+}
+function doAction(raw){
+ const [a,j,z]=raw.split('-'),n=+j,c=current(),l=lab(),e=practice[exIdx],q=quizState(section===0);
+ if($('popup').open)$('popup').close();
+ switch(a){
+ case 'nav':return navTo(n);
+ case 'tocourse':if(returnStep!=null){teaching=returnStep.was;step=returnStep.idx;returnStep=null}return navTo(0);
+ case 'prev':return advance(-1);
+ case 'next':return advance(1);
+ case 'step':return gotoSlide(n);
+ case 'close':return;
+ case 'zoom':return popup(j==='defi'?'defi-jetons':j);
+ case 'reading':case 'toc':case 'notes':case 'resetall':return popup(a);
+ case 'restartLesson':lessons[+teaching]=emptyLesson();return gotoSlide(0);
+ case 'erase':altitude=5;labs={free:blankLab(),challenge:blankLab()};practice=[0,1,2].map(blankEx);lessons=[emptyLesson(),emptyLesson()];test=emptyQuiz();step=0;exIdx=0;notice(T().phrases[223]);break;
+ case 'window':notesWindow=window.open('','fj-tokens-notes','width=530,height=660,resizable=yes,scrollbars=yes');if(!notesWindow){notice(T().phrases[224]);return}return updateNotes();
+ case 'fullcourse':fromQR=false;step=0;return navTo(0);
+ case 'reveal':if(step===2)c.pos=2;c.reveal[step]=!c.reveal[step];break;
+ case 'guess':c.guess=n;c.reveal[0]=false;break;
+ case 'focus':c.focus=n;break;
+ case 'which':c.which=n;break;
+ case 'pos':c.pos=n;break;
+ case 'rewind':c.pos=0;break;
+ case 'forward':c.pos=Math.min(4,c.pos+1);break;
+ case 'sub':c.sub=n;break;
+ case 'variant':c.variant=[1,2,4][n];break;
+ case 'symbol':c.symbol=n;break;
+ case 'openqr':
+
+  if(teaching){demo={labs,practice,test,mode};labs={free:blankLab(),challenge:blankLab()};test=emptyQuiz();practice=[0,1,2].map(blankEx)}
+  returnStep={was:teaching,idx:step};
+  if(j==='jetons'){mode='free';return navTo(1)}
+  if(j==='defi'){labs.challenge=blankLab();mode='challenge';return navTo(1)}
+  test=emptyQuiz();return navTo(3);
+ case 'preset':l.preset=n;l[draft]=null;l.index=0;break;
+ case 'rule':l.rule=n;l.index=0;break;
+ case 'inspect':l.index=n;break;
+ case 'retreat':case 'proceed':{
+  const count=tokenize(currentText(l),lang,l.rule).length;
+  if(count)l.index=(Math.min(count-1,l.index)+(a==='retreat'?-1:1)+count)%count;
+  break
+ }
+ case 'take':
+  if(l.ids.length>=10)return notice(T().phrases[225]);
+  l.ids.push(challengeOptions[n]);l.checked=false;break;
+ case 'undo':l.ids.pop();l.checked=false;break;
+ case 'verifyMsg':
+  if(l.ids.join(',')===goalIds.join(',')){l.phase=1;l.variant=0;l.hint=false;l.checked=false;return render(true)}
+  l.checked=true;break;
+ case 'phase':l.phase=0;return render(true);
+ case 'add':l.variant=[1,2,4][n];break;
+ case 'height':altitude=n+1;break;
+ case 'labfree':case 'labchallenge':mode=a==='labfree'?'free':'challenge';syncHash();break;
+ case 'labreset':labs[mode]=blankLab();break;
+ case 'labhint':l.hint=!l.hint;break;
+ case 'deep':l.depth=n;break;
+ case 'copy':return copyCode();
+ case 'ex':exIdx=n;return render(true);
+ case 'exreset':practice[exIdx]=blankEx(exIdx);break;
+ case 'hint':e.hint=!e.hint;break;
+ case 'solution':e.solution=!e.solution;break;
+ case 'check':e.checked=true;e.pass=T().ex[exIdx].fields.every((f,k)=>asNumber(e.ans[k])===f[1]);break;
+ case 'choice':q.pick=n;break;
+ case 'qcheck':q.given[q.i]=q.pick??-1;break;
+ case 'qnext':q.i=Math.min(T().quiz.length,q.i+1);q.pick=null;return render(true);
+ case 'qreset':if(section===0)c.quiz=emptyQuiz();else test=emptyQuiz();break;
+ case 'print':printSheets();window.print();return;
+ default:return;
+ }
+ render();
+}
+$('langBtn').onclick=()=>{
+ lang=lang==='fr'?'en':'fr';
+ try{localStorage.setItem('fj-lang',lang)}catch{}
+ try{document.cookie='fj-lang='+lang+';domain=.fredericjaccard.com;path=/;max-age=31536000;SameSite=Lax'}catch{}
+ applyLang();
+};
+$('teacher').onclick=()=>{
+ if(!teaching){lessons[1]=emptyLesson();if(section!==0)step=0}
+ teaching=!teaching;returnStep=null;navTo(0)
+};
+$('fsBtn').onclick=toggleFS;
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,syncFsLabel);
+document.addEventListener('click',ev=>{
+ if(ev.target===$('popup')){const r=ev.target.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)ev.target.close();return}
+ const target=ev.target.closest('[data-act], [data-row]');
+ if(!target||target.disabled)return;
+ const act=target.dataset.act||target.dataset.row;
+ doAction(act);
+ if(!document.contains(target)&&!$('popup').open&&!act.startsWith('nav-')&&!act.startsWith('step-')){
+  const b=document.querySelector('button[data-act="'+act+'"]');
+  if(b)b.focus({preventScroll:true});
+ }
+});
+document.addEventListener('input',ev=>{
+ const el=ev.target;
+ if(el.id==='phrase'&&!ev.isComposing){
+  const text=[...el.value].slice(0,64).join('').replace(/[\ud800-\udfff]/gu,'\ufffd');
+  if(text!==el.value)el.value=text;
+  const l=lab();l[draft]=text;l.index=0;
+  document.querySelectorAll('.entry [data-act^="preset-"]').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});
+  $('labResult').innerHTML=labResult();
+ }
+ if(el.id.startsWith('field-')){
+  const entry=practice[exIdx];entry.ans[+el.id.split('-')[1]]=el.value;entry.checked=entry.pass=false;
+  el.removeAttribute('aria-invalid');$('response').replaceChildren();remember();
+ }
+});
+document.addEventListener('compositionend',ev=>{
+ if(ev.target.id==='phrase')ev.target.dispatchEvent(new Event('input',{bubbles:true}))
+});
+document.addEventListener('submit',ev=>{ev.preventDefault();doAction('check');$('verify').focus({preventScroll:true})});
+document.addEventListener('keydown',ev=>{
+ if($('popup').open||ev.altKey||ev.ctrlKey||ev.metaKey||ev.target.matches('input,textarea,select'))return;
+ if(ev.key==='Escape'&&document.body.classList.contains('fallback')){toggleFS();return}
+ if(section!==0)return;
+ if(['ArrowRight','PageDown','ArrowLeft','PageUp'].includes(ev.key)){
+  ev.preventDefault();advance(['ArrowRight','PageDown'].includes(ev.key)?1:-1)
+ }
+});
+window.addEventListener('beforeprint',printSheets);
+window.addEventListener('afterprint',()=>$('printOnly').replaceChildren());
+window.addEventListener('hashchange',()=>{readRoute();render(true)});
+restore();readRoute(true);applyLang();
+
+</script>
+</body>
+</html>
